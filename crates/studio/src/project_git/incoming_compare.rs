@@ -7,7 +7,10 @@ pub(super) fn project_file(path: &Path) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("procerion"))
 }
 fn valid_path(path: &Path) -> bool {
+    // A colon is a drive (C:/…) on Windows and is not in a file name there, so it is refused on
+    // every system: the repository is shared between them.
     !path.as_os_str().is_empty()
+        && !path.to_string_lossy().contains(':')
         && path
             .components()
             .all(|part| matches!(part, std::path::Component::Normal(_)))

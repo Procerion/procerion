@@ -967,6 +967,29 @@ samme som WBM → Users bytter. Runtimen lagrer ikke noe passord; et nytt passor
 innlogging. Andre hashtyper (MD5 `$1$`, yescrypt `$y$`) avvises og nevnes i loggen. Er
 `PROCERION_RUNTIME_USER`/`PROCERION_RUNTIME_PASSWORD` satt (start.sh), brukes de som før.
 
+### Første installasjon fra WBM (.ipk)
+
+Hver utgivelse har `procerion-runtime_<versjon>_armhf.ipk`
+(`scripts/release-pfc200-ipk.mjs`, laget av PFC200-runtimepakken). Den krever
+ingen verktøy på PC-en: i WBM, Software → Software Uploads, velg fila, Upload,
+så Activate (WBM kjører opkg). Den installerer det samme som `-Autostart` over,
+i `/home/procerion`:
+
+- runtimen, KNX-, HMI- og OPC UA-gatewayene, adapteren og bussdriverne;
+- `runtime.json` (fra `runtime.json.default`, bare når den mangler): K-bus,
+  kontrollport 7400 med TLS, pålogging med PFC-ens egen bruker `admin`;
+- et TLS-sertifikat for kontrollporten første gang, for 127.0.0.1, PFC-ens
+  IPv4-adresser og vertsnavn;
+- init-skriptet, oppstartslenken og WBM-kroken.
+
+Er «none» allerede valgt, starter runtimen straks; ellers velg «none» under
+Configuration → PLC Runtime. I Studio: `tls://<adresse>:7400`, logg inn som
+`admin` med passordet fra WBM → Users, og hent sertifikatet fra runtimen når
+Studio spør. Senere versjoner kommer fra Studio som signerte oppdateringer,
+eller fra en nyere .ipk. Fjernes pakken (`opkg remove procerion-runtime`),
+forsvinner filene og autostarten; programmer, brukere, sertifikater og
+`runtime.json` blir liggende i `/home/procerion`.
+
 ## HMI-gatewayen på PLS-en (runtime v0.17.0, adapter 0.9.3, Studio 0.999.112)
 
 Med «Kjør HMI-gatewayen på PLS-en» under Runtime-tilkobling i Studio legger opplastingen ved

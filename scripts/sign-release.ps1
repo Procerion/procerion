@@ -72,6 +72,10 @@ try {
     $package = Join-Path $armFolder 'linux-arm'
     Invoke-Runtime @('sign-update', $package, '--key', $Key)
     Write-Zip $arm.FullName $armFolder 'linux-arm'
+    # The .ipk for the first installation again from the signed package (same files plus the signature).
+    Get-ChildItem $assets -Filter 'procerion-runtime_*_armhf.ipk' | Remove-Item -Force
+    node (Join-Path $projectRoot 'scripts/release-pfc200-ipk.mjs') --package $package --out $assets
+    if ($LASTEXITCODE -ne 0) { throw 'The .ipk was not made.' }
 
     # 2. The same signed package inside the Windows zip.
     $winFolder = Join-Path $work 'windows'

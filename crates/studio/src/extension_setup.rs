@@ -1334,8 +1334,9 @@ END_PROGRAM";
             let error = panel.services_file_for_test(source).unwrap_err();
             assert!(error.contains(HOME_ASSISTANT), "{error}");
         }
+        // The package is in the extensions repository, not in the public core.
         let Some(package) = package(&catalog, HOME_ASSISTANT) else {
-            panic!("the package org.procerion.homeassistant has a setup tool");
+            return;
         };
         if package.setup_executable().is_err() {
             return; // not built here

@@ -1149,6 +1149,30 @@ yescrypt `$y$`) are refused and named in the log. When
 `PROCERION_RUNTIME_USER`/`PROCERION_RUNTIME_PASSWORD` are set (start.sh), they
 are used as before.
 
+### First installation from the web-based management (.ipk)
+
+Each release has `procerion-runtime_<version>_armhf.ipk`
+(`scripts/release-pfc200-ipk.mjs`, made from the PFC200 runtime package). It
+needs no PC tools: in the WBM, Software → Software Uploads, choose the file,
+Upload, then Activate (the WBM runs opkg). It installs the same as
+`-Autostart` above, in `/home/procerion`:
+
+- the runtime, the KNX, HMI and OPC UA gateways, the adapter and the bus
+  drivers;
+- `runtime.json` (from `runtime.json.default`, only when there is none):
+  K-bus, control port 7400 with TLS, logins with the PFC's own user `admin`;
+- a TLS certificate for the control port the first time, for 127.0.0.1, the
+  PFC's IPv4 addresses and its host name;
+- the init script, the boot link and the WBM hook.
+
+When "none" is already chosen, the runtime starts at once; otherwise choose
+"none" in Configuration → PLC Runtime. In Studio: `tls://<address>:7400`,
+log in as `admin` with the password from WBM → Users, and fetch the
+certificate from the runtime when Studio asks. Later versions come from Studio
+as signed updates, or from a newer .ipk. Removing the package (`opkg remove
+procerion-runtime`) takes the files and the autostart away; programs, users,
+certificates and `runtime.json` stay in `/home/procerion`.
+
 ## The HMI gateway on the PLC (v0.17.0, adapter 0.9.3)
 
 With "Run the HMI gateway on the PLC" under Runtime connection in Studio, the

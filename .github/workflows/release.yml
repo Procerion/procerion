@@ -109,6 +109,7 @@ jobs:
 
           - \`procerion-${version}-setup.exe\`: the installer. Choose the runtimes, function block libraries and extensions; Studio keeps its settings in %LOCALAPPDATA%\\Procerion.
           - \`procerion-${version}-windows-x86_64.zip\`: or unzip and start \`procerion.exe\` (it keeps its settings in \`.studio\` beside itself). The Windows files are not code-signed yet, so SmartScreen may warn.
+          - \`procerion-runtime_*_armhf.ipk\`: the first installation on a WAGO PFC200: WBM → Software → Software Uploads, Upload, Activate; then choose "none" in Configuration → PLC Runtime.
           - \`procerion-runtime-*-linux-arm.zip\`: the runtime package for the PFC200; Studio offers it as an update over the control port.
           - \`SHA256SUMS\` and \`SHA256SUMS.sig\`: check with \`procerion-runtime verify-sums <folder>\`.
           EOF

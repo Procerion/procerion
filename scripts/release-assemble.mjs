@@ -12,6 +12,8 @@
 //       Without the installer's marker Studio keeps its settings in .studio beside itself.
 //   procerion-runtime-<runtime version>-linux-arm.zip  the runtime package for the WAGO PFC200
 //       (runtime, gateways, adapter, OPC UA server, bus drivers, runtime.toml).
+//   procerion-runtime_<runtime version>_armhf.ipk  the same for the first installation on a PFC200
+//       (WBM → Software Uploads), see scripts/release-pfc200-ipk.mjs.
 //   SHA256SUMS  as sha256sum writes it.
 // The runtime package is not signed here: scripts/sign-release.ps1 signs it (and SHA256SUMS) on
 // the computer that has the key, never in CI.
@@ -94,6 +96,8 @@ const zip = (folder, file, cwd) => execFileSync(need(tar), ["-a", "-c", "-f", jo
 zip(name, `${name}.zip`, out);
 const arm = `procerion-runtime-${runtime}-linux-arm`;
 zip("linux-arm", `${arm}.zip`, join(runtimePackage, "bin", "runtime"));
+// The first installation on a PFC200 through its web-based management (scripts/release-pfc200-ipk.mjs).
+execFileSync(process.execPath, [join(root, "scripts", "release-pfc200-ipk.mjs"), "--out", out], { stdio: "inherit" });
 rmSync(tree, { recursive: true, force: true });
 
 // SHA256SUMS over every file in --out, as sha256sum and procerion-runtime sign-sums write it.
