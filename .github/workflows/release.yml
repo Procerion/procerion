@@ -1,0 +1,93 @@
+name: Release
+# A tag v<Studio version> builds the release and puts it in a draft release: Logic Studio for
+# Windows as a portable zip and the runtime package for the WAGO PFC200 (cross-built with Zig), with
+# SHA256SUMS. The runtime package is signed afterwards on the computer that has the update key
+# (scripts/sign-release.ps1), never here; that script also publishes the draft.
+# Started by hand, the same build is kept as a workflow artifact instead (a trial run).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+  READ_TOKEN: ${{ secrets.PROCERION_READ_TOKEN }}
+  RUST_VERSION: "1.99.1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          token: ${{ secrets.PROCERION_READ_TOKEN || github.token }}
+
+      # While the repositories are private, Git and Cargo reach the other Procerion repositories
+      # with the read-only token in the secret PROCERION_READ_TOKEN; once they are public it is not needed.
+      - name: Access to the other Procerion repositories
+        if: env.READ_TOKEN != ''
+        shell: bash
+        run: git config --global url."https://x-access-token:${READ_TOKEN}@github.com/Procerion/".insteadOf "https://github.com/Procerion/"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: armv7-unknown-linux-gnueabihf
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild@0.24.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            crates/studio -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The runtime, gateways, adapter, OPC UA server and bus drivers for the PFC200 (Zig 0.17.1,
+      # downloaded and checked by the script), into packages/org.procerion.runtime/bin/runtime/linux-arm.
+      - name: Runtime package for the WAGO PFC200
+        shell: pwsh
+        run: ./scripts/build-pfc200-runtime.ps1 -Package
+      - name: Runtime adapters
+        shell: pwsh
+        run: |
+          ./scripts/build-procerion-adapter.ps1 -Release
+          ./scripts/build-openplc.ps1 -Release
+      - name: Runtime for Simulate and the MCP server
+        run: cargo build --release --locked -p procerion-runtime -p procerion-mcp
+      - name: Logic Studio, Visu and the HMI gateway
+        run: cargo build --release --locked --manifest-path crates/studio/Cargo.toml
+      - name: Put the release together
+        run: node scripts/release-assemble.mjs --out dist
+
+      - name: Draft release
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cat > notes.md <<EOF
+          Procerion Logic Studio ${version} for Windows (x64) and the Procerion Runtime package for the WAGO PFC200.
+
+          - \`procerion-${version}-windows-x86_64.zip\`: unzip and start \`procerion.exe\` (it keeps its settings in \`.studio\` beside itself). The Windows files are not code-signed yet, so SmartScreen may warn.
+          - \`procerion-runtime-*-linux-arm.zip\`: the runtime package for the PFC200; Studio offers it as an update over the control port.
+          - \`SHA256SUMS\` and \`SHA256SUMS.sig\`: check with \`procerion-runtime verify-sums <folder>\`.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion ${version}" --notes-file notes.md
+
+      - name: Keep the trial build
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: procerion-windows-x86_64
+          path: dist/
+          retention-days: 7

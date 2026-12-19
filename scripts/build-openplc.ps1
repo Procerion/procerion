@@ -1,14 +1,18 @@
+# Builds the OpenPLC adapter and puts it in its package's bin/ with the toolchain scripts it runs.
+# -Release builds it optimised (the release build on GitHub); without it, a debug build.
+param([switch]$Release)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $projectRoot
 try {
-    cargo build --locked -p procerion-openplc
+    $buildProfile = if ($Release) { 'release' } else { 'debug' }
+    if ($Release) { cargo build --release --locked -p procerion-openplc } else { cargo build --locked -p procerion-openplc }
     if ($LASTEXITCODE -ne 0) { throw 'Bygging av adapteren feilet.' }
     $binaryName = if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') { 'procerion-openplc.exe' } else { 'procerion-openplc' }
     $packageBin = Join-Path $projectRoot 'packages/org.procerion.openplc/bin'
     New-Item -ItemType Directory -Path $packageBin -Force | Out-Null
     $packageBinaryName = if ($binaryName.EndsWith('.exe')) { 'procerion-openplc-v0.10.4.exe' } else { $binaryName }
-    Copy-Item -LiteralPath (Join-Path $projectRoot "target/debug/$binaryName") -Destination (Join-Path $packageBin $packageBinaryName) -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot "target/$buildProfile/$binaryName") -Destination (Join-Path $packageBin $packageBinaryName) -Force
     # Earlier adapter versions are not referenced by package.toml; a running one stays.
     Get-ChildItem -LiteralPath $packageBin -File -Filter 'procerion-openplc*' |
         Where-Object { $_.Name -ne $packageBinaryName } |
