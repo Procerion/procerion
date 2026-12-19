@@ -16,7 +16,6 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-  READ_TOKEN: ${{ secrets.PROCERION_READ_TOKEN }}
   RUST_VERSION: "1.99.1"
 
 jobs:
@@ -27,14 +26,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-          token: ${{ secrets.PROCERION_READ_TOKEN || github.token }}
-
-      # While the repositories are private, Git and Cargo reach the other Procerion repositories
-      # with the read-only token in the secret PROCERION_READ_TOKEN; once they are public it is not needed.
-      - name: Access to the other Procerion repositories
-        if: env.READ_TOKEN != ''
-        shell: bash
-        run: git config --global url."https://x-access-token:${READ_TOKEN}@github.com/Procerion/".insteadOf "https://github.com/Procerion/"
 
       - uses: dtolnay/rust-toolchain@master
         with:
@@ -74,7 +65,7 @@ jobs:
       - name: Extension packages for the installer
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.PROCERION_READ_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p extension-packages
           for repo in procerion-extensions procerion-cnc; do
