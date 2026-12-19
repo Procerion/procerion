@@ -33,7 +33,10 @@ jobs:
 
       # The main workspace: runtime, bus, drivers, adapters, help, MCP, KNX.
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      # The runtime's tests keep a 10 ms scan with no overruns; the shared macOS runners cannot,
+      # and the runtime is not built for macOS. Clippy above still checks it there.
       - run: cargo test --locked --workspace
+        if: runner.os != 'macOS'
       - run: cargo run --locked -p plc-cli -- check-project examples/blink/project.toml
 
       # Studio is outside the workspace and has its own Cargo.lock.

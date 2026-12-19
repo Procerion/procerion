@@ -129,8 +129,10 @@ try {
         gh release edit $Tag --draft=false -R $Repository
         if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }
         Write-Output "The release $Tag is signed and published."
-    } else {
+    } elseif ((gh release view $Tag -R $Repository --json isDraft --jq .isDraft) -eq 'true') {
         Write-Output "The release $Tag is signed; it is still a draft (publish with -Publish or on GitHub)."
+    } else {
+        Write-Output "The release $Tag is signed; it was already published, and its files are replaced."
     }
 } finally {
     if (Test-Path $work) { Remove-Item -Recurse -Force $work }

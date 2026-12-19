@@ -338,7 +338,8 @@ fn the_scope_records_every_cycle_through_the_adapter() {
         if data.frame.is_some() {
             break data;
         }
-        assert_eq!(data.armed, Some(true), "it waits for the trigger");
+        // Armed until it fires; then false while the window after the trigger fills.
+        assert!(data.armed.is_some(), "a triggered recording says whether it is armed");
         assert!(Instant::now() < deadline, "no trigger");
         std::thread::sleep(Duration::from_millis(50));
     };
