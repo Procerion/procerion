@@ -1,6 +1,7 @@
 name: Release
 # A tag v<Studio version> builds the release and puts it in a draft release: Logic Studio for
-# Windows as a portable zip and the runtime package for the WAGO PFC200 (cross-built with Zig), with
+# Windows as an installer (Inno Setup: the user chooses runtimes, libraries and extensions) and
+# as a portable zip, and the runtime package for the WAGO PFC200 (cross-built with Zig), with
 # SHA256SUMS. The runtime package is signed afterwards on the computer that has the update key
 # (scripts/sign-release.ps1), never here; that script also publishes the draft.
 # Started by hand, the same build is kept as a workflow artifact instead (a trial run).
@@ -68,6 +69,34 @@ jobs:
       - name: Put the release together
         run: node scripts/release-assemble.mjs --out dist
 
+      # The installer: the portable folder, and the newest packages of the extensions and CNC
+      # repositories when they have a release. Inno Setup is on GitHub's Windows images; else Chocolatey.
+      - name: Extension packages for the installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PROCERION_READ_TOKEN || github.token }}
+        run: |
+          mkdir -p extension-packages
+          for repo in procerion-extensions procerion-cnc; do
+            gh release download -R "Procerion/$repo" -D extension-packages --pattern 'org.procerion.*.zip' || echo "No release of $repo yet."
+          done
+      - name: Installer
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe")) { choco install innosetup -y --no-progress }
+          $tree = Join-Path $PWD 'dist/.tree'
+          New-Item -ItemType Directory -Force $tree | Out-Null
+          $zip = Get-ChildItem dist -Filter 'procerion-*-windows-x86_64.zip' | Select-Object -First 1
+          & "$env:SystemRoot/System32/tar.exe" -x -f $zip.FullName -C $tree
+          $top = Get-ChildItem $tree -Directory | Select-Object -First 1
+          node scripts/release-installer.mjs --tree $top.FullName --out dist --packages extension-packages
+          if ($LASTEXITCODE -ne 0) { throw 'The installer was not built.' }
+          Remove-Item -Recurse -Force $tree
+          # SHA256SUMS again with the installer (sign-release.ps1 writes it once more after signing).
+          Get-ChildItem dist -File | Where-Object Name -notlike 'SHA256SUMS*' | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding ascii dist/SHA256SUMS
+
       - name: Draft release
         if: github.event_name == 'push'
         shell: bash
@@ -78,7 +107,8 @@ jobs:
           cat > notes.md <<EOF
           Procerion Logic Studio ${version} for Windows (x64) and the Procerion Runtime package for the WAGO PFC200.
 
-          - \`procerion-${version}-windows-x86_64.zip\`: unzip and start \`procerion.exe\` (it keeps its settings in \`.studio\` beside itself). The Windows files are not code-signed yet, so SmartScreen may warn.
+          - \`procerion-${version}-setup.exe\`: the installer. Choose the runtimes, function block libraries and extensions; Studio keeps its settings in %LOCALAPPDATA%\\Procerion.
+          - \`procerion-${version}-windows-x86_64.zip\`: or unzip and start \`procerion.exe\` (it keeps its settings in \`.studio\` beside itself). The Windows files are not code-signed yet, so SmartScreen may warn.
           - \`procerion-runtime-*-linux-arm.zip\`: the runtime package for the PFC200; Studio offers it as an update over the control port.
           - \`SHA256SUMS\` and \`SHA256SUMS.sig\`: check with \`procerion-runtime verify-sums <folder>\`.
           EOF

@@ -718,6 +718,8 @@ fn a_runtime_is_updated_over_its_control_port_and_starts_again() {
 /// Ends the runtime of the update test, also the one that took its place.
 struct Cleanup {
     child: std::process::Child,
+    // Read on Windows only, where the new runtime is another process.
+    #[cfg_attr(not(windows), allow(dead_code))]
     path: PathBuf,
 }
 

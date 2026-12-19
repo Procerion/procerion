@@ -134,6 +134,11 @@ const BUNDLED: &[&str] = &[
     "libraries/modbus/0.3.0/library.toml",
     "libraries/ev-chargers/0.2.0/library.toml",
 ];
+/// Whether the folder of a bundled library (`libraries/<name>`) is there; the installer lets the
+/// user leave libraries out (Studio 0.999.325).
+fn bundled_folder_present(manifest: &std::path::Path) -> bool {
+    manifest.parent().and_then(|version| version.parent()).is_some_and(|folder| folder.is_dir())
+}
 /// The package of the library catalogue with this id and version: the bundled libraries (also
 /// the other versions in their folders), then the installed ones, read below `base` (Studio
 /// 0.999.311, for project templates).
@@ -545,6 +550,10 @@ impl Studio {
             view.bundled.clear();
             for path in BUNDLED {
                 let latest = std::path::Path::new(path);
+                // The installer lets a library be left out: then its folder is not there at all.
+                if !bundled_folder_present(latest) {
+                    continue;
+                }
                 let mut paths = vec![latest.to_path_buf()];
                 if let Some(parent) = latest.parent().and_then(|version| version.parent()) {
                     if let Ok(entries) = std::fs::read_dir(parent) {
@@ -915,6 +924,12 @@ mod tests {
             assert!(!package.manifest.exports.is_empty());
         }
         assert_eq!(ids.len(), 17);
+    }
+    #[test]
+    fn a_library_left_out_by_the_installer_is_not_an_error() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(bundled_folder_present(&root.join(BUNDLED[0])));
+        assert!(!bundled_folder_present(&root.join("libraries/not-installed/0.1.0/library.toml")));
     }
 }
 

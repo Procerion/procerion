@@ -3,9 +3,12 @@
 # runtime package (update-signature.json, which runtime v0.74.0 and later require) both in
 # procerion-runtime-<version>-linux-arm.zip and inside the Windows zip, where Studio offers it as
 # an update, writes SHA256SUMS and SHA256SUMS.sig over the files, checks them against the keys the
-# runtime trusts, and uploads the files again. -Publish then makes the draft a release.
+# runtime trusts, and uploads the files again. It also makes the installer (setup.exe) again from the
+# signed folder with scripts/release-installer.mjs and Inno Setup 6, so the installer holds the
+# signed package; -NoInstaller leaves the installer out of the release instead. -Publish then
+# makes the draft a release.
 #
-#   powershell -File scripts\sign-release.ps1 [-Tag v0.999.324] [-Publish]
+#   powershell -File scripts\sign-release.ps1 [-Tag v0.999.324] [-Publish] [-NoInstaller]
 #   powershell -File scripts\sign-release.ps1 -From dist    (signs the files of a local folder, no GitHub)
 #
 # The key comes from -Key, else PROCERION_UPDATE_KEY_FILE, else
@@ -15,7 +18,8 @@ param(
     [string]$Repository = 'Procerion/procerion',
     [string]$Key,
     [switch]$Publish,
-    [string]$From
+    [string]$From,
+    [switch]$NoInstaller
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -78,6 +82,30 @@ try {
     Remove-Item -Recurse -Force $inside
     Copy-Item -Recurse $package $inside
     Write-Zip $windows.FullName $winFolder $top.Name
+
+    # 2b. The installer again from the signed folder, so it holds the signed runtime package too,
+    # with the newest packages of the extensions and CNC repositories.
+    $setup = Get-ChildItem $assets -Filter 'procerion-*-setup.exe' | Select-Object -First 1
+    if ($NoInstaller) {
+        if ($setup) {
+            Remove-Item -Force $setup.FullName
+            if (-not $From) { gh release delete-asset $Tag $setup.Name -R $Repository --yes | Out-Null }
+        }
+    } else {
+        $extensions = Join-Path $work 'extensions'
+        New-Item -ItemType Directory -Path $extensions -Force | Out-Null
+        if ($From) {
+            Get-ChildItem (Resolve-Path $From) -Filter 'org.procerion.*.zip' | Copy-Item -Destination $extensions
+        } else {
+            foreach ($repo in 'procerion-extensions', 'procerion-cnc') {
+                gh release download -R "Procerion/$repo" -D $extensions --pattern 'org.procerion.*.zip'
+                if ($LASTEXITCODE -ne 0) { Write-Output "No release of ${repo}: the installer is made without its packages." }
+            }
+        }
+        if ($setup) { Remove-Item -Force $setup.FullName }
+        node (Join-Path $projectRoot 'scripts/release-installer.mjs') --tree $top.FullName --out $assets --packages $extensions
+        if ($LASTEXITCODE -ne 0) { throw 'The installer was not made (Inno Setup 6: winget install JRSoftware.InnoSetup, or give -NoInstaller).' }
+    }
 
     # 3. SHA256SUMS and its signature over every file, checked against the built-in keys.
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $assets 'SHA256SUMS'), (Join-Path $assets 'SHA256SUMS.sig')
