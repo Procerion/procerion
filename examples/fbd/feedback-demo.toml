@@ -1,0 +1,31 @@
+schema_version = 2
+[[networks]]
+id = 1
+name = "Previous scan feedback"
+comment = "NOT reads its own output from the previous PLC scan. Initial feedback is FALSE."
+[networks.graph]
+schema_version = 1
+[[networks.graph.blocks]]
+id = 1
+kind = "Not"
+name = "Toggle"
+x = 180.0
+y = 100.0
+value = false
+[[networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "Result"
+x = 500.0
+y = 100.0
+value = false
+[[networks.graph.wires]]
+from = 1
+to = 1
+pin = 0
+feedback = true
+[[networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false

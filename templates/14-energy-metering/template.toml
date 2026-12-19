@@ -1,0 +1,51 @@
+schema_version = 1
+order = 95
+id = "org.procerion.energy-metering"
+name = "Energy metering"
+description = "Read the electricity meter's HAN port, heat and water meters on M-Bus and a Modbus energy meter, and charge an EV with what the main fuse has left, from one program on Procerion Runtime, with the libraries of the library catalogue."
+category = "Energy / Metering"
+main = "Main.st"
+highlights = [
+    "HAN from the electricity meter: power and energy (Aidon, Kamstrup, Kaifa)",
+    "M-Bus heat and water meters read every minute",
+    "A Modbus RTU energy meter read every second",
+    "An EV charger (Vestel EVC04 over Modbus TCP) charged with what the main fuse has left",
+    "The serial, AMS HAN, M-Bus, Modbus, EV charging and EV charger libraries from the catalogue",
+]
+
+[[hardware]]
+id = "controller"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = true
+required = true
+
+[[catalog]]
+id = "org.procerion.library.serial"
+version = "0.1.0"
+
+[[catalog]]
+id = "org.procerion.library.ams-han"
+version = "0.2.0"
+
+[[catalog]]
+id = "org.procerion.library.mbus"
+version = "0.5.0"
+
+[[catalog]]
+id = "org.procerion.library.modbus"
+version = "0.3.0"
+
+[[catalog]]
+id = "org.procerion.library.energy.ev"
+version = "0.1.0"
+
+[[catalog]]
+id = "org.procerion.library.ev-chargers"
+version = "0.2.0"
+
+[[steps]]
+title = "Hardware"
+description = "Use the installed Procerion Runtime profile. Set the serial ports in Main to the ports of your PLC after creation."
+hardware = ["controller"]

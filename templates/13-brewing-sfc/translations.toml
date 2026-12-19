@@ -1,0 +1,40 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Hjemmebryggeri (SFC)"
+description = "Hjemmebryggeriet med bryggedagen tegnet som sekvensielt funksjonskart (SFC): trinn, overganger, makrotrinn, en parallell gren og tilbakestilling, med ferdig HMI og en modell av bryggeriet for Simuler."
+highlights = [
+  "Procerion Runtime-prosjekt, task på 100 ms: Main med FB_Brewday i SFC, FB_Fermentation og PI-regulering av varmerne",
+  "Bryggedagen som trinn og overganger: Ready, Mash, Lauter, Boil, Chill, Transfer og Done",
+  "SFC-eksempler: makrotrinn, en alternativ forgrening i prioritert rekkefølge og en løkke for humletilsetningene",
+  "En parallell gren Supervise ved siden av bryggingen for kommandoene og varmerne; Abort som kartets tilbakestilling",
+  "Aksjoner med N, P1 og P0, ST-kode i trinn, Step.X i betingelser",
+  "Samme HMI, oppskrifter, alarmer og traces som malen Hjemmebryggeri",
+  "Simulering er på: trykk Simuler for å brygge uten maskinvare og følg de aktive trinnene i kartet",
+]
+
+[de]
+name = "Heimbrauerei (AS)"
+description = "Die Heimbrauerei mit dem Brautag als Ablaufsprache (AS) gezeichnet: Schritte, Transitionen, Makroschritte, ein paralleler Zweig und ein Rücksetzen, mit fertiger HMI und einem Modell der Brauerei für Simulieren."
+highlights = [
+  "Procerion-Runtime-Projekt, Task mit 100 ms: Main mit FB_Brewday in AS, FB_Fermentation und PI-Heizungsregelung",
+  "Der Brautag als Schritte und Transitionen: Ready, Mash, Lauter, Boil, Chill, Transfer und Done",
+  "AS-Beispiele: Makroschritte, eine Alternativverzweigung nach Priorität und eine Schleife für die Hopfengaben",
+  "Ein paralleler Zweig Supervise neben dem Brauen für die Befehle und die Heizungen; Abort als Rücksetzen der Ablaufkette",
+  "Aktionen mit N, P1 und P0, ST-Code in Schritten, Step.X in Bedingungen",
+  "Dieselbe HMI, Rezepte, Alarme und Traces wie die Vorlage Heimbrauerei",
+  "Simulation ist an: Simulieren drücken, um ohne Hardware zu brauen und die aktiven Schritte in der Ablaufkette zu verfolgen",
+]
+
+[fr]
+name = "Brasserie maison (SFC)"
+description = "La brasserie maison avec sa journée de brassage dessinée en grafcet (SFC) : étapes, transitions, macro-étapes, une branche parallèle et une réinitialisation, avec une IHM prête et un modèle de la brasserie pour Simuler."
+highlights = [
+  "Projet Procerion Runtime, tâche de 100 ms : Main avec FB_Brewday en SFC, FB_Fermentation et régulation PI du chauffage",
+  "La journée de brassage en étapes et transitions : Ready, Mash, Lauter, Boil, Chill, Transfer et Done",
+  "Exemples SFC : macro-étapes, une divergence en OU par ordre de priorité et une boucle pour les ajouts de houblon",
+  "Une branche parallèle Supervise à côté du brassage pour les commandes et le chauffage ; Abort comme réinitialisation du grafcet",
+  "Actions avec N, P1 et P0, code ST dans les étapes, Step.X dans les conditions",
+  "Même IHM, recettes, alarmes et traces que le modèle Brasserie maison",
+  "La simulation est activée : appuyez sur Simuler pour brasser sans matériel et suivre les étapes actives du grafcet",
+]

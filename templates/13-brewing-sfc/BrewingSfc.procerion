@@ -1,0 +1,2692 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-000000000000000000000000000005fc"
+name = "Home brewery (SFC)"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = "The home brewery with its brew day drawn as a sequential function chart (SFC): steps, transitions, macro steps, a parallel branch and a reset, with a model of the brewery so it runs with Simulate and no hardware."
+notes = ""
+
+[[information.visualizations]]
+id = "brewery"
+name = "Brewery"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "brewday"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 330
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Procerion Brewery"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 356
+y = 8
+width = 300
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MainInstance.Brewday.StepName"
+sample = "Mash rest 1"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#1d1408"
+border = "#f7941d"
+border_width = 1
+radius = 6
+text = "#f7941d"
+
+[[information.visualizations.design.widgets]]
+x = 980
+y = 8
+width = 290
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MainInstance.BatchName"
+sample = "Dry Stout"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Brew day"
+target = "brewday"
+icon = "flame"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Fermentation"
+target = "fermentation"
+icon = "thermometer"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Recipe"
+target = "recipe"
+icon = "book-open"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 160
+height = 56
+panel = "brewday"
+visible_when = "MainInstance.Brewday.PhaseMash"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Mash"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 148
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 148
+width = 160
+height = 56
+panel = "brewday"
+visible_when = "MainInstance.Brewday.PhaseLauter"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 148
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Lauter"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 216
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 216
+width = 160
+height = 56
+panel = "brewday"
+visible_when = "MainInstance.Brewday.PhaseBoil"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 216
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Boil"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 284
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 284
+width = 160
+height = 56
+panel = "brewday"
+visible_when = "MainInstance.Brewday.PhaseChill"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 284
+width = 160
+height = 56
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Chill"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 364
+y = 80
+width = 540
+height = 440
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0b1016"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 402
+y = 112
+width = 150
+height = 230
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "tank"
+title = "Mash tun"
+binding = "MainInstance.MashLevel"
+sample = "80%"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 714
+y = 112
+width = 150
+height = 230
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "tank"
+title = "Boil kettle"
+binding = "MainInstance.KettleLevel"
+sample = "10%"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 603
+y = 362
+width = 60
+height = 60
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "pump"
+title = ""
+binding = "MainInstance.Brewday.Pump"
+sample = "On"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 466
+y = 330
+width = 330
+height = 72
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "MainInstance.Brewday.Pump"
+points = [[11, 0], [11, 62], [148, 62]]
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 652
+y = 330
+width = 140
+height = 72
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "MainInstance.Brewday.Pump"
+points = [[0, 62], [128, 62], [128, 0]]
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 826
+y = 350
+width = 46
+height = 46
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "valve"
+title = ""
+binding = "MainInstance.Brewday.ChillValve"
+sample = "Off"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 812
+y = 394
+width = 80
+height = 26
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Chiller"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 384
+y = 420
+width = 186
+height = 88
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Mash"
+binding = "MainInstance.MashTemp"
+sample = "66.4"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 696
+y = 420
+width = 186
+height = 88
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Kettle"
+binding = "MainInstance.KettleTemp"
+sample = "18.2"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 364
+y = 530
+width = 540
+height = 54
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MainInstance.Brewday.Message"
+sample = "Mash rest"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 916
+y = 80
+width = 342
+height = 100
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Temperature"
+binding = "MainInstance.ActiveTemp"
+sample = "66.4"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 916
+y = 188
+width = 342
+height = 100
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Step time"
+binding = "MainInstance.Brewday.StepClock"
+sample = "00:42:18"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 916
+y = 296
+width = 342
+height = 100
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Remaining"
+binding = "MainInstance.Brewday.RemainingClock"
+sample = "00:17:42"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 916
+y = 408
+width = 108
+height = 60
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Start"
+target = ""
+icon = "play"
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "MainInstance.Brewday.Start"
+kind = "set"
+
+[information.visualizations.design.widgets.preset.style]
+radius = 6
+button_background = "#223041"
+
+[[information.visualizations.design.widgets]]
+x = 1033
+y = 408
+width = 108
+height = 60
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Hold"
+target = ""
+icon = "pause"
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "MainInstance.Brewday.Hold"
+kind = "set"
+
+[information.visualizations.design.widgets.preset.style]
+radius = 6
+button_background = "#223041"
+
+[[information.visualizations.design.widgets]]
+x = 1150
+y = 408
+width = 108
+height = 60
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Abort"
+target = ""
+icon = "square"
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "MainInstance.Brewday.Abort"
+kind = "set"
+confirm = true
+
+[information.visualizations.design.widgets.preset.style]
+radius = 6
+button_background = "#223041"
+
+[[information.visualizations.design.widgets]]
+x = 916
+y = 476
+width = 342
+height = 54
+panel = "brewday"
+visible_when = "MainInstance.Brewday.Waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Confirm"
+target = ""
+icon = "check"
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "MainInstance.Brewday.Confirm"
+kind = "set"
+
+[information.visualizations.design.widgets.preset.style]
+radius = 6
+button_background = "#f7941d"
+button_text = "#1a1206"
+
+[[information.visualizations.design.widgets]]
+x = 916
+y = 538
+width = 342
+height = 46
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Skip to the next step"
+target = ""
+icon = "skip-forward"
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "MainInstance.Brewday.Next"
+kind = "set"
+confirm = true
+
+[information.visualizations.design.widgets.preset.style]
+radius = 6
+button_background = "#223041"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 596
+width = 700
+height = 104
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "progress"
+title = "Step progress"
+binding = "MainInstance.Brewday.Progress"
+sample = "56%"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 596
+width = 354
+height = 104
+panel = "brewday"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Next"
+binding = "MainInstance.Brewday.NextTarget"
+sample = "Mash out 76.0 °C"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 700
+height = 330
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Fermenter temperature"
+binding = "MainInstance.FermenterTemp"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 80
+width = 172
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Temperature"
+binding = "MainInstance.FermenterTemp"
+sample = "18.4"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1086
+y = 80
+width = 172
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Setpoint"
+binding = "MainInstance.Fermentation.Setpoint"
+sample = "18.0"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 188
+width = 172
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Progress"
+binding = "MainInstance.Fermentation.DayText"
+sample = "Day 6 / 14"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1086
+y = 188
+width = 172
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Gravity"
+binding = "MainInstance.Gravity"
+sample = "1.018"
+unit = "SG"
+decimals = 3
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 296
+width = 354
+height = 46
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MainInstance.Fermentation.PhaseName"
+sample = "Active fermentation"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#1d1408"
+border = "#f7941d"
+border_width = 1
+radius = 6
+text = "#f7941d"
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 350
+width = 354
+height = 60
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Cooling"
+binding = "MainInstance.Fermentation.Cooling"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heating"
+binding = "MainInstance.Fermentation.Heating"
+severity = "medium"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.PhasePitch"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Pitch yeast"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 382
+y = 482
+width = 64
+height = 36
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.PitchDone"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Done"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#5fd38d"
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.PhaseActive"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Active fermentation"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 482
+width = 64
+height = 36
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.ActiveDone"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Done"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#5fd38d"
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.PhaseRest"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Diacetyl rest"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 918
+y = 482
+width = 64
+height = 36
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.RestDone"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Done"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#5fd38d"
+
+[[information.visualizations.design.widgets]]
+x = 996
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 996
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.PhaseCrash"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#f7941d"
+border = "#f7941d"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 996
+y = 422
+width = 260
+height = 100
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Cold crash"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 1186
+y = 482
+width = 64
+height = 36
+panel = "fermentation"
+visible_when = "MainInstance.Fermentation.CrashDone"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Done"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#5fd38d"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 534
+width = 520
+height = 166
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Control"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Manual setpoint"
+binding = "MainInstance.Fermentation.Manual"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Override setpoint"
+binding = "MainInstance.Fermentation.ManualSetpoint"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "30"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start fermentation"
+binding = "MainInstance.Fermentation.Start"
+unit = "Start"
+kind = "button"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Stop fermentation"
+binding = "MainInstance.Fermentation.Stop"
+unit = "Stop"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 724
+y = 534
+width = 534
+height = 166
+panel = "fermentation"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mash tun above 82 °C"
+binding = "MainInstance.Alarm_MashOverTemp_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Mesketank over 82 °C"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Kettle heater on with less than 5 litres"
+binding = "MainInstance.Alarm_KettleDry_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Kokekjelen varmer med under 5 liter"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Temperature sensor out of range"
+binding = "MainInstance.Alarm_SensorFault_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Temperaturføler utenfor område"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fermenter more than 1.5 °C from its setpoint"
+binding = "MainInstance.Alarm_FermenterDeviation_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Gjæringstanken over 1,5 °C fra settpunktet"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Add the hop addition"
+binding = "MainInstance.Alarm_HopAddition_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Tilsett humle"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The brew day waits for the operator"
+binding = "MainInstance.Alarm_OperatorWait_Active"
+severity = "info"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Bryggedagen venter på operatøren"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "recipe"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 520
+height = 620
+panel = "recipe"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Brew day"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mash"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Strike water"
+binding = "MainInstance.Brewday.StrikeTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "30"
+max = "90"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest 1"
+binding = "MainInstance.Brewday.Rest1Temp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "80"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest 1 time"
+binding = "MainInstance.Brewday.Rest1Time"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest 2 (0 = none)"
+binding = "MainInstance.Brewday.Rest2Temp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "80"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest 2 time"
+binding = "MainInstance.Brewday.Rest2Time"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest 3 (0 = none)"
+binding = "MainInstance.Brewday.Rest3Temp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "80"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest 3 time"
+binding = "MainInstance.Brewday.Rest3Time"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mash out"
+binding = "MainInstance.Brewday.MashOutTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "60"
+max = "80"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Boil"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Boil time"
+binding = "MainInstance.Brewday.BoilTime"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Hop 1, before the end"
+binding = "MainInstance.Brewday.Hop1At"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Hop 2, before the end"
+binding = "MainInstance.Brewday.Hop2At"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Hop 3, before the end"
+binding = "MainInstance.Brewday.Hop3At"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "3h"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Chill to"
+binding = "MainInstance.Brewday.ChillTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "40"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 724
+y = 80
+width = 534
+height = 380
+panel = "recipe"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Fermentation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Pitch at"
+binding = "MainInstance.Fermentation.PitchTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "30"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Active"
+binding = "MainInstance.Fermentation.ActiveTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "30"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Active days"
+binding = "MainInstance.Fermentation.ActiveDays"
+unit = "days"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "60"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Diacetyl rest"
+binding = "MainInstance.Fermentation.RestTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "30"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rest days"
+binding = "MainInstance.Fermentation.RestDays"
+unit = "days"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "30"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Cold crash"
+binding = "MainInstance.Fermentation.CrashTemp"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "-2"
+max = "20"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Crash days"
+binding = "MainInstance.Fermentation.CrashDays"
+unit = "days"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "30"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 724
+y = 472
+width = 534
+height = 228
+panel = "recipe"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Simulation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Simulated brewery"
+binding = "MainInstance.Simulation"
+kind = "switch"
+confirm = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Brew day speed"
+binding = "MainInstance.SimulationSpeed"
+unit = "×"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1"
+max = "600"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fermenter speed"
+binding = "MainInstance.FermenterSpeed"
+unit = "×"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1"
+max = "86400"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1066
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mash tun above 82 °C"
+binding = "MainInstance.Alarm_MashOverTemp_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Mesketank over 82 °C"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Kettle heater on with less than 5 litres"
+binding = "MainInstance.Alarm_KettleDry_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Kokekjelen varmer med under 5 liter"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Temperature sensor out of range"
+binding = "MainInstance.Alarm_SensorFault_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Temperaturføler utenfor område"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fermenter more than 1.5 °C from its setpoint"
+binding = "MainInstance.Alarm_FermenterDeviation_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Gjæringstanken over 1,5 °C fra settpunktet"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Add the hop addition"
+binding = "MainInstance.Alarm_HopAddition_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Tilsett humle"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The brew day waits for the operator"
+binding = "MainInstance.Alarm_OperatorWait_Active"
+severity = "info"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Bryggedagen venter på operatøren"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "(* Procerion brewing template / MIT\n   A home brewery: the brew day (mash tun, boil kettle, pump, chiller) and the fermenter.\n   Simulation is on: a model of the brewery gives the temperatures, and the outputs stay off,\n   so the project runs with Simulate in Studio and needs no hardware. With a real brewery,\n   set Simulation to FALSE and check the I/O addresses below against your modules\n   (temperatures as 0.1 degree per count, as from a PT100 module). *)\nPROGRAM Main\nVAR\n    Simulation : BOOL := TRUE;\n    (* Time in the simulated brewery runs this many times faster, and in the fermenter:\n       1440 is one day a minute. *)\n    SimulationSpeed : REAL := 30.0;\n    FermenterSpeed : REAL := 1440.0;\n    Brewday : FB_Brewday;\n    Fermentation : FB_Fermentation;\n    Plant : FB_BrewPlantSim;\n    (* The measured values, from the I/O or from the model. *)\n    MashTemp : REAL;\n    KettleTemp : REAL;\n    FermenterTemp : REAL;\n    KettleVolume : REAL;\n    Gravity : REAL;\n    (* For the HMI: the vessels' levels in % and the temperature of the step now. *)\n    MashLevel : REAL;\n    KettleLevel : REAL;\n    ActiveTemp : REAL;\n    (* The brew in the fermenter. *)\n    BatchName : STRING[32] := 'Dry Stout';\n    BatchNumber : INT := 1;\nEND_VAR\nVAR\n    (* I/O of a real brewery. *)\n    MashTempInput AT %IW0 : INT;\n    KettleTempInput AT %IW1 : INT;\n    FermenterTempInput AT %IW2 : INT;\n    MashHeaterOutput AT %QX0.0 : BOOL;\n    KettleHeaterOutput AT %QX0.1 : BOOL;\n    PumpOutput AT %QX0.2 : BOOL;\n    ChillValveOutput AT %QX0.3 : BOOL;\n    FermenterCoolingOutput AT %QX0.4 : BOOL;\n    FermenterHeatingOutput AT %QX0.5 : BOOL;\nEND_VAR\n\n(* The measured values. *)\nIF Simulation THEN\n    MashTemp := Plant.MashTemperature;\n    KettleTemp := Plant.KettleTemperature;\n    FermenterTemp := Plant.FermenterTemperature;\n    KettleVolume := Plant.KettleVolume;\n    Gravity := Plant.Gravity;\nELSE\n    MashTemp := INT_TO_REAL(MashTempInput) / 10.0;\n    KettleTemp := INT_TO_REAL(KettleTempInput) / 10.0;\n    FermenterTemp := INT_TO_REAL(FermenterTempInput) / 10.0;\nEND_IF;\n\nBrewday(CycleTime := T#100ms, Speed := SEL(Simulation, 1.0, SimulationSpeed),\n        MashTemperature := MashTemp, KettleTemperature := KettleTemp);\n\n(* The mash tun and the kettle hold 35 litres. *)\nIF Simulation THEN\n    MashLevel := Plant.MashVolume / 35.0 * 100.0;\n    KettleLevel := Plant.KettleVolume / 35.0 * 100.0;\nEND_IF;\nActiveTemp := SEL(Brewday.Step >= 8, MashTemp, KettleTemp);\n\n(* The fermentation starts when the wort is in the fermenter. *)\nIF Brewday.Transferred THEN\n    Fermentation.Start := TRUE;\n    BatchNumber := BatchNumber + 1;\nEND_IF;\nFermentation(CycleTime := T#100ms, Speed := SEL(Simulation, 1.0, FermenterSpeed),\n             Temperature := FermenterTemp);\n\nIF Simulation THEN\n    Plant(CycleTime := T#100ms, Speed := SimulationSpeed, FermenterSpeed := FermenterSpeed,\n          MashPower := Brewday.MashPower, KettlePower := Brewday.KettlePower,\n          Lautering := Brewday.PhaseLauter AND Brewday.Pump, ChillValve := Brewday.ChillValve,\n          Transferred := Brewday.Transferred,\n          FermenterCooling := Fermentation.Cooling, FermenterHeating := Fermentation.Heating,\n          FermentationPhase := Fermentation.Phase);\nEND_IF;\n\n(* The outputs, only to a real brewery. *)\nMashHeaterOutput := NOT Simulation AND Brewday.MashHeater;\nKettleHeaterOutput := NOT Simulation AND Brewday.KettleHeater;\nPumpOutput := NOT Simulation AND Brewday.Pump;\nChillValveOutput := NOT Simulation AND Brewday.ChillValve;\nFermenterCoolingOutput := NOT Simulation AND Fermentation.Cooling;\nFermenterHeatingOutput := NOT Simulation AND Fermentation.Heating;\nEND_PROGRAM\n"
+id = 1
+name = "Brewery"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 100
+name = "BrewTask"
+instance = "MainInstance"
+
+[[devices.task.calls]]
+program = "@main"
+instance = "MainInstance"
+
+[devices.connection]
+name = "Brewery"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices.traces]]
+name = "Mash temperature"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.MASHTEMP"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.BREWDAY.MASHSETPOINT"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.BREWDAY.MASHPOWER"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.BREWDAY.MASHHEATER"
+type = "BOOL"
+
+[[devices.traces]]
+name = "Fermenter"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.FERMENTERTEMP"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.FERMENTATION.SETPOINT"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.FERMENTATION.COOLING"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.FERMENTATION.HEATING"
+type = "BOOL"
+
+[[devices.recipes]]
+name = "Beer recipes"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.StrikeTemp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Rest1Temp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Rest1Time"
+type = "TIME"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Rest2Temp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Rest2Time"
+type = "TIME"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Rest3Temp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Rest3Time"
+type = "TIME"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.MashOutTemp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.BoilTime"
+type = "TIME"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Hop1At"
+type = "TIME"
+comment = "before the end"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Hop2At"
+type = "TIME"
+comment = "before the end"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.Hop3At"
+type = "TIME"
+comment = "before the end"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Brewday.ChillTemp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Fermentation.ActiveTemp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Fermentation.ActiveDays"
+type = "REAL"
+comment = "days"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Fermentation.RestTemp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.Fermentation.CrashTemp"
+type = "REAL"
+comment = "°C"
+
+[[devices.recipes.variables]]
+path = "MainInstance.BatchName"
+type = "STRING"
+
+[[devices.recipes.recipes]]
+name = "Dry Stout"
+values = ["71.0", "66.0", "T#60m", "0.0", "T#0s", "0.0", "T#0s", "76.0", "T#60m", "T#60m", "T#0s", "T#0s", "20.0", "18.0", "7.0", "21.0", "2.0", "'Dry Stout'"]
+
+[[devices.recipes.recipes]]
+name = "Porter"
+values = ["72.0", "67.0", "T#60m", "0.0", "T#0s", "0.0", "T#0s", "76.0", "T#60m", "T#60m", "T#15m", "T#0s", "19.0", "18.0", "7.0", "20.0", "2.0", "'Porter'"]
+
+[[devices.recipes.recipes]]
+name = "Pale Ale"
+values = ["73.0", "65.0", "T#60m", "72.0", "T#10m", "0.0", "T#0s", "77.0", "T#60m", "T#60m", "T#15m", "T#5m", "19.0", "19.0", "6.0", "21.0", "3.0", "'Pale Ale'"]
+
+[[devices.recipes.recipes]]
+name = "Pilsner"
+values = ["57.0", "52.0", "T#15m", "63.0", "T#40m", "72.0", "T#20m", "78.0", "T#90m", "T#60m", "T#30m", "T#10m", "10.0", "10.0", "10.0", "16.0", "1.0", "'Pilsner'"]
+
+[devices.alarms]
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "MashOverTemp"
+message = "Mash tun above 82 °C"
+severity = "high"
+condition = "above"
+variable = "MashTemp"
+limit = "82"
+hysteresis = "2"
+
+[devices.alarms.alarms.messages]
+nb = "Mesketank over 82 °C"
+
+[[devices.alarms.alarms]]
+name = "KettleDry"
+message = "Kettle heater on with less than 5 litres"
+severity = "high"
+condition = "expression"
+variable = "Brewday.KettleHeater AND Simulation AND KettleVolume < 5.0"
+delay_ms = 2000
+
+[devices.alarms.alarms.messages]
+nb = "Kokekjelen varmer med under 5 liter"
+
+[[devices.alarms.alarms]]
+name = "SensorFault"
+message = "Temperature sensor out of range"
+severity = "high"
+condition = "expression"
+variable = "MashTemp < -20.0 OR MashTemp > 130.0 OR KettleTemp < -20.0 OR KettleTemp > 130.0 OR FermenterTemp < -20.0 OR FermenterTemp > 60.0"
+delay_ms = 5000
+
+[devices.alarms.alarms.messages]
+nb = "Temperaturføler utenfor område"
+
+[[devices.alarms.alarms]]
+name = "FermenterDeviation"
+message = "Fermenter more than 1.5 °C from its setpoint"
+severity = "medium"
+condition = "expression"
+variable = "Fermentation.Phase >= 2 AND ABS(FermenterTemp - Fermentation.Setpoint) > 1.5"
+delay_ms = 60000
+
+[devices.alarms.alarms.messages]
+nb = "Gjæringstanken over 1,5 °C fra settpunktet"
+
+[[devices.alarms.alarms]]
+name = "HopAddition"
+message = "Add the hop addition"
+severity = "low"
+condition = "on"
+variable = "Brewday.HopAlert"
+acknowledge = false
+
+[devices.alarms.alarms.messages]
+nb = "Tilsett humle"
+
+[[devices.alarms.alarms]]
+name = "OperatorWait"
+message = "The brew day waits for the operator"
+severity = "info"
+condition = "on"
+variable = "Brewday.Waiting"
+acknowledge = false
+
+[devices.alarms.alarms.messages]
+nb = "Bryggedagen venter på operatøren"
+
+[[objects]]
+owner = 1
+name = "FB_Brewday"
+kind = "FunctionBlock"
+language = "Sfc"
+source = "FUNCTION_BLOCK FB_Brewday\nVAR\nEND_VAR\n\nEND_FUNCTION_BLOCK\n"
+declarations = "(* Procerion brewing template (SFC) / MIT\n   The brew day as a sequential function chart: the same block as FB_Brewday in the\n   Home brewery template, drawn as steps and transitions instead of a CASE statement.\n\n   The chart: Ready, then Supervise in parallel with the brew (Mash with strike water,\n   mash in, up to three rests and mash out; Lauter; Boil with heating, the boil and its\n   hop additions; Chill; Transfer), and Done. Supervise comes last in the step list, so\n   its code runs after the steps' code each cycle: it takes the commands from the HMI,\n   counts the step's time and runs the heaters. The chart's reset is Abort.\n\n   Steps (Step): 0 Ready, 1 Strike water, 2 Mash in, 3-5 Mash rest 1-3, 6 Mash out,\n   7 Lauter, 8 Heat to boil, 9 Boil, 10 Chill, 11 Transfer, 12 Done. *)\nVAR_INPUT\n    CycleTime : TIME := T#100ms;\n    (* Simulation: time runs this many times faster. *)\n    Speed : REAL := 1.0;\n    MashTemperature : REAL;\n    KettleTemperature : REAL;\n    (* Commands from the HMI (TRUE once). *)\n    Start : BOOL;\n    Hold : BOOL;\n    Abort : BOOL;\n    Next : BOOL;\n    Confirm : BOOL;\n    (* The recipe: written by the Recipe Manager or the HMI's recipe page. *)\n    StrikeTemp : REAL := 71.0;\n    Rest1Temp : REAL := 66.0;\n    Rest1Time : TIME := T#60m;\n    Rest2Temp : REAL := 0.0;\n    Rest2Time : TIME := T#0s;\n    Rest3Temp : REAL := 0.0;\n    Rest3Time : TIME := T#0s;\n    MashOutTemp : REAL := 76.0;\n    MashOutTime : TIME := T#10m;\n    BoilTime : TIME := T#60m;\n    (* Hop additions: minutes before the end of the boil; 0 is none. *)\n    Hop1At : TIME := T#60m;\n    Hop2At : TIME := T#15m;\n    Hop3At : TIME := T#0s;\n    ChillTemp : REAL := 20.0;\n    (* The power the kettle keeps a rolling boil with, in %. *)\n    BoilPower : REAL := 70.0;\nEND_VAR\nVAR_OUTPUT\n    Step : INT;\n    StepName : STRING[24] := 'Ready';\n    Running : BOOL;\n    Holding : BOOL;\n    (* The step waits for the operator to confirm. *)\n    Waiting : BOOL;\n    Message : STRING[60] := 'Press Start to begin the brew day';\n    MashSetpoint : REAL;\n    KettleSetpoint : REAL;\n    StepElapsed : TIME;\n    StepRemaining : TIME;\n    StepClock : STRING[12] := '00:00:00';\n    RemainingClock : STRING[12] := '00:00:00';\n    Progress : REAL;\n    NextTarget : STRING[40] := 'Strike water';\n    MashHeater : BOOL;\n    MashPower : REAL;\n    KettleHeater : BOOL;\n    KettlePower : REAL;\n    Pump : BOOL;\n    ChillValve : BOOL;\n    (* The phase for the HMI's step list. *)\n    PhaseMash : BOOL;\n    PhaseLauter : BOOL;\n    PhaseBoil : BOOL;\n    PhaseChill : BOOL;\n    (* A hop addition is due; Confirm when it is in. *)\n    HopAlert : BOOL;\n    HopNumber : INT;\n    (* TRUE for one run when the wort has been transferred. *)\n    Transferred : BOOL;\nEND_VAR\nVAR\n    MashControl : FB_TempControl;\n    KettleControl : FB_TempControl;\n    Seconds : REAL;\n    (* The step's time, and the time it has counted (at temperature, not on hold). *)\n    Elapsed : REAL;\n    Counted : REAL;\n    StartTemp : REAL;\n    Duration : REAL;\n    HopsDone : INT;\n    HopDue : BOOL;\n    BoilLeft : REAL;\n    (* Confirm and Next as Supervise took them this cycle, for the transitions. *)\n    Confirmed : BOOL;\n    Skip : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "Abort"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Ready"
+initial = true
+comment = "Waits for Start; Abort brings the chart back here"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Step := 0;\nStepName := 'Ready';\nMessage := 'Press Start to begin the brew day';\nNextTarget := CONCAT('Strike water ', FC_Temp(StrikeTemp));\nProgress := 0.0;\nHolding := FALSE;\n(* Commands given before the start, and the Abort that brought the chart here. *)\nHold := FALSE;\nNext := FALSE;\nConfirm := FALSE;\nAbort := FALSE;\nSeconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed;\nMashSetpoint := 0.0;\nKettleSetpoint := 0.0;\nDuration := 0.0;\nMashControl(Enable := FALSE);\nKettleControl(Enable := FALSE);\nMashHeater := FALSE;\nMashPower := 0.0;\nKettleHeater := FALSE;\nKettlePower := 0.0;\nPhaseMash := FALSE;\nPhaseLauter := FALSE;\nPhaseBoil := FALSE;\nPhaseChill := FALSE;\nStepElapsed := T#0s;\nStepRemaining := T#0s;\nStepClock := FC_Clock(T#0s);\nRemainingClock := StepClock;"
+
+[[objects.sfc.steps]]
+id = 2
+name = "Mash"
+initial = false
+comment = "Strike water, mash in, the rests and mash out"
+
+[objects.sfc.steps.body]
+schema_version = 1
+
+[[objects.sfc.steps.body.steps]]
+id = 1
+name = "StrikeWater"
+initial = true
+comment = "Heats the strike water in the mash tun"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := MashTemperature;"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 1;\nStepName := 'Strike water';\nMessage := 'Heating the strike water';\nMashSetpoint := StrikeTemp;\nKettleSetpoint := 0.0;\nDuration := 0.0;\nProgress := 0.0;\nIF StrikeTemp > StartTemp THEN\n    Progress := (MashTemperature - StartTemp) / (StrikeTemp - StartTemp) * 100.0;\nEND_IF;\nNextTarget := 'Mash in: add the grain';"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.body.steps]]
+id = 2
+name = "MashIn"
+initial = false
+comment = "The operator adds the grain"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 2;\nStepName := 'Mash in';\nMessage := 'Add the grain, then confirm';\nMashSetpoint := StrikeTemp;\nKettleSetpoint := 0.0;\nDuration := 0.0;\nProgress := 100.0;\nNextTarget := CONCAT('Mash rest ', FC_Temp(Rest1Temp));"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Waiting"
+
+[[objects.sfc.steps.body.steps]]
+id = 3
+name = "Rest1"
+initial = false
+comment = "Mash rest 1; with time 0 it passes at once"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := MashTemperature;"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 3;\nStepName := 'Mash rest 1';\nMessage := 'Mash rest';\nMashSetpoint := Rest1Temp;\nKettleSetpoint := 0.0;\nDuration := TIME_TO_REAL(Rest1Time) / 1000.0;\nIF ABS(MashTemperature - Rest1Temp) <= 1.0 AND NOT Holding THEN\n    Counted := Counted + Seconds;\nELSIF MashTemperature < Rest1Temp - 1.0 THEN\n    Message := 'Heating to the rest';\nEND_IF;\nProgress := 0.0;\nIF Duration > 0.0 THEN\n    Progress := Counted / Duration * 100.0;\nEND_IF;\nNextTarget := CONCAT('Mash out ', FC_Temp(MashOutTemp));"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.body.steps]]
+id = 4
+name = "Rest2"
+initial = false
+comment = "Mash rest 2; with time 0 it passes at once"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := MashTemperature;"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 4;\nStepName := 'Mash rest 2';\nMessage := 'Mash rest';\nMashSetpoint := Rest2Temp;\nKettleSetpoint := 0.0;\nDuration := TIME_TO_REAL(Rest2Time) / 1000.0;\nIF ABS(MashTemperature - Rest2Temp) <= 1.0 AND NOT Holding THEN\n    Counted := Counted + Seconds;\nELSIF MashTemperature < Rest2Temp - 1.0 THEN\n    Message := 'Heating to the rest';\nEND_IF;\nProgress := 0.0;\nIF Duration > 0.0 THEN\n    Progress := Counted / Duration * 100.0;\nEND_IF;\nNextTarget := CONCAT('Mash out ', FC_Temp(MashOutTemp));"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.body.steps]]
+id = 5
+name = "Rest3"
+initial = false
+comment = "Mash rest 3; with time 0 it passes at once"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := MashTemperature;"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 5;\nStepName := 'Mash rest 3';\nMessage := 'Mash rest';\nMashSetpoint := Rest3Temp;\nKettleSetpoint := 0.0;\nDuration := TIME_TO_REAL(Rest3Time) / 1000.0;\nIF ABS(MashTemperature - Rest3Temp) <= 1.0 AND NOT Holding THEN\n    Counted := Counted + Seconds;\nELSIF MashTemperature < Rest3Temp - 1.0 THEN\n    Message := 'Heating to the rest';\nEND_IF;\nProgress := 0.0;\nIF Duration > 0.0 THEN\n    Progress := Counted / Duration * 100.0;\nEND_IF;\nNextTarget := CONCAT('Mash out ', FC_Temp(MashOutTemp));"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.body.steps]]
+id = 6
+name = "MashOut"
+initial = false
+comment = "Raises the mash to stop the enzymes"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := MashTemperature;"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 6;\nStepName := 'Mash out';\nMessage := 'Mash out';\nMashSetpoint := MashOutTemp;\nKettleSetpoint := 0.0;\nDuration := TIME_TO_REAL(MashOutTime) / 1000.0;\nIF MashTemperature >= MashOutTemp - 1.0 AND NOT Holding THEN\n    Counted := Counted + Seconds;\nEND_IF;\nProgress := 0.0;\nIF Duration > 0.0 THEN\n    Progress := Counted / Duration * 100.0;\nEND_IF;\nNextTarget := 'Lauter to the kettle';"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.body.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "MashTemperature >= StrikeTemp - 0.3 OR Skip"
+comment = "At strike temperature"
+
+[[objects.sfc.steps.body.transitions]]
+id = 2
+from = [2]
+to = [3]
+condition = "Confirmed OR Skip"
+comment = "The grain is in"
+
+[[objects.sfc.steps.body.transitions]]
+id = 3
+from = [3]
+to = [4]
+condition = "Counted >= Duration OR Skip"
+comment = "A rest with time 0 passes at once"
+
+[[objects.sfc.steps.body.transitions]]
+id = 4
+from = [4]
+to = [5]
+condition = "Counted >= Duration OR Skip"
+
+[[objects.sfc.steps.body.transitions]]
+id = 5
+from = [5]
+to = [6]
+condition = "Counted >= Duration OR Skip"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Lauter"
+initial = false
+comment = "Sparge and run off to the kettle"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Step := 7;\nStepName := 'Lauter';\nMessage := 'Sparge and run off to the kettle, then confirm';\nMashSetpoint := 0.0;\nKettleSetpoint := 0.0;\nDuration := 0.0;\nProgress := 100.0;\nNextTarget := 'Heat to boil';"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Waiting"
+
+[[objects.sfc.steps]]
+id = 4
+name = "Boil"
+initial = false
+comment = "Heat to boil, the boil and the hop additions"
+
+[objects.sfc.steps.body]
+schema_version = 1
+
+[[objects.sfc.steps.body.steps]]
+id = 1
+name = "HeatToBoil"
+initial = true
+comment = "Heats the wort in the kettle"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := KettleTemperature;"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 8;\nStepName := 'Heat to boil';\nMessage := 'Heating the wort to the boil';\nMashSetpoint := 0.0;\nKettleSetpoint := 100.0;\nDuration := 0.0;\nProgress := 0.0;\nIF 99.0 > StartTemp THEN\n    Progress := (KettleTemperature - StartTemp) / (99.0 - StartTemp) * 100.0;\nEND_IF;\nNextTarget := CONCAT('Boil ', DINT_TO_STRING(TIME_TO_DINT(BoilTime) / 60000));\nNextTarget := CONCAT(NextTarget, ' min');"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P0"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nHopsDone := 0;"
+
+[[objects.sfc.steps.body.steps]]
+id = 2
+name = "Boiling"
+initial = false
+comment = "Boils for the boil time; its time goes on while a hop addition waits"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 9;\nStepName := 'Boil';\nMashSetpoint := 0.0;\nKettleSetpoint := 100.0;\nDuration := TIME_TO_REAL(BoilTime) / 1000.0;\nIF NOT Holding THEN\n    Counted := Counted + Seconds;\nEND_IF;\nBoilLeft := Duration - Counted;\nProgress := 0.0;\nIF Duration > 0.0 THEN\n    Progress := Counted / Duration * 100.0;\nEND_IF;\nNextTarget := CONCAT('Chill to ', FC_Temp(ChillTemp));\nMessage := 'Boiling';\n(* A hop addition is due when the boil has this much left. *)\nHopDue := FALSE;\nIF HopsDone = 0 AND Hop1At > T#0s AND BoilLeft <= TIME_TO_REAL(Hop1At) / 1000.0 THEN\n    HopDue := TRUE;\n    HopNumber := 1;\nELSIF HopsDone <= 1 AND Hop2At > T#0s AND BoilLeft <= TIME_TO_REAL(Hop2At) / 1000.0 THEN\n    HopDue := TRUE;\n    HopNumber := 2;\nELSIF HopsDone <= 2 AND Hop3At > T#0s AND BoilLeft <= TIME_TO_REAL(Hop3At) / 1000.0 THEN\n    HopDue := TRUE;\n    HopNumber := 3;\nEND_IF;"
+
+[[objects.sfc.steps.body.steps]]
+id = 3
+name = "AddHop"
+initial = false
+comment = "A hop addition is due: the operator adds it and confirms"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "Step := 9;\nStepName := 'Boil';\nMashSetpoint := 0.0;\nKettleSetpoint := 100.0;\nDuration := TIME_TO_REAL(BoilTime) / 1000.0;\nIF NOT Holding THEN\n    Counted := Counted + Seconds;\nEND_IF;\nBoilLeft := Duration - Counted;\nProgress := 0.0;\nIF Duration > 0.0 THEN\n    Progress := Counted / Duration * 100.0;\nEND_IF;\nNextTarget := CONCAT('Chill to ', FC_Temp(ChillTemp));\nMessage := CONCAT('Add hop addition ', INT_TO_STRING(HopNumber));\nMessage := CONCAT(Message, ', then confirm');"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "Waiting"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "variable"
+value = "HopAlert"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "P0"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "HopsDone := HopNumber;"
+
+[[objects.sfc.steps.body.steps]]
+id = 4
+name = "BoilEnd"
+initial = false
+comment = "The boil is over"
+
+[[objects.sfc.steps.body.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.body.steps.actions.target]
+kind = "code"
+value = "StepName := 'Boil';\nMessage := 'The boil is over';"
+
+[[objects.sfc.steps.body.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "KettleTemperature >= 99.0 OR Skip"
+comment = "It boils"
+
+[[objects.sfc.steps.body.transitions]]
+id = 2
+from = [2]
+to = [3]
+condition = "HopDue"
+comment = "A hop addition first"
+
+[[objects.sfc.steps.body.transitions]]
+id = 3
+from = [2]
+to = [4]
+condition = "Counted >= Duration OR Skip"
+comment = "The boil time is over"
+
+[[objects.sfc.steps.body.transitions]]
+id = 4
+from = [3]
+to = [2]
+condition = "Confirmed OR Skip"
+comment = "The hops are in"
+
+[[objects.sfc.steps]]
+id = 5
+name = "Chill"
+initial = false
+comment = "Chills the wort through the chiller"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Counted := 0.0;\nElapsed := 0.0;\nStartTemp := KettleTemperature;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Pump"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "ChillValve"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Step := 10;\nStepName := 'Chill';\nMessage := 'Chilling the wort';\nMashSetpoint := 0.0;\nKettleSetpoint := 0.0;\nDuration := 0.0;\n(* On hold the chiller stops too. *)\nIF Holding THEN\n    ChillValve := FALSE;\n    Pump := FALSE;\nEND_IF;\nProgress := 0.0;\nIF StartTemp > ChillTemp THEN\n    Progress := (StartTemp - KettleTemperature) / (StartTemp - ChillTemp) * 100.0;\nEND_IF;\nNextTarget := 'Transfer to the fermenter';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "Transfer"
+initial = false
+comment = "The operator transfers the wort and pitches the yeast"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Step := 11;\nStepName := 'Transfer';\nMessage := 'Transfer to the fermenter and pitch the yeast, then confirm';\nMashSetpoint := 0.0;\nKettleSetpoint := 0.0;\nDuration := 0.0;\nProgress := 100.0;\nNextTarget := 'Fermentation';"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Waiting"
+
+[[objects.sfc.steps]]
+id = 7
+name = "Supervise"
+initial = false
+comment = "Runs beside the brew: commands, time, heaters"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Running"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Seconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed;\n(* The commands, for this cycle's transitions. *)\nConfirmed := Confirm;\nConfirm := FALSE;\nSkip := Next;\nNext := FALSE;\nIF Hold THEN\n    Hold := FALSE;\n    Holding := NOT Holding;\nEND_IF;\nIF Start THEN\n    Start := FALSE;\n    Holding := FALSE;\nEND_IF;\nIF NOT Holding THEN\n    Elapsed := Elapsed + Seconds;\nEND_IF;\nProgress := LIMIT(0.0, Progress, 100.0);\nStepElapsed := REAL_TO_TIME(Elapsed * 1000.0);\nStepRemaining := T#0s;\nIF Duration > 0.0 THEN\n    StepRemaining := REAL_TO_TIME(MAX(Duration - Counted, 0.0) * 1000.0);\nEND_IF;\nStepClock := FC_Clock(StepElapsed);\nRemainingClock := FC_Clock(StepRemaining);\nIF Holding THEN\n    Message := 'On hold: press Hold again or Start to go on';\nEND_IF;\n(* The phase for the HMI's step list. *)\nPhaseMash := Mash.X;\nPhaseLauter := Lauter.X;\nPhaseBoil := Boil.X;\nPhaseChill := Chill.X OR Transfer.X;\n(* The heaters: the mash tun's while there is a mash setpoint, the kettle's at a rolling boil\n   with the boil power once it boils. *)\nMashControl(Enable := MashSetpoint > 0.0, Temperature := MashTemperature, Setpoint := MashSetpoint,\n            CycleTime := CycleTime, Speed := Speed);\nMashHeater := MashControl.Heater;\nMashPower := MashControl.Power;\nKettleControl(Enable := KettleSetpoint > 0.0, Temperature := KettleTemperature, Setpoint := KettleSetpoint + 2.0,\n              MaxPower := SEL(Boiling.X OR AddHop.X, 100.0, BoilPower), CycleTime := CycleTime, Speed := Speed);\nKettleHeater := KettleControl.Heater;\nKettlePower := KettleControl.Power;"
+
+[[objects.sfc.steps]]
+id = 8
+name = "Done"
+initial = false
+comment = "The brew day is over"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Step := 12;\nStepName := 'Done';\nMessage := 'Brew day complete; fermentation has started';\nNextTarget := 'Clean up';\nProgress := 100.0;\nMashSetpoint := 0.0;\nKettleSetpoint := 0.0;\nDuration := 0.0;\nMashControl(Enable := FALSE);\nKettleControl(Enable := FALSE);\nMashHeater := FALSE;\nMashPower := 0.0;\nKettleHeater := FALSE;\nKettlePower := 0.0;\nPhaseMash := FALSE;\nPhaseLauter := FALSE;\nPhaseBoil := FALSE;\nPhaseChill := FALSE;\nStepElapsed := T#0s;\nStepRemaining := T#0s;\nStepClock := FC_Clock(T#0s);\nRemainingClock := StepClock;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Transferred"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2, 7]
+condition = "Start"
+comment = "Start the brew day, and Supervise beside it"
+
+[[objects.sfc.transitions]]
+id = 2
+from = [2]
+to = [3]
+condition = "Counted >= Duration OR Skip"
+comment = "Mash out is over"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [3]
+to = [4]
+condition = "Confirmed OR Skip"
+comment = "The wort is in the kettle"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [4]
+to = [5]
+condition = "TRUE"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [5]
+to = [6]
+condition = "KettleTemperature <= ChillTemp OR Skip"
+comment = "Chilled"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [6, 7]
+to = [8]
+condition = "Confirmed OR Skip"
+comment = "In the fermenter"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [8]
+to = [1]
+condition = "Start"
+comment = "Start again"
+
+[[objects]]
+owner = 1
+name = "FB_Fermentation"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Procerion brewing template / MIT\n   A fermentation profile: pitch, active fermentation, diacetyl rest and cold crash, each\n   with its temperature and length in days. The fermenter is cooled and heated on/off with a\n   hysteresis around the setpoint. Manual holds the operator's setpoint instead of the\n   profile's; the days go on.\n\n   Phases: 0 Idle, 1 Pitch (until the wort is at the pitch temperature), 2 Active,\n   3 Diacetyl rest, 4 Cold crash, 5 Done (held at the crash temperature). *)\nFUNCTION_BLOCK FB_Fermentation\nVAR_INPUT\n    CycleTime : TIME := T#100ms;\n    (* Simulation: time runs this many times faster. *)\n    Speed : REAL := 1.0;\n    Temperature : REAL;\n    (* Commands from the HMI or the brew day (TRUE once). *)\n    Start : BOOL;\n    Stop : BOOL;\n    Manual : BOOL;\n    ManualSetpoint : REAL := 18.0;\n    (* The profile: written by the Recipe Manager or the HMI's recipe page. *)\n    PitchTemp : REAL := 18.0;\n    ActiveTemp : REAL := 18.0;\n    ActiveDays : REAL := 7.0;\n    RestTemp : REAL := 21.0;\n    RestDays : REAL := 3.0;\n    CrashTemp : REAL := 2.0;\n    CrashDays : REAL := 4.0;\n    Hysteresis : REAL := 0.3;\n    DayLength : TIME := T#24h;\nEND_VAR\nVAR_OUTPUT\n    Phase : INT;\n    PhaseName : STRING[24] := 'Idle';\n    Active : BOOL;\n    Setpoint : REAL;\n    Cooling : BOOL;\n    Heating : BOOL;\n    (* Days since the start, and of the whole profile. *)\n    Day : REAL;\n    TotalDays : REAL;\n    DayText : STRING[24] := 'Day 0 / 14';\n    Progress : REAL;\n    (* The phases for the HMI's timeline: done, and the one now. *)\n    PitchDone : BOOL;\n    ActiveDone : BOOL;\n    RestDone : BOOL;\n    CrashDone : BOOL;\n    PhasePitch : BOOL;\n    PhaseActive : BOOL;\n    PhaseRest : BOOL;\n    PhaseCrash : BOOL;\nEND_VAR\nVAR\n    Seconds : REAL;\n    DaySeconds : REAL;\n    ActiveFrom : REAL;\nEND_VAR\n\nSeconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed;\nDaySeconds := MAX(TIME_TO_REAL(DayLength) / 1000.0, 1.0);\nTotalDays := ActiveDays + RestDays + CrashDays;\n\nIF Stop THEN\n    Stop := FALSE;\n    Phase := 0;\nEND_IF;\nIF Start THEN\n    Start := FALSE;\n    Phase := 1;\n    Day := 0.0;\n    ActiveFrom := 0.0;\nEND_IF;\n\nIF Phase > 0 THEN\n    Day := Day + Seconds / DaySeconds;\nEND_IF;\n\nCASE Phase OF\n    0:\n        PhaseName := 'Idle';\n        Setpoint := 0.0;\n    1:\n        PhaseName := 'Pitch yeast';\n        Setpoint := PitchTemp;\n        IF Temperature <= PitchTemp + 1.0 THEN\n            Phase := 2;\n            ActiveFrom := Day;\n        END_IF;\n    2:\n        PhaseName := 'Active fermentation';\n        Setpoint := ActiveTemp;\n        IF Day >= ActiveFrom + ActiveDays THEN\n            Phase := 3;\n        END_IF;\n    3:\n        PhaseName := 'Diacetyl rest';\n        Setpoint := RestTemp;\n        IF Day >= ActiveFrom + ActiveDays + RestDays THEN\n            Phase := 4;\n        END_IF;\n    4:\n        PhaseName := 'Cold crash';\n        Setpoint := CrashTemp;\n        IF Day >= ActiveFrom + TotalDays THEN\n            Phase := 5;\n        END_IF;\n    5:\n        PhaseName := 'Done';\n        Setpoint := CrashTemp;\nEND_CASE;\n\nActive := Phase > 0;\nIF Manual AND Active THEN\n    Setpoint := ManualSetpoint;\nEND_IF;\n\n(* On/off with a hysteresis; never both. *)\nIF NOT Active THEN\n    Cooling := FALSE;\n    Heating := FALSE;\nELSE\n    IF Temperature > Setpoint + Hysteresis THEN\n        Cooling := TRUE;\n    ELSIF Temperature <= Setpoint THEN\n        Cooling := FALSE;\n    END_IF;\n    IF Temperature < Setpoint - Hysteresis THEN\n        Heating := TRUE;\n    ELSIF Temperature >= Setpoint THEN\n        Heating := FALSE;\n    END_IF;\nEND_IF;\n\nPhasePitch := Phase = 1;\nPhaseActive := Phase = 2;\nPhaseRest := Phase = 3;\nPhaseCrash := Phase = 4;\nPitchDone := Phase >= 2;\nActiveDone := Phase >= 3;\nRestDone := Phase >= 4;\nCrashDone := Phase >= 5;\nIF TotalDays > 0.0 THEN\n    Progress := LIMIT(0.0, Day / TotalDays * 100.0, 100.0);\nEND_IF;\nDayText := CONCAT('Day ', DINT_TO_STRING(REAL_TO_DINT(MAX(MIN(Day, TotalDays) - 0.5, 0.0))));\nDayText := CONCAT(DayText, ' / ');\nDayText := CONCAT(DayText, DINT_TO_STRING(REAL_TO_DINT(TotalDays)));\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_TempControl"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Procerion brewing template / MIT\n   PI temperature control of a heater. Power is 0..100 %; Heater is the same power as a\n   time-proportioned on/off output over Period, for a contactor or an SSR.\n   Enable FALSE: power 0 and the integral starts again. *)\nFUNCTION_BLOCK FB_TempControl\nVAR_INPUT\n    Enable : BOOL;\n    Temperature : REAL;\n    Setpoint : REAL;\n    (* Power per degree below the setpoint, in %. *)\n    Gain : REAL := 25.0;\n    (* The integral's time; 0 turns it off. *)\n    IntegralTime : TIME := T#10m;\n    (* Upper limit of the power, in %. *)\n    MaxPower : REAL := 100.0;\n    Period : TIME := T#10s;\n    CycleTime : TIME := T#100ms;\n    (* Simulation: time runs this many times faster. *)\n    Speed : REAL := 1.0;\nEND_VAR\nVAR_OUTPUT\n    Power : REAL;\n    Heater : BOOL;\nEND_VAR\nVAR\n    Integral : REAL;\n    PeriodElapsed : REAL;\n    Error : REAL;\n    Seconds : REAL;\n    Unlimited : REAL;\nEND_VAR\n\nSeconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed;\nIF NOT Enable THEN\n    Integral := 0.0;\n    Power := 0.0;\n    Heater := FALSE;\n    PeriodElapsed := 0.0;\n    RETURN;\nEND_IF;\n\nError := Setpoint - Temperature;\nUnlimited := Gain * Error + Integral;\n(* The integral only grows while the output is not at a limit (anti windup). *)\nIF IntegralTime > T#0s THEN\n    IF (Unlimited < MaxPower OR Error < 0.0) AND (Unlimited > 0.0 OR Error > 0.0) THEN\n        Integral := Integral + Gain * Error * Seconds / (TIME_TO_REAL(IntegralTime) / 1000.0);\n    END_IF;\nEND_IF;\nPower := LIMIT(0.0, Gain * Error + Integral, MaxPower);\n\n(* Time-proportioned output: on for Power % of each period. *)\nPeriodElapsed := PeriodElapsed + Seconds;\nIF PeriodElapsed >= TIME_TO_REAL(Period) / 1000.0 THEN\n    PeriodElapsed := 0.0;\nEND_IF;\nHeater := PeriodElapsed < TIME_TO_REAL(Period) / 1000.0 * Power / 100.0;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_BrewPlantSim"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Procerion brewing template / MIT\n   A simple model of the brewery, so the project runs without hardware (Simulate in Studio):\n   a mash tun and a boil kettle with electric heaters, the run-off to the kettle, the boil,\n   the chiller and a fermenter with cooling, heating and the heat and gravity of the\n   fermentation. Rough numbers for a 20 litre home brewery. *)\nFUNCTION_BLOCK FB_BrewPlantSim\nVAR_INPUT\n    CycleTime : TIME := T#100ms;\n    (* Time runs this many times faster in the brewery and in the fermenter. *)\n    Speed : REAL := 1.0;\n    FermenterSpeed : REAL := 1.0;\n    MashPower : REAL;\n    KettlePower : REAL;\n    Lautering : BOOL;\n    ChillValve : BOOL;\n    Transferred : BOOL;\n    FermenterCooling : BOOL;\n    FermenterHeating : BOOL;\n    (* The fermentation phase, for its heat and the gravity. *)\n    FermentationPhase : INT;\n    MashHeaterKw : REAL := 3.0;\n    KettleHeaterKw : REAL := 3.5;\n    Ambient : REAL := 18.0;\n    CoolingWater : REAL := 10.0;\n    OriginalGravity : REAL := 1.060;\n    FinalGravity : REAL := 1.014;\nEND_VAR\nVAR_OUTPUT\n    MashTemperature : REAL := 15.0;\n    KettleTemperature : REAL := 15.0;\n    FermenterTemperature : REAL := 18.0;\n    MashVolume : REAL := 28.0;\n    KettleVolume : REAL;\n    FermenterVolume : REAL;\n    Gravity : REAL := 1.000;\nEND_VAR\nVAR\n    Seconds : REAL;\n    FermenterSeconds : REAL;\n    Flow : REAL;\n    Capacity : REAL;\n    Activity : REAL;\n    FermentedDays : REAL;\nEND_VAR\n\nSeconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed;\nFermenterSeconds := TIME_TO_REAL(CycleTime) / 1000.0 * FermenterSpeed;\n\n(* Mash tun: water and grain, about 4.2 kJ per litre and degree; it loses 4 W per degree. *)\nCapacity := MAX(MashVolume, 2.0) * 4.2;\nMashTemperature := MashTemperature + (MashHeaterKw * MashPower / 100.0 - 0.004 * (MashTemperature - Ambient)) / Capacity * Seconds;\n\n(* Run-off: 1.5 litres a minute while lautering, until the mash tun is drained. *)\nIF Lautering AND MashVolume > 3.0 THEN\n    Flow := MIN(1.5 / 60.0 * Seconds, MashVolume - 3.0);\n    IF KettleVolume + Flow > 0.0 THEN\n        KettleTemperature := (KettleTemperature * KettleVolume + MashTemperature * Flow) / (KettleVolume + Flow);\n    END_IF;\n    MashVolume := MashVolume - Flow;\n    KettleVolume := KettleVolume + Flow;\nEND_IF;\n\n(* Kettle: it boils at 100 degrees and boils off 3 litres an hour at full power. *)\nCapacity := MAX(KettleVolume, 2.0) * 4.2;\nKettleTemperature := KettleTemperature + (KettleHeaterKw * KettlePower / 100.0 - 0.006 * (KettleTemperature - Ambient)) / Capacity * Seconds;\nIF KettleTemperature > 100.0 THEN\n    KettleTemperature := 100.0;\n    KettleVolume := MAX(KettleVolume - 3.0 / 3600.0 * KettlePower / 100.0 * Seconds, 0.0);\nEND_IF;\n(* Chiller: towards the cooling water with a time constant of 6 minutes. *)\nIF ChillValve THEN\n    KettleTemperature := KettleTemperature - (KettleTemperature - CoolingWater) * MIN(Seconds / 360.0, 1.0);\nEND_IF;\n\n(* Transfer: the wort goes to the fermenter, and the brewery is filled for the next brew. *)\nIF Transferred THEN\n    FermenterVolume := KettleVolume;\n    FermenterTemperature := KettleTemperature;\n    KettleVolume := 0.0;\n    KettleTemperature := Ambient;\n    MashVolume := 28.0;\n    MashTemperature := 15.0;\n    Gravity := OriginalGravity;\n    FermentedDays := 0.0;\nEND_IF;\n\n(* Fermenter: towards the room, cooled 4 or heated 2 degrees an hour; active yeast warms it\n   up to 1 degree an hour, and the gravity falls along an S-curve over about five days. *)\nActivity := 0.0;\nIF FermentationPhase >= 2 AND FermentationPhase <= 3 AND FermenterVolume > 0.0 THEN\n    FermentedDays := FermentedDays + FermenterSeconds / 86400.0;\n    Gravity := FinalGravity + (OriginalGravity - FinalGravity) / (1.0 + EXP(1.6 * (FermentedDays - 2.5)));\n    Activity := 4.0 * (Gravity - FinalGravity) / (OriginalGravity - FinalGravity)\n                * (1.0 - (Gravity - FinalGravity) / (OriginalGravity - FinalGravity));\nEND_IF;\nFermenterTemperature := FermenterTemperature\n    + ((Ambient - FermenterTemperature) * 0.1 + Activity * 1.0\n       - SEL(FermenterCooling, 0.0, 4.0) + SEL(FermenterHeating, 0.0, 2.0)) / 3600.0 * FermenterSeconds;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_Clock"
+kind = "Function"
+language = "St"
+source = "(* Procerion brewing template / MIT\n   A time as hh:mm:ss for an HMI, for example 00:42:18. Negative times are 00:00:00. *)\nFUNCTION FC_Clock : STRING[12]\nVAR_INPUT\n    Value : TIME;\nEND_VAR\nVAR\n    Total : DINT;\n    Hours : DINT;\n    Minutes : DINT;\n    Seconds : DINT;\n    Text : STRING[12];\nEND_VAR\n\nTotal := TIME_TO_DINT(Value) / 1000;\nIF Total < 0 THEN\n    Total := 0;\nEND_IF;\nHours := Total / 3600;\nMinutes := (Total / 60) MOD 60;\nSeconds := Total MOD 60;\nText := '';\nIF Hours < 10 THEN\n    Text := '0';\nEND_IF;\nText := CONCAT(Text, DINT_TO_STRING(Hours));\nText := CONCAT(Text, ':');\nIF Minutes < 10 THEN\n    Text := CONCAT(Text, '0');\nEND_IF;\nText := CONCAT(Text, DINT_TO_STRING(Minutes));\nText := CONCAT(Text, ':');\nIF Seconds < 10 THEN\n    Text := CONCAT(Text, '0');\nEND_IF;\nText := CONCAT(Text, DINT_TO_STRING(Seconds));\nFC_Clock := Text;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_Temp"
+kind = "Function"
+language = "St"
+source = "(* Procerion brewing template / MIT\n   A temperature with one decimal and its unit for an HMI text, for example 66.5 °C. *)\nFUNCTION FC_Temp : STRING[16]\nVAR_INPUT\n    Value : REAL;\nEND_VAR\nVAR\n    Tenths : DINT;\n    Text : STRING[16];\nEND_VAR\n\nTenths := REAL_TO_DINT(Value * 10.0);\nText := '';\nIF Tenths < 0 THEN\n    Text := '-';\n    Tenths := -Tenths;\nEND_IF;\nText := CONCAT(Text, DINT_TO_STRING(Tenths / 10));\nText := CONCAT(Text, '.');\nText := CONCAT(Text, DINT_TO_STRING(Tenths MOD 10));\nFC_Temp := CONCAT(Text, ' °C');\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1

@@ -1,0 +1,65 @@
+---
+title: Scope, Traces und Blackbox
+category: studio
+keys:
+---
+Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uhr der Runtime, und zeigt sie als Kurven mit Cursorn, Zoom und Analyse. Es benötigt die Procerion Runtime (v0.25.0 oder neuer).
+
+## Aufzeichnen
+
+- Öffnen Sie das Scope mit Debuggen → Oszilloskop oder mit Oszilloskop in Watch.
+- Kanäle hinzufügen: Variablen aus Watch oder Variablen / Signale hierher ziehen, oder Zum Scope hinzufügen im Kontextmenü von Watch wählen. Bis zu 16 Kanäle: BOOL, Zahlen und TIME.
+- Task, jeden n-ten Lauf und die Anzahl Samples wählen und Aufzeichnen drücken. Stopp beendet.
+- Analoge Kanäle teilen eine Achse oder erhalten mit Eigene Skalen je eine. BOOL-Kanäle stehen als digitale Spuren darunter.
+- Das Rad zoomt, Ziehen verschiebt, ein Doppelklick zeigt alles. Folgen hält die neuesten Sekunden im Bild. Die Zeitleiste unter dem Plot zeigt die ganze Aufzeichnung.
+- Die Cursor A und B geben Zeit, Δt und Werte, und Zwischen A und B gibt Mittelwert, RMS, Min, Max und Frequenz.
+- Abdocken legt das Scope in ein eigenes Fenster, zum Beispiel auf einem anderen Bildschirm.
+
+## Trigger
+
+- Normal gibt einen Ausschnitt bei jedem Trigger, Einzeln einen Ausschnitt und dann Stopp.
+- Kanal, Flanke (steigend, fallend oder beide) und Pegel wählen; ein BOOL triggert auf seine Änderung. Davor ist der Anteil des Ausschnitts vor dem Trigger.
+- Überschreitung statt Kanal triggert, wenn die aufgezeichnete Task ihren Zyklus überschreitet, sodass der Ausschnitt zeigt, was dazu führte (Procerion-Runtime v0.61.0).
+- Auto gibt einen Ausschnitt auch, wenn so lange wie ein Ausschnitt nichts getriggert hat, sodass das Bild nie stillsteht; die Statuszeile sagt, wann ein Ausschnitt automatisch kam.
+- Vor der Aufzeichnung ist der Pegel eine gestrichelte T-Linie im Plot: nach oben oder unten ziehen.
+
+## Analyse
+
+- Ansichten: über die Zeit, XY, FFT und Spektrogramm.
+- Rechenkanal bildet einen Kanal aus anderen mit einem Ausdruck (zum Beispiel a - b, rms(x, 1) oder power(u, i)).
+- Die Einstellungsschaltfläche auf der Kanalkarte (die Schieberegler neben ×) oder Rechtsklick auf den Kanalnamen: Frequenz und RMS über die Zeit, Leistung mit einem Stromkanal, THD über die Zeit, Flicker und Grenzen (oben und unten).
+- In FFT: Leistung je Oberschwingung, Balken und Grenzen aus EN 50160 und IEC 61000.
+
+## Skalierung und Glättung
+
+- Die Einstellungsschaltfläche auf der Kanalkarte → In eine Einheit skalieren: zwei Punkte (roh → angezeigt) und eine Einheit, zum Beispiel 0 → 0 ppm und 32760 → 2000 ppm. Werte, Cursor, Statistik, Rechenkanäle und der Triggerpegel erscheinen dann in der Einheit.
+- Dasselbe Menü → Glätten: Median (entfernt kurze Spitzen und Einbrüche, Stufen bleiben scharf und zeitrichtig), Gleitender Mittelwert oder Tiefpass (läuft nach wie ein Filter in der SPS). Fenster oder Zeitkonstante in Sekunden. Die Rohkurve wird blass dahinter gezeigt.
+- Das betrifft nur die Anzeige: Aufzeichnung, Trigger und Blackbox verwenden die Rohwerte, und gespeicherte Aufzeichnungen und Traces behalten die Rohwerte zusammen mit Skalierung und Glättung.
+- In Ausdrücken gibt median(x, s) den mittleren Wert der letzten s Sekunden.
+
+## Ereignisse und Notizen
+
+- Die Marken im Plot zeigen Schreiben (W), Forcen (F), Freigeben (R), Überschreitungen (!), ein neues Programm (U), Alarme (A) und eigene Notizen (N). Ereignisse ({}) im Bereich rechts listet sie, mit Suche, Filter nach Typ und Sprüngen.
+- Alarme kommen aus der Alarmkonfiguration (die Procerion Runtime v0.45.0 oder neuer markiert sie selbst), vom HMI-Gateway und aus der Visu-Vorschau.
+- Rechtsklick im Plot → Hier eine Notiz hinzufügen… Mit einer Runtime ab v0.31.0 wird die Notiz auch in der Aufzeichnung auf der SPS gespeichert.
+- Datei speichert und öffnet Aufzeichnungen (.pscope), exportiert CSV und hält eine Referenz zum Vergleich.
+
+## Traces
+
+Eine Scope-Einstellung kann mit der SPS im Projekt als Trace gespeichert werden: Kanäle, Task, Trigger und Ansicht, aber nicht die Samples.
+
+- Objekt hinzufügen → Trace …, oder Datei → die Einstellung im Scope als Trace speichern. Die Traces stehen unter der SPS im Baum, unter Traces.
+- Ein Klick auf einen Trace stellt das Scope so ein. Wenn die Einstellung geändert ist, bietet die Leiste oben In Trace speichern und Zurücksetzen.
+
+## Blackbox
+
+Die Blackbox ist eine Aufzeichnung, die immer auf der SPS läuft. Der Ausschnitt um einen Moment wird dort als Datei gespeichert und kann später abgeholt werden, auch wenn Studio nicht verbunden war. Sie benötigt die Procerion Runtime v0.27.0 oder neuer.
+
+- Öffnen Sie sie mit Blackbox unter der SPS im Projektbaum, mit Blackbox öffnen … in der Alarmkonfiguration oder mit der Schaltfläche Blackbox in der Werkzeugleiste des Scopes (Gruppe Aufzeichnung). Der Bereich steht rechts unter den Kanälen.
+- Kreuzen Sie Blackbox auf der SPS aufzeichnen an. Sie übernimmt Kanäle, Task und Trigger des Scopes; Kanäle und Auslöser des Scopes übernehmen holt sie erneut.
+- Fenster und Davor geben die Länge des Ausschnitts in Samples und wie viel vor dem Moment liegt. Behalten ist, wie viele Aufzeichnungen die SPS aufbewahrt. Höchstens alle schont den Flash bei getriggerten Speicherungen und Alarmen.
+- Sie speichert, wenn ihr Kanal triggert, mit Speichern, wenn der Watchdog das Programm stoppt, mit Speichern, wenn ein Alarm kommt (die Alarmkonfiguration mit Runtime v0.45.0, das HMI-Gateway auf der SPS ab v0.30.0), und wenn Sie Jetzt speichern drücken.
+- Die Einstellung gehört zur SPS im Projekt und wird mit dem nächsten Hochladen gesendet.
+- Die Liste zeigt die Aufzeichnungen auf der SPS mit Zeit und Grund. Öffnen zeigt eine im Scope mit dem Moment bei t = 0, und × löscht sie.
+
+Siehe auch [[WATCH]] und [[HMI]].

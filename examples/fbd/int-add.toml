@@ -1,0 +1,65 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = "Integer addition"
+comment = "20 + 22 = 42. No physical I/O."
+enabled = true
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "A"
+x = 40.0
+y = 70.0
+value = false
+signal_type = "INT"
+int_value = 20
+
+[[networks.graph.blocks]]
+id = 2
+kind = "Input"
+name = "B"
+x = 40.0
+y = 260.0
+value = false
+signal_type = "INT"
+int_value = 22
+
+[[networks.graph.blocks]]
+id = 3
+kind = "Add"
+name = "Sum"
+x = 350.0
+y = 90.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "Result"
+x = 650.0
+y = 90.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+
+[[networks.graph.wires]]
+from = 3
+to = 4
+pin = 0

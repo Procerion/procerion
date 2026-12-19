@@ -1,0 +1,79 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Byggautomasjon"
+description = "Tilstedeværelse og tidsprogram for en enkel sone i et bygg."
+
+[[nb.steps]]
+title = "Mål for prosjektet"
+description = "Velg Procerion Runtime eller OpenPLC, eller la begge være uten hake for et prosjekt uten PLS. Ingen tilkobling opprettes."
+
+[[nb.steps]]
+title = "Applikasjonsbiblioteker"
+description = "Eksempel på sonebehov med et eksternt tidsprogramsignal. Ingen BACnet-/KNX-driver. Main kaller allerede den påkrevde applikasjonsblokken."
+
+[nb.hardware.controller]
+name = "OpenPLC"
+
+[nb.hardware.procerion]
+name = "Procerion"
+
+[nb.libraries.application]
+name = "Sonebehov"
+description = "Eksempel på sonebehov med et eksternt tidsprogramsignal. Ingen BACnet-/KNX-driver."
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "Valgfri blokk for frigivelse/forrigling når du vil bygge ut eksemplet."
+
+[de]
+name = "Gebäudeautomation"
+description = "Präsenz- und Zeitplansignale für eine einfache Gebäudezone."
+
+[[de.steps]]
+title = "Projektziel"
+description = "Procerion Runtime oder OpenPLC wählen oder beide abgewählt lassen für ein Offline-Projekt. Es wird keine Verbindung aufgebaut."
+
+[[de.steps]]
+title = "Anwendungsbibliotheken"
+description = "Beispiel für Zonenbedarf mit einem externen Zeitplansignal. Ohne BACnet-/KNX-Treiber. Main ruft den erforderlichen Anwendungsbaustein bereits auf."
+
+[de.hardware.controller]
+name = "OpenPLC"
+
+[de.hardware.procerion]
+name = "Procerion"
+
+[de.libraries.application]
+name = "Zonenbedarf"
+description = "Beispiel für Zonenbedarf mit einem externen Zeitplansignal. Ohne BACnet-/KNX-Treiber."
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Optionaler Freigabe-/Verriegelungsbaustein zum Erweitern des Beispiels."
+
+[fr]
+name = "Automatisation du bâtiment"
+description = "Signaux de présence et de programme horaire pour une zone de bâtiment simple."
+
+[[fr.steps]]
+title = "Cible du projet"
+description = "Choisissez Procerion Runtime ou OpenPLC, ou ne cochez rien pour un projet hors ligne. Aucune connexion n'est établie."
+
+[[fr.steps]]
+title = "Bibliothèques d'application"
+description = "Exemple de besoin de zone utilisant un signal horaire externe. Sans pilote BACnet/KNX. Main appelle déjà le bloc d'application requis."
+
+[fr.hardware.controller]
+name = "OpenPLC"
+
+[fr.hardware.procerion]
+name = "Procerion"
+
+[fr.libraries.application]
+name = "Besoin de zone"
+description = "Exemple de besoin de zone utilisant un signal horaire externe. Sans pilote BACnet/KNX."
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Bloc optionnel de validation/verrouillage pour étendre l'exemple."

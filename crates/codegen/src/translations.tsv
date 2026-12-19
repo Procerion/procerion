@@ -1,0 +1,50 @@
+Navnet er tomt.	The name is empty.	Der Name ist leer.	Le nom est vide.
+Bruk bokstaver A–Z, tall og understrek; start med en bokstav eller understrek.	Use letters A–Z, digits and underscores; start with a letter or underscore.	Verwenden Sie Buchstaben A–Z, Ziffern und Unterstriche; beginnen Sie mit einem Buchstaben oder Unterstrich.	Utilisez des lettres A–Z, des chiffres et des tirets bas ; commencez par une lettre ou un tiret bas.
+Navnet finnes allerede i prosjektet.	The name already exists in the project.	Der Name existiert bereits im Projekt.	Ce nom existe déjà dans le projet.
+Ukjent skjema eller for stort diagram	Unknown schema or diagram too large	Unbekanntes Schema oder Diagramm zu groß	Schéma inconnu ou diagramme trop grand
+Ugyldig blokk-ID, navn eller posisjon	Invalid block ID, name or position	Ungültige Baustein-ID, ungültiger Name oder ungültige Position	ID de bloc, nom ou position non valide
+Ugyldig pinneverdi	Invalid pin value	Ungültiger Pinwert	Valeur de broche invalide
+Kobling mangler kilde	Connection has no source	Verbindung ohne Quelle	Connexion sans source
+Kobling mangler mål	Connection has no target	Verbindung ohne Ziel	Connexion sans cible
+Ugyldig port eller flere kilder på samme inngang	Invalid pin or several sources on the same input	Ungültiger Anschluss oder mehrere Quellen am selben Eingang	Broche non valide ou plusieurs sources sur la même entrée
+Inngang {} har både kobling og verdi.	Input {} has both a wire and a value.	Eingang {} hat sowohl eine Verbindung als auch einen Wert.	L'entrée {} a à la fois une liaison et une valeur.
+Bare IN/OUT-blokker støtter variabelbindinger.	Only IN/OUT blocks support variable bindings.	Nur IN/OUT-Blöcke unterstützen Variablenbindungen.	Seuls les blocs IN/OUT acceptent les liaisons de variables.
+Timer- eller tellerverdi overskrider støttet område	Timer or counter preset exceeds the supported range	Timer- oder Zählervorgabe liegt außerhalb des unterstützten Bereichs	La valeur du temporisateur ou du compteur dépasse la plage prise en charge
+Timer må være 0–86400000 ms og tellergrense 0–32767.	Timers must be 0–86400000 ms and counter limits 0–32767.	Timer müssen 0–86400000 ms und Zählergrenzen 0–32767 sein.	Les temporisations doivent être de 0 à 86400000 ms et les limites de compteur de 0 à 32767.
+Tilbakekobling støttes ikke i FBD-bygg.	Feedback is not supported in FBD builds.	Rückkopplung wird in FBD-Builds nicht unterstützt.	La rétroaction n'est pas prise en charge dans les compilations FBD.
+Mangler kobling på inngang {} ({})	Missing connection on input {} ({})	Fehlende Verbindung an Eingang {} ({})	Connexion manquante sur l’entrée {} ({})
+Pinnen {} finnes ikke lenger; fjern verdien.	Pin {} no longer exists; remove its value.	Pin {} existiert nicht mehr; entfernen Sie den Wert.	La broche {} n'existe plus ; supprimez sa valeur.
+Flere utganger skriver til '{}'	Multiple outputs write '{}'	Mehrere Ausgänge schreiben auf '{}'	Plusieurs sorties écrivent dans '{}'
+Binding '{}' må ha type {}.	Binding '{}' must have type {}.	Bindung '{}' muss Typ {} haben.	La liaison '{}' doit avoir le type {}.
+{} har ikke Inputs/Outputs som VAR_IN_OUT ARRAY OF BYTE og kan ikke ta en modul.	{} has no Inputs/Outputs as VAR_IN_OUT ARRAY OF BYTE and cannot take a module.	{} hat keine Inputs/Outputs als VAR_IN_OUT ARRAY OF BYTE und kann kein Modul übernehmen.	{} n'a pas Inputs/Outputs en VAR_IN_OUT ARRAY OF BYTE et ne peut pas prendre de module.
+Modulen {} finnes ikke i I/O-en til valgt enhet. Moduler på lokal K-bus heter S<spor>, moduler på en kobler R<kobler>_S<spor>.	Module {} is not in the selected device's I/O. Modules on the local K-bus are S<slot>, modules on a coupler R<coupler>_S<slot>.	Modul {} ist nicht in der E/A des gewählten Geräts. Module am lokalen K-Bus heißen S<Steckplatz>, Module an einem Koppler R<Koppler>_S<Steckplatz>.	Le module {} n'est pas dans les E/S de l'appareil sélectionné. Les modules du K-bus local s'appellent S<emplacement>, ceux d'un coupleur R<coupleur>_S<emplacement>.
+Modulen {} ({}) har {}/{} byte, {} venter {}/{}.	Module {} ({}) has {}/{} bytes, {} expects {}/{}.	Modul {} ({}) hat {}/{} Byte, {} erwartet {}/{}.	Le module {} ({}) a {}/{} octets, {} attend {}/{}.
+{} kommer fra modulen {}; fjern variabelbindingen.	{} comes from module {}; remove its variable binding.	{} kommt vom Modul {}; entfernen Sie die Variablenbindung.	{} provient du module {} ; supprimez sa liaison de variable.
+{} trenger en {}-blokk i dette programmet; den valgte blokken finnes ikke lenger.	{} needs a {} block in this program; the chosen block no longer exists.	{} benötigt einen {}-Baustein in diesem Programm; der gewählte Baustein existiert nicht mehr.	{} a besoin d'un bloc {} dans ce programme ; le bloc choisi n'existe plus.
+Modulen {} styres av to blokker. Én master per modul.	Module {} is driven by two blocks. One master per module.	Modul {} wird von zwei Bausteinen angesteuert. Ein Master pro Modul.	Le module {} est piloté par deux blocs. Un seul maître par module.
+Velg modulen under «Module» i blokkens egenskaper (eller bind {} til en deklarert variabel).	Choose the module under «Module» in the block's properties (or bind {} to a declared variable).	Wählen Sie das Modul unter «Module» in den Eigenschaften des Bausteins (oder binden Sie {} an eine deklarierte Variable).	Choisissez le module sous «Module» dans les propriétés du bloc (ou liez {} à une variable déclarée).
+Kan ikke koble {} til {}. Bruk en eksplisitt konvertering.	Cannot connect {} to {}. Use an explicit conversion.	{} kann nicht mit {} verbunden werden. Explizite Konvertierung verwenden.	Impossible de connecter {} à {}. Utilisez une conversion explicite.
+Invertering krever BOOL, ikke {}.	Inversion requires BOOL, not {}.	Invertierung erfordert BOOL, nicht {}.	L’inversion exige BOOL, pas {}.
+Dokumentet må ha 1–128 networks og skjema 2	The document must have 1–128 networks and schema 2	Das Dokument muss 1–128 Networks und Schema 2 haben	Le document doit avoir 1 à 128 networks et le schéma 2
+Networks krever unike ID-er og navn som ikke er tomme	Networks need unique IDs and non-empty names	Networks brauchen eindeutige IDs und nicht leere Namen	Les networks exigent des ID uniques et des noms non vides
+Dokumentet overskrider 512 blokker eller 1024 koblinger	The document exceeds 512 blocks or 1024 connections	Das Dokument überschreitet 512 Bausteine oder 1024 Verbindungen	Le document dépasse 512 blocs ou 1024 connexions
+Ukjent FBD-skjema	Unknown FBD schema	Unbekanntes FBD-Schema	Schéma FBD inconnu
+Tom pinneverdi.	Empty pin value.	Leerer Pinwert.	Valeur de broche vide.
+Pinneverdien er for lang.	The pin value is too long.	Der Pinwert ist zu lang.	La valeur de broche est trop longue.
+INT må være et heltall fra -32768 til 32767.	INT must be a whole number from -32768 to 32767.	INT muss eine ganze Zahl von -32768 bis 32767 sein.	INT doit être un entier de -32768 à 32767.
+DINT må være et heltall fra -2147483648 til 2147483647.	DINT must be a whole number from -2147483648 to 2147483647.	DINT muss eine ganze Zahl von -2147483648 bis 2147483647 sein.	DINT doit être un entier de -2147483648 à 2147483647.
+TIME skrives som T#3s, T#1m30s eller hele millisekunder.	Write TIME as T#3s, T#1m30s or whole milliseconds.	TIME als T#3s, T#1m30s oder ganze Millisekunden schreiben.	Écrivez TIME sous la forme T#3s, T#1m30s ou en millisecondes entières.
+REAL krever et desimaltall med punktum, eventuelt med eksponent.	REAL needs a decimal number with a dot, optionally with an exponent.	REAL benötigt eine Dezimalzahl mit Punkt, optional mit Exponent.	REAL exige un nombre décimal avec un point, éventuellement avec exposant.
+REAL-konstanten er utenfor det endelige 32-bitsområdet.	The REAL constant is outside the finite 32-bit range.	Die REAL-Konstante liegt außerhalb des endlichen 32-Bit-Bereichs.	La constante REAL est hors de la plage finie 32 bits.
+En utgang kan bare skrive til en variabel.	An output can only write to a variable.	Ein Ausgang kann nur in eine Variable schreiben.	Une sortie ne peut écrire que dans une variable.
+{} er ikke en {}-verdi.	{} is not a {} value.	{} ist kein {}-Wert.	{} n'est pas une valeur {}.
+'{}' er {}, pinnen krever {}.	'{}' is {}, the pin needs {}.	'{}' ist {}, der Pin benötigt {}.	'{}' est {}, la broche exige {}.
+'{}' er ikke deklarert. Deklarer den som {} i VAR eller VAR_EXTERNAL.	'{}' is not declared. Declare it as {} in VAR or VAR_EXTERNAL.	'{}' ist nicht deklariert. Deklarieren Sie sie als {} in VAR oder VAR_EXTERNAL.	'{}' n'est pas déclarée. Déclarez-la comme {} dans VAR ou VAR_EXTERNAL.
+Main har ingen PROGRAM-deklarasjon.	Main has no PROGRAM declaration.	Main hat keine PROGRAM-Deklaration.	Main n'a pas de déclaration PROGRAM.
+Main har ikke noe navn.	Main has no name.	Main hat keinen Namen.	Main n'a pas de nom.
+Er TRUE	Is TRUE	Ist TRUE	Est TRUE
+Er FALSE	Is FALSE	Ist FALSE	Est FALSE
+Over grensen	Above limit	Über dem Grenzwert	Au-dessus de la limite
+Under grensen	Below limit	Unter dem Grenzwert	En dessous de la limite
+ST-uttrykk	ST expression	ST-Ausdruck	Expression ST
+{}: {} ms går ikke opp i grunnsyklusen {} ms; runtimen kjører den hvert {} ms.	{}: {} ms is not a multiple of the base cycle {} ms; the runtime runs it every {} ms.	{}: {} ms ist kein Vielfaches des Grundzyklus {} ms; die Runtime führt sie alle {} ms aus.	{} : {} ms n’est pas un multiple du cycle de base {} ms ; le runtime l’exécute toutes les {} ms.

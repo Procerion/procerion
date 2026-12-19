@@ -1,0 +1,325 @@
+{
+  "md5": "4cf293454f0aa9679d91fd6a54f0caee",
+  "samples": [
+    {
+      "unix": 1793858242.224682,
+      "scan": 6431201,
+      "variables": {
+        "SHAREDST": true,
+        "SHAREDFBD": true,
+        "PHYSICALOUTPUT": true,
+        "MAININSTANCE.ANALOGRAW0": 3,
+        "MAININSTANCE.ANALOGRAW1": 3,
+        "MAININSTANCE.ANALOGRAW2": 3,
+        "MAININSTANCE.ANALOGRAW3": 3,
+        "MAININSTANCE.ANALOGRAW4": 3,
+        "MAININSTANCE.ANALOGRAW5": 3,
+        "MAININSTANCE.PHYSICALINPUT": true,
+        "MAININSTANCE.PHYSICALINPUT2": true,
+        "MAININSTANCE.STOBSERVED": true,
+        "MAININSTANCE.STOBSERVED2": true,
+        "FBDINSTANCE.N1_B1_FROMST": true,
+        "FBDINSTANCE.N1_B2_TOLD": true
+      },
+      "analog_words_before": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_words_after": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_signed": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "digital_input": true,
+      "outputs": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "io_errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "unix": 1793858242.919737,
+      "scan": 6431208,
+      "variables": {
+        "SHAREDST": true,
+        "SHAREDFBD": true,
+        "PHYSICALOUTPUT": true,
+        "MAININSTANCE.ANALOGRAW0": 3,
+        "MAININSTANCE.ANALOGRAW1": 3,
+        "MAININSTANCE.ANALOGRAW2": 3,
+        "MAININSTANCE.ANALOGRAW3": 3,
+        "MAININSTANCE.ANALOGRAW4": 3,
+        "MAININSTANCE.ANALOGRAW5": 3,
+        "MAININSTANCE.PHYSICALINPUT": true,
+        "MAININSTANCE.PHYSICALINPUT2": true,
+        "MAININSTANCE.STOBSERVED": true,
+        "MAININSTANCE.STOBSERVED2": true,
+        "FBDINSTANCE.N1_B1_FROMST": true,
+        "FBDINSTANCE.N1_B2_TOLD": true
+      },
+      "analog_words_before": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_words_after": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_signed": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "digital_input": true,
+      "outputs": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "io_errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "unix": 1793858243.6146972,
+      "scan": 6431215,
+      "variables": {
+        "SHAREDST": true,
+        "SHAREDFBD": true,
+        "PHYSICALOUTPUT": true,
+        "MAININSTANCE.ANALOGRAW0": 3,
+        "MAININSTANCE.ANALOGRAW1": 3,
+        "MAININSTANCE.ANALOGRAW2": 3,
+        "MAININSTANCE.ANALOGRAW3": 3,
+        "MAININSTANCE.ANALOGRAW4": 3,
+        "MAININSTANCE.ANALOGRAW5": 3,
+        "MAININSTANCE.PHYSICALINPUT": true,
+        "MAININSTANCE.PHYSICALINPUT2": true,
+        "MAININSTANCE.STOBSERVED": true,
+        "MAININSTANCE.STOBSERVED2": true,
+        "FBDINSTANCE.N1_B1_FROMST": true,
+        "FBDINSTANCE.N1_B2_TOLD": true
+      },
+      "analog_words_before": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_words_after": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_signed": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "digital_input": true,
+      "outputs": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "io_errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "unix": 1793858244.2743628,
+      "scan": 6431222,
+      "variables": {
+        "SHAREDST": true,
+        "SHAREDFBD": true,
+        "PHYSICALOUTPUT": true,
+        "MAININSTANCE.ANALOGRAW0": 3,
+        "MAININSTANCE.ANALOGRAW1": 3,
+        "MAININSTANCE.ANALOGRAW2": 3,
+        "MAININSTANCE.ANALOGRAW3": 3,
+        "MAININSTANCE.ANALOGRAW4": 3,
+        "MAININSTANCE.ANALOGRAW5": 3,
+        "MAININSTANCE.PHYSICALINPUT": true,
+        "MAININSTANCE.PHYSICALINPUT2": true,
+        "MAININSTANCE.STOBSERVED": true,
+        "MAININSTANCE.STOBSERVED2": true,
+        "FBDINSTANCE.N1_B1_FROMST": true,
+        "FBDINSTANCE.N1_B2_TOLD": true
+      },
+      "analog_words_before": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_words_after": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_signed": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "digital_input": true,
+      "outputs": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "io_errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "unix": 1793858244.9563067,
+      "scan": 6431229,
+      "variables": {
+        "SHAREDST": true,
+        "SHAREDFBD": true,
+        "PHYSICALOUTPUT": true,
+        "MAININSTANCE.ANALOGRAW0": 3,
+        "MAININSTANCE.ANALOGRAW1": 3,
+        "MAININSTANCE.ANALOGRAW2": 3,
+        "MAININSTANCE.ANALOGRAW3": 3,
+        "MAININSTANCE.ANALOGRAW4": 3,
+        "MAININSTANCE.ANALOGRAW5": 3,
+        "MAININSTANCE.PHYSICALINPUT": true,
+        "MAININSTANCE.PHYSICALINPUT2": true,
+        "MAININSTANCE.STOBSERVED": true,
+        "MAININSTANCE.STOBSERVED2": true,
+        "FBDINSTANCE.N1_B1_FROMST": true,
+        "FBDINSTANCE.N1_B2_TOLD": true
+      },
+      "analog_words_before": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_words_after": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "analog_signed": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "digital_input": true,
+      "outputs": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "io_errors": [
+        0,
+        0
+      ]
+    }
+  ]
+}

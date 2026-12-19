@@ -1,0 +1,16 @@
+[package]
+name = "procerion-driver"
+description = "The contract between the Procerion runtime and its bus drivers: manifest, messages and the shared process image"
+version = "0.1.0"
+edition.workspace = true
+license = "MIT"
+publish = false
+
+[dependencies]
+plc-runtime-client = { path = "../runtime" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+memmap2 = "0.9.12"
+
+[dev-dependencies]
+tempfile = "3.27.0"

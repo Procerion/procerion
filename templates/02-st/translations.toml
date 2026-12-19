@@ -1,0 +1,25 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "ST-start"
+description = "Et flyttbart ST-program med gjenbrukbare funksjonsblokker i prosjektet."
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "En enkel funksjonsblokk for frigivelse/forrigling, tatt med som redigerbar ST-kilde."
+
+[de]
+name = "ST-Einstieg"
+description = "Ein portables ST-Programm mit wiederverwendbaren Funktionsbausteinen im Projekt."
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Ein einfacher Funktionsbaustein für Freigabe/Verriegelung, als bearbeitbare ST-Quelle enthalten."
+
+[fr]
+name = "Démarrage ST"
+description = "Un programme ST portable avec des blocs fonctionnels réutilisables dans le projet."
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Un bloc fonctionnel simple de validation/verrouillage, fourni en source ST modifiable."

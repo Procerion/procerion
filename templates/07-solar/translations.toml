@@ -1,0 +1,79 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Solcelle / PV"
+description = "Beregning av egenforbruk, kjøp og salg av solstrøm i kW."
+
+[[nb.steps]]
+title = "Mål for prosjektet"
+description = "Velg Procerion Runtime eller OpenPLC, eller la begge være uten hake for et prosjekt uten PLS. Ingen tilkobling opprettes."
+
+[[nb.steps]]
+title = "Applikasjonsbiblioteker"
+description = "Bare effektbalanse. Ingen driver for vekselretter, batteri eller måler. Main kaller allerede den påkrevde applikasjonsblokken."
+
+[nb.hardware.controller]
+name = "OpenPLC"
+
+[nb.hardware.procerion]
+name = "Procerion"
+
+[nb.libraries.application]
+name = "Effektbalanse for solceller"
+description = "Bare effektbalanse. Ingen driver for vekselretter, batteri eller måler."
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "Valgfri blokk for frigivelse/forrigling når du vil bygge ut eksemplet."
+
+[de]
+name = "Solar / PV"
+description = "Berechnung von PV-Eigenverbrauch, Bezug und Einspeisung in kW."
+
+[[de.steps]]
+title = "Projektziel"
+description = "Procerion Runtime oder OpenPLC wählen oder beide abgewählt lassen für ein Offline-Projekt. Es wird keine Verbindung aufgebaut."
+
+[[de.steps]]
+title = "Anwendungsbibliotheken"
+description = "Nur Leistungsbilanz. Ohne Treiber für Wechselrichter, Batterie oder Zähler. Main ruft den erforderlichen Anwendungsbaustein bereits auf."
+
+[de.hardware.controller]
+name = "OpenPLC"
+
+[de.hardware.procerion]
+name = "Procerion"
+
+[de.libraries.application]
+name = "PV-Leistungsbilanz"
+description = "Nur Leistungsbilanz. Ohne Treiber für Wechselrichter, Batterie oder Zähler."
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Optionaler Freigabe-/Verriegelungsbaustein zum Erweitern des Beispiels."
+
+[fr]
+name = "Solaire / PV"
+description = "Calculs d'autoconsommation PV, d'import et d'export en kW."
+
+[[fr.steps]]
+title = "Cible du projet"
+description = "Choisissez Procerion Runtime ou OpenPLC, ou ne cochez rien pour un projet hors ligne. Aucune connexion n'est établie."
+
+[[fr.steps]]
+title = "Bibliothèques d'application"
+description = "Calculs de bilan de puissance uniquement. Sans pilote d'onduleur, de batterie ni de comptage. Main appelle déjà le bloc d'application requis."
+
+[fr.hardware.controller]
+name = "OpenPLC"
+
+[fr.hardware.procerion]
+name = "Procerion"
+
+[fr.libraries.application]
+name = "Bilan de puissance PV"
+description = "Calculs de bilan de puissance uniquement. Sans pilote d'onduleur, de batterie ni de comptage."
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Bloc optionnel de validation/verrouillage pour étendre l'exemple."

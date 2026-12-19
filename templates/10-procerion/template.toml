@@ -1,0 +1,48 @@
+schema_version = 1
+order = 90
+featured = 1
+id = "org.procerion.runtime-starter"
+name = "Procerion Runtime"
+description = "Start a project for Procerion Runtime, our own runtime, with the source libraries for your application."
+category = "Controller / Procerion Runtime"
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = true
+required = true
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "A simple enable/interlock function block, included as editable ST source."
+selected = true
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+
+[[libraries]]
+id = "counter"
+name = "Pulse counting"
+version = "1.0.0"
+description = "Rising-edge counter with reset and saturation at INT maximum."
+selected = true
+[[libraries.sources]]
+name = "FB_PulseCounter"
+kind = "FunctionBlock"
+file = "FB_PulseCounter.st"
+
+[[steps]]
+title = "Hardware"
+description = "Use the installed Procerion Runtime profile. Connection settings can be edited after creation."
+hardware = ["controller"]
+
+[[steps]]
+title = "Libraries"
+description = "Choose which reusable ST blocks to include in the project."
+libraries = ["core", "counter"]

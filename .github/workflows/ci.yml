@@ -1,0 +1,69 @@
+name: Rust checks
+on: [push, pull_request]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: "1.99.1"
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Linux packages for the desktop build
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libssl-dev \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libegl1-mesa-dev libgl1-mesa-dev
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy
+
+      # The main workspace: runtime, bus, drivers, adapters, help, MCP, KNX.
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo run --locked -p plc-cli -- check-project examples/blink/project.toml
+
+      # Studio is outside the workspace and has its own Cargo.lock.
+      - run: cargo test --locked --manifest-path crates/studio/Cargo.toml
+      - name: HMI gateway without the desktop parts
+        run: cargo test --locked --manifest-path crates/studio/Cargo.toml --no-default-features --lib
+
+      # Crates with their own workspace.
+      - run: cargo test --locked --manifest-path crates/i18n/Cargo.toml
+      - run: cargo test --locked --manifest-path crates/modbus/Cargo.toml
+
+  # The Node build scripts (the tests that need STruC++ or a C++ compiler skip themselves).
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/*.test.mjs
+
+  # Licences, advisories, yanked crates and sources of the dependencies (deny.toml).
+  deny:
+    strategy:
+      fail-fast: false
+      matrix:
+        manifest: [Cargo.toml, crates/studio/Cargo.toml, crates/i18n/Cargo.toml, crates/modbus/Cargo.toml]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: ${{ matrix.manifest }}
+          command: check

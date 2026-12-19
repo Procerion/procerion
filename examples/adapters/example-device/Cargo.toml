@@ -1,0 +1,22 @@
+[package]
+name = "example-device-adapter"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Example device adapter for Procerion (plugin API v1, device role): a simulated controller whose points Studio reads in Watch, trends and the HMI gateway"
+
+# A copy of this folder outside the Procerion repository depends on the plugin API through
+# git instead (see docs/WRITING-AN-EXTENSION.md):
+# plc-runtime-client = { git = "https://github.com/<owner>/procerion", tag = "<release>" }
+[dependencies]
+plc-runtime-client = { path = "../../../crates/runtime" }
+serde_json = "=1.0.157"
+
+[[bin]]
+name = "example-device-adapter"
+path = "src/main.rs"
+
+[[bin]]
+name = "example-tool"
+path = "src/bin/example-tool.rs"

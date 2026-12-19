@@ -1,0 +1,55 @@
+schema_version = 1
+id = "org.procerion.home-starter"
+name = "Home Automation"
+description = "Lighting demand with occupancy and manual override priority."
+category = "Application example"
+order = 50
+cover_image = "cover.png"
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "OpenPLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+selected = false
+
+[[hardware]]
+id = "procerion"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = false
+
+[[libraries]]
+id = "application"
+name = "Lighting demand"
+version = "0.1.0"
+description = "Lighting demand example. No switching actuator or home automation driver."
+required = true
+[[libraries.sources]]
+name = "FB_LightingDemand"
+kind = "FunctionBlock"
+file = "FB_LightingDemand.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "Optional enable/interlock block for extending the example."
+selected = false
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+
+[[steps]]
+title = "Project target"
+description = "Choose Procerion Runtime or OpenPLC, or leave both unchecked for an offline project. No connection is made."
+image = "cover.png"
+hardware = ["procerion", "controller"]
+
+[[steps]]
+title = "Application libraries"
+description = "Lighting demand example. No switching actuator or home automation driver. Main already calls the required application block."
+libraries = ["application", "core"]

@@ -1,0 +1,1685 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procerion Visu preview</title>
+<style>
+body{margin:0;background:#101820;color:#e8edf3;font:16px system-ui,sans-serif}
+header{padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header form{display:flex;align-items:center;gap:4px;margin:0}header input:not([type=file]){color:#e8edf3;background:#151f2a;border:1px solid #466078;padding:7px}main{position:relative;width:__VISU_WIDTH__px;height:__VISU_HEIGHT__px;background:#151f2a;overflow:hidden}
+article{position:absolute;box-sizing:border-box;border:1px solid #466078;border-radius:8px;background:#1c2a38;padding:10px;overflow:hidden}
+article[data-kind=text],article.untitled-button,article.frameless{border:0;background:transparent}
+article canvas.drawing{position:absolute;height:auto}
+article canvas.drawing~small{position:absolute;left:12px;bottom:5px}
+article[data-kind=image]{padding:0}article[data-kind=image] img{position:absolute;left:0;width:100%;display:block}
+.image-placeholder{position:absolute;inset:0;border:1px dashed #466078;border-radius:4px}
+article[data-kind=text] h2{font-size:24px}
+article.settable{cursor:pointer}dialog.entry{background:#1c2a38;color:#e8edf3;border:1px solid #466078;border-radius:8px;padding:16px;min-width:240px}dialog.entry input{font-size:22px;width:100%;box-sizing:border-box;margin:8px 0}dialog.entry small{display:block;color:#e85448;min-height:1.2em}dialog.entry .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}dialog.entry .keypad button{font-size:20px;padding:10px}dialog.entry .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}article.settable:hover{border-color:var(--accent,#f0a030)}
+.parameters{position:absolute;left:12px;right:12px;bottom:4px;overflow-y:auto}.parameter{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;font-size:14px}.parameter>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.parameter.heading{color:#f7ab38;border-bottom:1px solid #466078;min-height:28px}.parameter .control{flex:0 0 42%;text-align:right;font-size:15px;box-sizing:border-box}.parameter button.control{font:inherit;padding:5px 8px;background:#253a4d;color:#e8edf3;border:1px solid #466078;border-radius:4px;cursor:pointer;touch-action:none}.parameter button.number,.parameter button.time{border-color:#f7ab38}.parameter button.switch.on{background:#f7ab38;color:#151f2a}.parameter button.button{text-align:center;border-color:#f7ab38}.parameter button.button.on{background:#8a6224}.parameter button:disabled{cursor:default;border-color:#466078}
+article[data-kind=numeric] p{font-size:28px;margin:12px 0}
+.status-dot{color:#f7ab38;margin-right:8px}
+h2{font-size:16px;margin:0 0 6px}small{color:#aebdcb}canvas{width:100%;height:65%;display:block}
+.navigation button{position:absolute;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;margin:0;padding:0;overflow:hidden;white-space:nowrap}
+.navigation button[aria-current=page]{background:#46361f;border-color:#f7ab38;box-shadow:inset 0 0 0 1px #f7ab38}
+.navigation svg{width:min(18px,100%);height:min(18px,100%);flex-shrink:0}
+button{margin:4px;color:#e8edf3;background:#253a4d;border:1px solid #466078;padding:8px}
+article button.acknowledge{position:absolute;right:12px;top:8px;width:94px;height:24px;margin:0;padding:0;font-size:12px;border-radius:4px}
+body.served small.binding,body.served header label,body.served header form,body.served #sample{display:none}body.served{overflow:hidden}body.served main{transform-origin:0 0}dialog.token{background:#1c2a38;color:#e8edf3;border:1px solid #466078;border-radius:8px;padding:16px;min-width:260px}dialog.token input[type=password]{font-size:18px;width:100%;box-sizing:border-box;margin:8px 0;color:#e8edf3;background:#151f2a;border:1px solid #466078;padding:7px}dialog.token label{display:block;margin:8px 0}main.life::after{content:"";position:absolute;inset:0;border:4px solid #7a8088;border-radius:6px;box-sizing:border-box;pointer-events:none;z-index:50}main.life.alive::after{border-color:#2bb673;animation:life-breath 4s ease-in-out infinite}@keyframes life-breath{0%,100%{opacity:.35}50%{opacity:1}}@media (prefers-reduced-motion:reduce){main.life.alive::after{animation:none}}
+article button.history{position:absolute;right:112px;top:8px;width:76px;height:24px;margin:0;padding:0;font-size:12px;border-radius:4px}button.history.shown{color:#1c2a38;background:#e8edf3;font-weight:600}
+#operator{display:flex;align-items:center;gap:6px}#operator[hidden]{display:none}#operator button{margin:0;padding:4px 10px}
+#locked{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:#1c2a38;border:1px solid #466078;border-radius:8px;padding:18px 24px;text-align:center;cursor:pointer;max-width:70%}#locked[hidden]{display:none}#locked strong{display:block;font-size:28px;color:#f7ab38}
+dialog.login .tabs{display:flex;gap:6px;margin-bottom:8px}dialog.login .tabs button{margin:0;padding:4px 10px}dialog.login .tabs button[aria-pressed=true]{background:#46361f;border-color:#f7ab38}dialog.login .pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:6px 0 10px}dialog.login .pad button{margin:0;font-size:20px;height:44px}dialog.login [hidden]{display:none}
+dialog.login{background:#1c2a38;color:#e8edf3;border:1px solid #466078;border-radius:8px;padding:16px;min-width:260px}dialog.login input{font-size:18px;width:100%;box-sizing:border-box;margin:4px 0 10px;color:#e8edf3;background:#151f2a;border:1px solid #466078;padding:7px}dialog.login small{display:block;color:#e85448;min-height:1.2em}dialog.login .actions{display:flex;gap:8px;justify-content:flex-end}
+button.acknowledge:disabled{color:#aebdcb;background:#151f2a}button.acknowledge.pending{color:#1c2a38;background:#f7ab38;font-weight:600}
+</style>
+<header>
+<strong>Procerion Visu</strong>
+<label>Open signal snapshot <input id="snapshot" type="file" accept=".json,application/json"></label>
+<form id="gateway-form"><input id="gateway" aria-label="Gateway address" placeholder="ws://127.0.0.1:8790" size="22">
+<input id="gateway-token" type="password" aria-label="Gateway access token" placeholder="Token" size="10">
+<button type="submit">Connect to gateway</button></form>
+<button id="sample" type="button" disabled>Use sample data</button>
+<small id="source" role="status">Sample data · Machine controls inactive</small>
+<span id="operator" hidden><small id="operator-name"></small><button id="operator-button" type="button">Log in</button></span>
+</header><main aria-label="Visualization preview"></main>
+<!-- Bundled Lucide icons
+__VISU_LUCIDE_LICENSE__
+-->
+<script type="application/json" id="lucide">__VISU_LUCIDE__</script>
+<script type="application/json" id="button-rects">__VISU_BUTTON_RECTS__</script>
+<script type="application/json" id="kinds">__VISU_KINDS__</script>
+<script type="application/json" id="served">__VISU_SERVED__</script>
+<script type="application/json" id="design">__VISU_DESIGN__</script>
+<script>
+const design = JSON.parse(document.querySelector('#design').textContent);
+const kinds = JSON.parse(document.querySelector('#kinds').textContent);
+const buttonRects = JSON.parse(document.querySelector('#button-rects').textContent);
+const lucide = JSON.parse(document.querySelector('#lucide').textContent);
+const iconAliases = {home:'house',trend:'trending-up',alarm:'bell',stop:'square',back:'arrow-left'};
+function buttonIcon(name) {
+  const key = Object.hasOwn(iconAliases, name) ? iconAliases[name] : name;
+  if (!Object.hasOwn(lucide, key)) return null;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [attribute,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',
+    stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round',
+    'aria-hidden':'true'})) svg.setAttribute(attribute,value);
+  for (const line of lucide[key]) {
+    const path = document.createElementNS(ns, 'polyline');
+    path.setAttribute('points',line.map(point => point.join(',')).join(' '));
+    svg.append(path);
+  }
+  return svg;
+}
+
+const board = document.querySelector('main');
+const snapshot = document.querySelector('#snapshot');
+const sampleButton = document.querySelector('#sample');
+const source = document.querySelector('#source');
+const outputs = [];
+let readId = 0;
+
+let live = false, trackAlarms = false;
+function showSignals(signals, label, active, track = active) {
+  live = active; trackAlarms = track;
+  for (const {path, sample, render} of outputs) {
+    render(active && path ? (signals.get(path) ?? '—') : sample);
+  }
+  source.textContent = label + ' · Machine controls inactive';
+  sampleButton.disabled = !active;
+}
+
+function parseSignals(text) {
+  const data = JSON.parse(text);
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Expected a JSON object with signal paths.');
+  }
+  const entries = Object.entries(data);
+  if (entries.length > 512) throw new Error('Signal snapshot contains more than 512 signals.');
+  const hasControl = value => Array.from(value).some(char => {
+    const code = char.codePointAt(0);
+    return code < 32 || (code >= 127 && code <= 159);
+  });
+  return new Map(entries.map(([path, value]) => {
+    if (!path.trim() || Array.from(path).length > 160 || hasControl(path)) {
+      throw new Error('Invalid signal path.');
+    }
+    if (value === null) return [path, '—'];
+    if (Array.isArray(value) && value.length <= 512 && value.every(Number.isFinite)) return [path, value];
+    if (typeof value === 'boolean') return [path, value ? 'On' : 'Off'];
+    if (typeof value === 'number' && Number.isFinite(value)) return [path, String(value)];
+    if (typeof value === 'string' && Array.from(value).length <= 64 && !hasControl(value)) {
+      return [path, value];
+    }
+    throw new Error('Invalid value for signal ' + path + '.');
+  }));
+}
+
+// HMI gateway protocol v1, see docs/HMI-KOMMUNIKASJON.md.
+let socket = null, gatewayAlarms = null;
+// The PLC's alarm history from a gateway that serves it (0.999.199 or later): alarm lists with
+// PLC alarms show it in place of the current alarms while historyShown.
+let gatewayHistory = null, historyShown = false;
+const historyRedraws = [];
+const redrawHistory = () => { for (const redraw of historyRedraws) redraw(); };
+function gatewayAtLeast(server, since) {
+  const parts = String(server ?? '').trim().split(/\s+/).pop().split('.').map(Number);
+  if (parts.length !== 3 || parts.some(part => !Number.isInteger(part))) return false;
+  for (let i = 0; i < 3; i++) if (parts[i] !== since[i]) return parts[i] > since[i];
+  return true;
+}
+const hasHistory = server => gatewayAtLeast(server, [0, 999, 199]);
+// LifeEdge (0.999.248): the edge around the board breathes only while the gateway's life
+// messages prove new scans of the PLC's program within the deadline, judged by this
+// browser's own clock; otherwise it stands still and grey, with the reason as its title.
+// Same rules as visu_life.rs.
+const hasLife = server => gatewayAtLeast(server, [0, 999, 248]);
+const LIFE_MIN_LIMIT_MS = 2000;
+let life = null, lifeTimer = null;
+function lifeWithout(reason) { life = {seq:null, scans:null, aliveUntil:0, beats:0, reason}; showLife(); }
+function lifeReceive(message) {
+  if (!life) return;
+  const seq = Number(message.seq), age = Math.max(0, Number(message.age_ms) || 0);
+  const limit = Math.max(LIFE_MIN_LIMIT_MS, Number(message.limit_ms) || 0);
+  const inOrder = life.seq === null || seq === life.seq + 1;
+  life.seq = seq;
+  life.aliveUntil = 0;
+  if (!inOrder) life.reason = 'The signs of life came out of order.';
+  else if (!Number.isSafeInteger(message.scans)) life.reason = typeof message.message === 'string' && message.message ? message.message : 'The PLC reports no scans.';
+  else if (age > limit) life.reason = 'No new scans from the program for ' + Math.round(age / 1000) + ' s.';
+  else {
+    if (life.scans !== message.scans) { if (life.scans !== null) life.beats++; life.scans = message.scans; }
+    life.aliveUntil = performance.now() + limit - age;
+    life.reason = 'No sign of life from the gateway for a while.';
+  }
+  showLife();
+}
+function showLife() {
+  clearTimeout(lifeTimer);
+  const alive = Boolean(life) && performance.now() < life.aliveUntil;
+  board.classList.toggle('life', Boolean(life) && Boolean(served));
+  board.classList.toggle('alive', alive);
+  board.title = life && !alive ? life.reason : '';
+  if (alive) lifeTimer = setTimeout(showLife, life.aliveUntil - performance.now() + 5);
+}
+function askHistory() {
+  if (!gatewayHistory || !socket || socket.readyState !== WebSocket.OPEN) return;
+  const events = gatewayHistory.events;
+  socket.send(JSON.stringify({type:'history', after:events.length ? events[events.length - 1].seq : 0}));
+}
+function toggleHistory() {
+  historyShown = !historyShown;
+  if (historyShown) askHistory();
+  redrawHistory();
+}
+// Operator login (0.999.273): a design with `login` lets operators log in as users of the
+// runtime; writes and acknowledgements need the role the design names. The gateway checks.
+const hasLogin = server => gatewayAtLeast(server, [0, 999, 273]);
+const roleRank = {viewer:0, operator:1, engineer:2, admin:3};
+const roleName = {viewer:'Viewer', operator:'Operator', engineer:'Engineer', admin:'Administrator'};
+let gatewayLogin = false, session = null, loginDialog = null;
+// PIN logins, activity and pages for some roles only (0.999.274).
+const hasPin = server => gatewayAtLeast(server, [0, 999, 274]);
+let gatewayPin = false, lastActive = 0, currentPanel = '', lockedBox = null, lockedText = null;
+const pageRole = panel => design.login?.pages?.[String(panel ?? '').trim()] ?? null;
+function updateLocked() {
+  if (!lockedBox) return;
+  const needed = pageRole(currentPanel);
+  const locked = Boolean(needed && socket) && !(session && roleRank[session.role] >= roleRank[needed]);
+  for (const [panel, card] of panelCards) if (panel) card.hidden = panel !== currentPanel || locked;
+  lockedBox.hidden = !locked;
+  if (locked) lockedText.textContent = 'This page is for ' + roleName[needed].toLowerCase() + ' or higher. Log in to see it.';
+}
+for (const kind of ['pointerdown', 'keydown']) document.addEventListener(kind, () => {
+  if (!session || !gatewayPin || socket?.readyState !== WebSocket.OPEN || Date.now() - lastActive < 20000) return;
+  lastActive = Date.now();
+  socket.send(JSON.stringify({type:'active'}));
+}, {capture:true});
+function neededRole(path, action) {
+  const login = design.login;
+  if (!login || action === 'release') return null;
+  const same = other => String(other ?? '').trim().toLowerCase() === String(path ?? '').trim().toLowerCase();
+  let own;
+  for (const w of design.widgets ?? []) {
+    const preset = w.preset ?? {};
+    if (action === 'input') {
+      if (preset.input && same(preset.binding)) own ??= preset.input.level ?? null;
+      for (const row of preset.kind === 'parameters' ? preset.rows ?? [] : []) {
+        if (['number', 'time'].includes(row.kind) && row.input && same(row.binding)) own ??= row.input.level ?? null;
+      }
+    } else {
+      for (const action of preset.actions ?? []) if (action.command && same(action.command.path)) own ??= action.command.level ?? null;
+      for (const row of preset.kind === 'parameters' ? preset.rows ?? [] : []) {
+        if (['switch', 'button'].includes(row.kind) && same(row.binding)) own ??= row.level ?? null;
+      }
+    }
+  }
+  return own ?? login.level ?? 'operator';
+}
+function loginRefusal(needed, what) {
+  if (!needed) return null;
+  if (session && roleRank[session.role] >= roleRank[needed]) return null;
+  const name = roleName[needed].toLowerCase();
+  return session ? session.user + ' is logged in as ' + roleName[session.role].toLowerCase() + '; ' + what + ' needs ' + name + ' or higher.'
+    : 'Log in as ' + name + ' or higher to ' + what + '.';
+}
+function showOperator() {
+  const box = document.querySelector('#operator');
+  box.hidden = !(design.login && socket);
+  document.querySelector('#operator-name').textContent = session ? session.user + ' · ' + roleName[session.role] : '';
+  document.querySelector('#operator-button').textContent = session ? 'Log out' : 'Log in';
+  updateLocked();
+}
+document.querySelector('#operator-button').addEventListener('click', () => {
+  if (!session) return askLogin('');
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({type:'logout'}));
+});
+function askLogin(message) {
+  if (!gatewayLogin) { commandNote = ' · ' + message + ' This gateway cannot log operators in (0.999.273 or later can).'; showGateway(); return; }
+  loginDialog?.close(); loginDialog?.remove();
+  const dialog = document.createElement('dialog');
+  dialog.className = 'login';
+  const heading = document.createElement('h2'); heading.textContent = 'Operator login';
+  const note = document.createElement('small'); note.textContent = message;
+  const field = (label, type) => {
+    const caption = document.createElement('label'); caption.textContent = label;
+    const input = document.createElement('input'); input.type = type; input.autocomplete = 'off';
+    caption.append(input); return [caption, input];
+  };
+  const [nameLabel, name] = field('User name', 'text');
+  const [passwordLabel, password] = field('Password', 'password');
+  const [pinLabel, pin] = field('PIN', 'password');
+  pin.inputMode = 'numeric'; pin.maxLength = 8;
+  pin.addEventListener('input', () => { pin.value = pin.value.split('').filter(c => c >= '0' && c <= '9').join('').slice(0, 8); });
+  name.value = session?.user ?? '';
+  const ok = document.createElement('button'); ok.textContent = 'Log in';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
+  const actions = document.createElement('div'); actions.className = 'actions'; actions.append(cancel, ok);
+  // A design that takes a PIN offers a keypad first; the name and password stay a choice.
+  const takesPin = gatewayPin && Boolean(design.login?.pin);
+  let pinMode = takesPin;
+  const pad = document.createElement('div'); pad.className = 'pad';
+  for (const key of ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'Del', '0', 'C']) {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = key;
+    button.addEventListener('click', () => {
+      if (key === 'Del') pin.value = pin.value.slice(0, -1);
+      else if (key === 'C') pin.value = '';
+      else if (pin.value.length < 8) pin.value += key;
+    });
+    pad.append(button);
+  }
+  const tabs = document.createElement('div'); tabs.className = 'tabs';
+  const tab = (label, mode) => {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+    button.addEventListener('click', () => { pinMode = mode; layout(); });
+    tabs.append(button); return button;
+  };
+  const pinTab = tab('PIN', true), passwordTab = tab('Name and password', false);
+  const layout = () => {
+    tabs.hidden = !takesPin;
+    pinTab.setAttribute('aria-pressed', String(pinMode)); passwordTab.setAttribute('aria-pressed', String(!pinMode));
+    pinLabel.hidden = pad.hidden = !pinMode; nameLabel.hidden = passwordLabel.hidden = pinMode;
+    (pinMode ? pin : name.value ? password : name).focus();
+  };
+  const form = document.createElement('form'); form.method = 'dialog';
+  form.append(heading, note, tabs, pinLabel, pad, nameLabel, passwordLabel, actions);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (socket?.readyState !== WebSocket.OPEN) return;
+    if (pinMode) {
+      if (pin.value.length < 4) return;
+      socket.send(JSON.stringify({type:'pin', pin:pin.value}));
+    } else {
+      if (!name.value.trim()) return;
+      socket.send(JSON.stringify({type:'login', name:name.value.trim(), password:password.value}));
+    }
+    password.value = ''; pin.value = ''; ok.disabled = true; note.textContent = 'Checking …';
+  });
+  const close = () => { dialog.close(); dialog.remove(); if (loginDialog === dialog) loginDialog = null; };
+  cancel.addEventListener('click', close);
+  dialog.addEventListener('close', () => { if (loginDialog === dialog) loginDialog = null; dialog.remove(); });
+  dialog.append(form);
+  document.body.append(dialog);
+  loginDialog = dialog;
+  dialog.showModal();
+  layout();
+  dialog.answer = text => { ok.disabled = false; note.textContent = text; (pinMode ? pin : password).focus(); };
+}
+// Command buttons write only through a gateway started with --allow-writes.
+let gatewayWrites = false, commandId = 0, commandNote = '', showGateway = () => {};
+// Called when the gateway connection closes, with the gateway's reason if it refused.
+let gatewayClosed = null;
+function disconnectGateway() {
+  const open = socket;
+  socket = null; gatewayAlarms = null; gatewayWrites = false; commandNote = '';
+  gatewayHistory = null; redrawHistory();
+  session = null; gatewayLogin = false; loginDialog?.close(); showOperator();
+  if (open) open.close();
+}
+function sendCommand(command, action) {
+  const note = text => { commandNote = ' · ' + text; showGateway(); if (!socket) source.textContent = text; };
+  if (!command.path?.trim()) return note('This button has no variable to write.');
+  if (!socket || socket.readyState !== WebSocket.OPEN) return note('Commands are sent only through an HMI gateway.');
+  if (!gatewayWrites) return note('This gateway is read-only (start it with --allow-writes).');
+  const refusal = loginRefusal(neededRole(command.path, action), 'write ' + command.path.trim());
+  if (refusal) return askLogin(refusal);
+  socket.send(JSON.stringify({type:'command', id:++commandId, path:command.path, action,
+    ...(action === 'value' || action === 'input' ? {value:command.value ?? ''} : {})}));
+}
+function connectGateway(url, token) {
+  disconnectGateway();
+  const id = ++readId, values = new Map(), ws = new WebSocket(url);
+  let label = 'Connecting to gateway…', plc = '', refusal = '';
+  const show = () => { if (socket === ws) showSignals(values, label + plc + commandNote, true, false); };
+  showGateway = show;
+  socket = ws; gatewayAlarms = new Map();
+  show();
+  // ws://plc:8790/sone-2 asks a gateway that serves several HMIs for the HMI sone-2.
+  let hmi = '';
+  try { hmi = new URL(url).pathname.split('/').filter(Boolean)[0] ?? ''; } catch {}
+  ws.onopen = () => ws.send(JSON.stringify({type:'hello', protocol:1,
+    client:'procerion-web-visu', ...(token ? {token} : {}), ...(hmi ? {hmi} : {})}));
+  ws.onmessage = event => {
+    if (socket !== ws || id !== readId) return;
+    let message;
+    try { message = JSON.parse(event.data); } catch { return; }
+    if (message.type === 'welcome') {
+      label = 'Gateway · ' + message.source; gatewayWrites = Boolean(message.writes);
+      gatewayLogin = hasLogin(message.server); gatewayPin = hasPin(message.server); lastActive = 0; session = null; showOperator();
+      gatewayHistory = hasHistory(message.server) ? {available:false, message:null, events:[]} : null;
+      if (historyShown) askHistory();
+      // An older gateway closes on a message it does not know: ask only a new one.
+      if (hasLife(message.server)) { lifeWithout('No sign of life from the gateway yet.'); ws.send(JSON.stringify({type:'life'})); }
+      else lifeWithout('The gateway sends no signs of life (gateway 0.999.248 or later).');
+      redrawHistory();
+    }
+    else if (message.type === 'history' && gatewayHistory) {
+      const events = (Array.isArray(message.events) ? message.events : []).filter(event =>
+        Number.isSafeInteger(event?.seq) && Number.isSafeInteger(event?.time_ms) && typeof event.event === 'string');
+      const last = gatewayHistory.events.length ? gatewayHistory.events[gatewayHistory.events.length - 1].seq : 0;
+      gatewayHistory.available = Boolean(message.available);
+      gatewayHistory.message = typeof message.message === 'string' ? message.message : null;
+      gatewayHistory.events = message.full ? events : gatewayHistory.events.concat(events.filter(event => event.seq > last));
+      // Erased on the PLC: what came before is gone there too.
+      const erased = gatewayHistory.events.map(event => event.event).lastIndexOf('erased');
+      if (erased > 0) gatewayHistory.events.splice(0, erased);
+      gatewayHistory.events.splice(0, Math.max(0, gatewayHistory.events.length - 500));
+      redrawHistory();
+    }
+    else if (message.type === 'life') { lifeReceive(message); return; }
+    else if (message.type === 'session') {
+      session = typeof message.user === 'string' && Object.hasOwn(roleRank, message.role) ? {user:message.user, role:message.role} : null;
+      const text = typeof message.message === 'string' ? message.message : '';
+      if (session) { loginDialog?.close(); commandNote = ''; }
+      else if (loginDialog) loginDialog.answer(text);
+      else if (text) commandNote = ' · ' + text;
+      showOperator();
+    }
+    // id 0: the gateway did not acknowledge the PLC's alarms (0.999.203); the message says why.
+    else if (message.type === 'command_result') commandNote = ' · ' + (message.ok || message.id === 0 ? '' : 'Command failed: ') + message.message;
+    else if (message.type === 'status') plc = message.online ? '' : ' · PLC unavailable: ' + message.message;
+    else if (message.type === 'values') {
+      if (message.full) values.clear();
+      for (const [path, value] of Object.entries(message.values ?? {})) {
+        if (value === null) { values.delete(path); continue; }
+        try { values.set(path, parseSignals(JSON.stringify({[path]: value})).get(path)); } catch { values.delete(path); }
+      }
+    } else if (message.type === 'alarms') {
+      const status = {active:'Active', acknowledged:'Acknowledged', cleared:'Cleared'};
+      gatewayAlarms = new Map((message.alarms ?? []).map(alarm => [alarm.binding + '\n' + alarm.label,
+        {since:String(alarm.since ?? ''), status:status[alarm.status] ?? 'Active'}]));
+    } else if (message.type === 'error') { label = 'Gateway refused: ' + message.message; plc = ''; refusal = message.message; }
+    show();
+  };
+  ws.onclose = () => {
+    if (socket !== ws) return;
+    socket = null; gatewayAlarms = null; gatewayHistory = null; redrawHistory();
+    session = null; gatewayLogin = false; loginDialog?.close(); showOperator();
+    lifeWithout('The connection to the gateway is gone.');
+    showSignals(new Map(), label.startsWith('Gateway refused') ? label : 'Gateway disconnected', true, false);
+    gatewayClosed?.(refusal);
+  };
+}
+document.querySelector('#gateway-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const url = document.querySelector('#gateway').value.trim() || 'ws://127.0.0.1:8790';
+  const token = document.querySelector('#gateway-token');
+  if (!/^wss?:\/\//.test(url)) { source.textContent = 'Use a ws:// or wss:// gateway address.'; return; }
+  connectGateway(url, token.value.trim());
+  token.value = '';
+});
+
+snapshot.addEventListener('change', async () => {
+  const file = snapshot.files[0];
+  if (!file) return;
+  snapshot.value = '';
+  disconnectGateway();
+  const id = ++readId;
+  showSignals(new Map(), 'Reading snapshot…', true, false);
+  try {
+    if (file.size > 128 * 1024) throw new Error('Signal snapshot exceeds 128 KiB.');
+    const signals = parseSignals(await file.text());
+    if (id === readId) showSignals(signals, 'Snapshot · ' + file.name, true);
+  } catch (error) {
+    if (id === readId) showSignals(new Map(), 'Snapshot unavailable · ' + error.message, true, false);
+  }
+});
+sampleButton.addEventListener('click', () => {
+  ++readId;
+  disconnectGateway();
+  showSignals(new Map(), 'Sample data', false);
+});
+
+function bindValue(w, output, fallback, show = value => { output.textContent = Array.isArray(value) ? '—' : value; }) {
+  const render = value => show(rounded(value, w.preset.decimals));
+  const sample = w.preset.sample?.trim() ? w.preset.sample : fallback;
+  render(sample);
+  outputs.push({path:w.preset.binding?.trim(), sample, render});
+}
+
+// A number rounded to the widget's decimals (Studio 0.999.207); anything else as it is.
+function rounded(value, decimals) {
+  if (decimals == null || !['string', 'number'].includes(typeof value) || !String(value).trim()) return value;
+  const number = Number(String(value).trim().replace(',', '.'));
+  return Number.isFinite(number) ? number.toFixed(decimals) : value;
+}
+
+function trendNumber(value) {
+  const magnitude = Math.abs(value);
+  if (magnitude !== 0 && (magnitude < 0.01 || magnitude >= 10000)) return value.toExponential(2);
+  return String(Number(value.toFixed(2)));
+}
+
+// The design's decimal separator: with a comma, a point between digits is shown as a comma.
+// Values are read with either.
+const decimalComma = Boolean(design.decimal_comma);
+// The language translated rows are shown in (Studio 0.999.197): ?lang=de, else the browser's.
+const shownLanguages = (() => {
+  const asked = new URLSearchParams(location.search).get('lang');
+  const list = asked ? [asked] : (navigator.languages?.length ? navigator.languages : [navigator.language ?? '']);
+  return list.flatMap(code => {
+    const full = String(code ?? '').trim().replace('_', '-').toLowerCase();
+    const base = full.split('-')[0];
+    const nb = base === 'no' || base === 'nn' ? 'nb' : base;
+    return full ? [full, nb] : [];
+  });
+})();
+const shownLabel = row => {
+  const labels = row?.labels;
+  if (labels && typeof labels === 'object') {
+    for (const code of shownLanguages) {
+      const found = Object.keys(labels).find(key => key.toLowerCase() === code && String(labels[key] ?? '').trim());
+      if (found) return String(labels[found]);
+    }
+  }
+  return row?.label ?? '';
+};
+function shownNumber(text) {
+  return decimalComma && typeof text === 'string' ? text.replace(/(\d)\.(?=\d)/g, '$1,') : text;
+}
+// The level of a value against a widget's limits: 'alarm', 'warning' or null.
+function limitLevel(limits, text) {
+  if (!limits) return null;
+  const number = Number(String(text).trim().replace(',', '.'));
+  if (!String(text).trim() || !Number.isFinite(number)) return null;
+  const limit = name => { const v = String(limits[name] ?? '').trim().replace(',', '.'); return v && Number.isFinite(Number(v)) ? Number(v) : null; };
+  const below = name => limit(name) !== null && number < limit(name), above = name => limit(name) !== null && number > limit(name);
+  return below('alarm_low') || above('alarm_high') ? 'alarm' : below('warn_low') || above('warn_high') ? 'warning' : null;
+}
+// A widget's own style colour, if it is a valid hex colour.
+function styleColor(text) {
+  const value = String(text ?? '').trim();
+  return /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) ? value : null;
+}
+function gaugePercent(raw) {
+  if (typeof raw !== 'string') return null;
+  const text = raw.trim().replace(/%$/, '').trim().replace(',', '.');
+  if (!/^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:e[+-]?[0-9]+)?$/i.test(text)) return null;
+  const value = Number(text);
+  return value >= 0 && value <= 100 ? value : null;
+}
+
+const color = {toolbar:'#1c2a38', border:'#466078', editor:'#253a4d', accent:'#f7ab38',
+  text:'#e8edf3', muted:'#aebdcb', running:'#4cba60', alarm:'#e85448'};
+const number = /^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:e[+-]?[0-9]+)?$/i;
+
+function stateOn(raw) {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim().toLowerCase();
+  if (['on','true','running','run','open','auto','active','yes'].includes(value)) return true;
+  if (['off','false','stopped','stop','closed','inactive','no'].includes(value)) return false;
+  const point = value.replace(',', '.');
+  return number.test(point) ? Number(point) > 0 : null;
+}
+
+// Flow direction, as in the Native Rust HMI: the sign of a number (with or without unit) or a
+// state word. animationClock is the time in seconds while a flow moves, otherwise null.
+let animationClock = null;
+function flowRate(raw) {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim().replace(/\u2212/g, '-').replace(',', '.');
+  const match = /^[-+0-9.eE]+/.exec(value);
+  const rate = match ? Number(match[0]) : NaN;
+  if (Number.isFinite(rate)) return rate;
+  const state = stateOn(value);
+  return state === null ? null : state ? 1 : 0;
+}
+// Where a pipe crosses over another: a short stroke in the canvas colour along the pipe, a little
+// wider than it, so the pipe below shows a gap (bridges come from the widget's corner).
+function bridgeGaps(ctx, bridges, course, thickness) {
+  for (const [bx, by] of bridges ?? []) {
+    const x = bx - 2, y = by - 2;
+    let best = null, bestDistance = Infinity;
+    for (let i = 1; i < course.length; i++) {
+      const [x1, y1] = course[i - 1], [x2, y2] = course[i];
+      const dx = x2 - x1, dy = y2 - y1, lengthSq = Math.max(dx*dx + dy*dy, 1e-6);
+      const t = Math.min(1, Math.max(0, ((x - x1)*dx + (y - y1)*dy)/lengthSq));
+      const distance = Math.hypot(x1 + dx*t - x, y1 + dy*t - y);
+      if (distance < bestDistance) { bestDistance = distance; best = [dx, dy]; }
+    }
+    if (!best) continue;
+    const length = Math.hypot(best[0], best[1]) || 1, ux = best[0]/length*thickness*1.3, uy = best[1]/length*thickness*1.3;
+    ctx.beginPath(); ctx.moveTo(x - ux, y - uy); ctx.lineTo(x + ux, y + uy);
+    Object.assign(ctx, {strokeStyle:color.editor, lineWidth:thickness + 6, lineCap:"butt"}); ctx.stroke();
+  }
+}
+
+function flowMarks(ctx, x1, y1, x2, y2, travelled, size, fill) {
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  if (length < size*2) return;
+  const dx = (x2 - x1)/length, dy = (y2 - y1)/length;
+  if (travelled === null) {
+    const mx = x1 + (x2 - x1)/2, my = y1 + (y2 - y1)/2, bx = mx - dx*size, by = my - dy*size;
+    ctx.beginPath();
+    ctx.moveTo(bx - dy*size, by + dx*size); ctx.lineTo(mx + dx*size*0.4, my + dy*size*0.4);
+    ctx.lineTo(bx + dy*size, by - dx*size);
+    Object.assign(ctx, {strokeStyle:fill, lineWidth:Math.max(1, size*0.45), lineCap:'round'}); ctx.stroke();
+    return;
+  }
+  const spacing = size*5;
+  ctx.fillStyle = fill;
+  for (let at = ((travelled % spacing) + spacing) % spacing; at < length; at += spacing) {
+    ctx.beginPath(); ctx.arc(x1 + dx*at, y1 + dy*at, size*0.55, 0, 2*Math.PI); ctx.fill();
+  }
+}
+
+// The operator's entry for a Numeric with operator input: a masked field for a PIN, a
+// numeric keypad for touch panels, and the design's allowed characters and limits.
+// The name of the choice whose value is `value` (compared as numbers when both are).
+function optionLabel(input, value) {
+  const number = Number(String(value).trim().replace(',', '.'));
+  return (input?.options ?? []).find(option => String(option.value).trim() === String(value).trim()
+    || (Number.isFinite(number) && Number(String(option.value).replace(',', '.')) === number))?.label ?? null;
+}
+// A time as the HMI types and shows it, with the rules of visu_design::parse_time_ms and
+// time_text: T#1m30s, TIME#500ms, 2m, 1.5s, 5000.000 ms or plain seconds.
+function parseTimeMs(text) {
+  let body = String(text).trim().toLowerCase().replace(/[\s_]/g, '').replace(/^time#/, '').replace(/^t#/, '');
+  if (!body || body.length > 32) return null;
+  let total = 0;
+  if (/^(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)$/.test(body)) total = Number(body.replace(',', '.')) * 1000;
+  else {
+    const scale = {ms:1, d:86400000, h:3600000, m:60000, s:1000};
+    while (body) {
+      const part = /^([0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)(ms|d|h|m|s)/.exec(body);
+      if (!part) return null;
+      total += Number(part[1].replace(',', '.')) * scale[part[2]];
+      body = body.slice(part[0].length);
+    }
+  }
+  const ms = Math.round(total);
+  return Number.isFinite(total) && total >= 0 && Math.abs(total - ms) < 1e-6 ? ms : null;
+}
+function timeText(ms) {
+  if (ms === 0) return 'T#0s';
+  let text = 'T#', rest = ms;
+  for (const [unit, size] of [['d', 86400000], ['h', 3600000], ['m', 60000], ['s', 1000], ['ms', 1]]) {
+    if (rest >= size) { text += Math.floor(rest / size) + unit; rest %= size; }
+  }
+  return text;
+}
+function openEntry(w, input, done) {
+  if (input.options?.length) {
+    // Choices: one click writes the value.
+    const dialog = document.createElement('dialog');
+    dialog.className = 'entry';
+    const heading = document.createElement('p');
+    heading.textContent = 'Set ' + (w.preset.title.trim() || w.preset.binding);
+    const choices = document.createElement('div');
+    choices.className = 'actions';
+    const close = () => { dialog.close(); dialog.remove(); };
+    for (const option of input.options) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = option.label;
+      button.addEventListener('click', () => { close(); done(String(option.value).trim().replace(',', '.')); });
+      choices.append(button);
+    }
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.textContent = 'Cancel';
+    cancel.addEventListener('click', close);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(cancel);
+    dialog.append(heading, choices, actions);
+    document.body.append(dialog);
+    dialog.showModal();
+    return;
+  }
+  const min = input.min?.trim() ?? '', max = input.max?.trim() ?? '', allowed = input.allowed ?? '';
+  const range = min && max ? min + ' – ' + max : min ? '≥ ' + min : max ? '≤ ' + max : '';
+  const dialog = document.createElement('dialog');
+  dialog.className = 'entry';
+  const heading = document.createElement('p');
+  heading.textContent = 'Set ' + (w.preset.title.trim() || w.preset.binding) + (range ? ' (' + range + ')' : '');
+  const field = document.createElement('input');
+  field.type = input.password ? 'password' : 'text';
+  field.inputMode = input.time ? 'text' : 'decimal';
+  if (input.time) field.placeholder = '30s, 2m or T#1m30s';
+  field.autocomplete = 'off';
+  const problem = document.createElement('small');
+  const check = () => {
+    const text = field.value.trim(), shown = input.password ? 'The value' : text, value = Number(text.replace(',', '.'));
+    const allows = c => allowed.includes(c) || (c === ',' && allowed.includes('.')) || (c === '.' && allowed.includes(','));
+    if (!text) return 'Type a value.';
+    if (input.time) {
+      const ms = parseTimeMs(text), low = min ? parseTimeMs(min) : null, high = max ? parseTimeMs(max) : null;
+      if (ms === null) return text + ' is not a time (for example 30s, 2m or T#1m30s).';
+      if (low !== null && ms < low) return text + ' is below the minimum ' + min + '.';
+      if (high !== null && ms > high) return text + ' is above the maximum ' + max + '.';
+      return '';
+    }
+    if (allowed && [...text].some(c => !allows(c))) return shown + ' has characters that are not allowed (' + allowed + ').';
+    if (!Number.isFinite(value)) return shown + ' is not a number.';
+    if (min && value < Number(min)) return shown + ' is below the minimum ' + min + '.';
+    if (max && value > Number(max)) return shown + ' is above the maximum ' + max + '.';
+    return '';
+  };
+  const writeButton = document.createElement('button'), cancel = document.createElement('button');
+  writeButton.textContent = 'Write'; cancel.textContent = 'Cancel';
+  writeButton.type = cancel.type = 'button';
+  const refresh = () => { const error = check(); problem.textContent = field.value ? error : ''; writeButton.disabled = Boolean(error); };
+  field.addEventListener('input', refresh);
+  const close = () => { dialog.close(); dialog.remove(); };
+  writeButton.addEventListener('click', () => {
+    if (check()) return;
+    const text = input.time ? 'T#' + parseTimeMs(field.value) + 'ms' : field.value.trim().replace(',', '.');
+    close(); done(text);
+  });
+  cancel.addEventListener('click', close);
+  field.addEventListener('keydown', event => { if (event.key === 'Enter') writeButton.click(); });
+  dialog.append(heading, field);
+  // A slider between the limits, kept in step with the field.
+  const low = Number(min.replace(',', '.')), high = Number(max.replace(',', '.'));
+  if (input.slider && !input.password && min && max && low < high) {
+    const slider = document.createElement('input');
+    slider.type = 'range'; slider.min = low; slider.max = high;
+    const step = Number(String(input.step ?? '').replace(',', '.'));
+    slider.step = Number.isFinite(step) && step > 0 ? step : 'any';
+    slider.value = Number(field.value.replace(',', '.')) || low;
+    slider.style.width = '100%';
+    slider.addEventListener('input', () => { field.value = shownNumber(String(slider.value)); refresh(); });
+    field.addEventListener('input', () => { const v = Number(field.value.replace(',', '.')); if (Number.isFinite(v)) slider.value = v; });
+    dialog.append(slider);
+  }
+  if (input.keypad && !input.time) {
+    const pad = document.createElement('div');
+    pad.className = 'keypad';
+    const keys = [...'789456123-0.'].filter(c => !allowed || allowed.includes(c) || (c === '.' && allowed.includes(',')))
+      .map(c => c === '.' && decimalComma ? ',' : c);
+    for (const key of [...keys, '←', 'C']) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = key;
+      button.addEventListener('click', () => {
+        field.value = key === '←' ? field.value.slice(0, -1) : key === 'C' ? '' : field.value + key;
+        refresh(); field.focus();
+      });
+      pad.append(button);
+    }
+    dialog.append(pad);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  actions.append(writeButton, cancel);
+  dialog.append(problem, actions);
+  document.body.append(dialog);
+  refresh();
+  dialog.showModal();
+  field.focus();
+}
+
+function write(ctx, value, x, y, size, fill, align = 'left', family = 'system-ui,sans-serif') {
+  ctx.fillStyle = fill;
+  ctx.font = size + 'px ' + family;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(value, x, y);
+}
+
+function box(ctx, x, y, width, height, radius, fill, stroke, lineWidth = 1.5) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, Math.max(0, Math.min(radius, width / 2, height / 2)));
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+}
+
+function drawIcon(ctx, name, x, y, size, stroke) {
+  const key = Object.hasOwn(iconAliases, name) ? iconAliases[name] : name;
+  if (!Object.hasOwn(lucide, key)) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  Object.assign(ctx, {strokeStyle:stroke, lineWidth:2, lineCap:'round', lineJoin:'round'});
+  for (const line of lucide[key]) {
+    ctx.beginPath();
+    line.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function arc(ctx, x, y, radius, start, sweep, stroke, width) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, start, start + sweep);
+  Object.assign(ctx, {strokeStyle:stroke, lineWidth:width, lineCap:'butt'});
+  ctx.stroke();
+}
+
+function polygon(ctx, points, fill, stroke) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+function symbol(ctx, kind, cx, cy, size, fill, spin = 0) {
+  const r = size * 0.42;
+  ctx.lineWidth = 1.5;
+  // Three dots turning inside the rim while a pump or motor runs.
+  const ring = () => {
+    if (!spin) return;
+    ctx.fillStyle = color.running;
+    for (let dot = 0; dot < 3; dot++) {
+      const angle = spin + 2*Math.PI*dot/3;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(angle)*r*0.8, cy + Math.sin(angle)*r*0.8, Math.max(1, r*0.07), 0, 2*Math.PI); ctx.fill();
+    }
+  };
+  const circle = (radius, background, stroke, width = 1.5) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = background; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke();
+  };
+  if (kind === 'pump') {
+    circle(r, color.editor, color.muted);
+    polygon(ctx, [[cx - r*0.38, cy - r*0.58], [cx + r*0.72, cy], [cx - r*0.38, cy + r*0.58]], fill, color.muted);
+    ring();
+  } else if (kind === 'valve') {
+    const top = cy + r*0.3 - r*0.55, bottom = cy + r*0.3 + r*0.55, mid = cy + r*0.3;
+    polygon(ctx, [[cx - r, top], [cx, mid], [cx - r, bottom]], fill, color.muted);
+    polygon(ctx, [[cx + r, top], [cx, mid], [cx + r, bottom]], fill, color.muted);
+    const actuatorY = cy - size/2 + r*0.35;
+    ctx.beginPath(); ctx.moveTo(cx, mid); ctx.lineTo(cx, actuatorY + r*0.25);
+    ctx.strokeStyle = color.muted; ctx.stroke();
+    box(ctx, cx - r*0.45, actuatorY - r*0.25, r*0.9, r*0.5, 2, fill, color.muted);
+  } else if (kind === 'motor') {
+    circle(r, color.editor, fill === color.editor ? color.muted : fill, 2.25);
+    write(ctx, 'M', cx, cy, Math.max(7, r*0.9), color.text, 'center');
+    ring();
+  } else if (kind === 'fan') {
+    circle(r, color.editor, color.muted);
+    for (let blade = 0; blade < 3; blade++) {
+      const angle = 2*Math.PI*blade/3 - Math.PI/2 + spin;
+      const tip = [cx + Math.cos(angle)*r*0.85, cy + Math.sin(angle)*r*0.85];
+      const side = [-Math.sin(angle)*r*0.28, Math.cos(angle)*r*0.28];
+      polygon(ctx, [[cx, cy], [tip[0] + side[0], tip[1] + side[1]], [tip[0] - side[0]*0.2, tip[1] - side[1]*0.2]], fill);
+    }
+  } else if (kind === 'damper') {
+    ctx.strokeStyle = color.muted;
+    ctx.strokeRect(cx - r, cy - r, 2*r, 2*r);
+    const open = fill === color.running, angle = open ? 0 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(angle)*r*0.85, cy - Math.sin(angle)*r*0.85);
+    ctx.lineTo(cx + Math.cos(angle)*r*0.85, cy + Math.sin(angle)*r*0.85);
+    Object.assign(ctx, {strokeStyle: open ? color.running : color.muted, lineWidth:3.75});
+    ctx.stroke();
+  }
+}
+
+const alarmHeader = ['Time','Severity','Message','Status'], alarmColumns = [0, 0.17, 0.34, 0.78];
+function table(ctx, width, height, header, columns, rows) {
+  const row = 22, cell = (index, column) => [6 + width*columns[column], row*(index + 0.5)];
+  header.forEach((label, column) => write(ctx, label, ...cell(0, column), 12, color.muted));
+  ctx.fillStyle = color.border; ctx.fillRect(0, row, width, 1);
+  rows.forEach(({cells, highlight}, index) => {
+    if (row*(index + 2) > height + 1) return;
+    if (index % 2) { ctx.fillStyle = 'rgba(37,58,77,0.6)'; ctx.fillRect(0, row*(index + 1), width, row); }
+    cells.forEach((value, column) => write(ctx, value, ...cell(index + 1, column), 12,
+      highlight && highlight[0] === column ? highlight[1] : color.text));
+  });
+}
+
+function card(ctx, kind, width, height, value) {
+  const lines = value.split('|').map(part => part.trim());
+  const size = Math.min(height*0.55, 34);
+  const name = kinds[kind]?.icons?.[0];
+  if (name) drawIcon(ctx, name, 0, height/2 - size/2, size, color.accent);
+  const left = size + 12, main = lines.length > 1 ? height/2 - 8 : height/2;
+  ctx.font = '26px system-ui,sans-serif';
+  const measured = ctx.measureText(lines[0]).width, room = Math.max(1, width - left);
+  write(ctx, lines[0], left, main, measured > room ? Math.max(10, 26*room/measured) : 26, color.text);
+  lines.slice(1).forEach((line, row) => write(ctx, line, left, main + 20 + 15*row, 12, color.muted));
+}
+
+const renderers = {
+  // A rectangle with its own style has its colours from the card.
+  rectangle: (ctx, width, height, value, clock, w) => w?.preset.style ? undefined : box(ctx, 1, 1, width - 2, height - 2, 6, color.toolbar, color.border),
+  ellipse(ctx, width, height) {
+    ctx.beginPath();
+    ctx.ellipse(width/2, height/2, Math.max(0, width/2 - 1), Math.max(0, height/2 - 1), 0, 0, 2*Math.PI);
+    ctx.fillStyle = color.toolbar; ctx.fill();
+    ctx.strokeStyle = color.border; ctx.lineWidth = 1.5; ctx.stroke();
+  },
+  line(ctx, width, height) {
+    ctx.beginPath();
+    if (width >= height) { ctx.moveTo(0, height/2); ctx.lineTo(width, height/2); }
+    else { ctx.moveTo(width/2, 0); ctx.lineTo(width/2, height); }
+    Object.assign(ctx, {strokeStyle:color.muted, lineWidth:2}); ctx.stroke();
+  },
+  pipe(ctx, width, height, value, raw, w) {
+    const duct = !!w?.preset?.duct;
+    let points = w?.preset?.points ?? [];
+    if (duct && points.length < 2) {
+      points = width >= height ? [[2, height/2 + 2], [width + 2, height/2 + 2]] : [[width/2 + 2, 2], [width/2 + 2, height + 2]];
+    }
+    if (points.length >= 2) {
+      // A pipe with bends: the course through its points (from the widget's corner; the
+      // canvas starts 2 px in), with the flow along it.
+      const course = points.map(([x, y]) => [x - 2, y - 2]);
+      // A ventilation duct is wider, filled, with square ends and corners.
+      const cap = duct ? 'butt' : 'round', join = duct ? 'miter' : 'round';
+      const thickness = duct ? Math.min(22, w?.preset?.points?.length >= 2 ? 22 : Math.min(width, height)) : 12;
+      const line = (fill, lineWidth) => {
+        ctx.beginPath(); ctx.moveTo(...course[0]);
+        for (const point of course.slice(1)) ctx.lineTo(...point);
+        Object.assign(ctx, {strokeStyle:fill, lineWidth, lineCap:cap, lineJoin:join}); ctx.stroke();
+      };
+      bridgeGaps(ctx, w?.preset?.bridges, course, thickness);
+      line(color.border, thickness);
+      if (duct) line(color.toolbar, thickness - 3);
+      const rate = (flowRate(value) ?? 0) * (w?.preset?.reverse_flow ? -1 : 1);
+      if (rate === 0) return;
+      if (!duct) line(color.accent, 4.8);
+      const mark = duct ? color.accent : color.editor, size = duct ? Math.max(2, thickness*0.25) : 4.8;
+      const path = rate > 0 ? course : [...course].reverse();
+      const full = Number(String(w.preset.flow_scale ?? '').trim().replace(',', '.'));
+      const speed = Number.isFinite(full) && full > 0 ? Math.min(2.5, Math.max(0.15, Math.abs(rate)/full)) : 1;
+      if (animationClock === null) {
+        for (let i = 1; i < path.length; i++) flowMarks(ctx, ...path[i - 1], ...path[i], null, size, mark);
+        return;
+      }
+      const spacing = 24;
+      let at = ((animationClock*40*speed) % spacing + spacing) % spacing, start = 0;
+      ctx.fillStyle = mark;
+      for (let i = 1; i < path.length; i++) {
+        const [x1, y1] = path[i - 1], [x2, y2] = path[i], length = Math.hypot(x2 - x1, y2 - y1);
+        while (at < start + length) {
+          const share = (at - start) / Math.max(length, 1e-6);
+          ctx.beginPath(); ctx.arc(x1 + (x2 - x1)*share, y1 + (y2 - y1)*share, 2.6, 0, 2*Math.PI); ctx.fill();
+          at += spacing;
+        }
+        start += length;
+      }
+      return;
+    }
+    const horizontal = width >= height, cross = horizontal ? height : width;
+    const thickness = Math.max(2, Math.min(cross*0.7, 16)), inset = thickness/2;
+    const stroke = (fill, lineWidth) => {
+      ctx.beginPath();
+      if (horizontal) { ctx.moveTo(inset, height/2); ctx.lineTo(width - inset, height/2); }
+      else { ctx.moveTo(width/2, inset); ctx.lineTo(width/2, height - inset); }
+      Object.assign(ctx, {strokeStyle:fill, lineWidth, lineCap:'round'}); ctx.stroke();
+    };
+    bridgeGaps(ctx, w?.preset?.bridges, horizontal ? [[inset, height/2], [width - inset, height/2]] : [[width/2, inset], [width/2, height - inset]], thickness);
+    stroke(color.border, thickness);
+    const rate = (flowRate(value) ?? 0) * (w?.preset?.reverse_flow ? -1 : 1);
+    if (rate !== 0) {
+      stroke(color.accent, thickness*0.4);
+      const ends = horizontal ? [inset, height/2, width - inset, height/2] : [width/2, inset, width/2, height - inset];
+      const [x1, y1, x2, y2] = rate > 0 ? ends : [ends[2], ends[3], ends[0], ends[1]];
+      // With a full-speed value the flow moves faster or slower with the value.
+      const full = Number(String(w?.preset?.flow_scale ?? '').trim().replace(',', '.'));
+      const speed = Number.isFinite(full) && full > 0 ? Math.min(2.5, Math.max(0.15, Math.abs(rate)/full)) : 1;
+      flowMarks(ctx, x1, y1, x2, y2, animationClock === null ? null : animationClock*40*speed,
+        Math.max(2, thickness*0.4), color.editor);
+    }
+  },
+  tank(ctx, width, height, value) {
+    const vesselHeight = height - 4, vesselWidth = Math.max(12, Math.min(width - 44, vesselHeight*0.75));
+    const x = width/2 - 16 - vesselWidth/2, y = 2;
+    const radius = Math.min(vesselWidth*0.22, vesselHeight*0.2, 60);
+    box(ctx, x, y, vesselWidth, vesselHeight, radius, color.editor);
+    const percent = gaugePercent(value);
+    if (percent !== null) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y + vesselHeight*(1 - percent/100), vesselWidth, vesselHeight); ctx.clip();
+      box(ctx, x, y, vesselWidth, vesselHeight, radius, 'rgba(247,171,56,0.85)');
+      ctx.restore();
+    }
+    box(ctx, x, y, vesselWidth, vesselHeight, radius, null, color.border);
+    for (let step = 0; step <= 4; step++) {
+      const tickY = y + vesselHeight*(1 - step/4);
+      ctx.fillStyle = color.muted; ctx.fillRect(x + vesselWidth + 4, tickY, 6, 1);
+      write(ctx, step*25 + ' %', x + vesselWidth + 13, tickY, 10, color.muted);
+    }
+    ctx.font = '14px system-ui,sans-serif';
+    const badge = ctx.measureText(value).width + 12;
+    box(ctx, x + vesselWidth/2 - badge/2, y + vesselHeight/2 - 11, badge, 22, 4, 'rgba(37,58,77,0.85)');
+    write(ctx, value, x + vesselWidth/2, y + vesselHeight/2, 14, color.text, 'center');
+  },
+  bar(ctx, width, height, value) {
+    const percent = gaugePercent(value), vertical = height >= width;
+    let track;
+    if (vertical) {
+      const barWidth = Math.min(width*0.45, 36);
+      track = [width/2 - barWidth/2, 22, barWidth, height - 22];
+      write(ctx, value, width/2, 10, 16, color.text, 'center');
+    } else {
+      const barHeight = Math.min(height*0.4, 24);
+      track = [0, height - barHeight, width, barHeight];
+      write(ctx, value, 0, 10, 16, color.text);
+    }
+    box(ctx, ...track, 3, color.editor);
+    if (percent !== null) {
+      const [x, y, w, h] = track, fraction = percent/100;
+      if (vertical) box(ctx, x, y + h*(1 - fraction), w, h*fraction, 3, color.accent);
+      else box(ctx, x, y, w*fraction, h, 3, color.accent);
+    }
+    box(ctx, ...track, 3, null, color.border, 1);
+  },
+  progress(ctx, width, height, value) {
+    const percent = gaugePercent(value);
+    box(ctx, 0, height - 12, width, 10, 5, color.editor);
+    if (percent !== null) box(ctx, 0, height - 12, width*percent/100, 10, 5, color.accent);
+    write(ctx, value, 0, 12, 20, color.text);
+  },
+  battery(ctx, width, height, value) {
+    const percent = gaugePercent(value);
+    const shellHeight = Math.min(height*0.6, 48), shellWidth = Math.min(shellHeight*1.9, width*0.45);
+    const y = height/2 - shellHeight/2;
+    ctx.fillStyle = color.border; ctx.fillRect(shellWidth + 0.5, height/2 - shellHeight*0.2, 5, shellHeight*0.4);
+    box(ctx, 0, y, shellWidth, shellHeight, 4, color.editor);
+    if (percent !== null) {
+      box(ctx, 3, y + 3, (shellWidth - 6)*percent/100, shellHeight - 6, 2, percent > 20 ? color.running : color.alarm);
+    }
+    box(ctx, 0, y, shellWidth, shellHeight, 4, null, color.border);
+    write(ctx, value, shellWidth + 18, height/2, 24, color.text);
+  },
+  setpoint(ctx, width, height, value) {
+    const size = Math.min(height*0.6, 34);
+    for (const [x, label] of [[0, '−'], [width - size, '+']]) {
+      box(ctx, x, height/2 - size/2, size, size, 4, color.editor, color.border, 1);
+      write(ctx, label, x + size/2, height/2, 20, color.text, 'center');
+    }
+    write(ctx, value, width/2, height/2, 24, color.text, 'center');
+  },
+  dro(ctx, width, height, value) {
+    const rows = value.split('|').map(part => part.trim());
+    const row = Math.min(height/Math.max(rows.length, 1), 30);
+    rows.forEach((entry, index) => {
+      const y = row*(index + 0.5), split = entry.indexOf(' ');
+      const axis = split < 0 ? entry : entry.slice(0, split), position = split < 0 ? '' : entry.slice(split + 1).trim();
+      ctx.beginPath(); ctx.arc(4, y, 3, 0, 2*Math.PI); ctx.fillStyle = color.running; ctx.fill();
+      write(ctx, axis, 14, y, 17, color.accent);
+      write(ctx, position, width, y, 17, color.text, 'right', 'ui-monospace,monospace');
+    });
+  },
+  jog(ctx, width, height) {
+    const size = Math.min(width, height), cell = size/3;
+    const left = width/2 - size/2, top = height/2 - size/2;
+    for (const [column, row, name] of [[1,0,'arrow-up'], [0,1,'arrow-left'], [1,1,'crosshair'], [2,1,'arrow-right'], [1,2,'arrow-down']]) {
+      const x = left + column*cell + 3, y = top + row*cell + 3, side = cell - 6;
+      box(ctx, x, y, side, side, 4, color.editor, color.border, 1);
+      drawIcon(ctx, name, x + side*0.28, y + side*0.28, side*0.44, color.text);
+    }
+  },
+  knob(ctx, width, height, value) {
+    const percent = gaugePercent(value), radius = Math.max(6, Math.min(width, height)*0.42);
+    arc(ctx, width/2, height/2, radius, 0.75*Math.PI, 1.5*Math.PI, color.editor, 6);
+    if (percent !== null) arc(ctx, width/2, height/2, radius, 0.75*Math.PI, 1.5*Math.PI*percent/100, color.accent, 6);
+    ctx.beginPath(); ctx.arc(width/2, height/2, radius*0.68, 0, 2*Math.PI);
+    ctx.fillStyle = color.editor; ctx.fill();
+    Object.assign(ctx, {strokeStyle:color.border, lineWidth:1}); ctx.stroke();
+    write(ctx, value, width/2, height/2, 20, color.text, 'center');
+  },
+  donut_chart(ctx, width, height, value) {
+    const percent = gaugePercent(value), radius = Math.max(6, Math.min(width, height)*0.4);
+    const ring = Math.max(2, radius*0.3);
+    arc(ctx, width/2, height/2, radius, -Math.PI/2, 2*Math.PI, color.editor, ring);
+    if (percent !== null) arc(ctx, width/2, height/2, radius, -Math.PI/2, 2*Math.PI*percent/100, color.accent, ring);
+    write(ctx, value, width/2, height/2, 20, color.text, 'center');
+  },
+  bar_chart(ctx, width, height, value, raw) {
+    const values = Array.isArray(raw) ? raw : [];
+    const high = Math.max(0, ...values);
+    if (!values.length || high <= 0) { write(ctx, '—', width/2, height/2, 19, color.muted, 'center'); return; }
+    const slot = width/values.length;
+    values.forEach((entry, index) => {
+      const barHeight = height*Math.max(0, entry)/high;
+      box(ctx, slot*(index + 0.18), height - barHeight, slot*0.64, barHeight, 2, color.accent);
+    });
+    ctx.fillStyle = color.border; ctx.fillRect(0, height - 1, width, 1);
+  },
+  status_list(ctx, width, height, value) {
+    const rows = value.split('|').map(part => part.trim()).filter(Boolean);
+    const row = Math.min(height/Math.max(rows.length, 1), 26);
+    rows.forEach((entry, index) => {
+      const split = entry.lastIndexOf('=');
+      const label = (split < 0 ? entry : entry.slice(0, split)).trim();
+      const state = split < 0 ? '' : entry.slice(split + 1).trim().toLowerCase();
+      const lamp = ['warning','warn','medium'].includes(state) ? color.accent
+        : ['alarm','fault','error','high','trip'].includes(state)
+          ? (animationClock !== null && animationClock % 1 >= 0.5 ? color.border : color.alarm)
+        : stateOn(state) === true || state === 'ok' ? color.running : color.border;
+      const y = row*(index + 0.5);
+      ctx.beginPath(); ctx.arc(6, y, 5, 0, 2*Math.PI); ctx.fillStyle = lamp; ctx.fill();
+      write(ctx, label, 18, y, 13, color.text);
+    });
+  },
+  alarm_list: (ctx, width, height) => table(ctx, width, height, alarmHeader, alarmColumns, [
+    {cells:['14:27:18','High','Product tank high level','Active'], highlight:[1, color.alarm]},
+    {cells:['14:26:51','Medium','Pump current above limit','Active'], highlight:[1, color.accent]},
+    {cells:['14:24:09','Low','Raw material low level','Acknowledged'], highlight:[1, color.muted]},
+  ]),
+  table: (ctx, width, height) => table(ctx, width, height, ['Tag','Value','Unit'], [0, 0.55, 0.8], [
+    ['T-101.Level','63.0','%'], ['P-101.Current','12.4','A'], ['FT-201.Flow','1.24','m³/h'], ['TT-301.Temp','72.6','°C'],
+  ].map(cells => ({cells}))),
+  energy_flow(ctx, width, height, value) {
+    const values = value.split('|').map(part => part.trim());
+    const cx = width/2, cy = height/2, hub = Math.max(6, Math.min(width, height)*0.09);
+    const nodes = [['solar-panel','Solar / PV', cx, height*0.14], ['battery','Battery', width*0.13, cy],
+      ['utility-pole','Grid', width*0.87, cy], ['house','Load', cx, height*0.86]];
+    const rates = nodes.map((_, index) => flowRate(values[index] ?? '') ?? 0);
+    const largest = Math.max(...rates.map(Math.abs));
+    nodes.forEach(([, , x, y], index) => {
+      const rate = rates[index];
+      Object.assign(ctx, {strokeStyle:rate !== 0 ? color.running : color.border, lineWidth:2});
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+      if (rate === 0) return;
+      // Sources (PV, battery, grid) feed the hub when positive; the load draws from it.
+      const intoHub = index === 3 ? rate < 0 : rate > 0;
+      const [x1, y1, x2, y2] = intoHub ? [x, y, cx, cy] : [cx, cy, x, y];
+      const speed = 0.35 + 0.65*Math.abs(rate)/largest;
+      flowMarks(ctx, x1, y1, x2, y2, animationClock === null ? null : animationClock*55*speed, 3.5, color.running);
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, hub, 0, 2*Math.PI);
+    ctx.fillStyle = color.editor; ctx.fill();
+    Object.assign(ctx, {strokeStyle:color.accent, lineWidth:1.5}); ctx.stroke();
+    drawIcon(ctx, 'zap', cx - hub*0.6, cy - hub*0.6, hub*1.2, color.accent);
+    const icon = Math.max(8, Math.min(width, height)*0.1);
+    nodes.forEach(([name, label, x, y], index) => {
+      const cardWidth = icon*3.6, cardHeight = icon*2.4, top = y - cardHeight/2;
+      box(ctx, x - cardWidth/2, top, cardWidth, cardHeight, 4, color.editor, color.border, 1);
+      drawIcon(ctx, name, x - icon*0.4, top + icon*0.2, icon*0.8, color.accent);
+      write(ctx, label, x, y + icon*0.15, 10, color.muted, 'center');
+      write(ctx, values[index] ?? '—', x, top + cardHeight - icon*0.4, 12, color.text, 'center');
+    });
+  },
+};
+for (const kind of ['pump','valve','motor','fan','damper']) {
+  renderers[kind] = (ctx, width, height, value) => {
+    const state = stateOn(value), label = height > 64 ? 16 : 0;
+    const size = Math.max(8, Math.min(width, height - label));
+    const turns = {fan:3.5, pump:2.2, motor:2.2}[kind];
+    const spin = animationClock !== null && state === true && turns ? (animationClock*turns) % (2*Math.PI) : 0;
+    symbol(ctx, kind, width/2, (height - label)/2, size,
+      state === true ? color.running : state === false ? color.border : color.editor, spin);
+    // A valve with a position (0–100) shows how far it is open.
+    const position = kind === 'valve' ? Number(String(value).trim().replace(/%$/, '').replace(',', '.')) : NaN;
+    if (String(value).trim() && Number.isFinite(position)) {
+      const percent = Math.min(100, Math.max(0, position)), barWidth = size*0.8;
+      const x = width/2 - barWidth/2, y = (height - label)/2 + size/2 - 4;
+      ctx.fillStyle = color.editor; ctx.fillRect(x, y, barWidth, 4);
+      ctx.fillStyle = percent > 0 ? color.running : color.border; ctx.fillRect(x, y, barWidth*percent/100, 4);
+      if (label) write(ctx, shownNumber(String(Math.round(percent))) + ' %', width/2, height - 7, 11, color.muted, 'center');
+    } else if (label) write(ctx, value, width/2, height - 7, 11, color.muted, 'center');
+  };
+}
+for (const kind of ['kpi','pv_array','inverter','grid','power_meter','irradiance','weather','air_quality','hvac_zone']) {
+  renderers[kind] = (ctx, width, height, value) => card(ctx, kind, width, height, value);
+}
+
+const SAMPLE = Symbol('sample');
+const severities = {high:['High', color.alarm], medium:['Medium', color.accent],
+  low:['Low', '#78aae6'], info:['Info', color.muted]};
+const severityOrder = Object.keys(severities);
+
+function rowValue(value) {
+  if (value === SAMPLE) return '—';
+  if (Array.isArray(value)) return value.length ? trendNumber(value[value.length - 1]) : '—';
+  return String(value);
+}
+
+const acknowledgers = [];
+function acknowledgeAlarms() {
+  if (socket) {
+    const login = design.login;
+    const refusal = loginRefusal(login && login.acknowledge !== false ? login.level ?? 'operator' : null, 'acknowledge alarms');
+    if (refusal) return askLogin(refusal);
+    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({type:'acknowledge'}));
+    return;
+  }
+  for (const acknowledge of acknowledgers) acknowledge();
+}
+const clock = () => new Date().toLocaleTimeString('en-GB', {hour12:false});
+const historyHeader = ['Time','Severity','Message','Event'], historyColumns = [0, 0.25, 0.4, 0.8];
+const historyEvents = {raised:'Raised', cleared:'Cleared', acknowledged:'Acknowledged', suppressed:'Left out', erased:'Erased'};
+const pad = number => String(number).padStart(2, '0');
+// MM-DD HH:MM:SS in the panel's local time.
+function historyTime(ms) {
+  const d = new Date(ms);
+  return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+function dataRows(w, canvas, ctx, ratio, width, height, rows, button, historyButton) {
+  const alarms = w.preset.kind === 'alarm_list';
+  const values = rows.map(() => SAMPLE);
+  // Alarms latch until they are both normal again and acknowledged.
+  const entries = rows.map(() => null);
+  const track = index => {
+    if (!live || gatewayAlarms) { entries[index] = null; return; }
+    if (!trackAlarms) return;
+    const on = typeof values[index] === 'string' && stateOn(values[index]) === true;
+    const status = entries[index]?.status;
+    if (on && (!status || status === 'Cleared')) entries[index] = {since:clock(), status:'Active'};
+    else if (!on && status === 'Active') entries[index].status = 'Cleared';
+    else if (!on && status === 'Acknowledged') entries[index] = null;
+  };
+  if (alarms) acknowledgers.push(() => {
+    entries.forEach((entry, index) => {
+      if (entry?.status === 'Cleared') entries[index] = null;
+      else if (entry) entry.status = 'Acknowledged';
+    });
+    redraw();
+  });
+  const redraw = () => {
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    if (!alarms) {
+      table(ctx, width, height, ['Name','Value','Unit'], [0, 0.55, 0.8],
+        rows.map((row, index) => ({cells:[row.label ?? '', rowValue(values[index]), row.unit ?? '']})));
+      canvas.setAttribute('aria-label', 'Table: ' + rows.map((row, index) =>
+        (row.label ?? '') + ' ' + rowValue(values[index]) + ' ' + (row.unit ?? '')).join(', '));
+      return;
+    }
+    const severity = row => Object.hasOwn(severities, row.severity) ? row.severity : 'high';
+    if (historyButton) {
+      historyButton.hidden = !gatewayHistory;
+      historyButton.classList.toggle('shown', historyShown);
+    }
+    if (historyButton && gatewayHistory && historyShown) {
+      const binding = row => (row.binding ?? '').trim().toLowerCase();
+      const rowOf = event => event.binding ? rows.find(row => row.plc && binding(row) === event.binding.toLowerCase()) : null;
+      const shown = gatewayHistory.events.filter(event => !event.binding || rowOf(event)).reverse();
+      table(ctx, width, height, historyHeader, historyColumns, shown.map(event => {
+        const row = rowOf(event);
+        const known = Object.hasOwn(severities, event.severity);
+        return {cells:[historyTime(event.time_ms), known ? severities[event.severity][0] : '',
+          row ? shownLabel(row) : String(event.message || event.alarm || ''), historyEvents[event.event] ?? 'Unknown'],
+          highlight:[1, known && event.event === 'raised' ? severities[event.severity][1] : color.muted]};
+      }));
+      const empty = !gatewayHistory.available || !gatewayHistory.events.length
+        ? gatewayHistory.message ?? 'No alarm history' : 'No alarm history';
+      if (!shown.length) write(ctx, empty, width/2, height/2 + 11, 13, color.muted, 'center');
+      canvas.setAttribute('aria-label', 'Alarm history: ' + (shown.length ? shown.slice(0, 20).map(event =>
+        historyTime(event.time_ms) + ' ' + (rowOf(event) ? shownLabel(rowOf(event)) : event.message ?? '') + ' ' +
+        (historyEvents[event.event] ?? '').toLowerCase()).join(', ') : empty));
+      return;
+    }
+    // A connected gateway owns alarm state for every HMI.
+    const entryOf = index => gatewayAlarms
+      ? gatewayAlarms.get((rows[index].binding ?? '').trim() + '\n' + (rows[index].label ?? '')) ?? null
+      : entries[index];
+    const acknowledged = index => entryOf(index)?.status === 'Acknowledged';
+    const active = rows.map((row, index) => index).filter(index => entryOf(index) ||
+        (values[index] === SAMPLE && !live) ||
+        (typeof values[index] === 'string' && stateOn(values[index]) === true))
+      .sort((a, b) => acknowledged(a) - acknowledged(b) ||
+        severityOrder.indexOf(severity(rows[a])) - severityOrder.indexOf(severity(rows[b])));
+    const pending = live && rows.some((row, index) => entryOf(index) && !acknowledged(index));
+    button.disabled = !pending;
+    button.classList.toggle('pending', pending);
+    table(ctx, width, height, alarmHeader, alarmColumns, active.map(index => {
+      const row = rows[index], entry = entryOf(index);
+      const [label, tint] = severities[severity(row)];
+      const status = entry?.status ?? 'Active';
+      return {cells:[entry?.since ?? (live ? '' : '--:--:--'), label, shownLabel(row), status],
+        highlight:[1, status === 'Acknowledged' ? color.muted : tint]};
+    }));
+    if (!active.length) write(ctx, 'No active alarms', width/2, height/2 + 11, 13, color.muted, 'center');
+    canvas.setAttribute('aria-label', active.length ? 'Alarms: ' + active.map(index =>
+      shownLabel(rows[index]) + ' ' + (entryOf(index)?.status ?? 'Active').toLowerCase()).join(', ')
+      : 'No active alarms');
+  };
+  rows.forEach((row, index) => outputs.push({path:row.binding?.trim(), sample:SAMPLE,
+    render: value => { values[index] = value; if (alarms) track(index); redraw(); }}));
+  if (historyButton) historyRedraws.push(redraw);
+  redraw();
+}
+
+function drawing(w, card) {
+  const kind = w.preset.kind, frameless = Boolean(kinds[kind]?.frameless);
+  if (frameless) card.classList.add('frameless');
+  card.style.padding = '0';
+  const title = card.querySelector('h2');
+  if (title) Object.assign(title.style, {position:'absolute', left:'12px', top:'10px', margin:'0'});
+  const inset = frameless ? 2 : 14;
+  const rows = w.preset.rows || [];
+  let acknowledge = null;
+  if (kind === 'alarm_list' && rows.length) {
+    acknowledge = document.createElement('button');
+    acknowledge.type = 'button';
+    acknowledge.className = 'acknowledge';
+    acknowledge.textContent = 'Acknowledge';
+    acknowledge.addEventListener('click', acknowledgeAlarms);
+    card.append(acknowledge);
+  }
+  let history = null;
+  if (acknowledge && rows.some(row => row.plc)) {
+    history = document.createElement('button');
+    history.type = 'button';
+    history.className = 'history';
+    history.textContent = 'History';
+    history.hidden = true;
+    history.addEventListener('click', toggleHistory);
+    card.append(history);
+  }
+  const top = w.preset.title.trim() || acknowledge ? 39 : inset;
+  const bottom = w.preset.binding && !frameless ? 20 : inset;
+  const width = Math.max(1, w.width - 2*inset), height = Math.max(1, w.height - top - bottom);
+  const canvas = document.createElement('canvas');
+  const ratio = window.devicePixelRatio || 1;
+  canvas.className = 'drawing';
+  canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio);
+  Object.assign(canvas.style, {left:inset - 1 + 'px', top:top - 1 + 'px', width:width + 'px', height:height + 'px'});
+  canvas.setAttribute('role', 'img');
+  const ctx = canvas.getContext('2d');
+  if (rows.length && (kind === 'table' || kind === 'alarm_list')) {
+    dataRows(w, canvas, ctx, ratio, width, height, rows, acknowledge, history);
+    card.append(canvas);
+    return;
+  }
+  const fallback = kind === 'bar_chart' ? [3,5,4,8,7,10,9] : (kinds[kind]?.sample ?? '');
+  let latest = fallback;
+  const paint = raw => {
+    latest = raw;
+    const value = Array.isArray(raw) ? '—' : shownNumber(String(raw));
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    // Beyond a limit, the fill of a gauge, bar, progress or tank turns yellow or red.
+    const level = ['gauge', 'bar', 'progress', 'tank'].includes(kind) && !Array.isArray(raw)
+      ? limitLevel(w.preset.limits, String(raw)) : null;
+    const accent = color.accent, text = color.text;
+    if (level) color.accent = level === 'alarm' ? color.alarm : '#e8c428';
+    color.text = styleColor(w.preset.style?.text) ?? text;
+    try { renderers[kind](ctx, width, height, value, raw, w); } finally { color.accent = accent; color.text = text; }
+    canvas.setAttribute('aria-label', (w.preset.title.trim() || kind.replaceAll('_', ' ')) +
+      (Array.isArray(raw) ? ': ' + raw.length + ' values' : value ? ': ' + value : ''));
+  };
+  if (kind === 'energy_flow' && rows.length) {
+    // One binding per branch (PV, battery, grid, load), each with its unit.
+    const samples = String(w.preset.sample?.trim() ? w.preset.sample : fallback).split('|').map(part => part.trim());
+    const branches = [0, 1, 2, 3].map(index => samples[index] ?? '—');
+    const show = () => paint(branches.join(' | '));
+    show();
+    rows.slice(0, 4).forEach((row, index) => outputs.push({path:row.binding?.trim(), sample:SAMPLE, render: value => {
+      if (value === SAMPLE) branches[index] = live ? '—' : samples[index] ?? '—';
+      else {
+        const text = rowValue(value), unit = row.unit?.trim();
+        branches[index] = unit && text !== '—' ? text + ' ' + unit : text;
+      }
+      show();
+    }}));
+  } else if (kind === 'status_list' && rows.length) {
+    // One binding per lamp; a lamp that is on shows its severity's colour.
+    const onWord = row => ({high:'alarm', medium:'warning'})[row.severity ?? 'high'] ?? 'on';
+    const states = rows.map(row => live && row.binding?.trim() ? 'off' : onWord(row));
+    const show = () => paint(rows.map((row, index) =>
+      String(row.label ?? '').trim().replaceAll('|', '/').replaceAll('=', ':') + '=' + states[index]).join(' | '));
+    show();
+    rows.forEach((row, index) => outputs.push({path:row.binding?.trim(), sample:SAMPLE, render: value => {
+      const text = value === SAMPLE ? null : rowValue(value).trim().toLowerCase();
+      states[index] = text === null ? (live ? 'off' : onWord(row))
+        : ['warning','warn','medium','alarm','fault','error','high','trip','ok'].includes(text) ? text
+        : stateOn(text) === true ? onWord(row) : 'off';
+      show();
+    }}));
+  } else bindValue(w, canvas, fallback, paint);
+  // Flows, running machines and alarm lamps move with live values unless the viewer prefers
+  // reduced motion.
+  if (['pipe', 'energy_flow', 'pump', 'fan', 'motor', 'status_list'].includes(kind) &&
+      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    const frame = time => {
+      if (live && !card.closest('[hidden]')) {
+        animationClock = time/1000;
+        try { paint(latest); } finally { animationClock = null; }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  card.append(canvas);
+}
+
+const widgets = design.widgets || [];
+const panels = new Set(widgets.filter(w => w.preset.kind === 'panel' && w.panel?.trim())
+  .map(w => w.panel.trim()));
+const panelCards = [];
+const navigationButtons = [];
+function showPanel(target) {
+  currentPanel = target ?? '';
+  for (const [panel, card] of panelCards) card.hidden = Boolean(panel && panel !== target);
+  updateLocked();
+  for (const [destination, button] of navigationButtons) {
+    if (destination === target) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+}
+for (const [widgetIndex, w] of widgets.entries()) {
+  if (w.hidden) continue;
+  const card = document.createElement('article');
+  card.dataset.kind = w.preset.kind;
+  // Operator input: clicking the value asks for a new one within the design's limits.
+  const input = w.preset.kind === 'numeric' && w.preset.binding?.trim() ? w.preset.input : null;
+  if (input) {
+    card.classList.add('settable');
+    card.title = 'Click to set the value';
+    card.addEventListener('click', () => openEntry(w, input,
+      text => sendCommand({path:w.preset.binding.trim(), value:text}, 'input')));
+  }
+  Object.assign(card.style, {left:w.x+'px',top:w.y+'px',width:w.width+'px',height:w.height+'px'});
+  // The widget's own look: background, border, corners and text.
+  const look = w.preset.style;
+  if (look) {
+    if (styleColor(look.background)) card.style.background = styleColor(look.background);
+    if (styleColor(look.border)) card.style.borderColor = styleColor(look.border);
+    if (look.border_width != null) { card.style.borderWidth = look.border_width + 'px'; card.style.borderStyle = 'solid'; }
+    if (look.radius != null) card.style.borderRadius = look.radius + 'px';
+    if (styleColor(look.text)) card.style.color = styleColor(look.text);
+  }
+  const title = document.createElement('h2');
+  title.textContent = w.preset.title;
+  if (title.textContent.trim()) card.append(title);
+  else if (w.preset.kind === 'button') card.className = 'untitled-button';
+  if (w.preset.kind === 'button' || w.preset.kind === 'button_rail') {
+    const rail = document.createElement('div');
+    rail.className = 'navigation';
+    const actions = w.preset.actions || [];
+    for (const [index, action] of actions.entries()) {
+      const button = document.createElement('button');
+      const target = action.target.trim();
+      button.type = 'button';
+      const [left, top, width, height] = buttonRects[widgetIndex][index];
+      const border = w.preset.kind === 'button' && !w.preset.title.trim() ? 0 : 1;
+      Object.assign(button.style, {
+        left: left - border + 'px', top: top - border + 'px',
+        width: width + 'px', height: height + 'px'
+      });
+      if (styleColor(w.preset.style?.button_background)) button.style.background = styleColor(w.preset.style.button_background);
+      if (styleColor(w.preset.style?.button_text)) button.style.color = styleColor(w.preset.style.button_text);
+      if (w.preset.style?.radius != null) button.style.borderRadius = w.preset.style.radius + 'px';
+      const icon = buttonIcon(action.icon);
+      if (icon) button.append(icon);
+      const label = action.label.trim();
+      if (label) button.append(label);
+      const tooltip = action.tooltip?.trim() || (!label ? target : '');
+      if (tooltip) button.title = tooltip;
+      button.setAttribute('aria-label', label || tooltip || target || action.icon || 'Button');
+      const command = action.command;
+      button.disabled = !panels.has(target) && !command;
+      if (panels.has(target)) navigationButtons.push([target, button]);
+      if (command?.kind === 'momentary') {
+        let held = false;
+        const release = () => { if (held) { held = false; sendCommand(command, 'release'); } };
+        button.addEventListener('pointerdown', event => {
+          held = true; button.setPointerCapture?.(event.pointerId); sendCommand(command, 'press');
+        });
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, release);
+      }
+      button.addEventListener('click', () => {
+        if (command && command.kind !== 'momentary') {
+          const what = {set:'TRUE', reset:'FALSE', toggle:'the opposite value', value:command.value}[command.kind];
+          if (!command.confirm || window.confirm('Write ' + what + ' to ' + command.path + '?')) {
+            sendCommand(command, command.kind);
+          }
+        }
+        if (panels.has(target)) showPanel(target);
+      });
+      rail.append(button);
+    }
+    card.append(rail);
+  } else if (w.preset.kind === 'virtual_controls') {
+    for (const name of ['Cycle start','Feed hold','Stop']) {
+      const button = document.createElement('button');
+      button.textContent = name;
+      button.disabled = true;
+      card.append(button);
+    }
+  } else if (['toolpath','trend','gauge'].includes(w.preset.kind)) {
+    const graph = document.createElement('canvas');
+    graph.width = 300; graph.height = 100;
+    graph.setAttribute('aria-label', 'Sample '+w.preset.kind);
+    const ctx = graph.getContext('2d');
+    ctx.strokeStyle = '#f7ab38'; ctx.lineWidth = 3;
+    if (w.preset.kind === 'gauge') {
+      const arc = (fraction, color) => {
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.arc(150,85,58,Math.PI,(1+fraction)*Math.PI);
+        ctx.stroke();
+      };
+      bindValue(w, graph, '72%', raw => {
+        const percent = gaugePercent(raw);
+        ctx.clearRect(0,0,graph.width,graph.height);
+        arc(1, '#466078');
+        if (percent > 0) arc(percent/100, '#f7ab38');
+        const label = percent === null ? '—' : percent.toFixed(1).replace(/[.]0$/, '') + '%';
+        ctx.fillStyle = '#e8edf3';
+        ctx.font = '19px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label,150,81);
+        graph.setAttribute('aria-label', 'Gauge: ' + label);
+      });
+    } else if (w.preset.kind === 'trend') {
+      bindValue(w, graph, [3,5,4,8,7,10,9,11], values => {
+        ctx.clearRect(0,0,graph.width,graph.height);
+        if (!Array.isArray(values) || values.length < 2) {
+          ctx.fillStyle = '#aebdcb';
+          ctx.textAlign = 'center';
+          ctx.fillText('—',150,50);
+          graph.setAttribute('aria-label', 'Trend unavailable');
+          return;
+        }
+        const min = Math.min(...values), max = Math.max(...values);
+        const scale = Math.max(Number.MIN_VALUE, Math.abs(min), Math.abs(max));
+        const normalized = values.map(value => value / scale);
+        const low = min/scale, high = max/scale;
+        ctx.beginPath();
+        normalized.forEach((value,i) => {
+          const x = 10 + 280*i/(values.length-1);
+          const y = low === high ? 60 : 90-60*(value-low)/(high-low);
+          if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+        const label = 'Last ' + trendNumber(values[values.length-1]) + '  ·  Min ' + trendNumber(min) + '  ·  Max ' + trendNumber(max);
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#aebdcb';
+        ctx.fillText(label,10,17,280);
+        graph.setAttribute('aria-label', 'Trend: ' + values.length + ' samples. ' + label);
+      });
+    } else {
+      const points = [[32,61],[96,21],[247,34],[269,72],[181,87],[32,61],[77,53],[214,58]];
+      ctx.beginPath();
+      for (const [i,[x,y]] of points.entries()) {
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    card.append(graph);
+  } else if (w.preset.kind === 'status') {
+    const value = document.createElement('p');
+    const dot = document.createElement('span');
+    dot.className = 'status-dot';
+    dot.setAttribute('aria-hidden','true');
+    dot.textContent = '●';
+    const output = document.createElement('span');
+    bindValue(w, output, 'Ready');
+    value.append(dot, output);
+    card.append(value);
+  } else if (w.preset.kind === 'image') {
+    card.classList.add('frameless');
+    const titled = Boolean(w.preset.title.trim());
+    if (titled) Object.assign(title.style, {position:'absolute', left:'12px', top:'10px', margin:'0'});
+    if (w.preset.image) {
+      const picture = document.createElement('img');
+      picture.src = w.preset.image;
+      picture.alt = w.preset.title.trim();
+      Object.assign(picture.style, {top: titled ? '39px' : '0', height: titled ? 'calc(100% - 39px)' : '100%',
+        objectFit: {cover:'cover', stretch:'fill'}[w.preset.image_fit] ?? 'contain'});
+      card.append(picture);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'image-placeholder';
+      card.append(placeholder);
+    }
+  } else if (w.preset.kind === 'parameters') {
+    // One line per row: its name and a control by type. Taps set numbers and times, switch
+    // on/off, and a button writes TRUE while held.
+    const list = document.createElement('div');
+    list.className = 'parameters';
+    list.style.top = w.preset.title.trim() ? '38px' : '8px';
+    for (const row of w.preset.rows || []) {
+      const kind = row.kind ?? 'value', path = row.binding?.trim() ?? '';
+      const line = document.createElement('div');
+      line.className = 'parameter' + (kind === 'heading' ? ' heading' : '');
+      const name = document.createElement('span');
+      const label = String(row.label ?? '').trim() || path || 'Heading';
+      name.textContent = label;
+      line.append(name);
+      list.append(line);
+      if (kind === 'heading') continue;
+      const control = document.createElement(kind === 'value' ? 'span' : 'button');
+      control.className = 'control ' + kind;
+      line.append(control);
+      const unit = row.unit?.trim() ?? '';
+      const show = raw => {
+        const text = Array.isArray(raw) ? '—' : String(raw).trim() || '—';
+        if (kind === 'switch') {
+          const on = stateOn(text);
+          control.textContent = on === true ? 'On' : on === false ? 'Off' : '—';
+          control.classList.toggle('on', on === true);
+        } else if (kind === 'button') {
+          control.textContent = unit || 'Press';
+          control.classList.toggle('on', stateOn(text) === true);
+        } else if (kind === 'time') {
+          const ms = parseTimeMs(text);
+          control.textContent = ms === null ? text : timeText(ms);
+        } else {
+          control.textContent = optionLabel(row.input, text) ?? (unit && text !== '—' ? shownNumber(text) + ' ' + unit : shownNumber(text));
+        }
+      };
+      const sample = {number:'12.5', time:'T#30s', switch:'FALSE', button:'FALSE', value:'42'}[kind] ?? '';
+      show(sample);
+      outputs.push({path, sample, render: show});
+      if (control.tagName !== 'BUTTON') continue;
+      control.type = 'button';
+      control.disabled = !path || ((kind === 'number' || kind === 'time') && !row.input);
+      if (kind === 'number' || kind === 'time') {
+        control.addEventListener('click', () => openEntry({preset:{title:label, binding:path}}, row.input,
+          text => sendCommand({path, value:text}, 'input')));
+      } else if (kind === 'switch') {
+        control.addEventListener('click', () => {
+          if (!row.confirm || window.confirm('Switch ' + label + '?')) sendCommand({path}, 'toggle');
+        });
+      } else if (kind === 'button') {
+        let held = false;
+        const release = () => { if (held) { held = false; sendCommand({path}, 'release'); } };
+        control.addEventListener('pointerdown', event => {
+          held = true; control.setPointerCapture?.(event.pointerId); sendCommand({path}, 'press');
+        });
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(type, release);
+      }
+    }
+    card.append(list);
+  } else if (Object.hasOwn(renderers, w.preset.kind)) {
+    drawing(w, card);
+  } else {
+    const sampleValues = {climate:'22.5 °C  ·  650 ppm CO₂', lighting:'On  ·  75%', numeric:'42.8'};
+    if (w.preset.kind === 'numeric') {
+      // The value with its unit, yellow beyond a warning limit and red beyond an alarm limit.
+      const value = document.createElement('p'), unit = w.preset.unit?.trim() ?? '';
+      const limits = w.preset.limits ?? {}, limit = name => {
+        const text = String(limits[name] ?? '').trim();
+        return text && Number.isFinite(Number(text)) ? Number(text) : null;
+      };
+      bindValue(w, value, sampleValues.numeric, raw => {
+        if (w.preset.input?.password) { value.textContent = '●●●●'; value.style.color = ''; return; }
+        const text = Array.isArray(raw) ? '—' : String(raw).trim();
+        const shown = shownNumber(text), label = optionLabel(w.preset.input, text);
+        value.textContent = label ?? (unit && text && text !== '—' ? shown + ' ' + unit : shown);
+        const number = Number(text.replace(',', '.')), below = name => limit(name) !== null && number < limit(name);
+        const above = name => limit(name) !== null && number > limit(name);
+        value.style.color = !text || !Number.isFinite(number) ? ''
+          : below('alarm_low') || above('alarm_high') ? color.alarm
+          : below('warn_low') || above('warn_high') ? color.accent : '';
+      });
+      card.append(value);
+    } else if (Object.hasOwn(sampleValues, w.preset.kind)) {
+      const value = document.createElement('p');
+      bindValue(w, value, sampleValues[w.preset.kind]);
+      card.append(value);
+    }
+  }
+  if (w.preset.binding && !(Object.hasOwn(renderers, w.preset.kind) && kinds[w.preset.kind]?.frameless)) {
+    const binding = document.createElement('small');
+    binding.className = 'binding';
+    binding.textContent = w.preset.binding;
+    card.append(binding);
+  }
+  // With live values, a widget with a visibility signal shows only while it is on.
+  if (w.visible_when?.trim()) {
+    outputs.push({path:w.visible_when.trim(), sample:SAMPLE, render: value => {
+      card.style.visibility = value === SAMPLE ? (live ? 'hidden' : '') : stateOn(String(value)) === true ? '' : 'hidden';
+    }});
+  }
+  panelCards.push([w.panel?.trim(), card]);
+  board.append(card);
+}
+lockedBox = document.createElement('div'); lockedBox.id = 'locked'; lockedBox.hidden = true;
+lockedBox.setAttribute('role', 'button');
+lockedText = document.createElement('span');
+{ const lock = document.createElement('strong'); lock.textContent = '🔒'; lockedBox.append(lock, lockedText); }
+lockedBox.addEventListener('click', () => askLogin(''));
+board.append(lockedBox);
+const startPanel = design.start_panel?.trim();
+showPanel(panels.has(startPanel) ? startPanel : panels.values().next().value);
+
+// Served by an HMI gateway (http://plc:8790/<hmi>): connect to it at once, ask for its access
+// token if it needs one (optionally remembered on this panel), reconnect after a lost
+// connection, and fit the HMI to the window.
+const served = JSON.parse(document.querySelector('#served').textContent);
+if (served) {
+  document.body.classList.add('served');
+  if (served.name) document.title = served.name;
+  const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/' + encodeURIComponent(served.hmi);
+  const key = 'procerion-hmi-token:' + served.hmi;
+  const storage = kind => { try { return window[kind]; } catch { return null; } };
+  const remembered = () => { try { return storage('localStorage')?.getItem(key) || storage('sessionStorage')?.getItem(key) || ''; } catch { return ''; } };
+  const forget = () => { for (const kind of ['localStorage', 'sessionStorage']) { try { storage(kind)?.removeItem(key); } catch {} } };
+  let token = served.token ? remembered() : '', retry = null;
+  const connect = () => { clearTimeout(retry); connectGateway(url, token); };
+  const askToken = message => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'token';
+    const heading = document.createElement('p');
+    heading.textContent = message;
+    const field = document.createElement('input');
+    field.type = 'password'; field.autocomplete = 'off'; field.setAttribute('aria-label', 'Access token');
+    const remember = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    remember.append(box, ' Remember on this panel');
+    const ok = document.createElement('button');
+    ok.type = 'button'; ok.textContent = 'Connect';
+    ok.addEventListener('click', () => {
+      token = field.value.trim();
+      if (!token) return;
+      forget();
+      try { storage(box.checked ? 'localStorage' : 'sessionStorage')?.setItem(key, token); } catch {}
+      dialog.close(); dialog.remove(); connect();
+    });
+    field.addEventListener('keydown', event => { if (event.key === 'Enter') ok.click(); });
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    dialog.append(heading, field, remember, ok);
+    document.body.append(dialog);
+    dialog.showModal();
+    field.focus();
+  };
+  gatewayClosed = reason => {
+    if (served.token && /token/i.test(reason)) { forget(); token = ''; askToken('The access token was not accepted. Type it again.'); }
+    else retry = setTimeout(connect, 3000);
+  };
+  // No sample values on a panel: blank until the gateway sends real ones.
+  showSignals(new Map(), 'Connecting to gateway…', true, false);
+  if (served.token && !token) askToken('This HMI needs the gateway\'s access token.');
+  else connect();
+  const fit = () => {
+    const header = document.querySelector('header').offsetHeight;
+    const width = board.offsetWidth, height = board.offsetHeight;
+    const scale = Math.max(0.1, Math.min(window.innerWidth / width, (window.innerHeight - header) / height));
+    board.style.transform = 'scale(' + scale + ')';
+  };
+  window.addEventListener('resize', fit);
+  fit();
+}
+</script></html>

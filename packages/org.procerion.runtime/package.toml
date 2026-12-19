@@ -1,0 +1,72 @@
+schema_version = 1
+id = "org.procerion.runtime"
+name = "Procerion Runtime"
+version = "0.11.3"
+kind = "runtime"
+status = "adapter-ready"
+libraries = []
+
+[build]
+toolchain = "procerion-strucpp"
+
+[[devices]]
+id = "procerion-runtime"
+name = "Procerion Runtime"
+vendor = "Procerion"
+category = "Soft-PLC"
+version = "0.9"
+description = "Procerion's own runtime over the control port (TLS, port 7400). Builds ST, FBD and Ladder with STruC++, uploads with program swap while running, status, start/stop, reading, subscriptions and force, also of STRING variables. WAGO PFC200 with K-bus and couplers (cross-built with Zig); fieldbus.json and bus scans, EtherCAT through its bus driver."
+support = "control-adapter"
+default_endpoint = "tls://localhost:7400"
+[devices.editor]
+languages = ["st", "fbd", "ld"]
+objects = ["pou", "gvl", "dut"]
+fbd_blocks = ["input", "and", "or", "not", "output", "xor", "nand", "nor", "sr", "rs", "r_trig", "f_trig", "ton", "tof", "tp", "ctu", "ctd", "add", "sub", "mul", "div", "mod", "abs", "sqrt", "min", "max", "limit", "sel", "mux", "eq", "ne", "lt", "le", "gt", "ge", "bool_to_int", "int_to_bool", "int_to_real", "real_to_int", "int_to_dint", "dint_to_int", "dint_to_real", "real_to_dint", "user_fb", "execute"]
+ld_blocks = ["ton", "tof", "tp", "ctu", "ctd", "ctud"]
+development_only = false
+
+[devices.i18n.nb]
+description = "Procerions egen runtime via kontrollporten (TLS, port 7400). Bygg av ST, FBD og Ladder med STruC++, opplasting med programbytte mens runtimen kjører, status, start/stopp, lesing, abonnement og force. WAGO PFC200 med K-bus og koblere (krysskompilert med Zig)."
+
+[devices.i18n.de]
+description = "Procerions eigene Runtime über den Steuerport (TLS, Port 7400). Erstellt ST, FBD und Ladder mit STruC++, Hochladen mit Programmwechsel im laufenden Betrieb, Status, Start/Stopp, Lesen, Abonnements und Forcen. WAGO PFC200 mit K-Bus und Kopplern (mit Zig cross-kompiliert)."
+
+[devices.i18n.fr]
+description = "Le runtime propre de Procerion via le port de contrôle (TLS, port 7400). Compile ST, FBD et Ladder avec STruC++, téléversement avec échange de programme en marche, état, démarrage/arrêt, lecture, abonnements et forçage. WAGO PFC200 avec K-bus et coupleurs (compilation croisée avec Zig)."
+
+[[devices]]
+id = "procerion-runtime-local"
+name = "Procerion Runtime · local test"
+vendor = "Procerion"
+category = "Test environment"
+version = "0.9"
+description = "The Procerion runtime on this computer with a plaintext control port on 127.0.0.1 (plaintext_loopback). For development only."
+support = "control-adapter"
+default_endpoint = "tcp://127.0.0.1:7400"
+allow_loopback_http = true
+[devices.editor]
+languages = ["st", "fbd", "ld"]
+objects = ["pou", "gvl", "dut"]
+fbd_blocks = ["input", "and", "or", "not", "output", "xor", "nand", "nor", "sr", "rs", "r_trig", "f_trig", "ton", "tof", "tp", "ctu", "ctd", "add", "sub", "mul", "div", "mod", "abs", "sqrt", "min", "max", "limit", "sel", "mux", "eq", "ne", "lt", "le", "gt", "ge", "bool_to_int", "int_to_bool", "int_to_real", "real_to_int", "int_to_dint", "dint_to_int", "dint_to_real", "real_to_dint", "user_fb", "execute"]
+ld_blocks = ["ton", "tof", "tp", "ctu", "ctd", "ctud"]
+development_only = true
+
+[devices.i18n.nb]
+name = "Procerion Runtime · lokal test"
+category = "Testmiljø"
+description = "Procerion-runtimen på denne maskinen med ukryptert kontrollport på 127.0.0.1 (plaintext_loopback). Kun for utvikling."
+
+[devices.i18n.de]
+name = "Procerion Runtime · lokaler Test"
+category = "Testumgebung"
+description = "Die Procerion-Runtime auf diesem Rechner mit unverschlüsseltem Steuerport auf 127.0.0.1 (plaintext_loopback). Nur für die Entwicklung."
+
+[devices.i18n.fr]
+name = "Procerion Runtime · test local"
+category = "Environnement de test"
+description = "Le runtime Procerion sur cet ordinateur avec un port de contrôle non chiffré sur 127.0.0.1 (plaintext_loopback). Pour le développement uniquement."
+
+[executables]
+windows = "bin/procerion-runtime-adapter-v0.11.3.exe"
+linux = "bin/procerion-runtime-adapter"
+macos = "bin/procerion-runtime-adapter"

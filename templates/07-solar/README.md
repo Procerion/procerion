@@ -1,0 +1,12 @@
+# Solar / PV
+
+PV self-consumption, import and export calculations in kW.
+
+Power-balance calculations only. No inverter, battery or metering driver.
+
+Choose the template on Start, select an offline or OpenPLC target, and review
+the included blocks. Main calls `FB_PowerBalance` and exposes its inputs/outputs as local
+variables. Open Main or the FB to edit, then use Check ST before building.
+Use Save As to save the generated project. Sources are embedded in the project.
+
+`cover.png` is the user-provided “Template - Solar.png”, copied without modification.

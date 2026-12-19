@@ -1,0 +1,13 @@
+[package]
+name = "procerion-codegen"
+description = "The models of Procerion's graphical languages and the Structured Text generated from them"
+version = "0.1.0"
+edition.workspace = true
+license = "MIT"
+publish = false
+
+[dependencies]
+procerion-i18n = { path = "../i18n" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+toml = "=0.5.11"

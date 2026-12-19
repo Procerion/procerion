@@ -1,0 +1,8 @@
+# Installed as <drivers>/profinet/driver.toml next to the executable (procerion-driver contract).
+name = "profinet"
+version = "0.9.0"
+contract = 1
+executable = "procerion-profinet"
+protocols = ["profinet"]
+actions = ["configure"]
+description = "PROFINET IO controller: DCP naming and addressing, module parameters, cyclic data, alarms and diagnosis (raw Ethernet; needs CAP_NET_RAW)"

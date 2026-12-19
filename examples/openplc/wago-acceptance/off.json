@@ -1,0 +1,162 @@
+[
+  {
+    "unix": 1793837178.1955771,
+    "scan": 6222119,
+    "variables": {
+      "SHAREDST": false,
+      "SHAREDFBD": false,
+      "PHYSICALOUTPUT": false,
+      "MAININSTANCE.PHYSICALINPUT": false,
+      "MAININSTANCE.STOBSERVED": false,
+      "FBDINSTANCE.N1_B1_FROMST": false,
+      "FBDINSTANCE.N1_B2_TOLD": false
+    },
+    "wago_outputs": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "wago_input": false,
+    "io_errors": [
+      0,
+      0
+    ]
+  },
+  {
+    "unix": 1793837178.8504095,
+    "scan": 6222126,
+    "variables": {
+      "SHAREDST": false,
+      "SHAREDFBD": false,
+      "PHYSICALOUTPUT": false,
+      "MAININSTANCE.PHYSICALINPUT": false,
+      "MAININSTANCE.STOBSERVED": false,
+      "FBDINSTANCE.N1_B1_FROMST": false,
+      "FBDINSTANCE.N1_B2_TOLD": false
+    },
+    "wago_outputs": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "wago_input": false,
+    "io_errors": [
+      0,
+      0
+    ]
+  },
+  {
+    "unix": 1793837179.5101044,
+    "scan": 6222132,
+    "variables": {
+      "SHAREDST": false,
+      "SHAREDFBD": false,
+      "PHYSICALOUTPUT": false,
+      "MAININSTANCE.PHYSICALINPUT": false,
+      "MAININSTANCE.STOBSERVED": false,
+      "FBDINSTANCE.N1_B1_FROMST": false,
+      "FBDINSTANCE.N1_B2_TOLD": false
+    },
+    "wago_outputs": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "wago_input": false,
+    "io_errors": [
+      0,
+      0
+    ]
+  },
+  {
+    "unix": 1793837180.1725938,
+    "scan": 6222139,
+    "variables": {
+      "SHAREDST": false,
+      "SHAREDFBD": false,
+      "PHYSICALOUTPUT": false,
+      "MAININSTANCE.PHYSICALINPUT": false,
+      "MAININSTANCE.STOBSERVED": false,
+      "FBDINSTANCE.N1_B1_FROMST": false,
+      "FBDINSTANCE.N1_B2_TOLD": false
+    },
+    "wago_outputs": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "wago_input": false,
+    "io_errors": [
+      0,
+      0
+    ]
+  },
+  {
+    "unix": 1793837180.8245046,
+    "scan": 6222146,
+    "variables": {
+      "SHAREDST": false,
+      "SHAREDFBD": false,
+      "PHYSICALOUTPUT": false,
+      "MAININSTANCE.PHYSICALINPUT": false,
+      "MAININSTANCE.STOBSERVED": false,
+      "FBDINSTANCE.N1_B1_FROMST": false,
+      "FBDINSTANCE.N1_B2_TOLD": false
+    },
+    "wago_outputs": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "wago_input": false,
+    "io_errors": [
+      0,
+      0
+    ]
+  }
+]

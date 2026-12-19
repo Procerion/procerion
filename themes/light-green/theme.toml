@@ -1,0 +1,13 @@
+schema_version = 1
+name = "Procerion Light Green"
+base = "light-green"
+[palette]
+accent = "#346E00"
+brand = "#6EC800"
+[branding]
+company = "Procerion"
+product = "Procerion Logic Studio"
+subtitle = "Automation engineering"
+# Optional local PNG/BMP assets, relative to this folder:
+# logo = "assets/logo.png"
+# splash_image = "assets/splash.png"

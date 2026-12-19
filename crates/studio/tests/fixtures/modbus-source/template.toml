@@ -1,0 +1,37 @@
+schema_version = 1
+id = "org.procerion.test.modbus-source"
+name = "Modbus source fixture"
+description = "Test fixture: a read-only FC03 DINT source as a disabled OpenPLC Modbus draft."
+category = "Test"
+order = 99
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "SourcePLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+modbus_config = "modbus_master.json"
+selected = true
+required = true
+
+[[libraries]]
+id = "link-watch"
+name = "Link watch"
+version = "0.1.0"
+description = "Heartbeat watch for the fixture."
+required = true
+[[libraries.sources]]
+name = "FB_LINK_WATCH"
+kind = "FunctionBlock"
+file = "FB_LINK_WATCH.st"
+
+[[steps]]
+title = "OpenPLC target"
+description = "Loopback 127.0.0.1:15020, Unit 1, FC03, 11 DINT at %ID100..%ID110, excluded from builds."
+hardware = ["controller"]
+
+[[steps]]
+title = "Link watch"
+description = "Heartbeat watch."
+libraries = ["link-watch"]

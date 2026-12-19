@@ -1,0 +1,13 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Tomt prosjekt"
+description = "Start med en tom arbeidsflate. Legg til egne programmer og enheter."
+
+[de]
+name = "Leeres Projekt"
+description = "Mit einem leeren Arbeitsbereich beginnen. Eigene Programme und Geräte hinzufügen."
+
+[fr]
+name = "Projet vide"
+description = "Commencez avec un espace de travail vide. Ajoutez vos propres programmes et appareils."

@@ -1,0 +1,12 @@
+[package]
+name = "procerion-mcp"
+description = "Model Context Protocol server for Procerion Logic Studio: the Studio help (IEC 61131-3 and Studio pages, examples) and a saved project for AI assistants, read-only"
+version = "0.3.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+procerion-help = { path = "../help" }
+serde_json = "=1.0.157"
+toml = "=0.5.11"

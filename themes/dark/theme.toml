@@ -1,0 +1,13 @@
+schema_version = 1
+name = "Procerion Dark"
+base = "dark"
+[palette]
+accent = "#FFA524"
+brand = "#FFA524"
+[branding]
+company = "Procerion"
+product = "Procerion Logic Studio"
+subtitle = "Automation engineering"
+# Optional local PNG/BMP assets, relative to this folder:
+# logo = "assets/logo.png"
+# splash_image = "assets/splash.png"

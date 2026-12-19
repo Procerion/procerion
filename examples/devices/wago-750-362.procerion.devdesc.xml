@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Procerion-authored passive metadata draft. Not a WAGO/CODESYS certified description.
+     No channel addresses, process-image layout or deployment capabilities are asserted. -->
+<DeviceDescription>
+  <Device>
+    <DeviceIdentification>
+      <Type>procerion.remote-io</Type>
+      <Id>org.procerion.wago-750-362</Id>
+      <Version>0.1.0-draft</Version>
+    </DeviceIdentification>
+    <DeviceInfo>
+      <Name>WAGO 750-362 · Procerion draft</Name>
+      <Vendor>Procerion community definition</Vendor>
+    </DeviceInfo>
+  </Device>
+</DeviceDescription>

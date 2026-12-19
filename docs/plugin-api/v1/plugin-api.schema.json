@@ -1,0 +1,1279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://procerion.org/schemas/plugin-api/v1.46.json",
+  "title": "Procerion plugin API v1.12",
+  "description": "JSON-RPC 2.0 params, results and notifications that a v1.11 sender produces. Receivers ignore unknown fields so later minor versions can add optional fields; additionalProperties=false here only checks senders.",
+  "$defs": {
+    "apiVersion": {
+      "type": "object",
+      "required": ["major", "minor"],
+      "properties": {
+        "major": { "const": 1 },
+        "minor": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "initializeParams": {
+      "description": "plugin.initialize params, sent by the host.",
+      "type": "object",
+      "required": ["api"],
+      "properties": { "api": { "$ref": "#/$defs/apiVersion" } },
+      "additionalProperties": false
+    },
+    "initializeResult": {
+      "description": "plugin.initialize result: what the plugin supports before any runtime is connected.",
+      "type": "object",
+      "required": ["api", "roles", "capabilities"],
+      "properties": {
+        "api": { "$ref": "#/$defs/apiVersion" },
+        "roles": {
+          "type": "array",
+          "items": { "enum": ["runtime", "compiler", "device", "debug", "vcs"] }
+        },
+        "capabilities": { "$ref": "#/$defs/capabilities" }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "description": "Missing capabilities are false.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "boolean" },
+        "start_stop": { "type": "boolean" },
+        "deploy": { "type": "boolean" },
+        "debug": { "type": "boolean" },
+        "variables": { "$ref": "#/$defs/variableAccess" },
+        "compile": { "$ref": "#/$defs/compile" },
+        "points": { "description": "device.points lists the readable points of the device's own application (v1.12).", "type": "boolean" },
+        "fieldbus": { "description": "The protocols the runtime drives from fieldbus.json (v1.14).", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/id" } },
+        "scan": { "description": "bus.scan is offered for the fieldbus protocols (v1.14).", "type": "boolean" },
+        "update": { "description": "The runtime can be updated over its control port with runtime.update (v1.16).", "type": "boolean" },
+        "scope": { "description": "Scope recordings: runtime.scope.start, read and stop (v1.18).", "type": "boolean" },
+        "scope_trigger": { "description": "Scope triggers: trigger in runtime.scope.start (v1.19).", "type": "boolean" },
+        "blackbox": { "description": "The black box on the PLC: runtime.blackbox.list, get, save and delete, and blackbox.json in a package (v1.20).", "type": "boolean" },
+        "scope_events": { "description": "Writes, forces, releases and overruns as events in scope and black box recordings (v1.21).", "type": "boolean" },
+        "scope_notes": { "description": "runtime.scope.note (alarms from the HMI gateway) and uploads as events in recordings (v1.22).", "type": "boolean" },
+        "alarm_saves": { "description": "A note with raised saves the black box window around the alarm when blackbox.json has on_alarm (v1.23).", "type": "boolean" },
+        "user_notes": { "description": "runtime.scope.note takes kind note from an IDE, at a sample of a scope recording (v1.24).", "type": "boolean" },
+        "alarm_history": { "description": "The alarm history on the PLC: runtime.alarms.history and alarms.json in a package (v1.25).", "type": "boolean" },
+        "alarm_erase": { "description": "runtime.alarms.erase erases the alarm history (v1.26).", "type": "boolean" },
+        "alarm_marks": { "description": "The runtime notes the alarms of alarms.json in the scope recording and the black box itself, saving with on_alarm; HMI gateways and IDEs do not send them (v1.27).", "type": "boolean" },
+        "recipes": { "description": "Recipes on the PLC: recipes.json in a package, loaded and saved by the program through its control variables, and runtime.recipes.list (v1.32).", "type": "boolean" },
+        "scope_auto": { "description": "Scope triggers with auto and source overrun, and reason in the data (v1.33).", "type": "boolean" },
+        "data_sources": { "description": "Data sources on the PLC: datasources.json in a package (web JSON fetched with GET on the runtime's own threads), runtime.datasources.status, and the secrets their headers use, runtime.secrets.set/list (v1.35).", "type": "boolean" },
+        "mqtt": { "description": "MQTT brokers among the data sources: mqtt in datasources.json (MQTT 3.1.1, subscribed on the runtime's own threads; their states come after the web sources in runtime.datasources.status, with fetches = messages taken, bytes = their bytes and last_try_ms = the last connection attempt) (v1.36).", "type": "boolean" },
+        "users": { "description": "Logins have roles (viewer, operator, engineer, admin) and the runtime keeps users of its own: runtime.users.list/set/delete/password (v1.38).", "type": "boolean" },
+        "certificates": { "description": "The runtime keeps its certificates and trust lists and renews its control port's certificate itself: runtime.certificates.* (v1.39).", "type": "boolean" },
+        "opcua": { "description": "The OPC UA server is installed beside the runtime, so a program package may carry opcua.json (v1.40).", "type": "boolean" },
+        "signed_updates": { "description": "Updates must be signed by one of update_keys; the package's update-signature.json goes with an update (v1.41).", "type": "boolean" },
+        "update_keys": { "description": "The ids of the update keys the runtime trusts (v1.41).", "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }, "maxItems": 64 },
+        "pins": { "description": "Users may have a PIN for the touch panels, and runtime.users.verify takes one from the HMI gateway (v1.42).", "type": "boolean" },
+        "service_logs": { "description": "runtime.services.log gives the last lines each helper process wrote (v1.46).", "type": "boolean" },
+        "extensions": { "description": "Services from extensions run on the PLC: runtime.extensions.* and services.json in a program package (v1.44).", "type": "boolean" },
+        "mqtt_publish": { "description": "MQTT brokers may publish program variables (publish in datasources.json: on change at most once per min_interval_ms, and every every_s) and keep online/offline in a retained status_topic with a last will (v1.37).", "type": "boolean" },
+        "life": { "description": "runtime.read gives scans, and runtime.subscribe with heartbeat sends an update each time scans changes, also without changed values (v1.34).", "type": "boolean" },
+        "retain_reset": { "description": "runtime.retain.reset gives the stopped program its initial values again, RETAIN and PERSISTENT too, and deletes the saved values (v1.30).", "type": "boolean" },
+        "configure": { "description": "bus.configure names, addresses or signals a device on these buses (v1.28).", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/id" } }
+      },
+      "additionalProperties": false
+    },
+    "packageFileName": {
+      "description": "A plain file name in a program package (v1.8).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$"
+    },
+    "compile": {
+      "description": "Toolchains the plugin builds for, matching [build] toolchain in package manifests. Missing means none.",
+      "type": "object",
+      "properties": {
+        "toolchains": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/id" } },
+        "package_files": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/packageFileName" }, "description": "File names the plugin can put in the program package besides the program (v1.8). Hosts send only these in compiler.build files." }
+      },
+      "additionalProperties": false
+    },
+    "variableAccess": {
+      "type": "object",
+      "properties": {
+        "read": { "type": "boolean" },
+        "write": { "type": "boolean", "description": "runtime.write is offered (v1.5) for the modes in write_modes." },
+        "subscribe": { "type": "boolean", "description": "runtime.subscribe and runtime.unsubscribe are offered (v1.6)." },
+        "max_symbols": { "type": "integer", "minimum": 0, "maximum": 4096, "description": "Symbols per runtime.read and per runtime.subscribe." },
+        "min_interval_ms": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "Shortest interval runtime.subscribe samples at (v1.6). Missing or 0: not announced." },
+        "write_modes": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/writeMode" } },
+        "strings": { "type": "boolean", "description": "STRING variables can be read, written and forced (v1.13). Hosts send no STRING symbol to a runtime without it." }
+      },
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "description": "Result of runtime.connect, runtime.status, runtime.start and runtime.stop. Capabilities here describe the connected runtime and override those from plugin.initialize.",
+      "type": "object",
+      "required": ["version", "state", "capabilities", "test_server"],
+      "properties": {
+        "version": { "type": "string", "maxLength": 128 },
+        "state": { "enum": ["TRANSITIONING", "EMPTY", "INIT", "RUNNING", "STOPPED", "ERROR"] },
+        "capabilities": { "$ref": "#/$defs/capabilities" },
+        "test_server": { "type": "boolean" },
+        "target": { "$ref": "#/$defs/target", "description": "The platform the runtime runs on (v1.7). Hosts pass it to compiler.build." },
+        "services": {
+          "type": "array",
+          "maxItems": 16,
+          "description": "Helper processes the runtime runs for the program, such as the KNX gateway (v1.9).",
+          "items": {
+            "type": "object",
+            "required": ["name", "state", "restarts"],
+            "properties": {
+              "name": { "$ref": "#/$defs/id" },
+              "state": { "enum": ["running", "restarting", "stopped"] },
+              "restarts": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+              "message": { "type": "string", "maxLength": 1024, "description": "Why it last stopped." }
+            },
+            "additionalProperties": false
+          }
+        },
+        "io": { "$ref": "#/$defs/ioBus", "description": "The I/O modules on the runtime's own bus, such as the K-bus of a PFC (v1.10)." },
+        "remote_io": {
+          "type": "array",
+          "maxItems": 32,
+          "description": "The Modbus couplers beside the runtime's own I/O that have answered (v1.11).",
+          "items": { "$ref": "#/$defs/ioBus" }
+        },
+        "login": { "$ref": "#/$defs/login", "description": "Who is logged in on this connection and with which role (v1.38)." },
+        "drivers": {
+          "type": "array",
+          "maxItems": 32,
+          "description": "The bus drivers installed beside the runtime and whether each runs a bus now (v1.29).",
+          "items": {
+            "type": "object",
+            "required": ["name", "version"],
+            "properties": {
+              "name": { "$ref": "#/$defs/id" },
+              "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "protocols": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/id" } },
+              "description": { "type": "string", "maxLength": 256 },
+              "running": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "maxItems": 64,
+          "description": "The program's tasks and their figures while it runs (v1.17).",
+          "items": {
+            "type": "object",
+            "required": ["name", "period_ns", "runs", "last_ns", "max_ns"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "priority": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647, "description": "0 is the most urgent." },
+              "period_ns": { "type": "integer", "minimum": 0 },
+              "runs": { "type": "integer", "minimum": 0 },
+              "overruns": { "type": "integer", "minimum": 0 },
+              "last_ns": { "type": "integer", "minimum": 0 },
+              "max_ns": { "type": "integer", "minimum": 0 },
+              "max_jitter_ns": { "type": "integer", "minimum": 0 },
+              "thread": { "type": "boolean", "description": "Runs on its own thread; false when the tasks take turns." },
+              "bus": { "type": "boolean", "description": "Exchanges the I/O and the buses." }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "certificateRequest": {
+      "description": "runtime.certificate params (v1.15): the endpoint whose certificates to fetch without trusting them.",
+      "type": "object",
+      "required": ["endpoint"],
+      "properties": { "endpoint": { "type": "string", "minLength": 1, "maxLength": 255 } },
+      "additionalProperties": false
+    },
+    "certificateChain": {
+      "description": "runtime.certificate result (v1.15): the server's certificate first, then those that signed it.",
+      "type": "object",
+      "required": ["certificates"],
+      "properties": {
+        "certificates": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/presentedCertificate" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "presentedCertificate": {
+      "description": "One certificate (v1.15): PEM, names, validity (YYYY-MM-DD), whether it is a CA, SHA-256 of the DER bytes.",
+      "type": "object",
+      "required": ["pem", "subject", "issuer", "not_before", "not_after", "ca", "sha256"],
+      "properties": {
+        "pem": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "subject": { "type": "string", "maxLength": 1024 },
+        "issuer": { "type": "string", "maxLength": 1024 },
+        "not_before": { "type": "string", "maxLength": 10 },
+        "not_after": { "type": "string", "maxLength": 10 },
+        "ca": { "type": "boolean" },
+        "sha256": { "type": "string", "maxLength": 95 }
+      },
+      "additionalProperties": false
+    },
+    "scopeStart": {
+      "description": "runtime.scope.start params (v1.18): the variables after every 'every'-th run of the task (none: the bus cycle task) into a ring buffer of 'samples'. Replaces a recording that runs.",
+      "type": "object",
+      "required": ["program", "channels"],
+      "properties": {
+        "program": { "$ref": "#/$defs/program" },
+        "channels": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/symbol" } },
+        "task": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "every": { "type": "integer", "minimum": 1 },
+        "samples": { "type": "integer", "minimum": 10, "maximum": 500000 },
+        "trigger": { "$ref": "#/$defs/scopeTrigger" }
+      },
+      "additionalProperties": false
+    },
+    "scopeTrigger": {
+      "description": "A scope trigger (v1.19): when channel 'channel' (an index into channels) crosses 'level' (default 0.5) the runtime keeps a window of 'window' samples, 'pre' percent (default 20) before the trigger, and hands it to the next read. 'single': the recording ends after the first window.",
+      "type": "object",
+      "required": ["channel", "edge", "window"],
+      "properties": {
+        "channel": { "type": "integer", "minimum": 0, "maximum": 15 },
+        "edge": { "enum": ["rising", "falling", "both"] },
+        "level": { "type": "number" },
+        "pre": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "window": { "type": "integer", "minimum": 10, "maximum": 20000 },
+        "single": { "type": "boolean" },
+        "source": { "description": "What triggers (v1.33, capabilities.scope_auto): the channel crossing the level (default), or an overrun of the recorded task.", "enum": ["channel", "overrun"] },
+        "auto": { "description": "Auto (v1.33): when nothing triggers for one window of samples after arming, a window is kept anyway, with reason 'auto'.", "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "scopeStarted": {
+      "description": "runtime.scope.start result (v1.18). period_ns: the time between two samples.",
+      "type": "object",
+      "required": ["recording", "task", "period_ns", "every", "samples"],
+      "properties": {
+        "recording": { "type": "integer", "minimum": 1 },
+        "task": { "type": "string" },
+        "period_ns": { "type": "integer", "minimum": 0 },
+        "every": { "type": "integer", "minimum": 1 },
+        "samples": { "type": "integer", "minimum": 10 }
+      },
+      "additionalProperties": false
+    },
+    "scopeRead": {
+      "description": "runtime.scope.read params (v1.18): the samples after 'after' (the previous read's 'next'), at most 'max' (20000).",
+      "type": "object",
+      "required": ["recording"],
+      "properties": {
+        "recording": { "type": "integer", "minimum": 1 },
+        "after": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 1, "maximum": 20000 }
+      },
+      "additionalProperties": false
+    },
+    "scopeData": {
+      "description": "runtime.scope.read result (v1.18): each sample's time (the task's release, ns since the program started) and per channel a value per sample (BOOL 0/1, TIME in ns, null when it could not be read). lost: samples overwritten before they were read.",
+      "type": "object",
+      "required": ["recording", "first", "times_ns", "values", "next", "lost", "running"],
+      "properties": {
+        "recording": { "type": "integer", "minimum": 1 },
+        "first": { "type": "integer", "minimum": 0 },
+        "times_ns": { "type": "array", "maxItems": 20000, "items": { "type": "integer", "minimum": 0 } },
+        "values": { "type": "array", "maxItems": 16, "items": { "type": "array", "maxItems": 20000, "items": { "description": "A number, or null." } } },
+        "next": { "type": "integer", "minimum": 0 },
+        "lost": { "type": "integer", "minimum": 0 },
+        "running": { "type": "boolean" },
+        "message": { "type": "string" },
+        "trigger_ns": { "description": "With a trigger (v1.19): when it triggered.", "type": "integer", "minimum": 0 },
+        "frame": { "description": "With a trigger: the window's number, the next read's 'after'.", "type": "integer", "minimum": 1 },
+        "armed": { "description": "With a trigger: true while it waits for the trigger.", "type": "boolean" },
+        "reason": { "description": "With a trigger (v1.33): why the window was kept when not by the trigger itself: auto or overrun.", "type": "string" },
+        "events": { "description": "What happened in the samples of this block (v1.21).", "type": "array", "items": { "$ref": "#/$defs/scopeEvent" } }
+      },
+      "additionalProperties": false
+    },
+    "scopeEvent": {
+      "description": "A write, force, release or overrun while recording (v1.21), at the sample it belongs to: the first after a write took effect, the last before a scan overran.",
+      "type": "object",
+      "required": ["sample", "time_ns", "kind", "text"],
+      "properties": {
+        "sample": { "type": "integer", "minimum": 0 },
+        "time_ns": { "type": "integer", "minimum": 0 },
+        "kind": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "scopeNote": {
+      "description": "runtime.scope.note params (v1.22): an event at the newest sample of the scope recording and the black box: 'alarm', or (v1.24) 'note', which may name a sample of a scope recording by recording and time_ns (both or neither).",
+      "type": "object",
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "enum": ["alarm", "note"] },
+        "text": { "description": "One line: no control characters.", "type": "string", "minLength": 1, "maxLength": 200 },
+        "raised": { "description": "The alarm came (v1.23): a black box with on_alarm saves the window around it. Sent only when true, and only to a runtime with capabilities.alarm_saves.", "type": "boolean" },
+        "recording": { "description": "The scope recording whose sample time_ns names (v1.24).", "type": "integer", "minimum": 0 },
+        "time_ns": { "description": "The sample's time as runtime.scope.read gave it (v1.24).", "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "scopeStop": {
+      "description": "runtime.scope.stop params (v1.18); the samples can be read until the next start.",
+      "type": "object",
+      "required": ["recording"],
+      "properties": { "recording": { "type": "integer", "minimum": 1 } },
+      "additionalProperties": false
+    },
+    "blackboxList": {
+      "description": "runtime.blackbox.list result (v1.20): the running program's black box and the recordings saved on the PLC, newest first.",
+      "type": "object",
+      "required": ["configured", "recordings"],
+      "properties": {
+        "configured": { "type": "boolean" },
+        "channels": { "type": "array", "items": { "$ref": "#/$defs/blackboxChannel" } },
+        "task": { "type": "string" },
+        "suppressed": { "type": "integer", "minimum": 0 },
+        "recordings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "saved_ms", "reason", "samples", "bytes"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "saved_ms": { "type": "integer", "minimum": 0 },
+              "reason": { "type": "string" },
+              "samples": { "type": "integer", "minimum": 0 },
+              "bytes": { "type": "integer", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "alarmHistoryRequest": {
+      "description": "runtime.alarms.history params (v1.25): the events after the seq after (0: from the oldest kept), at most max (1 to 2000, default 2000).",
+      "type": "object",
+      "properties": {
+        "after": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 1, "maximum": 2000 }
+      },
+      "additionalProperties": false
+    },
+    "alarmEvent": {
+      "description": "Something that happened to an alarm (v1.25): seq counts up over the PLC's whole history; time_ms is ms since 1970 (UTC) by the PLC's clock; severity 1 info to 4 high.",
+      "type": "object",
+      "required": ["seq", "time_ms", "alarm", "event", "severity"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "time_ms": { "type": "integer", "minimum": 0 },
+        "alarm": { "type": "string" },
+        "event": { "enum": ["raised", "cleared", "acknowledged", "suppressed", "erased"] },
+        "severity": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "message": { "type": "string", "maxLength": 200 }
+      },
+      "additionalProperties": false
+    },
+    "dataStatus": {
+      "description": "runtime.datasources.status result (v1.35): the state of each data source of the running program, the web sources first, then the MQTT brokers (v1.36). No params.",
+      "type": "object",
+      "required": ["configured", "sources"],
+      "properties": {
+        "configured": { "type": "boolean" },
+        "sources": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["name", "status"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "status": { "description": "0 ok, 1 waiting for the first answer, -1 connection, -2 HTTP status, -3 too big, -4 not JSON, -5 a value, -6 a secret, -7 writing into the program, -8 the MQTT broker refused the connection or a topic (v1.36).", "type": "integer", "minimum": -8, "maximum": 1 },
+              "message": { "type": "string" },
+              "last_ok_ms": { "type": "integer", "minimum": 0 },
+              "last_try_ms": { "type": "integer", "minimum": 0 },
+              "http_status": { "type": "integer", "minimum": 100, "maximum": 999 },
+              "bytes": { "type": "integer", "minimum": 0 },
+              "fetches": { "type": "integer", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "secretSet": {
+      "description": "runtime.secrets.set params (v1.35): keeps a secret on the PLC for the headers of data sources, or removes it with an empty value. A user's login only; the value is never logged or sent back.",
+      "type": "object",
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$" },
+        "value": { "type": "string", "maxLength": 4096 }
+      },
+      "additionalProperties": false
+    },
+    "serviceLogRequest": {
+      "description": "runtime.services.log params (v1.46, engineer): a helper process by its name in Snapshot.services.",
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "serviceLog": {
+      "description": "runtime.services.log result (v1.46): the last lines (at most 300, oldest first, each at most 1000 characters) the helper process wrote on its output and error output, with the runtime's own notes of its exits; kept across its restarts.",
+      "type": "object",
+      "required": ["name", "lines"],
+      "properties": {
+        "name": { "type": "string" },
+        "lines": {
+          "type": "array",
+          "maxItems": 300,
+          "items": {
+            "type": "object",
+            "required": ["time_ms", "text"],
+            "properties": { "time_ms": { "type": "integer", "minimum": 0 }, "text": { "type": "string", "maxLength": 1000 } },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "secretList": {
+      "description": "runtime.secrets.list result (v1.35): the names of the secrets the PLC keeps, never their values.",
+      "type": "object",
+      "required": ["names"],
+      "properties": { "names": { "type": "array", "maxItems": 64, "items": { "type": "string" } } },
+      "additionalProperties": false
+    },
+    "recipeList": {
+      "description": "runtime.recipes.list result (v1.32): the definitions recipes.json brought, each recipe with the values the PLC loads now (saved on the PLC where the package still has the value they replaced) and saved_ms when the program saved it. No params; a user's login only.",
+      "type": "object",
+      "required": ["configured"],
+      "properties": {
+        "configured": { "type": "boolean" },
+        "definitions": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["name", "control", "variables", "recipes"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "control": {
+                "type": "object",
+                "required": ["load", "save", "loaded", "status"],
+                "properties": {
+                  "load": { "type": "string" },
+                  "save": { "type": "string" },
+                  "loaded": { "type": "string" },
+                  "status": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "variables": {
+                "type": "array",
+                "maxItems": 1024,
+                "items": {
+                  "type": "object",
+                  "required": ["path", "type"],
+                  "properties": { "path": { "type": "string" }, "type": { "type": "string" } },
+                  "additionalProperties": false
+                }
+              },
+              "recipes": {
+                "type": "array",
+                "maxItems": 256,
+                "items": {
+                  "type": "object",
+                  "required": ["name", "values"],
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "values": { "type": "array" },
+                    "saved_ms": { "type": "integer", "minimum": 0 }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "level": {
+      "description": "A login's role, from least to most (v1.38). Each may do what the ones before it may: viewer reads; operator writes values (never forces); engineer uploads, starts, stops and forces; admin manages users and updates the runtime.",
+      "enum": ["viewer", "operator", "engineer", "admin"]
+    },
+    "userName": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "login": {
+      "type": "object",
+      "required": ["name", "level", "source"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "level": { "$ref": "#/$defs/level" },
+        "source": { "enum": ["runtime", "device", "environment"] }
+      },
+      "additionalProperties": false
+    },
+    "userInfo": {
+      "type": "object",
+      "required": ["name", "level"],
+      "properties": {
+        "name": { "$ref": "#/$defs/userName" },
+        "level": { "$ref": "#/$defs/level" },
+        "disabled": { "type": "boolean" },
+        "has_pin": { "description": "The user has a PIN for the touch panels (v1.42).", "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "userList": {
+      "description": "runtime.users.list result (v1.38): who is logged in, the device users that may log in (as administrators) and the users the runtime keeps. Never a password or hash.",
+      "type": "object",
+      "required": ["you", "users"],
+      "properties": {
+        "you": { "$ref": "#/$defs/login" },
+        "device": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/userInfo" } },
+        "users": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/userInfo" } }
+      },
+      "additionalProperties": false
+    },
+    "setUser": {
+      "description": "runtime.users.set params (v1.38, admin): adds a user or changes one. A new user needs a password of 8 to 128 characters; without one an existing user keeps theirs. An administrator cannot lower or disable themself.",
+      "type": "object",
+      "required": ["name", "level"],
+      "properties": {
+        "name": { "$ref": "#/$defs/userName" },
+        "password": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "level": { "$ref": "#/$defs/level" },
+        "disabled": { "type": "boolean" },
+        "pin": { "description": "A new PIN of 4 to 8 digits; an empty string removes it (v1.42). No two users have the same PIN.", "type": "string", "pattern": "^([0-9]{4,8})?$" }
+      },
+      "additionalProperties": false
+    },
+    "deleteUser": {
+      "description": "runtime.users.delete params (v1.38, admin). Not the logged-in user.",
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "$ref": "#/$defs/userName" } },
+      "additionalProperties": false
+    },
+    "changePassword": {
+      "description": "runtime.users.password params (v1.38): the logged-in user's own password, for a user the runtime keeps.",
+      "type": "object",
+      "required": ["old", "new"],
+      "properties": {
+        "old": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "new": { "type": "string", "minLength": 8, "maxLength": 128 }
+      },
+      "additionalProperties": false
+    },
+    "verifyUser": {
+      "description": "runtime.users.verify params (v1.40): a person's user name and password as an OPC UA client or an HMI panel gave them, or (v1.42) a PIN alone from the HMI gateway. Only the runtime's OPC UA server and HMI gateway, and administrators, may call it; a wrong answer takes a second, and after ten wrong PINs in a minute the runtime takes no PIN for a minute.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["name", "password"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "password": { "type": "string", "maxLength": 128 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["pin"],
+          "properties": { "pin": { "type": "string", "maxLength": 8 } },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "verified": {
+      "description": "runtime.users.verify result (v1.40): the login with its role, or no login when the name and password do not belong to a person who may log in.",
+      "type": "object",
+      "properties": { "login": { "$ref": "#/$defs/login" } },
+      "additionalProperties": false
+    },
+    "storedCertificate": {
+      "description": "A certificate in the runtime's store (v1.39), with the days until it ends (negative when it has).",
+      "type": "object",
+      "required": ["certificate", "days_left"],
+      "properties": {
+        "certificate": { "$ref": "#/$defs/presentedCertificate" },
+        "days_left": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "controlCertificate": {
+      "description": "The control port's certificate (v1.39): the chain it presents, the hosts it is for, the days left, and whether the runtime holds the key of the CA that signed it (it then renews it alone and the CA stays).",
+      "type": "object",
+      "required": ["chain", "hosts", "days_left", "own_authority"],
+      "properties": {
+        "chain": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/presentedCertificate" } },
+        "hosts": { "type": "array", "maxItems": 64, "items": { "type": "string", "maxLength": 253 } },
+        "days_left": { "type": "integer" },
+        "own_authority": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "pendingRequest": {
+      "description": "A signing request waiting for its certificate (v1.39); its key stays on the device.",
+      "type": "object",
+      "required": ["hosts", "csr", "created_ms"],
+      "properties": {
+        "hosts": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 253 }, "description": "DNS names (letters, digits, - and ., *. first for a wildcard) and IP addresses." },
+        "csr": { "type": "string", "minLength": 1, "maxLength": 65536, "description": "PKCS #10, PEM." },
+        "created_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "certificateList": {
+      "description": "runtime.certificates.list result (v1.39, viewer): the control port's certificate (null without TLS), a pending signing request, and the certificates the runtime trusts, has refused or takes as issuers (pki/trusted, rejected and issuers, as OPC UA keeps them). Never a key.",
+      "type": "object",
+      "required": ["control", "request", "trusted", "rejected", "issuers"],
+      "properties": {
+        "control": { "oneOf": [{ "$ref": "#/$defs/controlCertificate" }, { "type": "null" }] },
+        "request": { "oneOf": [{ "$ref": "#/$defs/pendingRequest" }, { "type": "null" }] },
+        "trusted": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/storedCertificate" } },
+        "rejected": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/storedCertificate" } },
+        "issuers": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/storedCertificate" } }
+      },
+      "additionalProperties": false
+    },
+    "renewRequest": {
+      "description": "runtime.certificates.renew params (v1.39, admin): a new key and certificate for the control port from the runtime's own CA, which is made first when its key is not kept. Valid 1 to 3650 days (3650 when left out), never past the CA.",
+      "type": "object",
+      "required": ["hosts"],
+      "properties": {
+        "hosts": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 253 }, "description": "DNS names (letters, digits, - and ., *. first for a wildcard) and IP addresses." },
+        "days": { "type": "integer", "minimum": 1, "maximum": 3650 }
+      },
+      "additionalProperties": false
+    },
+    "renewed": {
+      "description": "runtime.certificates.renew and install result (v1.39): the CA to trust from now on, whether it is another than the port presented before, and the new certificate. New connections get it; open ones keep theirs.",
+      "type": "object",
+      "required": ["authority", "new_authority", "control"],
+      "properties": {
+        "authority": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "new_authority": { "type": "boolean" },
+        "control": { "$ref": "#/$defs/controlCertificate" }
+      },
+      "additionalProperties": false
+    },
+    "signingRequest": {
+      "description": "runtime.certificates.request params (v1.39, admin): a signing request for a certificate from another CA, with a new key kept on the device. Replaces a pending one.",
+      "type": "object",
+      "required": ["hosts"],
+      "properties": { "hosts": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 253 }, "description": "DNS names (letters, digits, - and ., *. first for a wildcard) and IP addresses." } },
+      "additionalProperties": false
+    },
+    "installRequest": {
+      "description": "runtime.certificates.install params (v1.39, admin): the certificate issued for the pending request first, then the CAs above it, PEM.",
+      "type": "object",
+      "required": ["pem"],
+      "properties": { "pem": { "type": "string", "minLength": 1, "maxLength": 65536 } },
+      "additionalProperties": false
+    },
+    "certificateTarget": {
+      "description": "runtime.certificates.trust, reject and delete params (v1.39, admin): a certificate by its SHA-256 fingerprint, or for trust a new one as PEM (as an issuer, a CA whose certificates are taken, when issuer is true).",
+      "type": "object",
+      "properties": {
+        "sha256": { "type": "string", "minLength": 1, "maxLength": 95 },
+        "pem": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "issuer": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "retainReset": {
+      "description": "runtime.retain.reset result (v1.30): the program's RETAIN and PERSISTENT variables, now at their initial values. No params; the program must be stopped; a user's login only.",
+      "type": "object",
+      "required": ["retained"],
+      "properties": {
+        "retained": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "alarmErase": {
+      "description": "runtime.alarms.erase result (v1.26): the events erased, and the seq of the erased event that begins what is kept. A user's login only.",
+      "type": "object",
+      "required": ["erased", "seq"],
+      "properties": {
+        "erased": { "type": "integer", "minimum": 0 },
+        "seq": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "alarmHistory": {
+      "description": "runtime.alarms.history result (v1.25), oldest first. last: the newest seq on the PLC; lower than a seq already read means the history started anew. more: events after these that max left out.",
+      "type": "object",
+      "required": ["configured", "events"],
+      "properties": {
+        "configured": { "type": "boolean" },
+        "alarms": { "type": "integer", "minimum": 0 },
+        "last": { "type": "integer", "minimum": 0 },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/alarmEvent" } },
+        "more": { "type": "boolean" },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "blackboxChannel": {
+      "type": "object",
+      "required": ["path", "type"],
+      "properties": { "path": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "blackboxId": {
+      "description": "runtime.blackbox.get and delete params (v1.20).",
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 80 } },
+      "additionalProperties": false
+    },
+    "blackboxRecording": {
+      "description": "runtime.blackbox.get result (v1.20): a saved recording. trigger_ns: the moment it was saved for; values per channel, null when not read.",
+      "type": "object",
+      "required": ["format", "id", "saved_ms", "reason", "program", "task", "period_ns", "channels", "trigger_ns", "times_ns", "values"],
+      "properties": {
+        "format": { "const": 1 },
+        "id": { "type": "string" },
+        "saved_ms": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string" },
+        "program": { "type": "string" },
+        "task": { "type": "string" },
+        "period_ns": { "type": "integer", "minimum": 0 },
+        "channels": { "type": "array", "items": { "$ref": "#/$defs/blackboxChannel" } },
+        "trigger_ns": { "type": "integer", "minimum": 0 },
+        "times_ns": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "values": { "type": "array", "items": { "type": "array" } },
+        "events": { "description": "v1.21.", "type": "array", "items": { "$ref": "#/$defs/scopeEvent" } }
+      },
+      "additionalProperties": false
+    },
+    "scanRequest": {
+      "description": "bus.scan params (v1.14).",
+      "type": "object",
+      "required": ["protocol"],
+      "properties": {
+        "protocol": { "$ref": "#/$defs/id" },
+        "address": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "unit": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "interface": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "communication": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "scanResult": {
+      "description": "bus.scan result (v1.14): every device found, its identity keyed as in the device catalog's [identity.<protocol>].",
+      "type": "object",
+      "required": ["protocol", "devices"],
+      "properties": {
+        "protocol": { "$ref": "#/$defs/id" },
+        "devices": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "required": ["position"],
+            "properties": {
+              "position": { "type": "integer", "minimum": 0, "maximum": 65535 },
+              "address": { "type": "string", "minLength": 1, "maxLength": 255 },
+              "identity": { "type": "object", "description": "At most 32 entries." },
+              "label": { "type": "string", "maxLength": 128 },
+              "modules": { "type": "array", "maxItems": 255 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "configureRequest": {
+      "description": "bus.configure params (v1.28): a device on a bus, by what its scan gave (its MAC address for PROFINET), and what to set.",
+      "type": "object",
+      "required": ["protocol", "device", "action"],
+      "properties": {
+        "protocol": { "$ref": "#/$defs/id" },
+        "interface": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "device": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "action": {
+          "oneOf": [
+            { "type": "object", "required": ["kind", "name"], "properties": { "kind": { "const": "name" }, "name": { "type": "string", "maxLength": 240 }, "permanent": { "type": "boolean" } }, "additionalProperties": false },
+            { "type": "object", "required": ["kind", "ip", "mask"], "properties": { "kind": { "const": "ip" }, "ip": { "type": "string", "minLength": 1, "maxLength": 15 }, "mask": { "type": "string", "minLength": 1, "maxLength": 15 }, "gateway": { "type": "string", "maxLength": 15 }, "permanent": { "type": "boolean" } }, "additionalProperties": false },
+            { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "signal" } }, "additionalProperties": false }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "configureResult": {
+      "description": "bus.configure result (v1.28): what was done, and the device as it is now (one device of a scan result) when the bus can tell.",
+      "type": "object",
+      "required": ["protocol", "message"],
+      "properties": {
+        "protocol": { "$ref": "#/$defs/id" },
+        "message": { "type": "string", "maxLength": 512 },
+        "device": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "ioBus": {
+      "type": "object",
+      "description": "The modules on an I/O bus and where their data lies (v1.10); kind modbus with address and sizes for a coupler (v1.11).",
+      "required": ["kind", "modules"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/id" },
+        "address": { "type": "string", "minLength": 1, "maxLength": 255, "description": "A coupler's host:port (v1.11)." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128, "description": "The device's name in the project, from fieldbus.json (v1.14)." },
+        "state": { "enum": ["online", "lost", "error"], "description": "lost: no answer, inputs keep their last values (v1.14)." },
+        "message": { "type": "string", "maxLength": 512, "description": "Why it is not online (v1.14)." },
+        "sizes": {
+          "type": "object",
+          "description": "A coupler's image sizes in bits, registers 0x1022-0x1025 (v1.11). Its numbered modules then have all offsets and sizes 0.",
+          "required": ["input_word_bits", "output_word_bits", "input_digital_bits", "output_digital_bits"],
+          "properties": {
+            "input_word_bits": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "output_word_bits": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "input_digital_bits": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "output_digital_bits": { "type": "integer", "minimum": 0, "maximum": 65535 }
+          },
+          "additionalProperties": false
+        },
+        "modules": {
+          "type": "array",
+          "maxItems": 255,
+          "items": {
+            "type": "object",
+            "required": ["position", "label", "input_offset_bits", "output_offset_bits", "input_bits", "output_bits"],
+            "properties": {
+              "position": { "type": "integer", "minimum": 1, "maximum": 255 },
+              "label": { "type": "string", "maxLength": 64 },
+              "number": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "Article number without the series; absent for a simple digital module." },
+              "input_offset_bits": { "type": "integer", "minimum": 0, "maximum": 65535 },
+              "output_offset_bits": { "type": "integer", "minimum": 0, "maximum": 65535 },
+              "input_bits": { "type": "integer", "minimum": 0, "maximum": 65535 },
+              "output_bits": { "type": "integer", "minimum": 0, "maximum": 65535 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifact": {
+      "description": "A built program on the host. Plugins run on the same machine, so path is local to both.",
+      "type": "object",
+      "required": ["path", "sha256", "program"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "program": { "$ref": "#/$defs/program" }
+      },
+      "additionalProperties": false
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": {
+      "description": "Plan or operation id.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "target": {
+      "description": "A platform: {os}-{arch}, lower case, for example linux-arm or windows-x86_64 (v1.7).",
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^[a-z0-9_]+(-[a-z0-9_]+)+$"
+    },
+    "prepareParams": {
+      "description": "runtime.prepare params. Requires capabilities.deploy.",
+      "type": "object",
+      "required": ["artifact"],
+      "properties": { "artifact": { "$ref": "#/$defs/artifact" } },
+      "additionalProperties": false
+    },
+    "plan": {
+      "description": "runtime.prepare result. Valid for its plugin process until it expires or is committed.",
+      "type": "object",
+      "required": ["id", "artifact", "requires_stop", "replaces_program", "rollback", "expires_in_ms"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "artifact": { "$ref": "#/$defs/artifact" },
+        "requires_stop": { "type": "boolean" },
+        "replaces_program": { "type": "boolean" },
+        "rollback": { "type": "boolean" },
+        "expires_in_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "commitParams": {
+      "description": "runtime.commit params. The host chooses the operation id; committing it again returns the same operation.",
+      "type": "object",
+      "required": ["plan", "operation"],
+      "properties": {
+        "plan": { "$ref": "#/$defs/id" },
+        "operation": { "$ref": "#/$defs/id" }
+      },
+      "additionalProperties": false
+    },
+    "operationParams": {
+      "description": "runtime.operation params.",
+      "type": "object",
+      "required": ["operation"],
+      "properties": { "operation": { "$ref": "#/$defs/id" } },
+      "additionalProperties": false
+    },
+    "operation": {
+      "description": "Result of runtime.commit and runtime.operation. A succeeded operation carries the runtime status.",
+      "type": "object",
+      "required": ["id", "state", "stage", "message"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["running", "succeeded", "failed"] },
+        "stage": { "type": "string", "maxLength": 256 },
+        "message": { "type": "string", "maxLength": 8192 },
+        "snapshot": { "oneOf": [{ "$ref": "#/$defs/snapshot" }, { "const": null }] }
+      },
+      "additionalProperties": false
+    },
+    "rpcError": {
+      "description": "The error member of a JSON-RPC response from a plugin. data.kind is optional; hosts treat a missing or unknown kind as unclassified.",
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "const": -32000 },
+        "message": { "type": "string", "maxLength": 8192 },
+        "data": {
+          "type": "object",
+          "properties": { "kind": { "$ref": "#/$defs/errorKind" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "errorKind": {
+      "description": "unsupported: not offered. invalid_request: params invalid, repeating fails again. not_connected: connect first. authentication: credentials rejected or session expired. unavailable: runtime unreachable or too slow. busy: another operation of the kind runs. invalid_state: the runtime state does not allow it. identity_mismatch: the runtime runs another program. artifact_mismatch: the artifact changed. failed: carried out and failed. forbidden: the login's role does not allow it, the session goes on (v1.38).",
+      "enum": ["unsupported", "invalid_request", "not_connected", "authentication", "unavailable", "busy", "invalid_state", "identity_mismatch", "artifact_mismatch", "failed", "forbidden"]
+    },
+    "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+    "identifier": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+    "task": {
+      "type": "object",
+      "required": ["name", "instance", "interval_ms"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "instance": { "$ref": "#/$defs/identifier" },
+        "interval_ms": { "type": "integer", "minimum": 1, "maximum": 60000 }
+      },
+      "additionalProperties": false
+    },
+    "buildParams": {
+      "description": "compiler.build params. Requires the toolchain in capabilities.compile.toolchains. The host chooses the operation id; starting it again returns the same operation. The plugin writes only into output.",
+      "type": "object",
+      "required": ["operation", "toolchain", "source", "output", "cache", "task"],
+      "properties": {
+        "operation": { "$ref": "#/$defs/id" },
+        "toolchain": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/path" },
+        "output": { "$ref": "#/$defs/path" },
+        "cache": { "$ref": "#/$defs/path" },
+        "task": { "$ref": "#/$defs/task" },
+        "target": { "$ref": "#/$defs/target", "description": "The platform to build for, from the connected runtime's snapshot (v1.7). Missing: the plugin's default." },
+        "files": {
+          "type": "array",
+          "maxItems": 16,
+          "description": "Files to put in the program package as they are (v1.8), each named in capabilities.compile.package_files. Names are unique.",
+          "items": {
+            "type": "object",
+            "required": ["name", "path"],
+            "properties": {
+              "name": { "$ref": "#/$defs/packageFileName" },
+              "path": { "$ref": "#/$defs/path" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "runtime_io": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": ["protocol", "path"],
+            "properties": {
+              "protocol": { "$ref": "#/$defs/id" },
+              "path": { "$ref": "#/$defs/path" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "buildOperation": {
+      "description": "Result of compiler.build and compiler.operation (params as operationParams). A succeeded build carries the artifact and a symbol table file.",
+      "type": "object",
+      "required": ["id", "state", "stage", "message", "log"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["running", "succeeded", "failed"] },
+        "stage": { "type": "string", "maxLength": 256 },
+        "message": { "type": "string", "maxLength": 8192 },
+        "log": { "type": "string", "maxLength": 4096, "description": "Path of the build log, or empty." },
+        "result": {
+          "type": "object",
+          "required": ["artifact", "symbol_table"],
+          "properties": {
+            "artifact": { "$ref": "#/$defs/artifact" },
+            "symbol_table": { "$ref": "#/$defs/path" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "program": {
+      "description": "Opaque identity of the built program, defined by the plugin that built it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "elementaryType": {
+      "enum": ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "BYTE", "WORD", "DWORD", "LWORD", "REAL", "LREAL", "TIME", "STRING"]
+    },
+    "symbol": {
+      "type": "object",
+      "required": ["path", "type", "address"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "type": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "address": { "description": "Opaque to hosts; passed back to the plugin unchanged. At most 1024 bytes as JSON." }
+      },
+      "additionalProperties": false
+    },
+    "readableSymbol": {
+      "allOf": [
+        { "$ref": "#/$defs/symbol" },
+        { "properties": { "type": { "$ref": "#/$defs/elementaryType" } } }
+      ]
+    },
+    "points": {
+      "description": "device.points result (v1.12): the readable points of the device's own application as symbols, used with runtime.read and runtime.subscribe like build symbols. program identifies the application; paths are unique.",
+      "type": "object",
+      "required": ["program", "symbols"],
+      "properties": {
+        "program": { "$ref": "#/$defs/program" },
+        "symbols": { "type": "array", "maxItems": 4096, "items": { "$ref": "#/$defs/readableSymbol" } },
+        "truncated": { "description": "The device has more points than listed.", "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "symbolTable": {
+      "description": "Symbols of one build as stored by hosts. Symbols of other types are kept but cannot be read in v1.1.",
+      "type": "object",
+      "required": ["schema_version", "runtime", "program", "symbols"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "runtime": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "program": { "$ref": "#/$defs/program" },
+        "symbols": { "type": "array", "maxItems": 65536, "items": { "$ref": "#/$defs/symbol" } },
+        "retained": { "type": "array", "maxItems": 65536, "items": { "type": "string", "minLength": 1, "maxLength": 1024 }, "description": "Paths of the RETAIN and PERSISTENT variables the runtime keeps over a restart, a download and an update (v1.31). Absent when the plugin does not say." }
+      },
+      "additionalProperties": false
+    },
+    "readParams": {
+      "description": "runtime.read params. At most capabilities.variables.max_symbols symbols.",
+      "type": "object",
+      "required": ["program", "symbols"],
+      "properties": {
+        "program": { "$ref": "#/$defs/program" },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": { "$ref": "#/$defs/readableSymbol" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "readResult": {
+      "description": "runtime.read result: one reading per requested symbol, in request order, all from the program in params.",
+      "type": "object",
+      "required": ["program", "values"],
+      "properties": {
+        "program": { "$ref": "#/$defs/program" },
+        "values": { "type": "array", "items": { "$ref": "#/$defs/reading" } },
+        "scans": { "description": "Scans the program has run since it was started, read with the values (v1.34, capabilities.life). It stands still while the program is stopped and starts again from 0 at a start.", "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "writeMode": {
+      "description": "write sets a value once; force pins it until release; release ends a force.",
+      "enum": ["write", "force", "release"]
+    },
+    "writeParams": {
+      "description": "runtime.write params (v1.5). mode must be listed in capabilities.variables.write_modes, and each path may appear once. Targets are not applied atomically: after an error, any of them may have been applied.",
+      "type": "object",
+      "required": ["program", "mode", "targets"],
+      "properties": {
+        "program": { "$ref": "#/$defs/program" },
+        "mode": { "$ref": "#/$defs/writeMode" },
+        "targets": { "type": "array", "minItems": 1, "maxItems": 64 }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        { "properties": { "mode": { "enum": ["write", "force"] }, "targets": { "items": { "$ref": "#/$defs/valueTarget" } } } },
+        { "properties": { "mode": { "const": "release" }, "targets": { "items": { "$ref": "#/$defs/readableSymbol" } } } }
+      ]
+    },
+    "valueTarget": {
+      "type": "object",
+      "required": ["path", "type", "address", "value"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "type": { "$ref": "#/$defs/elementaryType" },
+        "address": { "description": "As in the symbol table." },
+        "value": {}
+      },
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/$defs/iecValue" }]
+    },
+    "writeResult": {
+      "description": "runtime.write result: the runtime accepted every target. It may apply them in a later scan; read the variables to see the values.",
+      "type": "object",
+      "required": ["program"],
+      "properties": { "program": { "$ref": "#/$defs/program" } },
+      "additionalProperties": false
+    },
+    "subscribeParams": {
+      "description": "runtime.subscribe params (v1.6). Requires capabilities.variables.subscribe. The host chooses the subscription id; it must not be active. At most capabilities.variables.max_symbols symbols, each path once.",
+      "type": "object",
+      "required": ["subscription", "program", "symbols", "interval_ms"],
+      "properties": {
+        "subscription": { "$ref": "#/$defs/id" },
+        "program": { "$ref": "#/$defs/program" },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": { "$ref": "#/$defs/readableSymbol" }
+        },
+        "interval_ms": { "type": "integer", "minimum": 1, "maximum": 60000 },
+        "heartbeat": { "description": "Send an update each time scans changes, also without changed values (v1.34, capabilities.life).", "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "subscribeResult": {
+      "description": "runtime.subscribe result. interval_ms is the interval the plugin samples at, never shorter than requested. Updates follow as runtime.update notifications.",
+      "type": "object",
+      "required": ["subscription", "program", "interval_ms"],
+      "properties": {
+        "subscription": { "$ref": "#/$defs/id" },
+        "program": { "$ref": "#/$defs/program" },
+        "interval_ms": { "type": "integer", "minimum": 1, "maximum": 60000 }
+      },
+      "additionalProperties": false
+    },
+    "unsubscribe": {
+      "description": "runtime.unsubscribe params and result (v1.6). An unknown id succeeds: the plugin may have ended the subscription just before.",
+      "type": "object",
+      "required": ["subscription"],
+      "properties": { "subscription": { "$ref": "#/$defs/id" } },
+      "additionalProperties": false
+    },
+    "update": {
+      "description": "runtime.update notification params (v1.6), a JSON-RPC notification without id. seq counts the updates of a subscription from 1 without gaps. The first update carries every symbol; later ones only values that changed. skipped counts sampling intervals the plugin missed since the previous update. An update with error ends the subscription.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["subscription", "seq", "program", "values"],
+          "properties": {
+            "subscription": { "$ref": "#/$defs/id" },
+            "seq": { "type": "integer", "minimum": 1 },
+            "skipped": { "type": "integer", "minimum": 0 },
+            "program": { "$ref": "#/$defs/program" },
+            "values": { "type": "array", "minItems": 1, "maxItems": 4096, "items": { "$ref": "#/$defs/change" } },
+            "scans": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "A heartbeat (v1.34): scans changed, no value did.",
+          "required": ["subscription", "seq", "program", "scans"],
+          "properties": {
+            "subscription": { "$ref": "#/$defs/id" },
+            "seq": { "type": "integer", "minimum": 1 },
+            "skipped": { "type": "integer", "minimum": 0 },
+            "program": { "$ref": "#/$defs/program" },
+            "scans": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["subscription", "seq", "error"],
+          "properties": {
+            "subscription": { "$ref": "#/$defs/id" },
+            "seq": { "type": "integer", "minimum": 1 },
+            "skipped": { "type": "integer", "minimum": 0 },
+            "error": { "$ref": "#/$defs/rpcError" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "change": {
+      "description": "A value in runtime.update. index is the symbol's position in the subscribe params; type must be that symbol's type.",
+      "type": "object",
+      "required": ["index", "type", "value"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 4095 },
+        "type": { "$ref": "#/$defs/elementaryType" },
+        "value": {}
+      },
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/$defs/iecValue" }]
+    },
+    "reading": {
+      "type": "object",
+      "required": ["path", "type", "value"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "type": { "$ref": "#/$defs/elementaryType" },
+        "value": {},
+        "quality": { "description": "How far the device trusts the value (v1.12, device role). Missing: not reported.", "enum": ["good", "uncertain", "bad"] },
+        "quality_text": { "description": "Why the quality is not good, as the device reports it (v1.12).", "type": "string", "minLength": 1, "maxLength": 256 }
+      },
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/$defs/iecValue" }]
+    },
+    "iecValue": {
+      "description": "64-bit integers and TIME (nanoseconds) are canonical decimal strings so no precision is lost in IEEE-double JSON parsers.",
+      "type": "object",
+      "required": ["type", "value"],
+      "oneOf": [
+        { "properties": { "type": { "const": "BOOL" }, "value": { "type": "boolean" } } },
+        { "properties": { "type": { "const": "SINT" }, "value": { "type": "integer", "minimum": -128, "maximum": 127 } } },
+        { "properties": { "type": { "const": "INT" }, "value": { "type": "integer", "minimum": -32768, "maximum": 32767 } } },
+        { "properties": { "type": { "const": "DINT" }, "value": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 } } },
+        { "properties": { "type": { "const": "USINT" }, "value": { "type": "integer", "minimum": 0, "maximum": 255 } } },
+        { "properties": { "type": { "const": "BYTE" }, "value": { "type": "integer", "minimum": 0, "maximum": 255 } } },
+        { "properties": { "type": { "const": "UINT" }, "value": { "type": "integer", "minimum": 0, "maximum": 65535 } } },
+        { "properties": { "type": { "const": "WORD" }, "value": { "type": "integer", "minimum": 0, "maximum": 65535 } } },
+        { "properties": { "type": { "const": "UDINT" }, "value": { "type": "integer", "minimum": 0, "maximum": 4294967295 } } },
+        { "properties": { "type": { "const": "DWORD" }, "value": { "type": "integer", "minimum": 0, "maximum": 4294967295 } } },
+        { "properties": { "type": { "const": "LINT" }, "value": { "$ref": "#/$defs/signedDecimal" } } },
+        { "properties": { "type": { "const": "TIME" }, "value": { "$ref": "#/$defs/signedDecimal" } } },
+        { "properties": { "type": { "const": "ULINT" }, "value": { "$ref": "#/$defs/unsignedDecimal" } } },
+        { "properties": { "type": { "const": "LWORD" }, "value": { "$ref": "#/$defs/unsignedDecimal" } } },
+        { "properties": { "type": { "const": "REAL" }, "value": { "$ref": "#/$defs/float" } } },
+        { "properties": { "type": { "const": "LREAL" }, "value": { "$ref": "#/$defs/float" } } },
+        { "properties": { "type": { "const": "STRING" }, "value": { "description": "UTF-8 text of at most 126 bytes, without NUL (v1.13; only to a runtime that announces variables.strings).", "type": "string", "maxLength": 126 } } }
+      ]
+    },
+    "signedDecimal": { "type": "string", "pattern": "^-?(0|[1-9][0-9]*)$", "maxLength": 20 },
+    "unsignedDecimal": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$", "maxLength": 20 },
+    "float": {
+      "oneOf": [{ "type": "number" }, { "enum": ["NaN", "Infinity", "-Infinity"] }]
+    }
+  }
+}

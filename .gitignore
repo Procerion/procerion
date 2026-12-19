@@ -1,0 +1,30 @@
+/target/
+**/target/
+**/.studio/
+**/build/
+*.secret
+packages/**/bin/
+3rd-party/*
+
+# Personal Claude Code settings; shared rules live in .claude/settings.json
+.claude/settings.local.json
+
+# Generated files
+__pycache__/
+*.bak
+
+# The user's own analyses of vendor protocols: never in git
+docs/MPBUS_VAV_TELEGRAM_REFERENCE.md
+
+# Anywhere: packet captures, vendor manuals and firmware images under integrations/.
+*.pcap
+*.pcapng
+integrations/**/*.pdf
+integrations/**/*.bin
+integrations/**/*.img
+# PDFs exported into the repository root.
+/*.pdf
+# Idea sketches and loose screenshots.
+/ideas/
+/plugins/ideas/
+/screenshots/Ny mappe/

@@ -1,0 +1,17 @@
+[package]
+name = "procerion-i18n"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Shared UI translation catalogs for Procerion Logic Studio and its tools"
+
+[workspace]
+
+[features]
+default = []
+# The language menu for egui programs (Studio, tools, Visu).
+egui = ["dep:egui"]
+
+[dependencies]
+egui = { version = "=0.31.1", optional = true, default-features = false }

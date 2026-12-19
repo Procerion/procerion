@@ -1,0 +1,25 @@
+format_version = 1
+name = "StartStop"
+declarations = """
+VAR
+    StartRequest : BOOL := FALSE;
+    StopRequest : BOOL := FALSE;
+    Motor : BOOL := FALSE;
+END_VAR
+"""
+
+[diagram]
+schema_version = 7
+
+[[diagram.rungs]]
+name = "Start / stop with seal-in"
+comment = "StartRequest starts Motor. Motor seals itself in. StopRequest = TRUE interrupts both branches and stops Motor. No physical I/O is mapped."
+enabled = true
+output = "Motor"
+coil = "Normal"
+
+[[diagram.rungs.branches]]
+contacts = [{ variable = "StartRequest", normally_closed = false }, { variable = "StopRequest", normally_closed = true }]
+
+[[diagram.rungs.branches]]
+contacts = [{ variable = "Motor", normally_closed = false }, { variable = "StopRequest", normally_closed = true }]

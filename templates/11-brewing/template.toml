@@ -1,0 +1,18 @@
+schema_version = 1
+id = "org.procerion.brewing"
+name = "Home brewery"
+description = "Brew day and fermentation: mash steps, boil with hop additions, chill and a fermentation profile, with a ready HMI and a model of the brewery for Simulate."
+category = "Application example"
+order = 15
+featured = 2
+cover_image = "cover.png"
+project = "Brewing.procerion"
+highlights = [
+    "Procerion Runtime project, 100 ms task: Main with FB_Brewday, FB_Fermentation and PI heater control",
+    "Brew day: strike water, mash in, up to three rests, mash out, lauter, boil with three hop additions, chill, transfer",
+    "Fermentation profile: pitch, active fermentation, diacetyl rest and cold crash, with manual override",
+    "HMI with the pages Brew day, Fermentation, Recipe and Alarms",
+    "Alarm configuration with English and Norwegian messages; Recipe Manager with four beers",
+    "Traces for the mash temperature and the fermenter",
+    "Simulation is on: press Simulate to brew without hardware, 30 times faster",
+]

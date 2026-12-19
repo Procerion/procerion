@@ -1,0 +1,36 @@
+format_version = 1
+name = "CompareChain"
+declarations = """
+VAR
+    Enable : BOOL := FALSE;
+    ResetCount : BOOL := FALSE;
+    Measured : INT := 0;
+    Threshold : INT := 10;
+    CountValue : INT := 0;
+    Elapsed : TIME := T#0ms;
+    Lamp : BOOL := FALSE;
+END_VAR
+"""
+[diagram]
+schema_version = 8
+[[diagram.rungs]]
+name = "Comparison, counter and timer"
+comment = "Enable AND Measured >= Threshold drives CTU. At two rising edges CTU.Q starts TON. Lamp follows TON.Q after 100 ms. ResetCount resets the counter and timer. No physical I/O is mapped."
+enabled = true
+output = "Lamp"
+coil = "Normal"
+[diagram.rungs.comparison]
+operator = "Ge"
+left = "Measured"
+right = "Threshold"
+[diagram.rungs.counter]
+kind = "CTU"
+preset = 2
+control = "ResetCount"
+value = "CountValue"
+[diagram.rungs.timer]
+kind = "TON"
+preset_ms = 100
+elapsed = "Elapsed"
+[[diagram.rungs.branches]]
+contacts = [{ variable = "Enable", normally_closed = false }]

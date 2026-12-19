@@ -1,0 +1,7 @@
+# Installed as <drivers>/ethercat/driver.toml next to the executable (procerion-driver contract).
+name = "ethercat"
+version = "0.2.0"
+contract = 1
+executable = "procerion-ethercat"
+protocols = ["ethercat"]
+description = "EtherCAT master (raw Ethernet on its own network interface; needs CAP_NET_RAW)"

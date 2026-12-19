@@ -1,0 +1,6 @@
+schema_version = 1
+order = 120
+id = "org.procerion.empty"
+name = "Empty project"
+description = "Start with a blank workspace. Add your own programs and devices."
+category = "IEC 61131-3"

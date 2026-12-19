@@ -1,0 +1,4 @@
+schema_version = 2
+name = "Blink"
+sources = ["src/Main.st"]
+

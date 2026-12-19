@@ -1,0 +1,79 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "VVS"
+description = "Varmebehov med hysterese og et applikasjonseksempel du kan endre."
+
+[[nb.steps]]
+title = "Mål for prosjektet"
+description = "Velg Procerion Runtime eller OpenPLC, eller la begge være uten hake for et prosjekt uten PLS. Ingen tilkobling opprettes."
+
+[[nb.steps]]
+title = "Applikasjonsbiblioteker"
+description = "Eksempel på hystereseregulator. Ingen anleggsdriver eller følerkobling følger med. Main kaller allerede den påkrevde applikasjonsblokken."
+
+[nb.hardware.controller]
+name = "OpenPLC"
+
+[nb.hardware.procerion]
+name = "Procerion"
+
+[nb.libraries.application]
+name = "Varmebehov"
+description = "Eksempel på hystereseregulator. Ingen anleggsdriver eller følerkobling følger med."
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "Valgfri blokk for frigivelse/forrigling når du vil bygge ut eksemplet."
+
+[de]
+name = "HLK"
+description = "Heizbedarf mit Hysterese und einem bearbeitbaren Anwendungsbeispiel."
+
+[[de.steps]]
+title = "Projektziel"
+description = "Procerion Runtime oder OpenPLC wählen oder beide abgewählt lassen für ein Offline-Projekt. Es wird keine Verbindung aufgebaut."
+
+[[de.steps]]
+title = "Anwendungsbibliotheken"
+description = "Beispiel für einen Hystereseregler. Ohne Anlagentreiber und Sensorzuordnung. Main ruft den erforderlichen Anwendungsbaustein bereits auf."
+
+[de.hardware.controller]
+name = "OpenPLC"
+
+[de.hardware.procerion]
+name = "Procerion"
+
+[de.libraries.application]
+name = "Heizbedarf"
+description = "Beispiel für einen Hystereseregler. Ohne Anlagentreiber und Sensorzuordnung."
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Optionaler Freigabe-/Verriegelungsbaustein zum Erweitern des Beispiels."
+
+[fr]
+name = "CVC"
+description = "Besoin de chauffage avec hystérésis et un exemple d'application modifiable."
+
+[[fr.steps]]
+title = "Cible du projet"
+description = "Choisissez Procerion Runtime ou OpenPLC, ou ne cochez rien pour un projet hors ligne. Aucune connexion n'est établie."
+
+[[fr.steps]]
+title = "Bibliothèques d'application"
+description = "Exemple de régulateur à hystérésis. Sans pilote d'installation ni affectation de capteurs. Main appelle déjà le bloc d'application requis."
+
+[fr.hardware.controller]
+name = "OpenPLC"
+
+[fr.hardware.procerion]
+name = "Procerion"
+
+[fr.libraries.application]
+name = "Besoin de chauffage"
+description = "Exemple de régulateur à hystérésis. Sans pilote d'installation ni affectation de capteurs."
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Bloc optionnel de validation/verrouillage pour étendre l'exemple."

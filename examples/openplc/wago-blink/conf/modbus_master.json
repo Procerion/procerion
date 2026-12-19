@@ -1,0 +1,32 @@
+[
+  {
+    "name": "WAGO_750_362_Blink",
+    "protocol": "MODBUS",
+    "config": {
+      "type": "SLAVE",
+      "transport": "tcp",
+      "host": "192.168.10.225",
+      "port": 502,
+      "timeout_ms": 500,
+      "slave_id": 1,
+      "io_points": [
+        {
+          "fc": 1,
+          "offset": "512",
+          "iec_location": "%IX0.0",
+          "len": 2,
+          "cycle_time_ms": 100,
+          "error_handling": "keep-last-value"
+        },
+        {
+          "fc": 15,
+          "offset": "0",
+          "iec_location": "%QX0.0",
+          "len": 2,
+          "cycle_time_ms": 100,
+          "error_handling": "keep-last-value"
+        }
+      ]
+    }
+  }
+]

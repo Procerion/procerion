@@ -1,0 +1,18 @@
+schema_version = 1
+order = 110
+id = "org.procerion.st-starter"
+name = "ST starter"
+description = "A portable ST program with reusable project function blocks."
+category = "Software / Offline"
+main = "Main.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "A simple enable/interlock function block, included as editable ST source."
+selected = true
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"

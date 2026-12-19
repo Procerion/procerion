@@ -1,0 +1,4 @@
+# The keys every Procerion runtime trusts for updates from Studio (runtime v0.74.0).
+# One line each: procerion-update-key <base64 of the Ed25519 public key> <comment>.
+# Made with: procerion-runtime update-key new <secret file>. Never put a secret key here.
+procerion-update-key HqiU3QK1C2rt/2vJmyGb5QTO7/V8e36JzbHZ7stCO44= Procerion releases 2026-12

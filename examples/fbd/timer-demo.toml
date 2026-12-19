@@ -1,0 +1,44 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = "Forsinket start"
+comment = "Enable starter TRUE. TON.Q blir TRUE etter 5 sekunder. Se Instance.ET i Watch."
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "Enable"
+x = 40.0
+y = 70.0
+value = true
+
+[[networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "StartDelay"
+x = 280.0
+y = 70.0
+value = false
+delay_ms = 5000
+
+[[networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "Ready"
+x = 520.0
+y = 70.0
+value = false
+
+[[networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 3
+pin = 0

@@ -1,0 +1,65 @@
+---
+title: Skop, traces og svart boks
+category: studio
+keys:
+---
+Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og viser dem som kurver med markører, zoom og analyse. Det krever Procerion Runtime (v0.25.0 eller nyere).
+
+## Ta opp
+
+- Åpne skopet med Feilsøking → Skop, eller med Skop i Watch.
+- Legg til kanaler: dra variabler hit fra Watch eller Variabler / Signaler, eller velg Legg til i scope i høyreklikkmenyen i Watch. Opptil 16 kanaler: BOOL, tall og TIME.
+- Velg task, hver n-te kjøring og antall samplinger, og trykk Ta opp. Stopp avslutter.
+- Analoge kanaler deler akse, eller får hver sin med Egne skalaer. BOOL-kanaler står som digitale baner under.
+- Hjulet zoomer, dra flytter, dobbeltklikk viser alt. Følg holder de nyeste sekundene i bildet. Tidslinjen under plottet viser hele opptaket.
+- Markørene A og B gir tid, Δt og verdiene, og Mellom A og B gir snitt, RMS, min, maks og frekvens.
+- Løsne legger skopet i eget vindu, for eksempel på en annen skjerm.
+
+## Trigger
+
+- Normal gir et utsnitt ved hver trigger, Enkel ett utsnitt og så stopp.
+- Velg kanal, flanke (stigende, fallende eller begge) og nivå; en BOOL trigger på endringen. Før er hvor stor del av utsnittet som kommer før triggeren.
+- Overskridelse i stedet for Kanal trigger når den opptatte tasken overskrider syklusen sin, så utsnittet viser hva som førte fram til den (Procerion-runtime v0.61.0).
+- Automatisk utsnitt gir et utsnitt også når ingenting har trigget på like lang tid som ett utsnitt, så bildet aldri står stille; statuslinjen sier fra når et utsnitt kom automatisk.
+- Før opptaket er nivået en stiplet T-linje i plottet: dra den opp eller ned.
+
+## Analyse
+
+- Visninger: over tid, XY, FFT og spektrogram.
+- Regnekanal lager en kanal av andre, med et uttrykk (for eksempel a - b, rms(x, 1) eller power(u, i)).
+- Innstillingsknappen på kanalkortet (glidebryterne ved ×), eller høyreklikk på kanalnavnet: frekvens og RMS over tid, effekt med en strømkanal, THD over tid, flimmer og Grenser (øvre og nedre).
+- I FFT: effekt per overharmonisk, søyler og grenser fra EN 50160 og IEC 61000.
+
+## Skala og glatting
+
+- Innstillingsknappen på kanalkortet → Skaler til en enhet: to punkter (rå → vist) og en enhet, for eksempel 0 → 0 ppm og 32760 → 2000 ppm. Verdier, markører, statistikk, regnekanaler og triggernivået vises da i enheten.
+- Samme meny → Glatt ut: Median (fjerner korte topper og dykk, trinn holdes skarpe og på riktig tid), Glidende snitt eller Lavpass (henger etter som et filter i PLS-en). Vinduet eller tidskonstanten er i sekunder. Råkurven vises svakt bak.
+- Dette gjelder bare visningen: opptaket, triggeren og svart boks bruker råverdiene, og lagrede opptak og traces beholder råverdiene sammen med skala og glatting.
+- I uttrykk gir median(x, s) midtverdien de siste s sekundene.
+
+## Hendelser og notater
+
+- Merkene i plottet viser skriving (W), force (F), frigivelse (R), overskridelser (!), nytt program (U), alarmer (A) og egne notater (N). Hendelser ({}) i panelet til høyre lister dem, med søk, filter på type og hopp.
+- Alarmer kommer fra alarmkonfigurasjonen (Procerion Runtime v0.45.0 eller nyere merker dem selv), fra HMI-gatewayen og fra Visu-forhåndsvisningen.
+- Høyreklikk i plottet → Legg til et notat her… Med en runtime fra v0.31.0 lagres notatet også i opptaket på PLS-en.
+- Fil lagrer og åpner opptak (.pscope), eksporterer CSV og holder en referanse å sammenligne med.
+
+## Traces
+
+Et skopoppsett kan lagres med PLS-en i prosjektet som en trace: kanaler, task, trigger og visning, men ikke samplingene.
+
+- Legg til objekt → Trace …, eller Fil → lagre oppsettet som trace i skopet. Tracene står under PLS-en i treet, under Traces.
+- Klikk på en trace for å sette opp skopet slik. Når oppsettet er endret, gir linjen øverst Lagre i trace og Tilbakestill.
+
+## Svart boks
+
+Den svarte boksen er et opptak som alltid går på PLS-en. Utsnittet rundt et øyeblikk lagres som fil der og kan hentes etterpå, også når Studio ikke var tilkoblet. Det krever Procerion Runtime v0.27.0 eller nyere.
+
+- Åpne den med Svart boks under PLS-en i prosjekttreet, med Åpne svart boks … i alarmkonfigurasjonen, eller med knappen Svart boks i skopets verktøylinje (gruppen Opptak). Panelet står til høyre, under kanalene.
+- Kryss av for Ta opp svart boks på PLS-en. Den tar skopets kanaler, task og trigger; Ta skopets kanaler og trigger henter dem på nytt.
+- Vindu og Før gir utsnittets lengde i samplinger og hvor mye som kommer før øyeblikket. Behold er hvor mange opptak PLS-en tar vare på. Høyst hvert sparer flashminnet ved triggede lagringer og alarmer.
+- Den lagrer når kanalen trigger, ved Lagre når vakthunden stopper programmet, ved Lagre når en alarm kommer (alarmkonfigurasjonen med runtime v0.45.0, HMI-gatewayen på PLS-en fra v0.30.0), og når du trykker Lagre nå.
+- Oppsettet hører til PLS-en i prosjektet og sendes med neste opplasting.
+- Lista viser opptakene på PLS-en med tid og årsak. Åpne viser et opptak i skopet med øyeblikket ved t = 0, og × sletter det.
+
+Se også [[WATCH]] og [[HMI]].

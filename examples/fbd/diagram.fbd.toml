@@ -1,0 +1,56 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = 'Network 1'
+comment = ''
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = 'Input'
+name = 'Block_1'
+x = 44.0
+y = 8.0
+value = false
+
+[[networks.graph.blocks]]
+id = 2
+kind = 'Not'
+name = 'Block_2'
+x = 294.0
+y = 8.0
+value = false
+
+[[networks.graph.blocks]]
+id = 3
+kind = 'Output'
+name = 'Block_3'
+x = 595.0
+y = 8.0
+value = false
+
+[[networks.graph.blocks]]
+id = 4
+kind = 'Output'
+name = 'Block_4'
+x = 599.0
+y = 149.0
+value = false
+
+[[networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 4
+pin = 0

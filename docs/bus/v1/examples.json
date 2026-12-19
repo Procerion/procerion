@@ -1,0 +1,218 @@
+{
+  "description": "Contract cases for signal bus v1. 'valid' is the schema verdict; 'host_accepts' (default: same as valid) is whether procerion-bus accepts the value, which also checks rules JSON Schema cannot express (unique names regardless of case, stale_ms >= period_ms, sizes, sender differs from receiver). Checked by crates/bus/tests/contract.rs.",
+  "cases": [
+    {
+      "name": "price script group with a scalar, a string and a table",
+      "def": "layout",
+      "valid": true,
+      "value": {
+        "format": 1,
+        "groups": [
+          {
+            "name": "Prices",
+            "owner": "script.prices",
+            "period_ms": 900000,
+            "stale_ms": 2700000,
+            "signals": [
+              { "name": "SpotPriceNow", "type": "REAL" },
+              { "name": "Area", "type": "STRING", "length": 8 },
+              {
+                "name": "Series",
+                "type": "TABLE",
+                "rows": 48,
+                "columns": [
+                  { "name": "FromS", "type": "LINT" },
+                  { "name": "ToS", "type": "LINT" },
+                  { "name": "Price", "type": "REAL" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "motion and runtime groups side by side",
+      "def": "layout",
+      "valid": true,
+      "value": {
+        "format": 1,
+        "groups": [
+          {
+            "name": "Axis1",
+            "owner": "motion",
+            "period_ms": 2,
+            "stale_ms": 6,
+            "signals": [
+              { "name": "Position", "type": "LREAL" },
+              { "name": "InPosition", "type": "BOOL" },
+              { "name": "Fault", "type": "BOOL" }
+            ]
+          },
+          {
+            "name": "AxisCommand",
+            "owner": "runtime",
+            "period_ms": 10,
+            "stale_ms": 30,
+            "signals": [
+              { "name": "Enable", "type": "BOOL" },
+              { "name": "Override", "type": "UINT" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty bus",
+      "def": "layout",
+      "valid": true,
+      "value": { "format": 1, "groups": [] }
+    },
+    {
+      "name": "unknown type",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "X", "type": "FLOAT" } ] } ] }
+    },
+    {
+      "name": "STRING without length",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "X", "type": "STRING" } ] } ] }
+    },
+    {
+      "name": "length on a non-string",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "X", "type": "INT", "length": 2 } ] } ] }
+    },
+    {
+      "name": "table without columns",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "T", "type": "TABLE", "rows": 4, "columns": [] } ] } ] }
+    },
+    {
+      "name": "the visu gateway cannot own a group",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "gateway", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "X", "type": "BOOL" } ] } ] }
+    },
+    {
+      "name": "owner instance in upper case",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "script.Prices", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "X", "type": "BOOL" } ] } ] }
+    },
+    {
+      "name": "signal name that is not an identifier",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "2Fast", "type": "BOOL" } ] } ] }
+    },
+    {
+      "name": "unknown field",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "retain": true, "signals": [ { "name": "X", "type": "BOOL" } ] } ] }
+    },
+    {
+      "name": "later format",
+      "def": "layout",
+      "valid": false,
+      "value": { "format": 2, "groups": [] }
+    },
+    {
+      "name": "stale limit shorter than the period",
+      "def": "layout",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 100, "stale_ms": 50, "signals": [ { "name": "X", "type": "BOOL" } ] } ] }
+    },
+    {
+      "name": "signal names that differ only in case",
+      "def": "layout",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "Level", "type": "REAL" }, { "name": "LEVEL", "type": "INT" } ] } ] }
+    },
+    {
+      "name": "two groups with the same name",
+      "def": "layout",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "format": 1, "groups": [
+        { "name": "G", "owner": "runtime", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "X", "type": "BOOL" } ] },
+        { "name": "g", "owner": "motion", "period_ms": 10, "stale_ms": 30, "signals": [ { "name": "Y", "type": "BOOL" } ] }
+      ] }
+    },
+    {
+      "name": "group larger than 1 MiB",
+      "def": "layout",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "format": 1, "groups": [ { "name": "G", "owner": "script.big", "period_ms": 1000, "stale_ms": 3000, "signals": [ { "name": "T", "type": "TABLE", "rows": 4096, "columns": [ { "name": "Text", "type": "STRING", "length": 1024 } ] } ] } ] }
+    },
+    {
+      "name": "the visu gateway acknowledges alarms in the runtime",
+      "def": "message",
+      "valid": true,
+      "value": { "type": "request", "id": 41, "from": "gateway", "to": "runtime", "kind": "alarm.acknowledge", "body": { "hmi": "sone-2" } }
+    },
+    {
+      "name": "the runtime starts a CNC job",
+      "def": "message",
+      "valid": true,
+      "value": { "type": "request", "id": 9007199254740991, "from": "runtime", "to": "motion", "kind": "job.start", "body": { "job": "bracket", "revision": 3 } }
+    },
+    {
+      "name": "rejected with a reason",
+      "def": "message",
+      "valid": true,
+      "value": { "type": "reply", "id": 2, "from": "motion", "to": "runtime", "correlation": 9007199254740991, "status": "rejected", "reason": "feed hold is active" }
+    },
+    {
+      "name": "accepted without a reason",
+      "def": "message",
+      "valid": true,
+      "value": { "type": "reply", "id": 3, "from": "runtime", "to": "gateway", "correlation": 41, "status": "accepted" }
+    },
+    {
+      "name": "request without a body",
+      "def": "message",
+      "valid": false,
+      "value": { "type": "request", "id": 1, "from": "gateway", "to": "runtime", "kind": "alarm.acknowledge" }
+    },
+    {
+      "name": "kind in upper case",
+      "def": "message",
+      "valid": false,
+      "value": { "type": "request", "id": 1, "from": "gateway", "to": "runtime", "kind": "Alarm.Acknowledge", "body": {} }
+    },
+    {
+      "name": "Studio is not on the bus",
+      "def": "message",
+      "valid": false,
+      "value": { "type": "request", "id": 1, "from": "studio", "to": "runtime", "kind": "deploy", "body": {} }
+    },
+    {
+      "name": "id beyond what JSON doubles hold",
+      "def": "message",
+      "valid": false,
+      "value": { "type": "request", "id": 9007199254740992, "from": "gateway", "to": "runtime", "kind": "x", "body": {} }
+    },
+    {
+      "name": "unknown message type",
+      "def": "message",
+      "valid": false,
+      "value": { "type": "event", "id": 1, "from": "gateway", "to": "runtime" }
+    },
+    {
+      "name": "a process messaging itself",
+      "def": "message",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "type": "request", "id": 1, "from": "runtime", "to": "runtime", "kind": "x", "body": {} }
+    }
+  ]
+}

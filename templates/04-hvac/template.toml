@@ -1,0 +1,55 @@
+schema_version = 1
+id = "org.procerion.hvac-starter"
+name = "HVAC"
+description = "Heating demand with hysteresis and an editable application example."
+category = "Application example"
+order = 20
+cover_image = "cover.png"
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "OpenPLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+selected = false
+
+[[hardware]]
+id = "procerion"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = false
+
+[[libraries]]
+id = "application"
+name = "Heating demand"
+version = "0.1.0"
+description = "Example hysteresis controller. No plant driver or sensor mapping included."
+required = true
+[[libraries.sources]]
+name = "FB_HeatingDemand"
+kind = "FunctionBlock"
+file = "FB_HeatingDemand.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "Optional enable/interlock block for extending the example."
+selected = false
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+
+[[steps]]
+title = "Project target"
+description = "Choose Procerion Runtime or OpenPLC, or leave both unchecked for an offline project. No connection is made."
+image = "cover.png"
+hardware = ["procerion", "controller"]
+
+[[steps]]
+title = "Application libraries"
+description = "Example hysteresis controller. No plant driver or sensor mapping included. Main already calls the required application block."
+libraries = ["application", "core"]

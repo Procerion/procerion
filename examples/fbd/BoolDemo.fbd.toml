@@ -1,0 +1,35 @@
+schema_version = 1
+
+[[blocks]]
+id = 1
+kind = "Input"
+name = "Enable"
+x = 40.0
+y = 70.0
+value = false
+
+[[blocks]]
+id = 2
+kind = "Not"
+name = "Invert"
+x = 280.0
+y = 70.0
+value = false
+
+[[blocks]]
+id = 3
+kind = "Output"
+name = "Lamp"
+x = 520.0
+y = 70.0
+value = false
+
+[[wires]]
+from = 1
+to = 2
+pin = 0
+
+[[wires]]
+from = 2
+to = 3
+pin = 0

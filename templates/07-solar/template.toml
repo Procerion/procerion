@@ -1,0 +1,55 @@
+schema_version = 1
+id = "org.procerion.solar-starter"
+name = "Solar / PV"
+description = "PV self-consumption, import and export calculations in kW."
+category = "Application example"
+order = 40
+cover_image = "cover.png"
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "OpenPLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+selected = false
+
+[[hardware]]
+id = "procerion"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = false
+
+[[libraries]]
+id = "application"
+name = "PV power balance"
+version = "0.1.0"
+description = "Power-balance calculations only. No inverter, battery or metering driver."
+required = true
+[[libraries.sources]]
+name = "FB_PowerBalance"
+kind = "FunctionBlock"
+file = "FB_PowerBalance.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "Optional enable/interlock block for extending the example."
+selected = false
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+
+[[steps]]
+title = "Project target"
+description = "Choose Procerion Runtime or OpenPLC, or leave both unchecked for an offline project. No connection is made."
+image = "cover.png"
+hardware = ["procerion", "controller"]
+
+[[steps]]
+title = "Application libraries"
+description = "Power-balance calculations only. No inverter, battery or metering driver. Main already calls the required application block."
+libraries = ["application", "core"]

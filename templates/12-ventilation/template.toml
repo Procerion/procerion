@@ -1,0 +1,18 @@
+schema_version = 1
+id = "org.procerion.ventilation"
+name = "Air handling unit (FBD)"
+description = "An air handling unit with a rotary heat exchanger, a heating coil and two fans, its program drawn in function block diagram (FBD), with a ready HMI and a model of the unit for Simulate."
+category = "Application example"
+order = 16
+featured = 3
+cover_image = "cover.png"
+project = "Ventilation.procerion"
+highlights = [
+    "Procerion Runtime project, 100 ms task calling the FBD program Ahu: seven networks, no ST to write",
+    "Start sequence (damper before fans), fan feedback check, frost protection and a fault latch with reset",
+    "Supply air temperature control with the project block FB_PI, then heat recovery first and the heating coil after",
+    "FBD examples: wires with negation, values and variables written on pins, SEL, LIMIT, TON, SR and EN/ENO",
+    "HMI with the pages Overview, Trends, Settings and Alarms",
+    "Alarm configuration with English and Norwegian messages; traces for the control loop and the start",
+    "Simulation is on: press Simulate to run the unit without hardware, and test frost and fan faults",
+]

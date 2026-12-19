@@ -1,0 +1,141 @@
+# Procerion
+
+Procerion er et PLS-programmeringsmiljø skrevet i Rust: en IEC 61131-3-IDE
+(**Procerion Logic Studio**) og en egen PLS-runtime (**Procerion Runtime**),
+med HMI, skop, feltbussdrivere og verktøy rundt. Målet er å gi fungerende
+kontrollere lengre levetid og la ett prosjekt flytte mellom runtimer uten å
+bytte verktøy.
+
+Første maskinvaremål for runtimen er WAGO PFC200 (ARMv7 Linux). Runtimen går
+også på Windows- og Linux-PC-er, og det er slik **Simuler**-knappen i Studio
+virker. OpenPLC støttes som alternativ runtime gjennom en egen adapter og
+endres aldri.
+
+> **Status: alfa.** Det meste som er beskrevet her virker og er dekket av
+> tester, men mye er bare sjekket mot simulerte enheter, ikke i lab ennå.
+> Filformater kan fortsatt endres. Ikke bruk det til å styre maskiner der en
+> feil kan skade folk eller utstyr.
+
+![Maler](screenshots/templates.png)
+
+## Innhold
+
+**Logic Studio (IDE-en)**
+
+- Strukturert tekst med språktjeneste (forslag, signaturhjelp, diagnostikk,
+  gå til definisjon, omdøping), og editorer for funksjonsblokkdiagram,
+  ladder og sekvensielt funksjonsskjema. LD og FBD har hopp, retur, EN/ENO og
+  prosjektets funksjonsblokker; SFC har makrotrinn, parallelle grener og reset.
+- Objektorientert ST: grensesnitt, metoder, egenskaper, klasser, navnerom, og
+  det meste av IEC 61131-3:2025 gjennom en omskriving før kompilering (se
+  [samsvar med IEC 61131-3](docs/IEC61131-3.md)).
+- Flere tasks (syklisk, hendelse, fritt løpende), hver i egen tråd i
+  Procerion Runtime, med valgt busscyklus-task.
+- Enhetsvisning i TIA-stil: stasjoner, rack, moduler, faste I/O-adresser,
+  «les fra enheten», nettverksvisning.
+- Watch og force, trend og **Procerion Scope**: opptak i runtimen, trigger,
+  svart boks ved feil og alarmer, regnekanaler, FFT, spektrogram,
+  overharmoniske og spenningskvalitet (THD, flimmer), hendelser og notater.
+- Visu-designer og HMI: egen viser, nettside levert av HMI-gatewayen på PLS-en,
+  kommandoer og settpunkt, alarmer med historikk, oppskrifter, flere språk.
+- Alarmkonfigurasjon, oppskrifter, symbolkonfigurasjon, traces, datakilder
+  (HTTP og MQTT) – generert inn i PLS-programmet eller programpakken.
+- Biblioteker som versjonerte pakker (ST-kilde med manifest), oppgradering på
+  stedet; medfølgende biblioteker for regulering, signalbehandling,
+  energipriser, WAGO-spesialmoduler med mer.
+- Prosjektet er én TOML-fil som kan ligge i Git; en prosjektpakke tar med
+  Git-historikken. Prosjekt- og I/O-rapporter som HTML, PDF og CSV.
+- Import fra PLCopen XML og CODESYS-prosjekter (via en lokal CODESYS-
+  installasjon), eksport til PLCopen XML.
+- Innebygd hjelp på engelsk, norsk, tysk og fransk, en MCP-server for hjelpen
+  og prosjektet, og en valgfri chat-assistent (Claude eller en lokal
+  Ollama-modell).
+- Brukergrensesnitt på engelsk, norsk (bokmål), tysk og fransk.
+
+**Procerion Runtime**
+
+- Kjører programmer kompilert fra ST til C++ med
+  [STruC++](https://github.com/Autonomy-Logic/STruCpp) mot en C-ABI, så en egen
+  Rust-kompilator kan erstatte den senere.
+- Sanntidsscan med `SCHED_FIFO`, absolutte frister, jitterstatistikk, vakthund
+  som slår av utgangene, RETAIN/PERSISTENT-variabler.
+- Kontrollport med JSON-RPC over TLS, bruker- og tjenesteroller, opplasting
+  mens programmet kjører, oppdatering av runtimen fra Studio.
+- I/O: WAGO K-bus (PFC200), Modbus TCP-koblere, Modbus TCP/RTU-feltenheter,
+  BACnet/IP, EtherNet/IP-scanner, EtherCAT og PROFINET (som egne
+  driverprosesser), KNXnet/IP-gateway, Modbus TCP-server, statusside.
+- Valgfrie tjenester som runtimen starter: HMI-gateway, KNX-gateway,
+  datakilder, alarmhistorikk, oppskrifter.
+
+## Repoer
+
+| Repo | Innhold |
+|---|---|
+| [procerion](https://github.com/Procerion/procerion) | Logic Studio, Procerion Runtime, runtimeadaptere, bussdrivere, hjelp, maler (dette) |
+| [procerion-libraries](https://github.com/Procerion/procerion-libraries) | ST-bibliotekene; undermodulen `libraries/` her |
+| [procerion-extensions](https://github.com/Procerion/procerion-extensions) | PLS-utvidelser: OCPP-sentralsystem, Apple Hjem-bro, Home Assistant |
+| [procerion-cnc](https://github.com/Procerion/procerion-cnc) | CNC-motor, CNC-verktøy og operatørpanel |
+| [procerion-devices](https://github.com/Procerion/procerion-devices) | enhetskatalogen Studio henter |
+
+Klon med bibliotekene:
+
+```sh
+git clone --recursive https://github.com/Procerion/procerion.git
+```
+
+## Bygging
+
+Du trenger Rust stable. Studio (`crates/studio`) er et eget workspace med egen
+`Cargo.lock`; resten ligger i rot-workspacet.
+
+```sh
+# Runtime, adaptere, drivere og bibliotekene i rot-workspacet
+cargo test --locked --workspace
+cargo build --locked --release -p procerion-runtime
+
+# Logic Studio
+cargo run --locked --manifest-path crates/studio/Cargo.toml --release
+```
+
+Å bygge PLS-programmer for Procerion Runtime krever Node.js og STruC++
+(`scripts/install-strucpp.ps1`) og en C++-kompilator: Zig på Windows, også for
+krysskompilering til PFC200 (`scripts/install-zig.ps1`; Studio installerer begge
+ved første bruk), eller g++ på Linux. Runtimen krysskompileres for PFC200 med
+`cargo-zigbuild`; se [Procerion Runtime](docs/PROCERION-RUNTIME.md).
+
+HMI-gatewayen bygges uten skrivebordsdelene:
+
+```sh
+cargo build --release --manifest-path crates/studio/Cargo.toml \
+  --no-default-features --bin procerion-hmi-gateway
+```
+
+## Mapper
+
+Se den engelske [README.md](README.md#repository-layout).
+
+## Dokumentasjon
+
+Start med [dokumentindeksen](docs/README.md) og [veikartet](docs/ROADMAP.md) (engelsk). Der begge finnes, er `NAVN.md`
+engelsk og `NAVN.nb.md` norsk.
+
+## Bidrag og lisens
+
+Procerion Logic Studio og Procerion Runtime er under Sustainable Use License 1.0
+([LICENSE](LICENSE)): gratis til eget bruk, mens integrasjon i et kommersielt
+produkt, OEM og innebygd distribusjon krever egen lisens. ST-bibliotekene, malene,
+eksemplene og delene andre bygger på (plugin-API-et, driverkontrakten og
+programgrensesnittet) er MIT. Dine egne PLS-programmer og prosjekter er dine. Se
+[LICENSING.md](LICENSING.md) og [CONTRIBUTING.md](CONTRIBUTING.md) (Harmony CLA). Eksterne runtimer, kompilatorer, biblioteker og pakker har
+egne lisenser. Ingen OpenPLC-runtime eller leverandørprogramvare følger med
+Studio, og leverandørheadere kopieres ikke: bindinger mot leverandørbiblioteker
+skrives fra offentlig dokumentasjon.
+
+Nye integrasjoner må oppgi modell, firmware, kilder, testdato og reproduserbare
+tester før støtte erklæres.
+
+WAGO, Beckhoff, Belimo, Phoenix Contact, Siemens, Weidmüller, CODESYS og de
+andre produkt- og protokollnavnene er varemerker som tilhører eierne; EtherCAT®
+er et registrert varemerke lisensiert av Beckhoff Automation GmbH, Tyskland.
+Procerion har ingen tilknytning til dem og er ikke godkjent av dem. Se
+[LICENSING.md](LICENSING.md#trademarks).

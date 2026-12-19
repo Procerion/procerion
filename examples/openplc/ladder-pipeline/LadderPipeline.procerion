@@ -1,0 +1,161 @@
+schema_version = 4
+main = "PROGRAM Main\nVAR\n    Lamp : BOOL := FALSE;\n    Counter : INT := 0;\n    Message : STRING := 'Procerion';\nEND_VAR\n(* Editor demo. No ST execution or physical I/O is connected. *)\nIF Counter < 10 THEN\n    Counter := Counter + 1;\n    Lamp := NOT Lamp;\nELSE\n    Counter := 0;\nEND_IF;\n\n// Type La or Cou below to see local variable hints.\nEND_PROGRAM\n\n"
+dialect = "portable"
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = ""
+id = 1
+name = "OpenPLC_Ladder_Lab"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+
+[devices.task]
+interval_ms = 100
+name = "LabTask"
+instance = "MainInstance"
+
+[[devices.task.calls]]
+program = "Stimulus"
+instance = "StimulusInstance"
+
+[[devices.task.calls]]
+program = "CompareChain"
+instance = "LogicInstance"
+
+[[devices.task.calls]]
+program = "Observe"
+instance = "ObserveInstance"
+
+[devices.connection]
+name = "OpenPLC_Ladder_Lab"
+adapter = "org.procerion.openplc"
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[objects]]
+owner = 1
+name = "Signals"
+kind = "Gvl"
+language = "St"
+source = "VAR_GLOBAL\r\n    Enable : BOOL := FALSE;\r\n    ResetCount : BOOL := FALSE;\r\n    Measured : INT := 0;\r\n    Threshold : INT := 10;\r\n    CountValue : INT := 0;\r\n    Elapsed : TIME := T#0ms;\r\n    Lamp : BOOL := FALSE;\r\n    Phase : INT := 0;\r\nEND_VAR\r\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Stimulus"
+kind = "Program"
+language = "St"
+source = "PROGRAM Stimulus\r\nVAR_EXTERNAL\r\n    Enable : BOOL;\r\n    ResetCount : BOOL;\r\n    Measured : INT;\r\n    Phase : INT;\r\nEND_VAR\r\nIF Phase >= 20 THEN\r\n    Phase := 0;\r\nEND_IF;\r\nEnable := TRUE;\r\nResetCount := FALSE;\r\nMeasured := 9;\r\nCASE Phase OF\r\n    0:\r\n        Enable := FALSE;\r\n        ResetCount := TRUE;\r\n    1:\r\n        Measured := 10;\r\n    3:\r\n        Measured := 10;\r\nEND_CASE;\r\nPhase := Phase + 1;\r\nEND_PROGRAM\r\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "CompareChain"
+kind = "Program"
+language = "Ld"
+source = "PROGRAM CompareChain\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL Enable,ResetCount,Lamp : BOOL; Measured,Threshold,CountValue : INT; Elapsed : TIME; END_VAR"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.ladder]
+schema_version = 8
+
+[[objects.ladder.rungs]]
+name = "Comparison, counter and timer"
+comment = "Enable AND Measured >= Threshold drives CTU. At two rising edges CTU.Q starts TON. Lamp follows TON.Q after 100 ms. ResetCount resets the counter and timer. No physical I/O is mapped."
+enabled = true
+output = "Lamp"
+coil = "Normal"
+
+[objects.ladder.rungs.comparison]
+operator = "Ge"
+left = "Measured"
+right = "Threshold"
+
+[objects.ladder.rungs.timer]
+kind = "TON"
+preset_ms = 100
+elapsed = "Elapsed"
+
+[objects.ladder.rungs.counter]
+kind = "CTU"
+preset = 2
+control = "ResetCount"
+value = "CountValue"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Enable"
+normally_closed = false
+
+[[objects]]
+owner = 1
+name = "Observe"
+kind = "Program"
+language = "St"
+source = "PROGRAM Observe\r\nVAR_EXTERNAL\r\n    Enable : BOOL;\r\n    ResetCount : BOOL;\r\n    Measured : INT;\r\n    Threshold : INT;\r\n    CountValue : INT;\r\n    Elapsed : TIME;\r\n    Lamp : BOOL;\r\n    Phase : INT;\r\nEND_VAR\r\nVAR\r\n    WatchPhase : INT;\r\n    WatchEnable : BOOL;\r\n    WatchReset : BOOL;\r\n    WatchMeasured : INT;\r\n    WatchThreshold : INT;\r\n    WatchCount : INT;\r\n    WatchElapsed : TIME;\r\n    WatchLamp : BOOL;\r\nEND_VAR\r\nWatchPhase := Phase;\r\nWatchEnable := Enable;\r\nWatchReset := ResetCount;\r\nWatchMeasured := Measured;\r\nWatchThreshold := Threshold;\r\nWatchCount := CountValue;\r\nWatchElapsed := Elapsed;\r\nWatchLamp := Lamp;\r\nEND_PROGRAM\r\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1

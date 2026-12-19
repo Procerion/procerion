@@ -1,0 +1,70 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "OpenPLC"
+description = "Velg en OpenPLC-profil og kildebibliotekene til applikasjonen din."
+
+[[nb.steps]]
+title = "Maskinvare"
+description = "Bruk den installerte OpenPLC-enhetsprofilen. Tilkoblingen kan endres etter at prosjektet er laget."
+
+[[nb.steps]]
+title = "Biblioteker"
+description = "Velg hvilke gjenbrukbare ST-blokker prosjektet skal ha."
+
+[nb.hardware.controller]
+name = "OpenPLC"
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "En enkel funksjonsblokk for frigivelse/forrigling, tatt med som redigerbar ST-kilde."
+
+[nb.libraries.counter]
+name = "Pulstelling"
+description = "Teller på stigende flanke med nullstilling, som stopper på største INT-verdi."
+
+[de]
+name = "OpenPLC"
+description = "Ein OpenPLC-Profil und die Quellbibliotheken für Ihre Anwendung wählen."
+
+[[de.steps]]
+title = "Hardware"
+description = "Das installierte OpenPLC-Geräteprofil verwenden. Die Verbindungseinstellungen lassen sich nach dem Anlegen ändern."
+
+[[de.steps]]
+title = "Bibliotheken"
+description = "Wählen, welche wiederverwendbaren ST-Bausteine das Projekt enthalten soll."
+
+[de.hardware.controller]
+name = "OpenPLC"
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Ein einfacher Funktionsbaustein für Freigabe/Verriegelung, als bearbeitbare ST-Quelle enthalten."
+
+[de.libraries.counter]
+name = "Impulszählung"
+description = "Zähler für steigende Flanken mit Rücksetzen und Begrenzung auf den INT-Höchstwert."
+
+[fr]
+name = "OpenPLC"
+description = "Choisissez un profil OpenPLC et les bibliothèques sources de votre application."
+
+[[fr.steps]]
+title = "Matériel"
+description = "Utilisez le profil d'appareil OpenPLC installé. Les paramètres de connexion peuvent être modifiés après la création."
+
+[[fr.steps]]
+title = "Bibliothèques"
+description = "Choisissez les blocs ST réutilisables à inclure dans le projet."
+
+[fr.hardware.controller]
+name = "OpenPLC"
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Un bloc fonctionnel simple de validation/verrouillage, fourni en source ST modifiable."
+
+[fr.libraries.counter]
+name = "Comptage d'impulsions"
+description = "Compteur sur front montant avec remise à zéro et saturation au maximum d'INT."

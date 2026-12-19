@@ -1,0 +1,56 @@
+schema_version = 1
+id = "org.procerion.building-starter"
+name = "Building Automation"
+description = "Occupancy and schedule signals for a simple building zone."
+category = "Application example"
+order = 30
+featured = 6
+cover_image = "cover.png"
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "OpenPLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+selected = false
+
+[[hardware]]
+id = "procerion"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = false
+
+[[libraries]]
+id = "application"
+name = "Zone demand"
+version = "0.1.0"
+description = "Zone demand example using an external schedule signal. No BACnet/KNX driver."
+required = true
+[[libraries.sources]]
+name = "FB_ZoneDemand"
+kind = "FunctionBlock"
+file = "FB_ZoneDemand.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "Optional enable/interlock block for extending the example."
+selected = false
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+
+[[steps]]
+title = "Project target"
+description = "Choose Procerion Runtime or OpenPLC, or leave both unchecked for an offline project. No connection is made."
+image = "cover.png"
+hardware = ["procerion", "controller"]
+
+[[steps]]
+title = "Application libraries"
+description = "Zone demand example using an external schedule signal. No BACnet/KNX driver. Main already calls the required application block."
+libraries = ["application", "core"]

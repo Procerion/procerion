@@ -1,0 +1,18 @@
+schema_version = 1
+id = "org.procerion.brewing-sfc"
+name = "Home brewery (SFC)"
+description = "The home brewery with its brew day drawn as a sequential function chart (SFC): steps, transitions, macro steps, a parallel branch and a reset, with a ready HMI and a model of the brewery for Simulate."
+category = "Application example"
+order = 17
+featured = 4
+cover_image = "cover.png"
+project = "BrewingSfc.procerion"
+highlights = [
+    "Procerion Runtime project, 100 ms task: Main with FB_Brewday in SFC, FB_Fermentation and PI heater control",
+    "The brew day as steps and transitions: Ready, Mash, Lauter, Boil, Chill, Transfer and Done",
+    "SFC examples: macro steps, a selective branch in priority order and a loop for the hop additions",
+    "A parallel branch Supervise beside the brew for the commands and the heaters; Abort as the chart's reset",
+    "Actions with N, P1 and P0, ST code in steps, Step.X in conditions",
+    "Same HMI, recipes, alarms and traces as the Home brewery template",
+    "Simulation is on: press Simulate to brew without hardware and watch the active steps in the chart",
+]

@@ -1,0 +1,38 @@
+[package]
+name = "procerion-runtime"
+description = "Procerion PLC runtime: scan loop, process image, I/O adapters and the signal bus"
+version = "0.85.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+procerion-bus = { path = "../bus" }
+procerion-driver = { path = "../driver" }
+wago-dal = { path = "../wago-dal" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+libloading = "0.8.9"
+plc-runtime-client = { path = "../runtime" }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+sha1 = "0.10.6"
+# Ed25519 for signed updates (runtime v0.74.0); already under rustls.
+ring = "0.17.14"
+sha2 = "0.10.9"
+base64 = "0.22.1"
+getrandom = "=0.2.17"
+webpki-roots = "1.0.11"
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "pem", "ring"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.191"
+
+[target.'cfg(windows)'.dependencies]
+# COM ports for the Modbus RTU master (runtime v0.23.0).
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Devices_Communication"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+# Only to check that the certificate lists are named as the OPC UA server looks them up.
+opcua-crypto = { package = "async-opcua-crypto", version = "=0.19.0" }
+procerion-help = { path = "../help" }

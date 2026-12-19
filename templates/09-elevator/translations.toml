@@ -1,0 +1,79 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Heis"
+description = "Eksempel på kontroll av etasjeforespørsler uten tilkobling, for læring og simulering."
+
+[[nb.steps]]
+title = "Mål for prosjektet"
+description = "Velg Procerion Runtime eller OpenPLC, eller la begge være uten hake for et prosjekt uten PLS. Ingen tilkobling opprettes."
+
+[[nb.steps]]
+title = "Applikasjonsbiblioteker"
+description = "Bare simulering/læring: kontrollerer etasje 1–8. Ingen heis-, dør- eller sikkerhetsstyring. Main kaller allerede den påkrevde applikasjonsblokken."
+
+[nb.hardware.controller]
+name = "OpenPLC"
+
+[nb.hardware.procerion]
+name = "Procerion"
+
+[nb.libraries.application]
+name = "Etasjeforespørsler"
+description = "Bare simulering/læring: kontrollerer etasje 1–8. Ingen heis-, dør- eller sikkerhetsstyring."
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "Valgfri blokk for frigivelse/forrigling når du vil bygge ut eksemplet."
+
+[de]
+name = "Aufzug"
+description = "Offline-Beispiel zur Prüfung von Stockwerksanforderungen für Lernen und Simulation."
+
+[[de.steps]]
+title = "Projektziel"
+description = "Procerion Runtime oder OpenPLC wählen oder beide abgewählt lassen für ein Offline-Projekt. Es wird keine Verbindung aufgebaut."
+
+[[de.steps]]
+title = "Anwendungsbibliotheken"
+description = "Nur Simulation/Lernen: prüft die Stockwerke 1–8. Ohne Aufzugs-, Tür- oder Sicherheitssteuerung. Main ruft den erforderlichen Anwendungsbaustein bereits auf."
+
+[de.hardware.controller]
+name = "OpenPLC"
+
+[de.hardware.procerion]
+name = "Procerion"
+
+[de.libraries.application]
+name = "Stockwerksanforderungen"
+description = "Nur Simulation/Lernen: prüft die Stockwerke 1–8. Ohne Aufzugs-, Tür- oder Sicherheitssteuerung."
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Optionaler Freigabe-/Verriegelungsbaustein zum Erweitern des Beispiels."
+
+[fr]
+name = "Ascenseur"
+description = "Exemple hors ligne de validation des appels d'étage pour l'apprentissage et la simulation."
+
+[[fr.steps]]
+title = "Cible du projet"
+description = "Choisissez Procerion Runtime ou OpenPLC, ou ne cochez rien pour un projet hors ligne. Aucune connexion n'est établie."
+
+[[fr.steps]]
+title = "Bibliothèques d'application"
+description = "Simulation/apprentissage uniquement : valide les étages 1 à 8. Sans commande d'ascenseur, de porte ni de sécurité. Main appelle déjà le bloc d'application requis."
+
+[fr.hardware.controller]
+name = "OpenPLC"
+
+[fr.hardware.procerion]
+name = "Procerion"
+
+[fr.libraries.application]
+name = "Appels d'étage"
+description = "Simulation/apprentissage uniquement : valide les étages 1 à 8. Sans commande d'ascenseur, de porte ni de sécurité."
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Bloc optionnel de validation/verrouillage pour étendre l'exemple."

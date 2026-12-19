@@ -1,0 +1,114 @@
+[
+  {
+    "unix": 1793571985.4619644,
+    "scan": 3570378,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": true,
+      "MAININSTANCE.WAGO_BLINK2": false,
+      "MAININSTANCE.WAGO_READBACK1": true,
+      "MAININSTANCE.WAGO_READBACK2": false
+    },
+    "wago_outputs": [
+      true,
+      false
+    ]
+  },
+  {
+    "unix": 1793571986.091919,
+    "scan": 3570384,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": true,
+      "MAININSTANCE.WAGO_BLINK2": false,
+      "MAININSTANCE.WAGO_READBACK1": true,
+      "MAININSTANCE.WAGO_READBACK2": false
+    },
+    "wago_outputs": [
+      true,
+      false
+    ]
+  },
+  {
+    "unix": 1793571986.7042294,
+    "scan": 3570390,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": true,
+      "MAININSTANCE.WAGO_BLINK2": false,
+      "MAININSTANCE.WAGO_READBACK1": true,
+      "MAININSTANCE.WAGO_READBACK2": false
+    },
+    "wago_outputs": [
+      true,
+      false
+    ]
+  },
+  {
+    "unix": 1793571987.3243997,
+    "scan": 3570396,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": false,
+      "MAININSTANCE.WAGO_BLINK2": true,
+      "MAININSTANCE.WAGO_READBACK1": false,
+      "MAININSTANCE.WAGO_READBACK2": true
+    },
+    "wago_outputs": [
+      false,
+      true
+    ]
+  },
+  {
+    "unix": 1793571987.9351342,
+    "scan": 3570403,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": false,
+      "MAININSTANCE.WAGO_BLINK2": true,
+      "MAININSTANCE.WAGO_READBACK1": false,
+      "MAININSTANCE.WAGO_READBACK2": true
+    },
+    "wago_outputs": [
+      false,
+      true
+    ]
+  },
+  {
+    "unix": 1793571988.54435,
+    "scan": 3570409,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": false,
+      "MAININSTANCE.WAGO_BLINK2": true,
+      "MAININSTANCE.WAGO_READBACK1": false,
+      "MAININSTANCE.WAGO_READBACK2": true
+    },
+    "wago_outputs": [
+      false,
+      true
+    ]
+  },
+  {
+    "unix": 1793571989.175947,
+    "scan": 3570415,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": true,
+      "MAININSTANCE.WAGO_BLINK2": false,
+      "MAININSTANCE.WAGO_READBACK1": false,
+      "MAININSTANCE.WAGO_READBACK2": true
+    },
+    "wago_outputs": [
+      true,
+      false
+    ]
+  },
+  {
+    "unix": 1793571989.809205,
+    "scan": 3570421,
+    "variables": {
+      "MAININSTANCE.WAGO_BLINK1": true,
+      "MAININSTANCE.WAGO_BLINK2": false,
+      "MAININSTANCE.WAGO_READBACK1": true,
+      "MAININSTANCE.WAGO_READBACK2": false
+    },
+    "wago_outputs": [
+      true,
+      false
+    ]
+  }
+]

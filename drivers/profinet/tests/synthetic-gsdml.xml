@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A synthetic GSDML for Procerion's tests. It has the shape of a real file, but the
+     vendor, the device and every ident number are made up and belong to no product. -->
+<ISO15745Profile xmlns="http://www.profibus.com/GSDML/2003/11/DeviceProfile"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ProfileHeader>
+    <ProfileIdentification>PROFINET Device Profile</ProfileIdentification>
+    <ProfileRevision>1.00</ProfileRevision>
+    <ProfileName>Device Profile for PROFINET Devices</ProfileName>
+    <ProfileSource>PROFIBUS Nutzerorganisation e. V. (PNO)</ProfileSource>
+    <ProfileClassID>Device</ProfileClassID>
+    <ISO15745Reference>
+      <ISO15745Part>4</ISO15745Part>
+      <ISO15745Edition>1</ISO15745Edition>
+      <ProfileTechnology>GSDML</ProfileTechnology>
+    </ISO15745Reference>
+  </ProfileHeader>
+  <ProfileBody>
+    <DeviceIdentity VendorID="0xFFF0" DeviceID="0x0042">
+      <InfoText TextId="T_Device"/>
+      <VendorName Value="Example Vendor"/>
+    </DeviceIdentity>
+    <DeviceFunction>
+      <Family MainFamily="I/O" ProductFamily="Example I/O"/>
+    </DeviceFunction>
+    <ApplicationProcess>
+      <DeviceAccessPointList>
+        <DeviceAccessPointItem ID="DAP 1" PhysicalSlots="0..8" ModuleIdentNumber="0x00000001"
+            MinDeviceInterval="32" DNS_CompatibleName="ex-100" FixedInSlots="0" ObjectUUID_LocalIndex="1">
+          <ModuleInfo>
+            <Name TextId="T_DAP"/>
+            <InfoText TextId="T_DAP_Info"/>
+            <VendorName Value="Example Vendor"/>
+            <OrderNumber Value="EX-100"/>
+          </ModuleInfo>
+          <IOConfigData MaxInputLength="256" MaxOutputLength="256"/>
+          <UseableModules>
+            <ModuleItemRef ModuleItemTarget="DI8" AllowedInSlots="1..8"/>
+            <ModuleItemRef ModuleItemTarget="DO8" AllowedInSlots="1..8"/>
+            <ModuleItemRef ModuleItemTarget="AI2" AllowedInSlots="1..8"/>
+          </UseableModules>
+          <VirtualSubmoduleList>
+            <VirtualSubmoduleItem ID="DAP sub" SubmoduleIdentNumber="0x00000001" FixedInSubslots="1">
+              <IOData/>
+              <ModuleInfo><Name TextId="T_DAP"/></ModuleInfo>
+            </VirtualSubmoduleItem>
+          </VirtualSubmoduleList>
+          <SystemDefinedSubmoduleList>
+            <InterfaceSubmoduleItem ID="IF" SubslotNumber="32768" SubmoduleIdentNumber="0x00008000"
+                TextId="T_IF" SupportedRT_Classes="RT_CLASS_1">
+              <ApplicationRelations>
+                <TimingProperties SendClock="32" ReductionRatio="1 2 4 8 16"/>
+              </ApplicationRelations>
+            </InterfaceSubmoduleItem>
+            <PortSubmoduleItem ID="P1" SubslotNumber="32769" SubmoduleIdentNumber="0x00008001" TextId="T_P1"/>
+            <PortSubmoduleItem ID="P2" SubslotNumber="32770" SubmoduleIdentNumber="0x00008002" TextId="T_P2"/>
+          </SystemDefinedSubmoduleList>
+        </DeviceAccessPointItem>
+      </DeviceAccessPointList>
+      <ModuleList>
+        <ModuleItem ID="DI8" ModuleIdentNumber="0x00000101">
+          <ModuleInfo>
+            <Name TextId="T_DI8"/>
+            <InfoText TextId="T_DI8"/>
+            <OrderNumber Value="EX-DI8"/>
+          </ModuleInfo>
+          <VirtualSubmoduleList>
+            <VirtualSubmoduleItem ID="DI8 sub" SubmoduleIdentNumber="0x00000001">
+              <IOData>
+                <Input><DataItem DataType="Unsigned8" TextId="T_Inputs" UseAsBits="true"/></Input>
+              </IOData>
+            </VirtualSubmoduleItem>
+          </VirtualSubmoduleList>
+        </ModuleItem>
+        <ModuleItem ID="DO8" ModuleIdentNumber="0x00000102">
+          <ModuleInfo>
+            <Name TextId="T_DO8"/>
+            <OrderNumber Value="EX-DO8"/>
+          </ModuleInfo>
+          <VirtualSubmoduleList>
+            <VirtualSubmoduleItem ID="DO8 sub" SubmoduleIdentNumber="0x00000002">
+              <IOData>
+                <Output><DataItem DataType="Unsigned8" TextId="T_Outputs" UseAsBits="true"/></Output>
+              </IOData>
+            </VirtualSubmoduleItem>
+          </VirtualSubmoduleList>
+        </ModuleItem>
+        <ModuleItem ID="AI2" ModuleIdentNumber="0x00000201">
+          <ModuleInfo>
+            <Name TextId="T_AI2"/>
+            <OrderNumber Value="EX-AI2"/>
+          </ModuleInfo>
+          <UseableSubmodules>
+            <SubmoduleItemRef SubmoduleItemTarget="AI2 sub" AllowedInSubslots="1" UsedInSubslots="1"/>
+            <SubmoduleItemRef SubmoduleItemTarget="AI2 packed" AllowedInSubslots="1"/>
+          </UseableSubmodules>
+        </ModuleItem>
+      </ModuleList>
+      <SubmoduleList>
+        <SubmoduleItem ID="AI2 sub" SubmoduleIdentNumber="0x00000003" API="0">
+          <IOData>
+            <Input>
+              <DataItem DataType="Integer16" TextId="T_Channel1"/>
+              <DataItem DataType="Integer16" TextId="T_Channel2"/>
+              <DataItem DataType="Unsigned8" TextId="T_Status"/>
+            </Input>
+          </IOData>
+          <RecordDataList>
+            <ParameterRecordDataItem Index="128" Length="4" TransferSequence="1">
+              <Name TextId="T_Record"/>
+              <Const ByteOffset="0" Data="0x10"/>
+              <Ref ID="P_Filter" ValueItemTarget="V_Filter" DataType="Unsigned16" ByteOffset="2" DefaultValue="1000" AllowedValues="100..10000" TextId="T_Filter"/>
+              <Ref ID="P_Enable" DataType="Bit" ByteOffset="1" BitOffset="1" DefaultValue="1" TextId="T_Enable"/>
+              <Ref ID="P_Range" ValueItemTarget="V_Range" DataType="BitArea" ByteOffset="1" BitOffset="4" BitLength="3" DefaultValue="5" AllowedValues="0..2 5" TextId="T_Range"/>
+              <Ref ID="P_Fixed" DataType="Bit" ByteOffset="1" BitOffset="0" DefaultValue="0" Changeable="false" TextId="T_Fixed"/>
+              <MenuList>
+                <MenuItem ID="M_Top">
+                  <Name TextId="T_Record"/>
+                  <ParameterRef ParameterTarget="P_Filter"/>
+                  <MenuRef MenuTarget="M_Channel"/>
+                </MenuItem>
+                <MenuItem ID="M_Channel">
+                  <Name TextId="T_Channel1"/>
+                  <ParameterRef ParameterTarget="P_Enable"/>
+                  <ParameterRef ParameterTarget="P_Range"/>
+                </MenuItem>
+              </MenuList>
+            </ParameterRecordDataItem>
+          </RecordDataList>
+          <ModuleInfo><Name TextId="T_AI2"/></ModuleInfo>
+        </SubmoduleItem>
+        <SubmoduleItem ID="AI2 packed" SubmoduleIdentNumber="0x00000004">
+          <IOData>
+            <Input><DataItem DataType="OctetString" Length="4" TextId="T_Channel1"/></Input>
+          </IOData>
+          <ModuleInfo><Name TextId="T_Packed"/></ModuleInfo>
+        </SubmoduleItem>
+      </SubmoduleList>
+      <ValueList>
+        <ValueItem ID="V_Range">
+          <Assignments>
+            <Assign Content="0" TextId="T_Range0"/>
+            <Assign Content="1" TextId="T_Range1"/>
+            <Assign Content="2" TextId="T_Range2"/>
+            <Assign Content="5" TextId="T_Range5"/>
+          </Assignments>
+        </ValueItem>
+        <ValueItem ID="V_Unused">
+          <Assignments><Assign Content="0" TextId="T_Range0"/></Assignments>
+        </ValueItem>
+      </ValueList>
+      <ExternalTextList>
+        <PrimaryLanguage>
+          <Text TextId="T_Device" Value="A made-up PROFINET coupler for tests"/>
+          <Text TextId="T_DAP" Value="Example coupler"/>
+          <Text TextId="T_DAP_Info" Value="Example coupler with two ports"/>
+          <Text TextId="T_IF" Value="Interface"/>
+          <Text TextId="T_P1" Value="Port 1"/>
+          <Text TextId="T_P2" Value="Port 2"/>
+          <Text TextId="T_DI8" Value="8 digital inputs"/>
+          <Text TextId="T_DO8" Value="8 digital outputs"/>
+          <Text TextId="T_AI2" Value="2 analog inputs"/>
+          <Text TextId="T_Inputs" Value="Inputs"/>
+          <Text TextId="T_Outputs" Value="Outputs"/>
+          <Text TextId="T_Channel1" Value="Channel 1"/>
+          <Text TextId="T_Channel2" Value="Channel 2"/>
+          <Text TextId="T_Status" Value="Status"/>
+          <Text TextId="T_Record" Value="Channel settings"/>
+          <Text TextId="T_Filter" Value="Filter time"/>
+          <Text TextId="T_Enable" Value="Enable"/>
+          <Text TextId="T_Range" Value="Range"/>
+          <Text TextId="T_Range0" Value="0-10 V"/>
+          <Text TextId="T_Range1" Value="+-10 V"/>
+          <Text TextId="T_Range2" Value="0-20 mA"/>
+          <Text TextId="T_Range5" Value="4-20 mA"/>
+          <Text TextId="T_Fixed" Value="Fixed"/>
+          <Text TextId="T_Packed" Value="2 analog inputs, packed"/>
+        </PrimaryLanguage>
+        <Language xml:lang="de">
+          <Text TextId="T_DAP" Value="Beispielkoppler"/>
+        </Language>
+      </ExternalTextList>
+    </ApplicationProcess>
+  </ProfileBody>
+</ISO15745Profile>

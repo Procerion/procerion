@@ -1,0 +1,40 @@
+format_version = 1
+name = "IntLimits"
+declarations = """
+VAR
+    Enable : BOOL := FALSE;
+    Measured : INT := 0;
+    Limit : INT := 10;
+    High : BOOL := FALSE;
+    Low : BOOL := FALSE;
+END_VAR
+"""
+
+[diagram]
+schema_version = 8
+
+[[diagram.rungs]]
+name = "Upper limit"
+comment = "High is TRUE when Enable is TRUE and Measured is greater than or equal to Limit. Local variables only."
+enabled = true
+output = "High"
+coil = "Normal"
+[diagram.rungs.comparison]
+operator = "Ge"
+left = "Measured"
+right = "Limit"
+[[diagram.rungs.branches]]
+contacts = [{ variable = "Enable", normally_closed = false }]
+
+[[diagram.rungs]]
+name = "Lower limit"
+comment = "Low is TRUE when Enable is TRUE and Measured is below -10. No physical I/O is mapped."
+enabled = true
+output = "Low"
+coil = "Normal"
+[diagram.rungs.comparison]
+operator = "Lt"
+left = "Measured"
+right = "-10"
+[[diagram.rungs.branches]]
+contacts = [{ variable = "Enable", normally_closed = false }]

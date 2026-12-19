@@ -1,0 +1,42 @@
+# A made-up integration package for tests and as an example (docs/INTEGRASJONER.md): a device
+# Studio does not program, read through a device adapter and set up with a tool of its own.
+schema_version = 1
+id = "org.example.integration"
+name = "Example controller integration"
+version = "0.1.0"
+kind = "integration"
+status = "integration-ready"
+libraries = []
+
+# Device adapter (plugin API v1.12, device role): lists and reads the controller's points.
+[executables]
+windows = "bin/example-device-adapter.exe"
+linux = "bin/example-device-adapter"
+
+[[devices]]
+id = "example-controller"
+name = "Example controller"
+vendor = "Example"
+category = "Building automation"
+version = "1.0"
+description = "Points readable in Watch and the HMI gateway through the device adapter. No program build, upload or deployment."
+support = "engineering-integration"
+default_endpoint = "192.168.10.50"
+
+[devices.i18n.nb]
+category = "Byggautomasjon"
+description = "Punkter leses i Watch og HMI-gatewayen gjennom enhetsadapteren. Ingen bygging, opplasting eller nedlasting av program."
+
+[i18n.nb]
+name = "Eksempel på integrasjon"
+
+[[tools]]
+id = "example-admin"
+name = "Example controller"
+description = "Settings of the controller."
+models = ["example-controller"]
+arguments = ["--endpoint", "{endpoint}", "--device", "{device}", "--language", "{language}"]
+
+[tools.executables]
+windows = "bin/example-tool.exe"
+linux = "bin/example-tool"

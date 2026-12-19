@@ -1,0 +1,125 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = "Integer math"
+comment = "(20 + 22 - 2) * 3 = 120. No physical I/O."
+enabled = true
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "A"
+x = 40.0
+y = 40.0
+value = false
+signal_type = "INT"
+int_value = 20
+
+[[networks.graph.blocks]]
+id = 2
+kind = "Input"
+name = "B"
+x = 40.0
+y = 220.0
+value = false
+signal_type = "INT"
+int_value = 22
+
+[[networks.graph.blocks]]
+id = 3
+kind = "Add"
+name = "Sum"
+x = 300.0
+y = 40.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 4
+kind = "Input"
+name = "C"
+x = 300.0
+y = 250.0
+value = false
+signal_type = "INT"
+int_value = 2
+
+[[networks.graph.blocks]]
+id = 5
+kind = "Sub"
+name = "Difference"
+x = 560.0
+y = 40.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 6
+kind = "Input"
+name = "D"
+x = 560.0
+y = 260.0
+value = false
+signal_type = "INT"
+int_value = 3
+
+[[networks.graph.blocks]]
+id = 7
+kind = "Mul"
+name = "Product"
+x = 820.0
+y = 40.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 8
+kind = "Output"
+name = "Result"
+x = 1080.0
+y = 40.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+
+[[networks.graph.wires]]
+from = 3
+to = 5
+pin = 0
+
+[[networks.graph.wires]]
+from = 4
+to = 5
+pin = 1
+
+[[networks.graph.wires]]
+from = 5
+to = 7
+pin = 0
+
+[[networks.graph.wires]]
+from = 6
+to = 7
+pin = 1
+
+[[networks.graph.wires]]
+from = 7
+to = 8
+pin = 0

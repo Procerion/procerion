@@ -1,0 +1,13 @@
+schema_version = 1
+name = "Procerion Light Teal"
+base = "light-teal"
+[palette]
+accent = "#006967"
+brand = "#009A93"
+[branding]
+company = "Procerion"
+product = "Procerion Logic Studio"
+subtitle = "Automation engineering"
+# Optional local PNG/BMP assets, relative to this folder:
+# logo = "assets/logo.png"
+# splash_image = "assets/splash.png"

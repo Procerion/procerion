@@ -1,0 +1,43 @@
+format_version = 1
+name = "TimerCounter"
+declarations = """
+VAR
+    Enable : BOOL := FALSE;
+    Delayed : BOOL := FALSE;
+    Elapsed : TIME := T#0ms;
+    Pulse : BOOL := FALSE;
+    CounterReset : BOOL := FALSE;
+    CountValue : INT := 0;
+    Reached : BOOL := FALSE;
+END_VAR
+"""
+
+[diagram]
+schema_version = 7
+
+[[diagram.rungs]]
+name = "One-second on-delay"
+comment = "Enable must remain TRUE for one second before Delayed becomes TRUE. Elapsed follows the TON elapsed time."
+enabled = true
+output = "Delayed"
+coil = "Normal"
+[diagram.rungs.timer]
+kind = "TON"
+preset_ms = 1000
+elapsed = "Elapsed"
+[[diagram.rungs.branches]]
+contacts = [{ variable = "Enable", normally_closed = false }]
+
+[[diagram.rungs]]
+name = "Three rising pulses"
+comment = "CTU counts rising edges of Pulse. At three pulses Reached becomes TRUE. CounterReset clears the count. No physical I/O is mapped."
+enabled = true
+output = "Reached"
+coil = "Normal"
+[diagram.rungs.counter]
+kind = "CTU"
+preset = 3
+control = "CounterReset"
+value = "CountValue"
+[[diagram.rungs.branches]]
+contacts = [{ variable = "Pulse", normally_closed = false }]

@@ -1,0 +1,3233 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-00000000000000000000000000000a4e"
+name = "Air handling unit"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = "An air handling unit with a rotary heat exchanger, a heating coil and two fans, its program drawn in FBD, with a model of the unit so it runs with Simulate and no hardware."
+notes = ""
+
+[[information.visualizations]]
+id = "ahu"
+name = "Air handling unit"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "overview"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 420
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Procerion Air Handling Unit"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 1010
+y = 8
+width = 120
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Running"
+binding = "AhuInstance.FansOn"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1140
+y = 8
+width = 120
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fault"
+binding = "AhuInstance.Fault"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Overview"
+target = "overview"
+icon = "wind"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Trends"
+target = "trends"
+icon = "activity"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Settings"
+target = "settings"
+icon = "sliders-horizontal"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 760
+height = 440
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0b1016"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 120
+width = 160
+height = 26
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Outdoor air"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 800
+y = 120
+width = 140
+height = 26
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Supply air"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 350
+width = 120
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Exhaust air"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 800
+y = 350
+width = 140
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Extract air"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 180
+width = 736
+height = 22
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "AhuInstance.FansOn"
+duct = true
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 400
+width = 736
+height = 22
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "AhuInstance.FansOn"
+duct = true
+reverse_flow = true
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 232
+y = 160
+width = 60
+height = 60
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "AhuInstance.DamperOpen"
+sample = "On"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 212
+y = 230
+width = 100
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Damper"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 326
+y = 150
+width = 36
+height = 82
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#d9dee4"
+border = "#8796a6"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 322
+y = 146
+width = 44
+height = 90
+panel = "overview"
+visible_when = "AhuInstance.FilterAlarm"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border = "#e5484d"
+border_width = 3
+radius = 4
+
+[[information.visualizations.design.widgets]]
+x = 304
+y = 240
+width = 80
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Filter"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 410
+y = 140
+width = 110
+height = 320
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "ellipse"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border = "#8796a6"
+border_width = 2
+
+[[information.visualizations.design.widgets]]
+x = 455
+y = 290
+width = 20
+height = 20
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "ellipse"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border = "#8796a6"
+border_width = 2
+
+[[information.visualizations.design.widgets]]
+x = 395
+y = 464
+width = 140
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Heat recovery"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 588
+y = 150
+width = 30
+height = 82
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#5a2a18"
+border = "#f26b3a"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 590
+y = 232
+width = 26
+height = 28
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "AhuInstance.HeatValve"
+points = [[13, 0], [13, 26]]
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 580
+y = 256
+width = 46
+height = 46
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "valve"
+title = ""
+binding = "AhuInstance.HeatValve"
+sample = "35"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 553
+y = 306
+width = 100
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Heating coil"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 716
+y = 156
+width = 70
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "fan"
+title = ""
+binding = "AhuInstance.SupplyFanRunning"
+sample = "On"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 696
+y = 230
+width = 110
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Supply fan"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 262
+y = 376
+width = 70
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "fan"
+title = ""
+binding = "AhuInstance.ExtractFanRunning"
+sample = "On"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 242
+y = 450
+width = 110
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Extract fan"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 532
+width = 118
+height = 88
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Outdoor"
+binding = "AhuInstance.OutdoorTemp"
+sample = "-5.0"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 320
+y = 532
+width = 118
+height = 88
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Supply"
+binding = "AhuInstance.SupplyTemp"
+sample = "19.0"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 448
+y = 532
+width = 118
+height = 88
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Extract"
+binding = "AhuInstance.ExtractTemp"
+sample = "21.5"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 576
+y = 532
+width = 118
+height = 88
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Frost"
+binding = "AhuInstance.FrostTemp"
+sample = "11.6"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 704
+y = 532
+width = 118
+height = 88
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Recovery"
+binding = "AhuInstance.HeatRecovery"
+sample = "100"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 832
+y = 532
+width = 118
+height = 88
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Heating"
+binding = "AhuInstance.HeatValve"
+sample = "12"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 964
+y = 80
+width = 294
+height = 208
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Operation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Unit on"
+binding = "AhuInstance.RunRequest"
+kind = "switch"
+confirm = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air"
+binding = "AhuInstance.SupplySetpoint"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "14"
+max = "24"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Reset fault"
+binding = "AhuInstance.ResetFault"
+unit = "Reset"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 964
+y = 300
+width = 294
+height = 220
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "State"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Damper open"
+binding = "AhuInstance.DamperOpen"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fans on"
+binding = "AhuInstance.FansOn"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Frost protection"
+binding = "AhuInstance.FrostAlarm"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fan fault"
+binding = "AhuInstance.FanFault"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Filter"
+binding = "AhuInstance.FilterAlarm"
+severity = "medium"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 632
+width = 760
+height = 68
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "progress"
+title = "Heat demand"
+binding = "AhuInstance.Demand"
+sample = "56%"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 964
+y = 532
+width = 294
+height = 168
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The unit has stopped on a fault: reset it on the overview"
+binding = "AhuInstance.Alarm_Fault_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Aggregatet har stoppet på feil: tilbakestill i oversikten"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Frost protection: the heating coil's return water is below 7 °C"
+binding = "AhuInstance.Alarm_FrostProtection_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Frostvakt: returvannet fra varmebatteriet er under 7 °C"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A fan does not run"
+binding = "AhuInstance.Alarm_FanFault_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "En vifte går ikke"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air more than 3 °C from its setpoint"
+binding = "AhuInstance.Alarm_SupplyDeviation_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Tilluften er mer enn 3 °C fra settpunktet"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The filter needs changing"
+binding = "AhuInstance.Alarm_FilterAlarm_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Filteret må byttes"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "trends"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 527
+height = 304
+panel = "trends"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Supply air"
+binding = "AhuInstance.SupplyTemp"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 731
+y = 80
+width = 527
+height = 304
+panel = "trends"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Outdoor air"
+binding = "AhuInstance.OutdoorTemp"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 396
+width = 527
+height = 304
+panel = "trends"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Heat demand"
+binding = "AhuInstance.Demand"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 731
+y = 396
+width = 527
+height = 304
+panel = "trends"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Frost protection"
+binding = "AhuInstance.FrostTemp"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 527
+height = 330
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Operation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Unit on"
+binding = "AhuInstance.RunRequest"
+kind = "switch"
+confirm = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air setpoint"
+binding = "AhuInstance.SupplySetpoint"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "14"
+max = "24"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start delay (damper before fans)"
+binding = "AhuInstance.StartDelay"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "5m"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fan fault after"
+binding = "AhuInstance.FanFaultDelay"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "5m"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Filter alarm after"
+binding = "AhuInstance.FilterDelay"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "1h"
+time = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 731
+y = 80
+width = 527
+height = 330
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Simulation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Simulated unit"
+binding = "AhuInstance.Simulation"
+kind = "switch"
+confirm = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Outdoor temperature"
+binding = "AhuInstance.SimOutdoor"
+unit = "°C"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "-35"
+max = "35"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The wheel stops"
+binding = "AhuInstance.SimWheelStops"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The supply fan fails"
+binding = "AhuInstance.SimSupplyFanFails"
+kind = "switch"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 422
+width = 1066
+height = 60
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Try it with Simulate: set the outdoor temperature to -25 °C and stop the wheel."
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#3fa9f5"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1066
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The unit has stopped on a fault: reset it on the overview"
+binding = "AhuInstance.Alarm_Fault_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Aggregatet har stoppet på feil: tilbakestill i oversikten"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Frost protection: the heating coil's return water is below 7 °C"
+binding = "AhuInstance.Alarm_FrostProtection_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Frostvakt: returvannet fra varmebatteriet er under 7 °C"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A fan does not run"
+binding = "AhuInstance.Alarm_FanFault_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "En vifte går ikke"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air more than 3 °C from its setpoint"
+binding = "AhuInstance.Alarm_SupplyDeviation_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Tilluften er mer enn 3 °C fra settpunktet"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The filter needs changing"
+binding = "AhuInstance.Alarm_FilterAlarm_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Filteret må byttes"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "PROGRAM Main\n(* The air handling unit runs in the FBD program Ahu, which the task AhuTask calls.\n   Main is not called by any task: use it for your own code and add it to the task\n   configuration. *)\nVAR\nEND_VAR\nEND_PROGRAM\n"
+id = 1
+name = "AirHandler"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 100
+name = "AhuTask"
+instance = "MainInstance"
+
+[[devices.task.calls]]
+program = "Ahu"
+instance = "AhuInstance"
+
+[devices.connection]
+name = "AirHandler"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices.traces]]
+name = "Supply air control"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.SUPPLYTEMP"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.SUPPLYSETPOINT"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.DEMAND"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.HEATRECOVERY"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.HEATVALVE"
+type = "REAL"
+
+[[devices.traces]]
+name = "Start and faults"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.DAMPEROPEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.FANSON"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.SUPPLYFANRUNNING"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.FAULT"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "AHUINSTANCE.FROSTTEMP"
+type = "REAL"
+
+[devices.alarms]
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "Fault"
+message = "The unit has stopped on a fault: reset it on the overview"
+severity = "high"
+condition = "on"
+variable = "Fault"
+
+[devices.alarms.alarms.messages]
+nb = "Aggregatet har stoppet på feil: tilbakestill i oversikten"
+
+[[devices.alarms.alarms]]
+name = "FrostProtection"
+message = "Frost protection: the heating coil's return water is below 7 °C"
+severity = "high"
+condition = "on"
+variable = "FrostAlarm"
+
+[devices.alarms.alarms.messages]
+nb = "Frostvakt: returvannet fra varmebatteriet er under 7 °C"
+
+[[devices.alarms.alarms]]
+name = "FanFault"
+message = "A fan does not run"
+severity = "high"
+condition = "on"
+variable = "FanFault"
+
+[devices.alarms.alarms.messages]
+nb = "En vifte går ikke"
+
+[[devices.alarms.alarms]]
+name = "SupplyDeviation"
+message = "Supply air more than 3 °C from its setpoint"
+severity = "medium"
+condition = "expression"
+variable = "FansOn AND ABS(SupplyTemp - SupplySetpoint) > 3.0"
+delay_ms = 300000
+
+[devices.alarms.alarms.messages]
+nb = "Tilluften er mer enn 3 °C fra settpunktet"
+
+[[devices.alarms.alarms]]
+name = "FilterAlarm"
+message = "The filter needs changing"
+severity = "low"
+condition = "on"
+variable = "FilterAlarm"
+
+[devices.alarms.alarms.messages]
+nb = "Filteret må byttes"
+
+[[objects]]
+owner = 1
+name = "FB_PI"
+kind = "FunctionBlock"
+language = "St"
+source = "FUNCTION_BLOCK FB_PI\n(* PI controller for FBD: the signal goes from 0 to 100 %.\n   Enable FALSE gives 0 % and empties the integral, so the unit starts from nothing. *)\nVAR_INPUT\n    Enable : BOOL;\n    Setpoint : REAL;\n    Actual : REAL;\n    Gain : REAL := 4.0;            (* % per K *)\n    IntegralTime : TIME := T#60s;\n    CycleTime : TIME := T#100ms;   (* the task's cycle *)\nEND_VAR\nVAR_OUTPUT\n    Signal : REAL;                 (* 0..100 % *)\n    Error : REAL;                  (* Setpoint - Actual, K *)\nEND_VAR\nVAR\n    Integral : REAL;\n    Dt : REAL;\n    Ti : REAL;\nEND_VAR\nIF Enable THEN\n    Error := Setpoint - Actual;\n    Dt := TIME_TO_REAL(CycleTime) / 1000.0;\n    Ti := TIME_TO_REAL(IntegralTime) / 1000.0;\n    IF Ti > 0.0 THEN\n        Integral := Integral + Gain * Error * Dt / Ti;\n    END_IF;\n    (* Anti-windup: the integral alone stays within 0..100 %. *)\n    Integral := LIMIT(0.0, Integral, 100.0);\n    Signal := LIMIT(0.0, Gain * Error + Integral, 100.0);\nELSE\n    Integral := 0.0;\n    Error := 0.0;\n    Signal := 0.0;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_AhuSim"
+kind = "FunctionBlock"
+language = "St"
+source = "FUNCTION_BLOCK FB_AhuSim\n(* A model of the air handling unit, so the program runs with Simulate and no hardware:\n   outdoor air through the rotary heat exchanger and the heating coil to the supply fan,\n   and the extract air back through the wheel. Times are counted with CycleTime, so the\n   model runs faster when CycleTime is longer than the task's cycle. *)\nVAR_INPUT\n    Damper : BOOL;\n    SupplyFan : BOOL;\n    ExtractFan : BOOL;\n    HeatRecovery : REAL;           (* 0..100 % *)\n    HeatValve : REAL;              (* 0..100 % *)\n    Outdoor : REAL := -5.0;        (* °C *)\n    WheelStops : BOOL;             (* test: the wheel's belt breaks *)\n    SupplyFanFails : BOOL;         (* test: the supply fan does not start *)\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    OutdoorTemp : REAL := -5.0;\n    SupplyTemp : REAL := 15.0;\n    ExtractTemp : REAL := 21.5;\n    FrostTemp : REAL := 20.0;      (* the heating coil's return water *)\n    SupplyFanRunning : BOOL;\n    ExtractFanRunning : BOOL;\n    FilterDirty : BOOL;\nEND_VAR\nVAR\n    Dt : REAL;\n    SupplySpin : REAL;             (* seconds the fan has had its command *)\n    ExtractSpin : REAL;\n    Airflow : BOOL;\n    AfterWheel : REAL;\n    Target : REAL;\n    FrostTarget : REAL;\n    FilterHours : REAL;\n    Room : REAL := 21.5;\nEND_VAR\nDt := TIME_TO_REAL(CycleTime) / 1000.0;\nOutdoorTemp := Outdoor;\n(* A fan runs 3 s after its command and stops at once. *)\nIF SupplyFan AND NOT SupplyFanFails THEN\n    SupplySpin := MIN(SupplySpin + Dt, 3.0);\nELSE\n    SupplySpin := 0.0;\nEND_IF;\nIF ExtractFan THEN\n    ExtractSpin := MIN(ExtractSpin + Dt, 3.0);\nELSE\n    ExtractSpin := 0.0;\nEND_IF;\nSupplyFanRunning := SupplySpin >= 3.0;\nExtractFanRunning := ExtractSpin >= 3.0;\nAirflow := Damper AND SupplyFanRunning;\n(* The wheel gives back up to 80 % of the difference to the extract air. *)\nIF ExtractFanRunning AND NOT WheelStops THEN\n    AfterWheel := Outdoor + 0.8 * LIMIT(0.0, HeatRecovery, 100.0) / 100.0 * (ExtractTemp - Outdoor);\nELSE\n    AfterWheel := Outdoor;\nEND_IF;\nIF Airflow THEN\n    (* The coil adds up to 25 K. *)\n    Target := AfterWheel + 0.25 * LIMIT(0.0, HeatValve, 100.0);\n    SupplyTemp := SupplyTemp + (Target - SupplyTemp) * Dt / 30.0;\n    (* Cold air through the coil cools its return water. *)\n    FrostTarget := 10.0 + 0.15 * LIMIT(0.0, HeatValve, 100.0) - 0.6 * MAX(0.0, 10.0 - AfterWheel);\n    FilterHours := FilterHours + Dt / 3600.0;\nELSE\n    (* Without air the unit slowly takes the temperature of the plant room. *)\n    SupplyTemp := SupplyTemp + (Room - 6.0 - SupplyTemp) * Dt / 300.0;\n    FrostTarget := 10.0 + 0.15 * LIMIT(0.0, HeatValve, 100.0);\nEND_IF;\nFrostTemp := FrostTemp + (FrostTarget - FrostTemp) * Dt / 20.0;\n(* The rooms follow the supply air slowly. *)\nExtractTemp := ExtractTemp + (Room + 0.2 * (SupplyTemp - 19.0) - ExtractTemp) * Dt / 600.0;\n(* The filter is dirty after 500 hours of running. *)\nFilterDirty := FilterHours > 500.0;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Ahu"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Ahu\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR\n    (* Operation *)\n    RunRequest : BOOL := TRUE;     (* the unit runs while TRUE *)\n    ResetFault : BOOL;             (* resets a fan fault or a frost stop *)\n    SupplySetpoint : REAL := 19.0; (* °C *)\n    StartDelay : TIME := T#20s;    (* damper open before the fans start *)\n    FanFaultDelay : TIME := T#15s;\n    FilterDelay : TIME := T#60s;\n    TaskCycle : TIME := T#100ms;   (* the task's cycle, for the PI controller *)\n    (* Measurements, °C, from the I/O or from the simulation *)\n    OutdoorTemp : REAL;\n    SupplyTemp : REAL;\n    ExtractTemp : REAL;\n    FrostTemp : REAL;\n    SupplyFanRunning : BOOL;\n    ExtractFanRunning : BOOL;\n    FilterDirty : BOOL;\n    (* State *)\n    DamperOpen : BOOL;\n    FansOn : BOOL;\n    Fault : BOOL;\n    FrostAlarm : BOOL;\n    FanFault : BOOL;\n    FilterAlarm : BOOL;\n    Demand : REAL;                 (* 0..100 %: heat recovery first, then the heating coil *)\n    HeatRecovery : REAL;           (* 0..100 % *)\n    HeatValve : REAL;              (* 0..100 % *)\nEND_VAR\nVAR\n    (* Simulation: the model runs instead of the I/O while Simulation is TRUE *)\n    Simulation : BOOL := TRUE;\n    SimOutdoor : REAL := -5.0;\n    SimWheelStops : BOOL;\n    SimSupplyFanFails : BOOL;\n    SimOutdoorTemp : REAL;\n    SimSupplyTemp : REAL;\n    SimExtractTemp : REAL;\n    SimFrostTemp : REAL;\n    SimSupplyFan : BOOL;\n    SimExtractFan : BOOL;\n    SimFilterDirty : BOOL;\nEND_VAR\nVAR\n    (* Inputs: 750-464 Pt1000 (0.1 °C per digit) and digital inputs *)\n    AiOutdoor AT %IW0 : INT;\n    AiSupply AT %IW1 : INT;\n    AiExtract AT %IW2 : INT;\n    AiFrost AT %IW3 : INT;\n    DiSupplyFan AT %IX8.0 : BOOL;\n    DiExtractFan AT %IX8.1 : BOOL;\n    DiFilter AT %IX8.2 : BOOL;\n    (* Outputs: 0-10 V (0..32767) and digital outputs; all off while Simulation is TRUE *)\n    AoHeatValve AT %QW0 : INT;\n    AoHeatRecovery AT %QW1 : INT;\n    DoDamper AT %QX4.0 : BOOL;\n    DoSupplyFan AT %QX4.1 : BOOL;\n    DoExtractFan AT %QX4.2 : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Simulation"
+comment = "The model of the unit runs while Simulation is TRUE (EN). Variables are written on its pins: the program's own outputs go in, the Sim variables come out."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "Simulation"
+x = 40.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Simulation"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "Model"
+x = 560.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+en_eno = true
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_AhuSim"
+type_name = "FB_AHUSIM"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "DAMPER"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SUPPLYFAN"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "EXTRACTFAN"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HEATRECOVERY"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HEATVALVE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "OUTDOOR"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "WHEELSTOPS"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SUPPLYFANFAILS"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "OUTDOORTEMP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "SUPPLYTEMP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "EXTRACTTEMP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "FROSTTEMP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "SUPPLYFANRUNNING"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "EXTRACTFANRUNNING"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "FILTERDIRTY"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+CYCLETIME = "TaskCycle"
+DAMPER = "DamperOpen"
+EXTRACTFAN = "FansOn"
+HEATRECOVERY = "HeatRecovery"
+HEATVALVE = "HeatValve"
+OUTDOOR = "SimOutdoor"
+SUPPLYFAN = "FansOn"
+SUPPLYFANFAILS = "SimSupplyFanFails"
+WHEELSTOPS = "SimWheelStops"
+
+[objects.fbd.networks.graph.blocks.output_values]
+EXTRACTFANRUNNING = "SimExtractFan"
+EXTRACTTEMP = "SimExtractTemp"
+FILTERDIRTY = "SimFilterDirty"
+FROSTTEMP = "SimFrostTemp"
+OUTDOORTEMP = "SimOutdoorTemp"
+SUPPLYFANRUNNING = "SimSupplyFan"
+SUPPLYTEMP = "SimSupplyTemp"
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 9
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Measurements"
+comment = "Pt1000 inputs give 0.1 °C per digit: INT → REAL, divided by 10. SEL takes the model's value instead while Simulation is TRUE."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 1
+kind = "Input"
+name = "AiOutdoor"
+x = 40.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AiOutdoor"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 2
+kind = "IntToReal"
+name = "OutdoorReal"
+x = 300.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Div"
+name = "OutdoorScaled"
+x = 560.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "10.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 4
+kind = "Sel"
+name = "OutdoorSource"
+x = 820.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimOutdoorTemp"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 5
+kind = "Output"
+name = "OutdoorTemp"
+x = 1080.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "OutdoorTemp"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 6
+kind = "Input"
+name = "AiSupply"
+x = 40.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AiSupply"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 7
+kind = "IntToReal"
+name = "SupplyReal"
+x = 300.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 8
+kind = "Div"
+name = "SupplyScaled"
+x = 560.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "10.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 9
+kind = "Sel"
+name = "SupplySource"
+x = 820.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimSupplyTemp"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 10
+kind = "Output"
+name = "SupplyTemp"
+x = 1080.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SupplyTemp"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 11
+kind = "Input"
+name = "AiExtract"
+x = 40.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AiExtract"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 12
+kind = "IntToReal"
+name = "ExtractReal"
+x = 300.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 13
+kind = "Div"
+name = "ExtractScaled"
+x = 560.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "10.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 14
+kind = "Sel"
+name = "ExtractSource"
+x = 820.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimExtractTemp"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 15
+kind = "Output"
+name = "ExtractTemp"
+x = 1080.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "ExtractTemp"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 16
+kind = "Input"
+name = "AiFrost"
+x = 40.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AiFrost"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 17
+kind = "IntToReal"
+name = "FrostReal"
+x = 300.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 18
+kind = "Div"
+name = "FrostScaled"
+x = 560.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "10.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 19
+kind = "Sel"
+name = "FrostSource"
+x = 820.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimFrostTemp"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 20
+kind = "Output"
+name = "FrostTemp"
+x = 1080.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FrostTemp"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 21
+kind = "Input"
+name = "DiSupplyFan"
+x = 40.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DiSupplyFan"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 22
+kind = "Sel"
+name = "SupplyFanSource"
+x = 820.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimSupplyFan"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 23
+kind = "Output"
+name = "SupplyFanRunning"
+x = 1080.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SupplyFanRunning"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 24
+kind = "Input"
+name = "DiExtractFan"
+x = 40.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DiExtractFan"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 25
+kind = "Sel"
+name = "ExtractFanSource"
+x = 820.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimExtractFan"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 26
+kind = "Output"
+name = "ExtractFanRunning"
+x = 1080.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "ExtractFanRunning"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 27
+kind = "Input"
+name = "DiFilter"
+x = 40.0
+y = 888.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DiFilter"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 28
+kind = "Sel"
+name = "FilterSource"
+x = 820.0
+y = 888.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "SimFilterDirty"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 29
+kind = "Output"
+name = "FilterDirty"
+x = 1080.0
+y = 888.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FilterDirty"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 6
+to = 7
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 7
+to = 8
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 8
+to = 9
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 9
+to = 10
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 11
+to = 12
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 12
+to = 13
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 13
+to = 14
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 14
+to = 15
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 16
+to = 17
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 17
+to = 18
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 18
+to = 19
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 19
+to = 20
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 21
+to = 22
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 22
+to = 23
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 24
+to = 25
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 25
+to = 26
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 27
+to = 28
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 28
+to = 29
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "Start and stop"
+comment = "The damper opens when the unit is asked to run and has no fault; the fans start StartDelay later."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "RunRequest"
+x = 40.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "RunRequest"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Input"
+name = "Fault"
+x = 40.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Fault"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "Enable"
+x = 300.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "DamperOpen"
+x = 820.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DamperOpen"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Ton"
+name = "Start"
+x = 560.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "StartDelay"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 6
+kind = "Output"
+name = "FansOn"
+x = 820.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FansOn"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+feedback = false
+inverted = true
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 5
+to = 6
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Alarms and faults"
+comment = "Frost protection below 7 °C opens the heating valve; below 5 °C, or when a fan does not run, the unit stops until ResetFault. A dirty filter only gives an alarm."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Input"
+name = "FrostTemp"
+x = 40.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FrostTemp"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Lt"
+name = "FrostWarning"
+x = 300.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "7.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "FrostAlarm"
+x = 1600.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FrostAlarm"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 4
+kind = "Lt"
+name = "FrostStop"
+x = 300.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "5.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Input"
+name = "SupplyFanRunning"
+x = 40.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SupplyFanRunning"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 6
+kind = "Input"
+name = "ExtractFanRunning"
+x = 40.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "ExtractFanRunning"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 7
+kind = "And"
+name = "BothRun"
+x = 300.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 8
+kind = "Input"
+name = "FansOn"
+x = 40.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FansOn"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 9
+kind = "And"
+name = "FanMissing"
+x = 560.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 10
+kind = "Ton"
+name = "FanCheck"
+x = 820.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "FanFaultDelay"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 11
+kind = "Output"
+name = "FanFault"
+x = 1600.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FanFault"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 12
+kind = "Or"
+name = "Trip"
+x = 1080.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 13
+kind = "Input"
+name = "ResetFault"
+x = 40.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "ResetFault"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 14
+kind = "Sr"
+name = "Latch"
+x = 1340.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 15
+kind = "Output"
+name = "Fault"
+x = 1600.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Fault"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 16
+kind = "Input"
+name = "FilterDirty"
+x = 40.0
+y = 888.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FilterDirty"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 17
+kind = "Ton"
+name = "FilterCheck"
+x = 820.0
+y = 888.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "FilterDelay"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 18
+kind = "Output"
+name = "FilterAlarm"
+x = 1600.0
+y = 888.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FilterAlarm"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 5
+to = 7
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 6
+to = 7
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 8
+to = 9
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 7
+to = 9
+pin = 1
+feedback = false
+inverted = true
+
+[[objects.fbd.networks.graph.wires]]
+from = 9
+to = 10
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 10
+to = 11
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 12
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 10
+to = 12
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 12
+to = 14
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 13
+to = 14
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 14
+to = 15
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 16
+to = 17
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 17
+to = 18
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Supply air temperature"
+comment = "FB_PI keeps the supply air at its setpoint while the fans run; its signal (0..100 %) is the heat demand. Gain and integral time are written on the pins."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "FansOn"
+x = 40.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FansOn"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Input"
+name = "SupplySetpoint"
+x = 40.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SupplySetpoint"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Input"
+name = "SupplyTemp"
+x = 40.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SupplyTemp"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "UserFb"
+name = "Controller"
+x = 560.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SETPOINT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ACTUAL"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GAIN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "INTEGRALTIME"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "SIGNAL"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ERROR"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+CYCLETIME = "TaskCycle"
+GAIN = "4.0"
+INTEGRALTIME = "T#60s"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 5
+kind = "Output"
+name = "Demand"
+x = 820.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Demand"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 4
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 2
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 6
+name = "Sequence"
+comment = "Demand 0..50 % turns the heat recovery wheel from 0 to 100 %, 50..100 % opens the heating valve from 0 to 100 %. Frost protection opens the valve fully."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Input"
+name = "Demand"
+x = 40.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Demand"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Mul"
+name = "WheelShare"
+x = 300.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "2.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Limit"
+name = "WheelLimit"
+x = 560.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+MN = "0.0"
+MX = "100.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 4
+kind = "Output"
+name = "HeatRecovery"
+x = 1340.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "HeatRecovery"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 5
+kind = "Sub"
+name = "AboveHalf"
+x = 300.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "50.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 6
+kind = "Mul"
+name = "HeatShare"
+x = 560.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "2.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 7
+kind = "Limit"
+name = "HeatLimit"
+x = 820.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+MN = "0.0"
+MX = "100.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 8
+kind = "Sel"
+name = "FrostOpen"
+x = 1080.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "FrostAlarm"
+IN1 = "100.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 9
+kind = "Output"
+name = "HeatValve"
+x = 1340.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "HeatValve"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 5
+to = 6
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 6
+to = 7
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 7
+to = 8
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 8
+to = 9
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 7
+name = "Outputs"
+comment = "The physical outputs stay off while Simulation is TRUE. 0..100 % becomes 0..32767 for a 0-10 V output."
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "Simulation"
+x = 40.0
+y = 168.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Simulation"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Input"
+name = "DamperOpen"
+x = 40.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DamperOpen"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "DamperOut"
+x = 300.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "DoDamper"
+x = 560.0
+y = 24.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DoDamper"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Input"
+name = "FansOn"
+x = 40.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FansOn"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 6
+kind = "And"
+name = "FansOut"
+x = 300.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 7
+kind = "Output"
+name = "DoSupplyFan"
+x = 560.0
+y = 312.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DoSupplyFan"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 8
+kind = "Output"
+name = "DoExtractFan"
+x = 560.0
+y = 456.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "DoExtractFan"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 9
+kind = "Input"
+name = "HeatValve"
+x = 40.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "HeatValve"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 10
+kind = "Mul"
+name = "ValveRaw"
+x = 300.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "327.67"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 11
+kind = "Sel"
+name = "ValveOff"
+x = 560.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "0.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 12
+kind = "RealToInt"
+name = "ValveInt"
+x = 820.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 13
+kind = "Output"
+name = "AoHeatValve"
+x = 1080.0
+y = 600.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AoHeatValve"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 14
+kind = "Input"
+name = "HeatRecovery"
+x = 40.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "HeatRecovery"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 15
+kind = "Mul"
+name = "WheelRaw"
+x = 300.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "327.67"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 16
+kind = "Sel"
+name = "WheelOff"
+x = 560.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Simulation"
+IN1 = "0.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 17
+kind = "RealToInt"
+name = "WheelInt"
+x = 820.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 18
+kind = "Output"
+name = "AoHeatRecovery"
+x = 1080.0
+y = 744.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AoHeatRecovery"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 3
+pin = 1
+feedback = false
+inverted = true
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 5
+to = 6
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 6
+pin = 1
+feedback = false
+inverted = true
+
+[[objects.fbd.networks.graph.wires]]
+from = 6
+to = 7
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 6
+to = 8
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 9
+to = 10
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 10
+to = 11
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 11
+to = 12
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 12
+to = 13
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 14
+to = 15
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 15
+to = 16
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 16
+to = 17
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 17
+to = 18
+pin = 0
+feedback = false
+inverted = false

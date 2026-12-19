@@ -1,0 +1,23 @@
+[package]
+name = "procerion-profinet"
+description = "Procerion's PROFINET bus driver: DCP (finding, naming and addressing devices) now, an IO controller of its own later; run by the runtime as a separate process"
+version = "0.9.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "procerion-profinet"
+path = "src/main.rs"
+
+[dependencies]
+procerion-driver = { path = "../../crates/driver" }
+plc-runtime-client = { path = "../../crates/runtime" }
+quick-xml = "=0.41.0"
+serde_json = "=1.0.157"
+
+[dev-dependencies]
+toml = "=0.5.11"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2.191"

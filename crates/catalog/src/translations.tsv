@@ -1,0 +1,67 @@
+Kan ikke åpne fil: {}	Cannot open file: {}	Datei kann nicht geöffnet werden: {}	Impossible d'ouvrir le fichier : {}
+Velg en vanlig fil	Choose a regular file	Wählen Sie eine normale Datei	Choisissez un fichier ordinaire
+Filen overskrider 2 MiB-grensen	The file exceeds the 2 MiB limit	Die Datei überschreitet die 2-MiB-Grenze	Le fichier dépasse la limite de 2 Mio
+Første importversjon krever UTF-8	The first import version requires UTF-8	Die erste Importversion erfordert UTF-8	La première version d'import exige UTF-8
+Ugyldig verktøy i pakken: {}	Invalid tool in the package: {}	Ungültiges Werkzeug im Paket: {}	Outil non valide dans le paquet : {}
+Pakken har ingen kjørbar adapter	The package has no executable adapter	Das Paket hat keinen ausführbaren Adapter	Le paquet n'a pas d'adaptateur exécutable
+Adapteren er ikke tilgjengelig for dette operativsystemet	The adapter is not available for this operating system	Der Adapter ist für dieses Betriebssystem nicht verfügbar	L'adaptateur n'est pas disponible pour ce système d'exploitation
+Verktøyet er ikke tilgjengelig for dette operativsystemet	The tool is not available for this operating system	Das Werkzeug ist für dieses Betriebssystem nicht verfügbar	L'outil n'est pas disponible pour ce système d'exploitation
+Programstien må være relativ og innenfor pakken	The program path must be relative and inside the package	Der Programmpfad muss relativ sein und im Paket liegen	Le chemin du programme doit être relatif et dans le paquet
+Pakkemappen finnes ikke	The package folder does not exist	Der Paketordner existiert nicht	Le dossier du paquet n'existe pas
+Programmet må bygges/installeres først	The program must be built/installed first	Das Programm muss zuerst erstellt/installiert werden	Le programme doit d'abord être compilé/installé
+Ugyldig programsti	Invalid program path	Ungültiger Programmpfad	Chemin de programme non valide
+Ukjent pakkeskjema eller pakketype	Unknown package schema or package type	Unbekanntes Paketschema oder unbekannter Pakettyp	Schéma ou type de paquet inconnu
+[build] krever en runtime-pakke, en gyldig toolchain og gyldige runtime_io-navn	[build] requires a runtime package, a valid toolchain and valid runtime_io names	[build] erfordert ein Runtime-Paket, eine gültige Toolchain und gültige runtime_io-Namen	[build] exige un paquet runtime, une chaîne d'outils valide et des noms runtime_io valides
+Ugyldige språktekster i pakken (i18n)	Invalid language texts in the package (i18n)	Ungültige Sprachtexte im Paket (i18n)	Textes de langue non valides dans le paquet (i18n)
+Duplisert verktøy i pakken: {}	Duplicate tool in the package: {}	Doppeltes Werkzeug im Paket: {}	Outil en double dans le paquet : {}
+Pakken mangler gyldig ID, navn eller versjon	The package has no valid ID, name or version	Dem Paket fehlen gültige ID, Name oder Version	Le paquet n'a pas d'ID, de nom ou de version valide
+Ufullstendig eller duplisert enhetsmodell i pakken	Incomplete or duplicate device model in the package	Unvollständiges oder doppeltes Gerätemodell im Paket	Modèle d'appareil incomplet ou en double dans le paquet
+Duplikat pakke-ID: {}	Duplicate package ID: {}	Doppelte Paket-ID: {}	ID de paquet en double : {}
+Importøren er allerede registrert	The importer is already registered	Der Importer ist bereits registriert	L'importateur est déjà enregistré
+Ukjent importør	Unknown importer	Unbekannter Importer	Importateur inconnu
+Ugyldig XML: {}	Invalid XML: {}	Ungültiges XML: {}	XML non valide : {}
+XML har for stor nøstingsdybde	The XML is nested too deeply	Das XML ist zu tief verschachtelt	Le XML est trop profondément imbriqué
+Tekst utenfor XML-roten	Text outside the XML root	Text außerhalb der XML-Wurzel	Texte hors de la racine XML
+CDATA utenfor XML-roten	CDATA outside the XML root	CDATA außerhalb der XML-Wurzel	CDATA hors de la racine XML
+Entitet utenfor XML-roten	Entity outside the XML root	Entität außerhalb der XML-Wurzel	Entité hors de la racine XML
+Ukjent XML-entitet: {}	Unknown XML entity: {}	Unbekannte XML-Entität: {}	Entité XML inconnue : {}
+Duplisert metadatafelt i enhetsbeskrivelsen	Duplicate metadata field in the device description	Doppeltes Metadatenfeld in der Gerätebeschreibung	Champ de métadonnées en double dans la description d'appareil
+DeviceIdentification krever Type, Id og Version	DeviceIdentification requires Type, Id and Version	DeviceIdentification erfordert Type, Id und Version	DeviceIdentification exige Type, Id et Version
+Duplisert enhetsidentitet i filen	Duplicate device identity in the file	Doppelte Geräteidentität in der Datei	Identité d'appareil en double dans le fichier
+Uventet XML-slutt	Unexpected end of XML	Unerwartetes XML-Ende	Fin de XML inattendue
+Tom eller ekstra XML-rot støttes ikke	An empty or extra XML root is not supported	Eine leere oder zusätzliche XML-Wurzel wird nicht unterstützt	Une racine XML vide ou supplémentaire n'est pas prise en charge
+DTD og eksterne entiteter støttes ikke	DTDs and external entities are not supported	DTDs und externe Entitäten werden nicht unterstützt	Les DTD et entités externes ne sont pas prises en charge
+Mangler komplett enhetsbeskrivelse	No complete device description	Keine vollständige Gerätebeschreibung	Pas de description d'appareil complète
+Kun metadata: ingen XSD-validering, I/O-mapping, driver, compiler eller runtime er installert.	Metadata only: no XSD validation, I/O mapping, driver, compiler or runtime is installed.	Nur Metadaten: keine XSD-Validierung, kein I/O-Mapping, Treiber, Compiler oder Runtime installiert.	Métadonnées seulement : aucune validation XSD, correspondance E/S, pilote, compilateur ou runtime n'est installé.
+Tekstreferanser/lokalisering og leverandørutvidelser er ikke tolket.	Text references/localization and vendor extensions are not interpreted.	Textverweise/Lokalisierung und Herstellererweiterungen werden nicht ausgewertet.	Les références de texte/localisation et extensions fabricant ne sont pas interprétées.
+Files-seksjonen finnes. Refererte filer er ikke åpnet eller importert.	The Files section exists. Referenced files are not opened or imported.	Der Files-Abschnitt ist vorhanden. Referenzierte Dateien werden nicht geöffnet oder importiert.	La section Files existe. Les fichiers référencés ne sont ni ouverts ni importés.
+Identiteten finnes allerede i øktens katalog; ingenting er overskrevet	The identity already exists in the session's catalog; nothing was overwritten	Die Identität existiert bereits im Katalog der Sitzung; nichts wurde überschrieben	L'identité existe déjà dans le catalogue de la session ; rien n'a été écrasé
+Lenker/junctions er ikke tillatt: {}	Links/junctions are not allowed: {}	Links/Junctions sind nicht erlaubt: {}	Les liens/jonctions ne sont pas autorisés : {}
+Velg package.toml i en egen pakkemappe	Choose package.toml in its own package folder	Wählen Sie package.toml in einem eigenen Paketordner	Choisissez package.toml dans son propre dossier de paquet
+Manifestet må være en vanlig fil	The manifest must be a regular file	Das Manifest muss eine normale Datei sein	Le manifeste doit être un fichier ordinaire
+Pakkemappen mangler	The package folder is missing	Der Paketordner fehlt	Le dossier du paquet est absent
+Pakkemappen er ugyldig	The package folder is invalid	Der Paketordner ist ungültig	Le dossier du paquet n'est pas valide
+Manifestet mangler	The manifest is missing	Das Manifest fehlt	Le manifeste est absent
+Manifestet overskrider 2 MiB	The manifest exceeds 2 MiB	Das Manifest überschreitet 2 MiB	Le manifeste dépasse 2 Mio
+Manifestet krever UTF-8	The manifest requires UTF-8	Das Manifest erfordert UTF-8	Le manifeste exige UTF-8
+Pakke-ID kan ikke brukes som installasjonsmappe	The package ID cannot be used as an installation folder	Die Paket-ID kann nicht als Installationsordner verwendet werden	L'ID de paquet ne peut pas servir de dossier d'installation
+Kjørbar sti må være relativ og innenfor pakken	The executable path must be relative and inside the package	Der ausführbare Pfad muss relativ sein und im Paket liegen	Le chemin de l'exécutable doit être relatif et dans le paquet
+Ingen adapter for dette operativsystemet	No adapter for this operating system	Kein Adapter für dieses Betriebssystem	Aucun adaptateur pour ce système d'exploitation
+Adapterfilen mangler. Bygg eller installer riktig pakke først.	The adapter file is missing. Build or install the right package first.	Die Adapterdatei fehlt. Erstellen oder installieren Sie zuerst das richtige Paket.	Le fichier de l'adaptateur est absent. Compilez ou installez d'abord le bon paquet.
+Ugyldig pakke-ID for installasjon	Invalid package ID for installation	Ungültige Paket-ID für die Installation	ID de paquet non valide pour l'installation
+Pakke-ID er allerede installert. Oppdatering/overskriving er ikke tilgjengelig ennå.	The package ID is already installed. Updating/overwriting is not available yet.	Die Paket-ID ist bereits installiert. Aktualisieren/Überschreiben ist noch nicht verfügbar.	L'ID de paquet est déjà installé. La mise à jour/l'écrasement n'est pas encore disponible.
+Installasjonsmappen finnes allerede; ingenting overskrives	The installation folder already exists; nothing is overwritten	Der Installationsordner existiert bereits; nichts wird überschrieben	Le dossier d'installation existe déjà ; rien n'est écrasé
+Ugyldig filsti	Invalid file path	Ungültiger Dateipfad	Chemin de fichier non valide
+Pakken ble installert av en annen prosess; prøv på nytt	The package was installed by another process; try again	Das Paket wurde von einem anderen Prozess installiert; versuchen Sie es erneut	Le paquet a été installé par un autre processus ; réessayez
+Pakken har for mange mappenivåer	The package has too many folder levels	Das Paket hat zu viele Ordnerebenen	Le paquet a trop de niveaux de dossiers
+For mange elementer i pakkemappen	Too many entries in the package folder	Zu viele Einträge im Paketordner	Trop d'éléments dans le dossier du paquet
+Pakken overskrider 512 filer eller 64 MiB	The package exceeds 512 files or 64 MiB	Das Paket überschreitet 512 Dateien oder 64 MiB	Le paquet dépasse 512 fichiers ou 64 Mio
+Pakken overskrider 64 MiB	The package exceeds 64 MiB	Das Paket überschreitet 64 MiB	Le paquet dépasse 64 Mio
+Pakken kan bare inneholde vanlige filer og mapper	The package can only contain regular files and folders	Das Paket darf nur normale Dateien und Ordner enthalten	Le paquet ne peut contenir que des fichiers et dossiers ordinaires
+Forventer én CODESYS DeviceDescription-rot	Expects one CODESYS DeviceDescription root	Erwartet genau eine CODESYS-DeviceDescription-Wurzel	Une seule racine DeviceDescription CODESYS est attendue
+{} i {} er utelatt: samme pakke-ID finnes i {}	{} in {} is left out: the same package ID is in {}	{} in {} wird ausgelassen: dieselbe Paket-ID liegt in {}	{} dans {} est ignoré : le même ID de paquet se trouve dans {}
+Pakken har ingen tjeneste for PLS-en	The package has no service for the PLC	Das Paket hat keinen Dienst für die SPS	Le paquet n'a pas de service pour l'automate
+Tjenesten {} er ikke bygget for {}	The service {} is not built for {}	Der Dienst {} ist nicht für {} gebaut	Le service {} n'est pas compilé pour {}
+En tjenestepakke må ha status service-ready og [service] med programmet sitt, og ingen enheter, adapter eller bygg	A service package needs service-ready status and [service] with its program, and has no devices, adapter or build	Ein Dienstpaket braucht den Status service-ready und [service] mit seinem Programm und hat keine Geräte, keinen Adapter und keinen Build	Un paquet de service doit avoir le statut service-ready et [service] avec son programme, sans appareils, adaptateur ni compilation
+Utvidelsen har ikke noe oppsettsverktøy	The extension has no setup tool	Die Erweiterung hat kein Einrichtungswerkzeug	L'extension n'a pas d'outil de configuration
+En verktøypakke må ha status tools-ready og prosjektverktøy, og ingen enheter, adapter, bygg eller tjeneste	A tools package needs tools-ready status and project tools, and has no devices, adapter, build or service	Ein Werkzeugpaket braucht den Status tools-ready und Projektwerkzeuge und hat keine Geräte, keinen Adapter, keinen Build und keinen Dienst	Un paquet d'outils doit avoir le statut tools-ready et des outils de projet, sans appareils, adaptateur, compilation ni service

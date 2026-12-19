@@ -1,0 +1,10 @@
+[package]
+name = "procerion-help"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Sustainable-Use-1.0"
+publish = false
+description = "Help pages (IEC 61131-3 and Procerion Logic Studio) shared by Studio, its tools and the MCP server"
+build = "build.rs"
+
+[dependencies]

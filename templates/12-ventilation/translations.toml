@@ -1,0 +1,40 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Ventilasjonsaggregat (FBD)"
+description = "Et ventilasjonsaggregat med roterende varmegjenvinner, varmebatteri og to vifter, med programmet tegnet i funksjonsblokkdiagram (FBD), ferdig HMI og en modell av aggregatet for Simuler."
+highlights = [
+  "Procerion Runtime-prosjekt, task på 100 ms som kaller FBD-programmet Ahu: sju nettverk, ingen ST å skrive",
+  "Startsekvens (spjeld før vifter), kontroll av viftetilbakemelding, frostvern og feilsperre med tilbakestilling",
+  "Regulering av tilluftstemperaturen med prosjektblokken FB_PI, først varmegjenvinning og så varmebatteriet",
+  "FBD-eksempler: koblinger med negasjon, verdier og variabler skrevet på pinner, SEL, LIMIT, TON, SR og EN/ENO",
+  "HMI med sidene Oversikt, Trender, Innstillinger og Alarmer",
+  "Alarmkonfigurasjon med meldinger på engelsk og norsk; traces for reguleringssløyfen og oppstarten",
+  "Simulering er på: trykk Simuler for å kjøre aggregatet uten maskinvare, og prøv frost- og viftefeil",
+]
+
+[de]
+name = "Lüftungsgerät (FUP)"
+description = "Ein Lüftungsgerät mit Rotationswärmetauscher, Heizregister und zwei Ventilatoren, das Programm im Funktionsplan (FUP) gezeichnet, mit fertiger HMI und einem Modell des Geräts für Simulieren."
+highlights = [
+  "Procerion-Runtime-Projekt, Task mit 100 ms ruft das FUP-Programm Ahu auf: sieben Netzwerke, kein ST zu schreiben",
+  "Startsequenz (Klappe vor Ventilatoren), Ventilatorrückmeldung, Frostschutz und Störungsspeicher mit Quittierung",
+  "Zulufttemperaturregelung mit dem Projektbaustein FB_PI, zuerst Wärmerückgewinnung, danach das Heizregister",
+  "FUP-Beispiele: Verbindungen mit Negation, Werte und Variablen an Pins, SEL, LIMIT, TON, SR und EN/ENO",
+  "HMI mit den Seiten Übersicht, Trends, Einstellungen und Alarme",
+  "Alarmkonfiguration mit englischen und norwegischen Meldungen; Traces für den Regelkreis und den Start",
+  "Simulation ist an: Simulieren drücken, um das Gerät ohne Hardware zu betreiben und Frost- und Ventilatorstörungen zu testen",
+]
+
+[fr]
+name = "Centrale de traitement d'air (FBD)"
+description = "Une centrale de traitement d'air avec échangeur rotatif, batterie de chauffage et deux ventilateurs, son programme dessiné en diagramme de blocs fonctionnels (FBD), avec une IHM prête et un modèle de la centrale pour Simuler."
+highlights = [
+  "Projet Procerion Runtime, tâche de 100 ms appelant le programme FBD Ahu : sept réseaux, aucun ST à écrire",
+  "Séquence de démarrage (registre avant ventilateurs), contrôle du retour des ventilateurs, protection antigel et mémorisation des défauts avec réarmement",
+  "Régulation de la température de soufflage avec le bloc de projet FB_PI, d'abord la récupération de chaleur puis la batterie de chauffage",
+  "Exemples FBD : liaisons avec négation, valeurs et variables écrites sur les broches, SEL, LIMIT, TON, SR et EN/ENO",
+  "IHM avec les pages Vue d'ensemble, Tendances, Réglages et Alarmes",
+  "Configuration des alarmes avec messages en anglais et en norvégien ; traces pour la boucle de régulation et le démarrage",
+  "La simulation est activée : appuyez sur Simuler pour faire tourner la centrale sans matériel et tester le gel et les défauts de ventilateur",
+]

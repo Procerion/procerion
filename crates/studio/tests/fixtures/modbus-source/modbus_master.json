@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Modbus_Source_Example",
+    "protocol": "MODBUS",
+    "config": {
+      "type": "SLAVE",
+      "transport": "tcp",
+      "host": "127.0.0.1",
+      "port": 15020,
+      "timeout_ms": 500,
+      "slave_id": 1,
+      "io_points": [
+        {
+          "fc": 3,
+          "offset": "0",
+          "iec_location": "%ID100",
+          "len": 11,
+          "cycle_time_ms": 200,
+          "error_handling": "keep-last-value"
+        }
+      ]
+    }
+  }
+]

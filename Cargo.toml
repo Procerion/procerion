@@ -1,0 +1,11 @@
+[workspace]
+members = ["crates/core", "crates/cli", "crates/st-language", "crates/codegen", "crates/catalog", "crates/runtime", "crates/bus", "crates/procerion-runtime", "crates/wago-dal", "crates/knx", "crates/knx-gateway", "crates/opcua-server", "crates/help", "crates/mcp", "crates/driver", "drivers/ethercat", "drivers/profinet", "plugins/openplc", "plugins/procerion", "examples/adapters/example-device"]
+exclude = ["crates/studio", "crates/i18n"]
+default-members = ["crates/core", "crates/cli", "crates/st-language", "crates/codegen", "crates/catalog", "crates/runtime", "crates/bus", "crates/procerion-runtime", "crates/wago-dal", "crates/knx", "crates/knx-gateway", "crates/opcua-server", "crates/help", "crates/mcp", "crates/driver", "drivers/ethercat", "drivers/profinet", "plugins/openplc", "plugins/procerion", "examples/adapters/example-device"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Sustainable-Use-1.0"
+

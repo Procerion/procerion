@@ -1,0 +1,112 @@
+Programidentiteten er ikke en OpenPLC-bygg-MD5	The program identity is not an OpenPLC build MD5	Die Programmidentität ist kein OpenPLC-Build-MD5	L'identité du programme n'est pas un MD5 de compilation OpenPLC
+En opplasting pågår allerede	An upload is already running	Ein Download läuft bereits	Un chargement est déjà en cours
+En annen opplasting pågår	Another upload is running	Ein anderer Download läuft	Un autre chargement est en cours
+Opplastingsplanen er utløpt. Lag en ny plan.	The upload plan has expired. Make a new plan.	Der Download-Plan ist abgelaufen. Erstellen Sie einen neuen Plan.	Le plan de chargement a expiré. Créez un nouveau plan.
+Ukjent eller allerede brukt opplastingsplan	Unknown or already used upload plan	Unbekannter oder bereits verwendeter Download-Plan	Plan de chargement inconnu ou déjà utilisé
+Stopp runtime før programmet lastes opp	Stop the runtime before the program is uploaded	Stoppen Sie die Runtime, bevor das Programm hochgeladen wird	Arrêtez le runtime avant de charger le programme
+Kompilerer på runtime	Compiling on the runtime	Kompilieren auf der Runtime	Compilation sur le runtime
+Ukjent opplastingsoperasjon	Unknown upload operation	Unbekannter Download-Vorgang	Opération de chargement inconnue
+Programmet kjører	The program is running	Das Programm läuft	Le programme tourne
+Start feilet	Start failed	Start fehlgeschlagen	Échec du démarrage
+Programmet ble bygget, men runtime startet ikke: {}	The program was built, but the runtime did not start: {}	Das Programm wurde erstellt, aber die Runtime ist nicht gestartet: {}	Le programme a été compilé, mais le runtime n'a pas démarré : {}
+Bygging på runtime feilet	Building on the runtime failed	Erstellen auf der Runtime fehlgeschlagen	La compilation sur le runtime a échoué
+Bygging på runtime feilet: {}	Building on the runtime failed: {}	Erstellen auf der Runtime fehlgeschlagen: {}	La compilation sur le runtime a échoué : {}
+Ukjent byggestatus	Unknown build status	Unbekannter Build-Status	État de compilation inconnu
+Uventet byggestatus. Kontroller runtime før nytt forsøk.	Unexpected build status. Check the runtime before trying again.	Unerwarteter Build-Status. Prüfen Sie die Runtime vor einem neuen Versuch.	État de compilation inattendu. Vérifiez le runtime avant de réessayer.
+Ugyldig runtime-adresse	Invalid runtime address	Ungültige Runtime-Adresse	Adresse du runtime non valide
+Runtime-adressen mangler vertsnavn	The runtime address has no host name	Der Runtime-Adresse fehlt der Hostname	L'adresse du runtime n'a pas de nom d'hôte
+Bruk en basisadresse uten brukerinformasjon, query eller ekstra sti	Use a base address without user information, query or extra path	Verwenden Sie eine Basisadresse ohne Benutzerangaben, Query oder zusätzlichen Pfad	Utilisez une adresse de base sans informations utilisateur, requête ou chemin supplémentaire
+HTTPS er påkrevd. HTTP kan bare tillates eksplisitt for localhost-test	HTTPS is required. HTTP can only be allowed explicitly for a localhost test	HTTPS ist erforderlich. HTTP kann nur ausdrücklich für einen localhost-Test erlaubt werden	HTTPS est obligatoire. HTTP n'est autorisé qu'explicitement pour un test localhost
+Runtime-status mangler eller har feil type	The runtime status is missing or has the wrong type	Der Runtime-Status fehlt oder hat den falschen Typ	L'état du runtime est absent ou de mauvais type
+Runtime rapporterer en ukjent tilstand. Ingen kontrollhandling er tilgjengelig.	The runtime reports an unknown state. No control action is available.	Die Runtime meldet einen unbekannten Zustand. Keine Steueraktion verfügbar.	Le runtime signale un état inconnu. Aucune action de contrôle n'est disponible.
+CA-sertifikatet er for stort	The CA certificate is too large	Das CA-Zertifikat ist zu groß	Le certificat CA est trop grand
+CA-sertifikatet er ikke gyldig PEM	The CA certificate is not valid PEM	Das CA-Zertifikat ist kein gültiges PEM	Le certificat CA n'est pas un PEM valide
+Kunne ikke opprette TLS-klient	Could not create the TLS client	Der TLS-Client konnte nicht erstellt werden	Impossible de créer le client TLS
+Runtime mangler versjonsinformasjon	The runtime has no version information	Der Runtime fehlen Versionsangaben	Le runtime n'a pas d'informations de version
+Adapteren støtter bare identifiserbare OpenPLC v4-versjoner	The adapter only supports identifiable OpenPLC v4 versions	Der Adapter unterstützt nur erkennbare OpenPLC-v4-Versionen	L'adaptateur ne prend en charge que les versions OpenPLC v4 identifiables
+Runtime støtter ikke forventet førstegangsstatus	The runtime does not support the expected first-time status	Die Runtime unterstützt den erwarteten Erststatus nicht	Le runtime ne prend pas en charge l'état de première connexion attendu
+Oppgi brukernavn og passord	Enter user name and password	Geben Sie Benutzername und Passwort an	Indiquez le nom d'utilisateur et le mot de passe
+Runtime har allerede bruker. Bruk vanlig innlogging.	The runtime already has a user. Use the normal login.	Die Runtime hat bereits einen Benutzer. Verwenden Sie die normale Anmeldung.	Le runtime a déjà un utilisateur. Utilisez la connexion normale.
+Brukeren ble opprettet, men innlogging feilet. Sjekk runtime og bruk vanlig innlogging.	The user was created, but the login failed. Check the runtime and use the normal login.	Der Benutzer wurde angelegt, aber die Anmeldung schlug fehl. Prüfen Sie die Runtime und verwenden Sie die normale Anmeldung.	L'utilisateur a été créé, mais la connexion a échoué. Vérifiez le runtime et utilisez la connexion normale.
+Innloggingen ga ikke et gyldig token	The login did not give a valid token	Die Anmeldung lieferte kein gültiges Token	La connexion n'a pas fourni de jeton valide
+Ugyldig API-sti	Invalid API path	Ungültiger API-Pfad	Chemin d'API non valide
+Nettverks- eller TLS-feil: {}. Ved start/stopp: oppdater status før nytt forsøk	Network or TLS error: {}. For start/stop: refresh the status before trying again	Netzwerk- oder TLS-Fehler: {}. Bei Start/Stopp: Status aktualisieren vor einem neuen Versuch	Erreur réseau ou TLS : {}. Pour démarrer/arrêter : actualisez l'état avant de réessayer
+Innloggingen ble avvist eller sesjonen er utløpt. Koble til på nytt	The login was rejected or the session has expired. Connect again	Die Anmeldung wurde abgelehnt oder die Sitzung ist abgelaufen. Verbinden Sie sich erneut	La connexion a été refusée ou la session a expiré. Reconnectez-vous
+Runtime svarte HTTP {}	The runtime answered HTTP {}	Die Runtime antwortete HTTP {}	Le runtime a répondu HTTP {}
+Kunne ikke lese runtimesvaret	Could not read the runtime's answer	Die Antwort der Runtime konnte nicht gelesen werden	Impossible de lire la réponse du runtime
+Runtimesvaret er for stort	The runtime's answer is too large	Die Antwort der Runtime ist zu groß	La réponse du runtime est trop grande
+Runtime svarte ikke med gyldig JSON	The runtime did not answer with valid JSON	Die Runtime antwortete nicht mit gültigem JSON	Le runtime n'a pas répondu avec un JSON valide
+Ingen innlogget sesjon	No logged-in session	Keine angemeldete Sitzung	Aucune session connectée
+Ingen kvittering fra runtime; oppdater status	No acknowledgement from the runtime; refresh the status	Keine Bestätigung von der Runtime; aktualisieren Sie den Status	Aucun accusé de réception du runtime ; actualisez l'état
+Runtime nådde ikke ønsket tilstand; oppdater status før neste handling	The runtime did not reach the requested state; refresh the status before the next action	Die Runtime hat den gewünschten Zustand nicht erreicht; aktualisieren Sie den Status vor der nächsten Aktion	Le runtime n'a pas atteint l'état demandé ; actualisez l'état avant l'action suivante
+Ingen tilkoblet runtime	No runtime connected	Keine Runtime verbunden	Aucun runtime connecté
+Adapteren er ikke initialisert	The adapter is not initialized	Der Adapter ist nicht initialisiert	L'adaptateur n'est pas initialisé
+Kunne ikke kode førstegangsstatus	Could not encode the first-time status	Der Erststatus konnte nicht kodiert werden	Impossible d'encoder l'état de première connexion
+Ugyldig byggeforespørsel: {}	Invalid build request: {}	Ungültige Build-Anfrage: {}	Requête de compilation non valide : {}
+Kunne ikke kode byggeoperasjonen	Could not encode the build operation	Der Build-Vorgang konnte nicht kodiert werden	Impossible d'encoder l'opération de compilation
+Ugyldig operasjonsforespørsel: {}	Invalid operation request: {}	Ungültige Vorgangsanfrage: {}	Requête d'opération non valide : {}
+Ugyldig opplastingsforespørsel: {}	Invalid upload request: {}	Ungültige Download-Anfrage: {}	Requête de chargement non valide : {}
+Kunne ikke kode planen	Could not encode the plan	Der Plan konnte nicht kodiert werden	Impossible d'encoder le plan
+Kunne ikke kode operasjonen	Could not encode the operation	Der Vorgang konnte nicht kodiert werden	Impossible d'encoder l'opération
+Ugyldig leseforespørsel: {}	Invalid read request: {}	Ungültige Leseanfrage: {}	Requête de lecture non valide : {}
+API-testserveren har ingen debug-tilgang	The API test server has no debug access	Der API-Testserver hat keinen Debug-Zugang	Le serveur de test API n'a pas d'accès de débogage
+Kunne ikke kode verdiene	Could not encode the values	Die Werte konnten nicht kodiert werden	Impossible d'encoder les valeurs
+Ugyldig skriveforespørsel: {}	Invalid write request: {}	Ungültige Schreibanfrage: {}	Requête d'écriture non valide : {}
+Kunne ikke kode svaret	Could not encode the answer	Die Antwort konnte nicht kodiert werden	Impossible d'encoder la réponse
+Ugyldig abonnementsforespørsel: {}	Invalid subscription request: {}	Ungültige Abonnementanfrage: {}	Requête d'abonnement non valide : {}
+Kunne ikke kode abonnementet	Could not encode the subscription	Das Abonnement konnte nicht kodiert werden	Impossible d'encoder l'abonnement
+Ugyldig avmelding: {}	Invalid unsubscribe: {}	Ungültige Abmeldung: {}	Désabonnement non valide : {}
+Programidentitet mangler	The program identity is missing	Die Programmidentität fehlt	L'identité du programme est absente
+Ugyldige verdier	Invalid values	Ungültige Werte	Valeurs non valides
+Handlingen støttes ikke av adapteren	The action is not supported by the adapter	Die Aktion wird vom Adapter nicht unterstützt	L'action n'est pas prise en charge par l'adaptateur
+Kunne ikke kode adapterstatus	Could not encode the adapter status	Der Adapterstatus konnte nicht kodiert werden	Impossible d'encoder l'état de l'adaptateur
+Ugyldig JSON-RPC-forespørsel	Invalid JSON-RPC request	Ungültige JSON-RPC-Anfrage	Requête JSON-RPC non valide
+Runtime må være tom eller stoppet før programmet lastes opp	The runtime must be empty or stopped before the program is uploaded	Die Runtime muss leer oder gestoppt sein, bevor das Programm hochgeladen wird	Le runtime doit être vide ou arrêté avant le chargement du programme
+Ugyldig filtype	Invalid file type	Ungültiger Dateityp	Type de fichier non valide
+Ugyldig URL	Invalid URL	Ungültige URL	URL non valide
+Opplasting feilet eller tok for lang tid. Kontroller byggestatus; ikke last opp automatisk på nytt.	The upload failed or took too long. Check the build status; do not upload again automatically.	Der Download ist fehlgeschlagen oder dauerte zu lange. Prüfen Sie den Build-Status; nicht automatisch erneut hochladen.	Le chargement a échoué ou a pris trop de temps. Vérifiez l'état de compilation ; ne rechargez pas automatiquement.
+Runtime avviste programpakken: {}	The runtime rejected the program package: {}	Die Runtime hat das Programmpaket abgelehnt: {}	Le runtime a refusé le paquet de programme : {}
+Velg mellom 1 og 64 variabler	Choose between 1 and 64 variables	Wählen Sie zwischen 1 und 64 Variablen	Choisissez entre 1 et 64 variables
+Ugyldig programidentitet	Invalid program identity	Ungültige Programmidentität	Identité de programme non valide
+Opplasting er foreløpig begrenset til ekte OpenPLC v4.3.1 på localhost	Uploading is limited to a real OpenPLC v4.3.1 on localhost for now	Der Download ist vorerst auf ein echtes OpenPLC v4.3.1 auf localhost beschränkt	Le chargement est limité pour l'instant à un vrai OpenPLC v4.3.1 sur localhost
+Kan ikke åpne programpakken	Cannot open the program package	Das Programmpaket kann nicht geöffnet werden	Impossible d'ouvrir le paquet de programme
+Kan ikke lese programpakken	Cannot read the program package	Das Programmpaket kann nicht gelesen werden	Impossible de lire le paquet de programme
+Programpakken er ikke en gyldig, begrenset ZIP-fil	The program package is not a valid, bounded ZIP file	Das Programmpaket ist keine gültige, begrenzte ZIP-Datei	Le paquet de programme n'est pas un fichier ZIP valide et borné
+Programpakken er endret siden bygging; SHA-256 stemmer ikke	The program package has changed since the build; SHA-256 does not match	Das Programmpaket wurde seit dem Build geändert; SHA-256 stimmt nicht	Le paquet de programme a changé depuis la compilation ; SHA-256 différent
+Kunne ikke lese svar	Could not read the answer	Die Antwort konnte nicht gelesen werden	Impossible de lire la réponse
+Svaret er for stort	The answer is too large	Die Antwort ist zu groß	La réponse est trop grande
+Ugyldig JSON-svar	Invalid JSON answer	Ungültige JSON-Antwort	Réponse JSON non valide
+Debug-data har feil status, størrelse eller datatype	The debug data has the wrong status, size or data type	Die Debug-Daten haben falschen Status, falsche Größe oder falschen Datentyp	Les données de débogage ont un mauvais état, une mauvaise taille ou un mauvais type
+Adapteren	The adapter	Der Adapter	L'adaptateur
+OpenPLC kan bare force og frigi variabler, ikke skrive dem én gang	OpenPLC can only force and release variables, not write them once	OpenPLC kann Variablen nur forcieren und freigeben, nicht einmalig schreiben	OpenPLC ne peut que forcer et libérer des variables, pas les écrire une fois
+{} har ingen gyldig OpenPLC-adresse	{} has no valid OpenPLC address	{} hat keine gültige OpenPLC-Adresse	{} n'a pas d'adresse OpenPLC valide
+{} kan ikke leses	{} cannot be read	{} kann nicht gelesen werden	{} ne peut pas être lu
+Debug-data stemmer ikke med symbolene	The debug data does not match the symbols	Die Debug-Daten passen nicht zu den Symbolen	Les données de débogage ne correspondent pas aux symboles
+Kunne ikke starte byggeskriptet:	Could not start the build script:	Das Build-Skript konnte nicht gestartet werden:	Impossible de démarrer le script de compilation :
+Et bygg pågår allerede	A build is already running	Ein Build läuft bereits	Une compilation est déjà en cours
+Adapteren bygger ikke for {}	The adapter does not build for {}	Der Adapter erstellt nicht für {}	L'adaptateur ne compile pas pour {}
+Starter bygg	Starting build	Build wird gestartet	Démarrage de la compilation
+Kildefilen finnes ikke	The source file does not exist	Die Quelldatei existiert nicht	Le fichier source n'existe pas
+Byggekatalogen finnes ikke	The build folder does not exist	Der Build-Ordner existiert nicht	Le dossier de compilation n'existe pas
+Kunne ikke opprette verktøykatalogen:	Could not create the tool folder:	Der Werkzeugordner konnte nicht erstellt werden:	Impossible de créer le dossier des outils :
+Modbus-konfigurasjonen finnes ikke	The Modbus configuration does not exist	Die Modbus-Konfiguration existiert nicht	La configuration Modbus n'existe pas
+Modbus-konfigurasjonen er større enn 256 KiB	The Modbus configuration is larger than 256 KiB	Die Modbus-Konfiguration ist größer als 256 KiB	La configuration Modbus dépasse 256 Kio
+OpenPLC-bygget støtter bare én Modbus-konfigurasjon	The OpenPLC build supports only one Modbus configuration	Der OpenPLC-Build unterstützt nur eine Modbus-Konfiguration	La compilation OpenPLC ne prend en charge qu'une configuration Modbus
+Bygg ferdig	Build finished	Build abgeschlossen	Compilation terminée
+Bygging feilet under «{}»: {}	The build failed during “{}”: {}	Der Build ist bei „{}“ fehlgeschlagen: {}	La compilation a échoué pendant « {} » : {}
+Debug-kartet mangler eller er for stort	The debug map is missing or too large	Die Debug-Karte fehlt oder ist zu groß	La carte de débogage est absente ou trop grande
+Ugyldig debug-kart:	Invalid debug map:	Ungültige Debug-Karte:	Carte de débogage non valide :
+Bygget mangler program.zip	The build has no program.zip	Dem Build fehlt program.zip	La compilation n'a pas de program.zip
+Kunne ikke skrive symboltabellen:	Could not write the symbol table:	Die Symboltabelle konnte nicht geschrieben werden:	Impossible d'écrire la table des symboles :
+Kompilerer Structured Text med STruC++ {}	Compiling Structured Text with STruC++ {}	Structured Text wird mit STruC++ {} kompiliert	Compilation du Structured Text avec STruC++ {}
+Kontrollerer debug-kartet	Validating debug map	Debug-Karte wird geprüft	Vérification de la carte de débogage
+Pakker de genererte runtime-kildene	Packaging generated runtime sources	Generierte Runtime-Quellen werden verpackt	Empaquetage des sources runtime générées
+ST-kompileringen feilet. Se diagnostikken over.	ST compilation failed. See diagnostics above.	ST-Kompilierung fehlgeschlagen. Siehe Diagnose oben.	Échec de la compilation ST. Voir les diagnostics ci-dessus.
+ST-kompileringen feilet.	ST compilation failed.	ST-Kompilierung fehlgeschlagen.	Échec de la compilation ST.
+Kompilatoren ga ingen debug-informasjon	Compiler produced no debug information	Der Compiler lieferte keine Debug-Informationen	Le compilateur n'a produit aucune information de débogage
+Tar med eksplisitt Modbus-konfigurasjon for runtimen i pakken	Including explicit runtime Modbus configuration in package	Explizite Modbus-Konfiguration der Runtime wird ins Paket aufgenommen	Inclusion de la configuration Modbus explicite du runtime dans le paquet
+Testpakken er bygget. Ingen opplasting eller PLS-kommando er utført.	Test package built. No upload or PLC command was run.	Testpaket erstellt. Kein Download und kein SPS-Befehl ausgeführt.	Paquet de test compilé. Aucun chargement ni commande d'automate n'a été exécuté.
+Debug-kartet stemmer ikke med den avgrensede milepæltesten.	The debug map does not match the bounded milestone test.	Die Debug-Karte passt nicht zum begrenzten Meilensteintest.	La carte de débogage ne correspond pas au test de jalon borné.
+Klargjøring av compiler feilet.	Preparing the compiler failed.	Die Vorbereitung des Compilers ist fehlgeschlagen.	La préparation du compilateur a échoué.
+Mangler modbus_master.json i protokollkonfigurasjonen	Missing modbus_master.json in protocol configuration	modbus_master.json fehlt in der Protokollkonfiguration	modbus_master.json absent de la configuration de protocole
+Compilerarkivet avviker fra den verifiserte utgaven.	The compiler archive differs from the verified release.	Das Compiler-Archiv weicht von der geprüften Ausgabe ab.	L'archive du compilateur diffère de la version vérifiée.

@@ -1,0 +1,142 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = "Two ST FB instances"
+comment = "Requires local ST FUNCTION_BLOCK Accumulator. Refresh Project blocks before build."
+enabled = true
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "Enable"
+x = 40.0
+y = 40.0
+value = true
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 2
+kind = "Input"
+name = "StepOne"
+x = 40.0
+y = 240.0
+value = true
+signal_type = "INT"
+int_value = 1
+
+[[networks.graph.blocks]]
+id = 3
+kind = "UserFb"
+name = "First"
+x = 350.0
+y = 40.0
+value = true
+signal_type = "BOOL"
+int_value = 0
+
+[networks.graph.blocks.user_fb]
+object_name = "Accumulator"
+type_name = "ACCUMULATOR"
+
+[[networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[networks.graph.blocks.user_fb.inputs]]
+name = "STEP"
+kind = "INT"
+
+[networks.graph.blocks.user_fb.output]
+name = "TOTAL"
+kind = "INT"
+
+[[networks.graph.blocks]]
+id = 4
+kind = "UserFb"
+name = "Second"
+x = 350.0
+y = 350.0
+value = true
+signal_type = "BOOL"
+int_value = 0
+
+[networks.graph.blocks.user_fb]
+object_name = "Accumulator"
+type_name = "ACCUMULATOR"
+
+[[networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[networks.graph.blocks.user_fb.inputs]]
+name = "STEP"
+kind = "INT"
+
+[networks.graph.blocks.user_fb.output]
+name = "TOTAL"
+kind = "INT"
+
+[[networks.graph.blocks]]
+id = 5
+kind = "Input"
+name = "StepTwo"
+x = 40.0
+y = 540.0
+value = true
+signal_type = "INT"
+int_value = 2
+
+[[networks.graph.blocks]]
+id = 6
+kind = "Output"
+name = "FirstResult"
+x = 700.0
+y = 40.0
+value = true
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 7
+kind = "Output"
+name = "SecondResult"
+x = 700.0
+y = 350.0
+value = true
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+
+[[networks.graph.wires]]
+from = 1
+to = 4
+pin = 0
+
+[[networks.graph.wires]]
+from = 5
+to = 4
+pin = 1
+
+[[networks.graph.wires]]
+from = 3
+to = 6
+pin = 0
+
+[[networks.graph.wires]]
+from = 4
+to = 7
+pin = 0

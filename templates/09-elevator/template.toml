@@ -1,0 +1,55 @@
+schema_version = 1
+id = "org.procerion.elevator-starter"
+name = "Elevator"
+description = "Offline floor-request validation example for learning and simulation."
+category = "Application example"
+order = 60
+cover_image = "cover.png"
+main = "Main.st"
+
+[[hardware]]
+id = "controller"
+name = "OpenPLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+selected = false
+
+[[hardware]]
+id = "procerion"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+selected = false
+
+[[libraries]]
+id = "application"
+name = "Floor requests"
+version = "0.1.0"
+description = "Simulation/learning only: validates floors 1–8. No lift, door or safety controller."
+required = true
+[[libraries.sources]]
+name = "FB_FloorRequest"
+kind = "FunctionBlock"
+file = "FB_FloorRequest.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "Optional enable/interlock block for extending the example."
+selected = false
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+
+[[steps]]
+title = "Project target"
+description = "Choose Procerion Runtime or OpenPLC, or leave both unchecked for an offline project. No connection is made."
+image = "cover.png"
+hardware = ["procerion", "controller"]
+
+[[steps]]
+title = "Application libraries"
+description = "Simulation/learning only: validates floors 1–8. No lift, door or safety controller. Main already calls the required application block."
+libraries = ["application", "core"]

@@ -1,0 +1,119 @@
+Ugyldig protokoll {}	Invalid protocol {}	Ungültiges Protokoll {}	Protocole non valide {}
+Ugyldig adresse eller nettverksgrensesnitt	Invalid address or network interface	Ungültige Adresse oder Netzwerkschnittstelle	Adresse ou interface réseau non valide
+Skanningen svarte for en annen protokoll	The scan answered for another protocol	Der Scan antwortete für ein anderes Protokoll	Le scan a répondu pour un autre protocole
+Skanningen fant mer enn {} enheter	The scan found more than {} devices	Der Scan fand mehr als {} Geräte	Le scan a trouvé plus de {} appareils
+Ugyldig enhet i skanningen	Invalid device in the scan	Ungültiges Gerät im Scan	Appareil non valide dans le scan
+Ugyldig sertifikatkjede	Invalid certificate chain	Ungültige Zertifikatskette	Chaîne de certificats non valide
+Ugyldig sertifikat i kjeden	Invalid certificate in the chain	Ungültiges Zertifikat in der Kette	Certificat non valide dans la chaîne
+Sertifikatet kan ikke leses	The certificate cannot be read	Das Zertifikat kann nicht gelesen werden	Le certificat est illisible
+Ugyldig sti for {}	Invalid path for {}	Ungültiger Pfad für {}	Chemin non valide pour {}
+Task- og instansnavn må være IEC-identifikatorer på maks 64 tegn	Task and instance names must be IEC identifiers of at most 64 characters	Task- und Instanznamen müssen IEC-Bezeichner mit höchstens 64 Zeichen sein	Les noms de tâche et d'instance doivent être des identificateurs IEC de 64 caractères au plus
+Taskintervallet må være mellom 1 og 60000 ms	The task interval must be between 1 and 60000 ms	Das Task-Intervall muss zwischen 1 und 60000 ms liegen	L'intervalle de tâche doit être compris entre 1 et 60000 ms
+Ugyldig toolchain-navn	Invalid toolchain name	Ungültiger Toolchain-Name	Nom de chaîne d'outils non valide
+verktøykatalogen	the tool folder	den Werkzeugordner	le dossier des outils
+For mange I/O-konfigurasjoner	Too many I/O configurations	Zu viele I/O-Konfigurationen	Trop de configurations d'E/S
+Ugyldig I/O-protokoll	Invalid I/O protocol	Ungültiges I/O-Protokoll	Protocole d'E/S non valide
+I/O-konfigurasjonen	the I/O configuration	die I/O-Konfiguration	la configuration d'E/S
+For mange filer til programpakken	Too many files for the program package	Zu viele Dateien für das Programmpaket	Trop de fichiers pour le paquet de programme
+Ugyldig filnavn i programpakken: {}	Invalid file name in the program package: {}	Ungültiger Dateiname im Programmpaket: {}	Nom de fichier non valide dans le paquet de programme : {}
+{} står to ganger i programpakken	{} appears twice in the program package	{} steht zweimal im Programmpaket	{} figure deux fois dans le paquet de programme
+filen til programpakken	the program package file	die Datei des Programmpakets	le fichier du paquet de programme
+Ugyldig målplattform	Invalid target platform	Ungültige Zielplattform	Plateforme cible non valide
+Svaret gjelder en annen operasjon	The answer is for another operation	Die Antwort gilt einem anderen Vorgang	La réponse concerne une autre opération
+byggeloggen	the build log	das Build-Protokoll	le journal de compilation
+Vellykket bygg mangler resultat	Successful build has no result	Erfolgreicher Build ohne Ergebnis	Compilation réussie sans résultat
+Ugyldig byggeforespørsel	Invalid build request	Ungültige Build-Anfrage	Requête de compilation non valide
+{}. Bygget ble avbrutt.	{}. The build was cancelled.	{}. Der Build wurde abgebrochen.	{}. La compilation a été annulée.
+Bygget feilet: {}	The build failed: {}	Der Build ist fehlgeschlagen: {}	La compilation a échoué : {}
+Ugyldig sti til bygget	Invalid path to the build	Ungültiger Pfad zum Build	Chemin non valide vers la compilation
+SHA-256 for bygget må være 64 små heksadesimale tegn	The build's SHA-256 must be 64 lowercase hexadecimal characters	Der SHA-256 des Builds muss aus 64 kleinen Hexadezimalzeichen bestehen	Le SHA-256 de la compilation doit comporter 64 caractères hexadécimaux minuscules
+Ugyldig plan- eller operasjons-ID	Invalid plan or operation ID	Ungültige Plan- oder Vorgangs-ID	ID de plan ou d'opération non valide
+Vellykket opplasting mangler runtime-status	Successful upload has no runtime status	Erfolgreicher Download ohne Runtime-Status	Chargement réussi sans état du runtime
+Ugyldig operasjonsstatus: {}	Invalid operation status: {}	Ungültiger Vorgangsstatus: {}	État d'opération non valide : {}
+Operasjonen var ikke ferdig etter {} minutter	The operation had not finished after {} minutes	Der Vorgang war nach {} Minuten nicht abgeschlossen	L'opération n'était pas terminée après {} minutes
+Ugyldig opplastingsforespørsel	Invalid upload request	Ungültige Download-Anfrage	Requête de chargement non valide
+Ugyldig opplastingsplan: {}	Invalid upload plan: {}	Ungültiger Download-Plan: {}	Plan de chargement non valide : {}
+Opplastingsplanen gjelder et annet bygg	The upload plan is for another build	Der Download-Plan gilt einem anderen Build	Le plan de chargement concerne une autre compilation
+{}. Utfallet av opplastingen er ukjent; kontroller runtime-status før nytt forsøk.	{}. The outcome of the upload is unknown; check the runtime status before trying again.	{}. Das Ergebnis des Downloads ist unbekannt; prüfen Sie den Runtime-Status vor einem neuen Versuch.	{}. Le résultat du chargement est inconnu ; vérifiez l'état du runtime avant de réessayer.
+Opplastingen feilet: {}	The upload failed: {}	Der Download ist fehlgeschlagen: {}	Le chargement a échoué : {}
+Runtime-status mangler	Runtime status is missing	Runtime-Status fehlt	État du runtime absent
+{} står flere ganger i punktlisten	{} appears more than once in the point list	{} steht mehrfach in der Punktliste	{} figure plusieurs fois dans la liste des points
+Adapteren rapporterte en feil uten melding	The adapter reported an error without a message	Der Adapter meldete einen Fehler ohne Meldung	L'adaptateur a signalé une erreur sans message
+Et bygg pågår allerede	A build is already running	Ein Build läuft bereits	Une compilation est déjà en cours
+Kunne ikke starte adapterprosessen	Could not start the adapter process	Der Adapterprozess konnte nicht gestartet werden	Impossible de démarrer le processus de l'adaptateur
+Adapterforbindelsen ble brutt	The adapter connection was lost	Die Adapterverbindung wurde unterbrochen	La connexion à l'adaptateur a été perdue
+Adapterprosessen ble avsluttet	The adapter process ended	Der Adapterprozess wurde beendet	Le processus de l'adaptateur s'est terminé
+Ugyldig svar fra adapterprosessen	Invalid answer from the adapter process	Ungültige Antwort vom Adapterprozess	Réponse non valide du processus de l'adaptateur
+Forbindelsen til adapteren ble brutt	The connection to the adapter was lost	Die Verbindung zum Adapter wurde unterbrochen	La connexion à l'adaptateur a été perdue
+Adapteren bruker en annen API-versjon	The adapter uses a different API version	Der Adapter verwendet eine andere API-Version	L'adaptateur utilise une autre version de l'API
+Ugyldig svar på plugin.initialize	Invalid answer to plugin.initialize	Ungültige Antwort auf plugin.initialize	Réponse non valide à plugin.initialize
+Ugyldig runtime-status	Invalid runtime status	Ungültiger Runtime-Status	État du runtime non valide
+Kunne ikke kode skanneforespørselen	Could not encode the scan request	Die Scan-Anfrage konnte nicht kodiert werden	Impossible d'encoder la requête de scan
+Ugyldig skanneresultat: {}	Invalid scan result: {}	Ungültiges Scan-Ergebnis: {}	Résultat de scan non valide : {}
+Kunne ikke kode forespørselen	Could not encode the request	Die Anfrage konnte nicht kodiert werden	Impossible d'encoder la requête
+Ugyldig sertifikatkjede: {}	Invalid certificate chain: {}	Ungültige Zertifikatskette: {}	Chaîne de certificats non valide : {}
+Pluginen kan ikke liste punkter på enheten	The plugin cannot list points on the device	Das Plugin kann keine Punkte auf dem Gerät auflisten	Le plugin ne peut pas lister les points de l'appareil
+Ugyldig punktliste: {}	Invalid point list: {}	Ungültige Punktliste: {}	Liste de points non valide : {}
+Runtime-pluginen støtter ikke lesing av variabler	The runtime plugin does not support reading variables	Das Runtime-Plugin unterstützt das Lesen von Variablen nicht	Le plugin runtime ne prend pas en charge la lecture des variables
+Ugyldig leseforespørsel	Invalid read request	Ungültige Leseanfrage	Requête de lecture non valide
+Ugyldig lesesvar: {}	Invalid read answer: {}	Ungültige Leseantwort: {}	Réponse de lecture non valide : {}
+Runtime-pluginen støtter ikke runtime.write med modus {}	The runtime plugin does not support runtime.write with mode {}	Das Runtime-Plugin unterstützt runtime.write mit Modus {} nicht	Le plugin runtime ne prend pas en charge runtime.write en mode {}
+Ugyldig skriveforespørsel	Invalid write request	Ungültige Schreibanfrage	Requête d'écriture non valide
+Ugyldig skrivesvar: {}	Invalid write answer: {}	Ungültige Schreibantwort: {}	Réponse d'écriture non valide : {}
+Runtime kjører et annet program enn symbolene tilhører	The runtime runs a different program than the symbols belong to	Die Runtime führt ein anderes Programm aus, als zu dem die Symbole gehören	Le runtime exécute un autre programme que celui des symboles
+Runtime-pluginen støtter ikke abonnement på variabler	The runtime plugin does not support subscribing to variables	Das Runtime-Plugin unterstützt kein Abonnement von Variablen	Le plugin runtime ne prend pas en charge l'abonnement aux variables
+Ugyldig abonnementsforespørsel	Invalid subscription request	Ungültige Abonnementanfrage	Requête d'abonnement non valide
+Ugyldig abonnementssvar: {}	Invalid subscription answer: {}	Ungültige Abonnementantwort: {}	Réponse d'abonnement non valide : {}
+Abonnementssvaret gjelder et annet abonnement	The subscription answer is for another subscription	Die Abonnementantwort gilt einem anderen Abonnement	La réponse d'abonnement concerne un autre abonnement
+Abonnementssvaret har ugyldig intervall	The subscription answer has an invalid interval	Die Abonnementantwort hat ein ungültiges Intervall	La réponse d'abonnement a un intervalle non valide
+Abonnementet er avsluttet	The subscription has ended	Das Abonnement ist beendet	L'abonnement est terminé
+Ugyldig avmelding	Invalid unsubscribe	Ungültige Abmeldung	Désabonnement non valide
+Ny runtime-tilkobling avsluttet abonnementet	A new runtime connection ended the subscription	Eine neue Runtime-Verbindung hat das Abonnement beendet	Une nouvelle connexion au runtime a terminé l'abonnement
+Adapteren svarte ikke. Forbindelsen er avsluttet; en skriveoperasjon kan ha blitt utført.	The adapter did not answer. The connection is closed; a write may have been carried out.	Der Adapter hat nicht geantwortet. Die Verbindung ist beendet; ein Schreibvorgang wurde möglicherweise ausgeführt.	L'adaptateur n'a pas répondu. La connexion est fermée ; une écriture a peut-être été effectuée.
+Adapterens svar har feil meldingsidentitet	The adapter's answer has the wrong message ID	Die Antwort des Adapters hat die falsche Nachrichten-ID	La réponse de l'adaptateur a un mauvais identifiant de message
+Resultat mangler i adaptersvaret	The adapter's answer has no result	Der Adapterantwort fehlt das Ergebnis	La réponse de l'adaptateur n'a pas de résultat
+Ugyldig førstegangsstatus	Invalid first-time status	Ungültiger Erststatus	État de première connexion non valide
+Testverdiene bekrefter ikke forventet programkjøring. Runtime kan fortsatt kjøre; kontroller status.	The test values do not confirm the expected program run. The runtime may still be running; check the status.	Die Testwerte bestätigen den erwarteten Programmlauf nicht. Die Runtime läuft möglicherweise noch; prüfen Sie den Status.	Les valeurs de test ne confirment pas l'exécution attendue. Le runtime tourne peut-être encore ; vérifiez l'état.
+Runtime-pluginen støtter ikke opplasting til denne runtimen	The runtime plugin does not support uploading to this runtime	Das Runtime-Plugin unterstützt keinen Download auf diese Runtime	Le plugin runtime ne prend pas en charge le chargement vers ce runtime
+Pluginen bygger ikke for {}	The plugin does not build for {}	Das Plugin erstellt nicht für {}	Le plugin ne compile pas pour {}
+Pluginen kan ikke legge {} i programpakken (oppdater pluginen)	The plugin cannot put {} in the program package (update the plugin)	Das Plugin kann {} nicht in das Programmpaket legen (aktualisieren Sie das Plugin)	Le plugin ne peut pas mettre {} dans le paquet de programme (mettez le plugin à jour)
+Abonnements-ID-en er allerede i bruk	The subscription ID is already in use	Die Abonnement-ID wird bereits verwendet	L'identifiant d'abonnement est déjà utilisé
+{} har allerede {} abonnementer	{} already has {} subscriptions	{} hat bereits {} Abonnements	{} a déjà {} abonnements
+Ugyldig abonnements-ID	Invalid subscription ID	Ungültige Abonnement-ID	Identifiant d'abonnement non valide
+Intervallet må være mellom {} og {} ms	The interval must be between {} and {} ms	Das Intervall muss zwischen {} und {} ms liegen	L'intervalle doit être compris entre {} et {} ms
+{} står flere ganger i abonnementet	{} appears more than once in the subscription	{} steht mehrfach im Abonnement	{} figure plusieurs fois dans l'abonnement
+Sekvensnummeret starter på 1	The sequence number starts at 1	Die Sequenznummer beginnt bei 1	Le numéro de séquence commence à 1
+Avsluttende oppdatering mangler gyldig feil	The final update has no valid error	Der abschließenden Aktualisierung fehlt ein gültiger Fehler	La mise à jour finale n'a pas d'erreur valide
+En oppdatering har enten program og verdier, eller bare feil	An update has either program and values, or only an error	Eine Aktualisierung hat entweder Programm und Werte oder nur einen Fehler	Une mise à jour contient soit un programme et des valeurs, soit seulement une erreur
+Ugyldig abonnementsoppdatering: {}	Invalid subscription update: {}	Ungültige Abonnementaktualisierung: {}	Mise à jour d'abonnement non valide : {}
+Abonnementsoppdatering {} kom etter {}; verdier kan mangle	Subscription update {} came after {}; values may be missing	Abonnementaktualisierung {} kam nach {}; Werte können fehlen	La mise à jour d'abonnement {} est arrivée après {} ; des valeurs peuvent manquer
+Runtime kjører et annet program enn abonnementet gjelder	The runtime runs a different program than the subscription is for	Die Runtime führt ein anderes Programm aus, als das Abonnement betrifft	Le runtime exécute un autre programme que celui de l'abonnement
+Oppdateringen har ugyldig indeks eller type for symbol {}	The update has an invalid index or type for symbol {}	Die Aktualisierung hat einen ungültigen Index oder Typ für Symbol {}	La mise à jour a un index ou un type non valide pour le symbole {}
+Første abonnementsoppdatering mangler verdier	The first subscription update has no values	Der ersten Abonnementaktualisierung fehlen Werte	La première mise à jour d'abonnement n'a pas de valeurs
+Ugyldig {}-verdi	Invalid {} value	Ungültiger {}-Wert	Valeur {} non valide
+STRING-verdien er lengre enn {} byte	The STRING value is longer than {} bytes	Der STRING-Wert ist länger als {} Byte	La valeur STRING dépasse {} octets
+Datatypen {} støttes ikke	The data type {} is not supported	Der Datentyp {} wird nicht unterstützt	Le type de données {} n'est pas pris en charge
+Ugyldig BOOL-verdi	Invalid BOOL value	Ungültiger BOOL-Wert	Valeur BOOL non valide
+Ugyldig programidentitet	Invalid program identity	Ungültige Programmidentität	Identité de programme non valide
+Velg mellom 1 og {} variabler	Choose between 1 and {} variables	Wählen Sie zwischen 1 und {} Variablen	Choisissez entre 1 et {} variables
+Ugyldig variabelsti	Invalid variable path	Ungültiger Variablenpfad	Chemin de variable non valide
+{} har datatypen {}, som ikke kan leses	{} has the data type {}, which cannot be read	{} hat den Datentyp {}, der nicht gelesen werden kann	{} a le type de données {}, qui ne peut pas être lu
+{} har en for stor adresse	{} has an address that is too large	{} hat eine zu große Adresse	{} a une adresse trop grande
+Lesesvaret stemmer ikke med forespørselen	The read answer does not match the request	Die Leseantwort passt nicht zur Anfrage	La réponse de lecture ne correspond pas à la requête
+Ugyldig kvalitetstekst i lesesvaret	Invalid quality text in the read answer	Ungültiger Qualitätstext in der Leseantwort	Texte de qualité non valide dans la réponse de lecture
+Symboltabellversjon {} støttes ikke	Symbol table version {} is not supported	Symboltabellenversion {} wird nicht unterstützt	La version {} de la table des symboles n'est pas prise en charge
+Ugyldig runtime-ID i symboltabellen	Invalid runtime ID in the symbol table	Ungültige Runtime-ID in der Symboltabelle	ID runtime non valide dans la table des symboles
+Symboltabellen har for mange symboler	The symbol table has too many symbols	Die Symboltabelle hat zu viele Symbole	La table des symboles contient trop de symboles
+{} har datatypen {}, ikke {}	{} has the data type {}, not {}	{} hat den Datentyp {}, nicht {}	{} a le type de données {}, pas {}
+{} står flere ganger i samme skriving	{} appears more than once in the same write	{} steht mehrfach im selben Schreibvorgang	{} figure plusieurs fois dans la même écriture
+{} skal ikke ha verdi når force frigis	{} must not have a value when a force is released	{} darf beim Freigeben einer Forcierung keinen Wert haben	{} ne doit pas avoir de valeur lors de la libération d'un forçage
+{} mangler verdi	{} has no value	{} hat keinen Wert	{} n'a pas de valeur
+Ugyldig enhetsinnstilling	Invalid device setting	Ungültige Geräteeinstellung	Réglage d’appareil non valide
+Kunne ikke kode enhetsinnstillingen	Could not encode the device setting	Die Geräteeinstellung konnte nicht kodiert werden	Impossible d’encoder le réglage de l’appareil
+Ugyldig svar på enhetsinnstillingen: {}	Invalid answer to the device setting: {}	Ungültige Antwort auf die Geräteeinstellung: {}	Réponse non valide au réglage de l’appareil : {}
+Svaret kom for en annen protokoll	The answer came for another protocol	Die Antwort kam für ein anderes Protokoll	La réponse concerne un autre protocole
+Ugyldig liste over beholdte variabler i symboltabellen	Invalid list of retained variables in the symbol table	Ungültige Liste der remanenten Variablen in der Symboltabelle	Liste des variables rémanentes invalide dans la table des symboles
+Ikke et navn eller en adresse for et sertifikat: {}	Not a name or address for a certificate: {}	Kein Name und keine Adresse für ein Zertifikat: {}	Ni un nom ni une adresse pour un certificat : {}
+Oppgi fra ett til {} navn eller adresser	Name one to {} names or addresses	Geben Sie einen bis {} Namen oder Adressen an	Indiquez de un à {} noms ou adresses
+{} er oppgitt to ganger	{} is named twice	{} ist doppelt angegeben	{} est indiqué deux fois
+Et sertifikat er gyldig fra 1 til {} dager	A certificate is valid 1 to {} days	Ein Zertifikat ist 1 bis {} Tage gültig	Un certificat est valable de 1 à {} jours

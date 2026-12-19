@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.st text eol=lf
+*.toml text eol=lf
+
+
+# Library snapshots are byte-hashed; preserve their original line endings.
+libraries/**/*.st -text

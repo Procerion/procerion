@@ -1,0 +1,69 @@
+Bare en TLS-adresse har sertifikat	Only a TLS address has a certificate	Nur eine TLS-Adresse hat ein Zertifikat	Seule une adresse TLS a un certificat
+Kunne ikke opprette TLS-klient	Could not create the TLS client	Der TLS-Client konnte nicht erstellt werden	Impossible de créer le client TLS
+Ugyldig vertsnavn for TLS	Invalid host name for TLS	Ungültiger Hostname für TLS	Nom d'hôte non valide pour TLS
+Fant ikke {}: {}	Could not find {}: {}	{} nicht gefunden: {}	{} introuvable : {}
+Fant ikke {}	Could not find {}	{} nicht gefunden	{} introuvable
+Runtimen svarer ikke på {}:{}: {}	The runtime does not answer on {}:{}: {}	Die Runtime antwortet nicht auf {}:{}: {}	Le runtime ne répond pas sur {}:{} : {}
+Kunne ikke starte TLS	Could not start TLS	TLS konnte nicht gestartet werden	Impossible de démarrer TLS
+TLS-feil: {}	TLS error: {}	TLS-Fehler: {}	Erreur TLS : {}
+Et bygg pågår allerede	A build is already running	Ein Build läuft bereits	Une compilation est déjà en cours
+Adapteren bygger ikke for {}	The adapter does not build for {}	Der Adapter erstellt nicht für {}	L'adaptateur ne compile pas pour {}
+Procerion-runtimen har ikke runtime-I/O-konfigurasjon i bygget	The Procerion runtime has no runtime I/O configuration in the build	Die Procerion-Runtime hat keine Runtime-I/O-Konfiguration im Build	Le runtime Procerion n'a pas de configuration d'E/S runtime dans la compilation
+{} finnes ikke	{} does not exist	{} existiert nicht	{} n'existe pas
+Kildefilen finnes ikke	The source file does not exist	Die Quelldatei existiert nicht	Le fichier source n'existe pas
+Byggekatalogen finnes ikke	The build folder does not exist	Der Build-Ordner existiert nicht	Le dossier de compilation n'existe pas
+Starter bygg	Starting build	Build wird gestartet	Démarrage de la compilation
+Ukjent byggeoperasjon	Unknown build operation	Unbekannter Build-Vorgang	Opération de compilation inconnue
+Klargjør STruC++ og C++-kompilator	Preparing STruC++ and the C++ compiler	STruC++ und C++-Compiler werden vorbereitet	Préparation de STruC++ et du compilateur C++
+Kompilerer ST med STruC++ og C++	Compiling ST with STruC++ and C++	ST wird mit STruC++ und C++ kompiliert	Compilation du ST avec STruC++ et C++
+Pakker programmet	Packaging the program	Programm wird verpackt	Empaquetage du programme
+Bygg ferdig	Build finished	Build abgeschlossen	Compilation terminée
+Bygging feilet under «{}»: {}	The build failed during “{}”: {}	Der Build ist bei „{}“ fehlgeschlagen: {}	La compilation a échoué pendant « {} » : {}
+Kunne ikke lese bygget: {}	Could not read the build: {}	Der Build konnte nicht gelesen werden: {}	Impossible de lire la compilation : {}
+Programpakken er for stor	The program package is too large	Das Programmpaket ist zu groß	Le paquet de programme est trop grand
+Bygget er endret siden det ble laget (SHA-256 stemmer ikke)	The build has changed since it was made (SHA-256 does not match)	Der Build wurde seit seiner Erstellung geändert (SHA-256 stimmt nicht)	La compilation a changé depuis sa création (SHA-256 différent)
+Ikke en programpakke: {}	Not a program package: {}	Kein Programmpaket: {}	Pas un paquet de programme : {}
+Programpakken gjelder et annet program enn bygget	The program package is for a different program than the build	Das Programmpaket gilt einem anderen Programm als der Build	Le paquet de programme concerne un autre programme que la compilation
+Runtimen tar ikke imot programmer (ingen programkatalog)	The runtime does not take programs (no program folder)	Die Runtime nimmt keine Programme an (kein Programmordner)	Le runtime n'accepte pas de programmes (pas de dossier de programmes)
+Programmet er bygget for {}, runtimen er {}. Bygg på nytt mens Studio er koblet til runtimen.	The program is built for {}, the runtime is {}. Build again while Studio is connected to the runtime.	Das Programm ist für {} erstellt, die Runtime ist {}. Erstellen Sie es neu, während Studio mit der Runtime verbunden ist.	Le programme est compilé pour {}, le runtime est {}. Recompilez pendant que Studio est connecté au runtime.
+En opplasting pågår allerede	An upload is already running	Ein Download läuft bereits	Un chargement est déjà en cours
+Planen er ukjent, brukt eller utløpt	The plan is unknown, used or expired	Der Plan ist unbekannt, verwendet oder abgelaufen	Le plan est inconnu, utilisé ou expiré
+Runtimen svarte ikke med en opplasting	The runtime did not answer with an upload	Die Runtime hat nicht mit einem Download geantwortet	Le runtime n'a pas répondu par un chargement
+Overfører programmet (0 %)	Sending the program (0 %)	Programm wird übertragen (0 %)	Envoi du programme (0 %)
+Ukjent operasjon	Unknown operation	Unbekannter Vorgang	Opération inconnue
+Overføringen ble avbrutt: {}	The transfer was interrupted: {}	Die Übertragung wurde unterbrochen: {}	Le transfert a été interrompu : {}
+Overfører programmet ({} %)	Sending the program ({} %)	Programm wird übertragen ({} %)	Envoi du programme ({} %)
+Runtimen sjekker og bytter programmet	The runtime checks and swaps the program	Die Runtime prüft und tauscht das Programm	Le runtime vérifie et remplace le programme
+Programmet kjører	The program is running	Das Programm läuft	Le programme tourne
+Runtimen svarte uten gyldig status; oppdater status	The runtime answered without a valid status; refresh the status	Die Runtime antwortete ohne gültigen Status; aktualisieren Sie den Status	Le runtime a répondu sans état valide ; actualisez l'état
+Bruk tls://vert:port, eller tcp://127.0.0.1:port for lokal test	Use tls://host:port, or tcp://127.0.0.1:port for a local test	Verwenden Sie tls://host:port oder tcp://127.0.0.1:port für einen lokalen Test	Utilisez tls://hôte:port, ou tcp://127.0.0.1:port pour un test local
+TLS er påkrevd. Ukryptert tcp:// kan bare tillates eksplisitt for localhost-test	TLS is required. Unencrypted tcp:// can only be allowed explicitly for a localhost test	TLS ist erforderlich. Unverschlüsseltes tcp:// kann nur ausdrücklich für einen localhost-Test erlaubt werden	TLS est obligatoire. tcp:// non chiffré n'est autorisé qu'explicitement pour un test localhost
+Ingen tilkoblet runtime	No runtime connected	Keine Runtime verbunden	Aucun runtime connecté
+CA-sertifikatet er for stort	The CA certificate is too large	Das CA-Zertifikat ist zu groß	Le certificat CA est trop grand
+CA-sertifikatet er ikke gyldig PEM	The CA certificate is not valid PEM	Das CA-Zertifikat ist kein gültiges PEM	Le certificat CA n'est pas un PEM valide
+CA-sertifikatet kan ikke brukes	The CA certificate cannot be used	Das CA-Zertifikat kann nicht verwendet werden	Le certificat CA est inutilisable
+runtimen svarte ikke i tide	the runtime did not answer in time	die Runtime hat nicht rechtzeitig geantwortet	le runtime n'a pas répondu à temps
+runtimen lukket forbindelsen	the runtime closed the connection	die Runtime hat die Verbindung geschlossen	le runtime a fermé la connexion
+Forbindelsen til runtimen brøt under opplastingen: {}	The connection to the runtime broke during the upload: {}	Die Verbindung zur Runtime brach während des Downloads ab: {}	La connexion au runtime a été coupée pendant le chargement : {}
+Adapteren er ikke initialisert	The adapter is not initialized	Der Adapter ist nicht initialisiert	L'adaptateur n'est pas initialisé
+Kunne ikke kode svaret	Could not encode the answer	Die Antwort konnte nicht kodiert werden	Impossible d'encoder la réponse
+Ugyldig {}: {}	Invalid {}: {}	Ungültige {}: {}	{} non valide : {}
+byggeforespørsel	build request	Build-Anfrage	requête de compilation
+operasjonsforespørsel	operation request	Vorgangsanfrage	requête d'opération
+opplastingsforespørsel	upload request	Download-Anfrage	requête de chargement
+sertifikatforespørsel	certificate request	Zertifikatsanfrage	requête de certificat
+Kunne ikke kode førstegangsstatus	Could not encode the first-time status	Der Erststatus konnte nicht kodiert werden	Impossible d'encoder l'état de première connexion
+Oppgi brukernavn og passord	Enter user name and password	Geben Sie Benutzername und Passwort an	Indiquez le nom d'utilisateur et le mot de passe
+Forbindelsen til runtimen brøt: {}	The connection to the runtime broke: {}	Die Verbindung zur Runtime brach ab: {}	La connexion au runtime a été coupée : {}
+Runtimen svarte med ugyldig status	The runtime answered with an invalid status	Die Runtime antwortete mit einem ungültigen Status	Le runtime a répondu avec un état non valide
+Kunne ikke kode runtimestatus	Could not encode the runtime status	Der Runtime-Status konnte nicht kodiert werden	Impossible d'encoder l'état du runtime
+oppdatering	update	Aktualisierung	mise à jour
+Procerion-runtimen får bruker og passord fra miljøet sitt (PROCERION_RUNTIME_USER og PROCERION_RUNTIME_PASSWORD)	The Procerion runtime gets its user and password from its environment (PROCERION_RUNTIME_USER and PROCERION_RUNTIME_PASSWORD)	Die Procerion-Runtime erhält Benutzer und Passwort aus ihrer Umgebung (PROCERION_RUNTIME_USER und PROCERION_RUNTIME_PASSWORD)	Le runtime Procerion obtient l'utilisateur et le mot de passe de son environnement (PROCERION_RUNTIME_USER et PROCERION_RUNTIME_PASSWORD)
+Handlingen støttes ikke av adapteren	The action is not supported by the adapter	Die Aktion wird vom Adapter nicht unterstützt	L'action n'est pas prise en charge par l'adaptateur
+Runtimen svarte ikke: {}	The runtime did not answer: {}	Die Runtime hat nicht geantwortet: {}	Le runtime n'a pas répondu : {}
+Runtimen bruker en annen protokollversjon enn adapteren	The runtime uses a different protocol version than the adapter	Die Runtime verwendet eine andere Protokollversion als der Adapter	Le runtime utilise une autre version de protocole que l'adaptateur
+Runtimen oppga ikke versjon	The runtime did not give its version	Die Runtime hat keine Version angegeben	Le runtime n'a pas indiqué sa version
+Ugyldig JSON-RPC-forespørsel	Invalid JSON-RPC request	Ungültige JSON-RPC-Anfrage	Requête JSON-RPC non valide
+runtime.toml mangler version eller target	runtime.toml has no version or target	runtime.toml hat keine version oder target	runtime.toml n'a pas de version ou de target
+Runtimen svarte ikke med en oppdatering	The runtime did not answer with an update	Die Runtime hat nicht mit einer Aktualisierung geantwortet	Le runtime n'a pas répondu par une mise à jour
+utvidelse	extension	Erweiterung	extension

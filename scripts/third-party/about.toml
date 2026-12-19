@@ -1,0 +1,52 @@
+# cargo-about: the licence texts of the Rust dependencies, for THIRD-PARTY-NOTICES.md.
+# Used by scripts/third-party-notices.mjs (JSON output); the accepted licences are the same as in deny.toml.
+accepted = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CDLA-Permissive-2.0",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "armv7-unknown-linux-gnueabihf",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+ignore-build-dependencies = false
+ignore-dev-dependencies = true
+ignore-transitive-dependencies = false
+workarounds = ["ring"]
+# Procerion's own crates (publish = false) are under LICENSE or LICENSE-MIT.
+private = { ignore = true }
+
+# MPL-2.0 only for the OPC UA stack in procerion-opcua, as in deny.toml.
+[async-opcua]
+accepted = ["MPL-2.0"]
+[async-opcua-core]
+accepted = ["MPL-2.0"]
+[async-opcua-core-namespace]
+accepted = ["MPL-2.0"]
+[async-opcua-crypto]
+accepted = ["MPL-2.0"]
+[async-opcua-macros]
+accepted = ["MPL-2.0"]
+[async-opcua-nodes]
+accepted = ["MPL-2.0"]
+[async-opcua-server]
+accepted = ["MPL-2.0"]
+[async-opcua-types]
+accepted = ["MPL-2.0"]

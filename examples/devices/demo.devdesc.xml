@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic metadata fixture. Not a certified or installable vendor description. -->
+<DeviceDescription xmlns="http://www.3s-software.com/schemas/DeviceDescription-1.0.xsd">
+  <Files><File name="not-imported.txt" /></Files>
+  <Device>
+    <DeviceIdentification>
+      <Type>4096</Type>
+      <Id>0000 0001</Id>
+      <Version>1.0.0.0</Version>
+    </DeviceIdentification>
+    <DeviceInfo>
+      <Name>Demo &amp; controller</Name>
+      <Vendor>Procerion test fixture</Vendor>
+    </DeviceInfo>
+  </Device>
+</DeviceDescription>

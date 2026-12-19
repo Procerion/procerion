@@ -1,0 +1,240 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = "Integer comparisons"
+comment = "Six INT comparisons with BOOL results. No physical I/O."
+enabled = true
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "A"
+x = 40.0
+y = 70.0
+value = false
+signal_type = "INT"
+int_value = 20
+
+[[networks.graph.blocks]]
+id = 2
+kind = "Input"
+name = "B"
+x = 40.0
+y = 350.0
+value = false
+signal_type = "INT"
+int_value = 22
+
+[[networks.graph.blocks]]
+id = 3
+kind = "Eq"
+name = "Eq"
+x = 350.0
+y = 40.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 4
+kind = "Ne"
+name = "Ne"
+x = 350.0
+y = 220.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 5
+kind = "Lt"
+name = "Lt"
+x = 350.0
+y = 400.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 6
+kind = "Le"
+name = "Le"
+x = 350.0
+y = 580.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 7
+kind = "Gt"
+name = "Gt"
+x = 350.0
+y = 760.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 8
+kind = "Ge"
+name = "Ge"
+x = 350.0
+y = 940.0
+value = false
+signal_type = "INT"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 9
+kind = "Output"
+name = "EqResult"
+x = 650.0
+y = 40.0
+value = false
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 10
+kind = "Output"
+name = "NeResult"
+x = 650.0
+y = 220.0
+value = false
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 11
+kind = "Output"
+name = "LtResult"
+x = 650.0
+y = 400.0
+value = false
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 12
+kind = "Output"
+name = "LeResult"
+x = 650.0
+y = 580.0
+value = false
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 13
+kind = "Output"
+name = "GtResult"
+x = 650.0
+y = 760.0
+value = false
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.blocks]]
+id = 14
+kind = "Output"
+name = "GeResult"
+x = 650.0
+y = 940.0
+value = false
+signal_type = "BOOL"
+int_value = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+
+[[networks.graph.wires]]
+from = 3
+to = 9
+pin = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 4
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 4
+pin = 1
+
+[[networks.graph.wires]]
+from = 4
+to = 10
+pin = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 5
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 5
+pin = 1
+
+[[networks.graph.wires]]
+from = 5
+to = 11
+pin = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 6
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 6
+pin = 1
+
+[[networks.graph.wires]]
+from = 6
+to = 12
+pin = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 7
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 7
+pin = 1
+
+[[networks.graph.wires]]
+from = 7
+to = 13
+pin = 0
+
+[[networks.graph.wires]]
+from = 1
+to = 8
+pin = 0
+
+[[networks.graph.wires]]
+from = 2
+to = 8
+pin = 1
+
+[[networks.graph.wires]]
+from = 8
+to = 14
+pin = 0

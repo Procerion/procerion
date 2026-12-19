@@ -1,0 +1,54 @@
+schema_version = 1
+id = "org.procerion.cnc-starter"
+name = "Motion / CNC"
+description = "Machine logic with a request/status example, and the CNC tool for the machine setup, the G-code program and its toolpath preview."
+category = "Application example"
+order = 10
+featured = 5
+cover_image = "cover.png"
+main = "Main.st"
+# The CNC tool of the package org.procerion.cnc, in the project tree under Tools.
+tools = ["org.procerion.cnc/cnc"]
+
+[[hardware]]
+id = "controller"
+name = "OpenPLC"
+package = "org.procerion.openplc"
+model = "openplc-v4"
+main = "Main.OpenPLC.st"
+approach = "OpenPLC runs the IEC machine logic. A separate CNC service will own operator jobs and toolpath execution."
+limitations = "CNC service connection is planned. This template provides a request/status example and an offline toolpath preview."
+selected = false
+
+[[hardware]]
+id = "procerion"
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+main = "Main.OpenPLC.st"
+approach = "Procerion Runtime runs the IEC machine logic. A separate CNC service will own operator jobs and toolpath execution."
+limitations = "CNC service connection is planned. This template provides a request/status example and an offline toolpath preview."
+selected = false
+
+[[libraries]]
+id = "application"
+name = "Operation requests"
+version = "0.1.0"
+description = "Example request/status logic. No G-code, motion driver or safety functions."
+required = true
+[[libraries.sources]]
+name = "FB_OperationRequest"
+kind = "FunctionBlock"
+file = "FB_OperationRequest.st"
+
+[[libraries]]
+id = "core"
+name = "Control basics"
+version = "1.0.0"
+description = "Optional enable/interlock block for extending the example."
+selected = false
+[[libraries.sources]]
+name = "FB_Permit"
+kind = "FunctionBlock"
+file = "FB_Permit.st"
+

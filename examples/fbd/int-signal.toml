@@ -1,0 +1,34 @@
+schema_version = 2
+
+[[networks]]
+id = 1
+name = "Integer signal"
+comment = "INT constant 42 connected to an INT output. No physical I/O."
+enabled = true
+
+[networks.graph]
+schema_version = 1
+
+[[networks.graph.blocks]]
+id = 1
+kind = "Input"
+name = "IntegerValue"
+x = 40.0
+y = 70.0
+value = false
+signal_type = "INT"
+int_value = 42
+
+[[networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "IntegerResult"
+x = 400.0
+y = 70.0
+value = false
+signal_type = "INT"
+
+[[networks.graph.wires]]
+from = 1
+to = 2
+pin = 0

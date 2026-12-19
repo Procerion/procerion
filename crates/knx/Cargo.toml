@@ -1,0 +1,9 @@
+[package]
+name = "procerion-knx"
+description = "KNX for Procerion: KNXnet/IP tunneling and routing, cEMI frames and datapoint types (own implementation)"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]

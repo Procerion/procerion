@@ -1,0 +1,1 @@
+[{"name":"WAGO_Analog_Test","protocol":"MODBUS","config":{"type":"SLAVE","transport":"tcp","host":"192.168.10.225","port":502,"timeout_ms":500,"slave_id":1,"io_points":[{"fc":4,"offset":"0","iec_location":"%IW0","len":6,"cycle_time_ms":100,"error_handling":"keep-last-value"}]}}]

@@ -1,0 +1,83 @@
+schema_version = 1
+id = "org.procerion.openplc"
+name = "OpenPLC v4 · external adapter"
+version = "0.1.0"
+kind = "runtime"
+status = "adapter-ready"
+libraries = []
+
+[build]
+toolchain = "openplc-v4"
+runtime_io = ["modbus"]
+
+[[devices]]
+id = "openplc-v4"
+name = "OpenPLC Runtime v4"
+vendor = "OpenPLC"
+category = "Soft-PLC"
+version = "4.x"
+description = "OpenPLC v4 over HTTPS. Local v4.3.1: login, status, start/stop, ST build with BOOL logic, INT IN/OUT/ADD/SUB/MUL and comparisons via ST. Watch reads primitive variables. FBD upload must be verified in the lab."
+support = "control-adapter"
+default_endpoint = "https://localhost:8443"
+[devices.editor]
+languages = ["st", "fbd"]
+objects = ["pou", "gvl", "dut"]
+fbd_blocks = ["input", "and", "or", "not", "output", "xor", "nand", "nor", "sr", "rs", "r_trig", "f_trig", "ton", "tof", "tp", "ctu", "ctd", "add", "sub", "mul", "div", "mod", "abs", "sqrt", "min", "max", "limit", "sel", "mux", "eq", "ne", "lt", "le", "gt", "ge", "bool_to_int", "int_to_bool", "int_to_real", "real_to_int", "int_to_dint", "dint_to_int", "dint_to_real", "real_to_dint", "user_fb", "execute"]
+ld_blocks = ["ton", "tof", "tp", "ctu", "ctd", "ctud"]
+development_only = false
+
+[devices.i18n.nb]
+description = "OpenPLC v4 via HTTPS. Lokal v4.3.1: innlogging, status, start/stopp, ST-bygg og BOOL-logikk og INT IN/OUT/ADD/SUB/MUL og sammenligninger via ST. Watch leser primitive variabler. FBD-opplasting må verifiseres i lab."
+
+[devices.i18n.de]
+description = "OpenPLC v4 über HTTPS. Lokal v4.3.1: Anmeldung, Status, Start/Stopp, ST-Build mit BOOL-Logik, INT IN/OUT/ADD/SUB/MUL und Vergleichen über ST. Watch liest primitive Variablen. Der FBD-Upload muss im Labor geprüft werden."
+
+[devices.i18n.fr]
+description = "OpenPLC v4 via HTTPS. v4.3.1 locale : connexion, état, démarrage/arrêt, compilation ST avec logique BOOL, INT IN/OUT/ADD/SUB/MUL et comparaisons via ST. Watch lit les variables primitives. Le téléversement FBD doit être vérifié en laboratoire."
+
+[[devices]]
+id = "api-testserver"
+name = "OpenPLC API test server"
+vendor = "Procerion"
+category = "Test environment"
+version = "1.0"
+description = "Local, verified API test server with the same adapter. Runs no ST or PLC code. Test user and password: test/test."
+support = "api-tested"
+default_endpoint = "http://127.0.0.1:18080"
+default_username = "test"
+allow_loopback_http = true
+[devices.editor]
+languages = ["st", "fbd"]
+objects = ["pou", "gvl", "dut"]
+fbd_blocks = ["input", "and", "or", "not", "output", "xor", "nand", "nor", "sr", "rs", "r_trig", "f_trig", "ton", "tof", "tp", "ctu", "ctd", "add", "sub", "mul", "div", "mod", "abs", "sqrt", "min", "max", "limit", "sel", "mux", "eq", "ne", "lt", "le", "gt", "ge", "bool_to_int", "int_to_bool", "int_to_real", "real_to_int", "int_to_dint", "dint_to_int", "dint_to_real", "real_to_dint", "user_fb", "execute"]
+ld_blocks = ["ton", "tof", "tp", "ctu", "ctd", "ctud"]
+development_only = true
+
+[devices.i18n.nb]
+name = "OpenPLC API-testserver"
+category = "Testmiljø"
+description = "Lokal, verifisert API-testserver med samme adapter. Kjører ingen ST- eller PLC-kode. Bruker og testpassord: test/test."
+
+[devices.i18n.de]
+name = "OpenPLC-API-Testserver"
+category = "Testumgebung"
+description = "Lokaler, geprüfter API-Testserver mit demselben Adapter. Führt keinen ST- oder SPS-Code aus. Testbenutzer und -passwort: test/test."
+
+[devices.i18n.fr]
+name = "Serveur de test API OpenPLC"
+category = "Environnement de test"
+description = "Serveur de test API local et vérifié avec le même adaptateur. N'exécute aucun code ST ou automate. Utilisateur et mot de passe de test : test/test."
+
+[i18n.nb]
+name = "OpenPLC v4 · ekstern adapter"
+
+[i18n.de]
+name = "OpenPLC v4 · externer Adapter"
+
+[i18n.fr]
+name = "OpenPLC v4 · adaptateur externe"
+
+[executables]
+windows = "bin/procerion-openplc-v0.10.4.exe"
+linux = "bin/procerion-openplc"
+macos = "bin/procerion-openplc"

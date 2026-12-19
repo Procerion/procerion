@@ -1,0 +1,20 @@
+[package]
+name = "procerion-bus"
+description = "Signal bus between the processes on a Procerion PLC: groups in shared memory, one writer each"
+version.workspace = true
+edition.workspace = true
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "0.10.9"
+memmap2 = "0.9.12"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.191"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+sha2 = "0.10.9"

@@ -1,0 +1,23 @@
+{
+  "runtime": {
+    "status": "STATUS:RUNNING",
+    "switchPosition": "run"
+  },
+  "states": [
+    [
+      false,
+      true
+    ],
+    [
+      true,
+      false
+    ]
+  ],
+  "transitions": 7,
+  "samples": 36,
+  "other_outputs_all_off": true,
+  "io_errors": [
+    0,
+    0
+  ]
+}

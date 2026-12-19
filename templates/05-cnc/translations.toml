@@ -1,0 +1,67 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Bevegelse / CNC"
+description = "Maskinlogikk med et eksempel på forespørsel/status, og CNC-verktøyet for maskinoppsett, G-kodeprogram og forhåndsvisning av verktøybanen."
+
+[nb.hardware.controller]
+name = "OpenPLC"
+approach = "OpenPLC kjører IEC-maskinlogikken. En egen CNC-tjeneste skal eie operatørjobber og kjøring av verktøybaner."
+limitations = "Tilkobling til CNC-tjenesten er planlagt. Malen har et eksempel på forespørsel/status og en forhåndsvisning av verktøybanen uten tilkobling."
+
+[nb.hardware.procerion]
+name = "Procerion"
+approach = "Procerion Runtime kjører IEC-maskinlogikken. En egen CNC-tjeneste skal eie operatørjobber og kjøring av verktøybaner."
+limitations = "Tilkobling til CNC-tjenesten er planlagt. Malen har et eksempel på forespørsel/status og en forhåndsvisning av verktøybanen uten tilkobling."
+
+[nb.libraries.application]
+name = "Operasjonsforespørsler"
+description = "Eksempel på logikk for forespørsel/status. Ingen G-kode, bevegelsesdriver eller sikkerhetsfunksjoner."
+
+[nb.libraries.core]
+name = "Grunnleggende styring"
+description = "Valgfri blokk for frigivelse/forrigling når du vil bygge ut eksemplet."
+
+[de]
+name = "Motion / CNC"
+description = "Maschinenlogik mit einem Anforderungs-/Statusbeispiel und das CNC-Werkzeug für Maschineneinrichtung, G-Code-Programm und Werkzeugbahnvorschau."
+
+[de.hardware.controller]
+name = "OpenPLC"
+approach = "OpenPLC führt die IEC-Maschinenlogik aus. Ein eigener CNC-Dienst wird Bedieneraufträge und das Abfahren der Werkzeugbahnen übernehmen."
+limitations = "Die Anbindung an den CNC-Dienst ist geplant. Diese Vorlage enthält ein Anforderungs-/Statusbeispiel und eine Offline-Vorschau der Werkzeugbahn."
+
+[de.hardware.procerion]
+name = "Procerion"
+approach = "Procerion Runtime führt die IEC-Maschinenlogik aus. Ein eigener CNC-Dienst wird Bedieneraufträge und das Abfahren der Werkzeugbahnen übernehmen."
+limitations = "Die Anbindung an den CNC-Dienst ist geplant. Diese Vorlage enthält ein Anforderungs-/Statusbeispiel und eine Offline-Vorschau der Werkzeugbahn."
+
+[de.libraries.application]
+name = "Bedienanforderungen"
+description = "Beispiellogik für Anforderung/Status. Ohne G-Code, Antriebstreiber oder Sicherheitsfunktionen."
+
+[de.libraries.core]
+name = "Steuerungsgrundlagen"
+description = "Optionaler Freigabe-/Verriegelungsbaustein zum Erweitern des Beispiels."
+
+[fr]
+name = "Mouvement / CNC"
+description = "Logique machine avec un exemple de requête/état, et l'outil CNC pour la configuration de la machine, le programme G-code et l'aperçu de la trajectoire."
+
+[fr.hardware.controller]
+name = "OpenPLC"
+approach = "OpenPLC exécute la logique machine IEC. Un service CNC séparé gérera les travaux de l'opérateur et l'exécution des trajectoires d'outil."
+limitations = "La connexion au service CNC est prévue. Ce modèle fournit un exemple de requête/état et un aperçu hors ligne de la trajectoire d'outil."
+
+[fr.hardware.procerion]
+name = "Procerion"
+approach = "Procerion Runtime exécute la logique machine IEC. Un service CNC séparé gérera les travaux de l'opérateur et l'exécution des trajectoires d'outil."
+limitations = "La connexion au service CNC est prévue. Ce modèle fournit un exemple de requête/état et un aperçu hors ligne de la trajectoire d'outil."
+
+[fr.libraries.application]
+name = "Demandes d'opération"
+description = "Exemple de logique requête/état. Sans G-code, pilote de mouvement ni fonctions de sécurité."
+
+[fr.libraries.core]
+name = "Bases de commande"
+description = "Bloc optionnel de validation/verrouillage pour étendre l'exemple."

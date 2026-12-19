@@ -1,0 +1,58 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Energimåling"
+description = "Les HAN-porten på strømmåleren, varme- og vannmålere på M-Bus og en energimåler på Modbus, og lad elbilen med det hovedsikringen har igjen, fra ett program på Procerion Runtime, med bibliotekene fra bibliotekkatalogen."
+category = "Energi / Måling"
+highlights = [
+    "HAN fra strømmåleren: effekt og energi (Aidon, Kamstrup, Kaifa)",
+    "Varme- og vannmålere på M-Bus, lest hvert minutt",
+    "En energimåler på Modbus RTU, lest hvert sekund",
+    "En elbillader (Vestel EVC04 over Modbus TCP) som lader med det hovedsikringen har igjen",
+    "Bibliotekene Serial, AMS HAN, M-Bus, Modbus, elbillading og elbilladere fra katalogen",
+]
+
+[[nb.steps]]
+title = "Maskinvare"
+description = "Bruk den installerte Procerion Runtime-profilen. Sett serieportene i Main til portene på PLS-en din etter at prosjektet er laget."
+
+[nb.hardware.controller]
+name = "Procerion"
+
+[de]
+name = "Energiemessung"
+description = "Die HAN-Schnittstelle des Stromzählers, Wärme- und Wasserzähler am M-Bus und einen Modbus-Energiezähler lesen und ein E-Auto mit dem laden, was die Hauptsicherung übrig lässt, aus einem Programm auf Procerion Runtime lesen, mit den Bibliotheken des Bibliothekskatalogs."
+category = "Energie / Messung"
+highlights = [
+    "HAN vom Stromzähler: Leistung und Energie (Aidon, Kamstrup, Kaifa)",
+    "Wärme- und Wasserzähler am M-Bus, jede Minute gelesen",
+    "Ein Modbus-RTU-Energiezähler, jede Sekunde gelesen",
+    "Eine Wallbox (Vestel EVC04 über Modbus TCP), die mit dem lädt, was die Hauptsicherung übrig lässt",
+    "Die Bibliotheken Serial, AMS HAN, M-Bus, Modbus, E-Auto-Laden und Wallboxen aus dem Katalog",
+]
+
+[[de.steps]]
+title = "Hardware"
+description = "Das installierte Procerion-Runtime-Profil verwenden. Die seriellen Schnittstellen in Main nach dem Anlegen auf die der Steuerung setzen."
+
+[de.hardware.controller]
+name = "Procerion"
+
+[fr]
+name = "Comptage d'énergie"
+description = "Lire le port HAN du compteur électrique, des compteurs de chaleur et d'eau sur M-Bus et un compteur d'énergie Modbus, et charger un véhicule électrique avec ce que laisse le disjoncteur principal, depuis un seul programme sur Procerion Runtime, avec les bibliothèques du catalogue."
+category = "Énergie / Comptage"
+highlights = [
+    "HAN du compteur électrique : puissance et énergie (Aidon, Kamstrup, Kaifa)",
+    "Compteurs de chaleur et d'eau sur M-Bus, lus chaque minute",
+    "Un compteur d'énergie Modbus RTU, lu chaque seconde",
+    "Une borne de recharge (Vestel EVC04 en Modbus TCP) qui charge avec ce que laisse le disjoncteur principal",
+    "Les bibliothèques Serial, AMS HAN, M-Bus, Modbus, recharge VE et bornes VE du catalogue",
+]
+
+[[fr.steps]]
+title = "Matériel"
+description = "Utiliser le profil Procerion Runtime installé. Régler les ports série dans Main sur ceux de l'automate après la création."
+
+[fr.hardware.controller]
+name = "Procerion"

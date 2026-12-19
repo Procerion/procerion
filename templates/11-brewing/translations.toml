@@ -1,0 +1,40 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Hjemmebryggeri"
+description = "Bryggedag og gjæring: meskesteg, koking med humletilsetninger, nedkjøling og gjæringsprofil, med ferdig HMI og en modell av bryggeriet for Simuler."
+highlights = [
+  "Procerion Runtime-prosjekt, task på 100 ms: Main med FB_Brewday, FB_Fermentation og PI-regulering av varmerne",
+  "Bryggedag: meskevann, innmesking, opptil tre raster, utmesking, skylling, koking med tre humletilsetninger, nedkjøling, overføring",
+  "Gjæringsprofil: tilsetting av gjær, aktiv gjæring, diacetylrast og kaldkrasj, med manuell overstyring",
+  "HMI med sidene Bryggedag, Gjæring, Oppskrift og Alarmer",
+  "Alarmkonfigurasjon med meldinger på engelsk og norsk; oppskriftsbehandler med fire øl",
+  "Traces for mesketemperaturen og gjæringstanken",
+  "Simulering er på: trykk Simuler for å brygge uten maskinvare, 30 ganger raskere",
+]
+
+[de]
+name = "Heimbrauerei"
+description = "Brautag und Gärung: Maischrasten, Kochen mit Hopfengaben, Kühlen und ein Gärprofil, mit fertiger HMI und einem Modell der Brauerei für Simulieren."
+highlights = [
+  "Procerion-Runtime-Projekt, Task mit 100 ms: Main mit FB_Brewday, FB_Fermentation und PI-Heizungsregelung",
+  "Brautag: Einmaischwasser, Einmaischen, bis zu drei Rasten, Abmaischen, Läutern, Kochen mit drei Hopfengaben, Kühlen, Umfüllen",
+  "Gärprofil: Anstellen, Hauptgärung, Diacetylrast und Cold Crash, mit Handübersteuerung",
+  "HMI mit den Seiten Brautag, Gärung, Rezept und Alarme",
+  "Alarmkonfiguration mit englischen und norwegischen Meldungen; Rezeptverwaltung mit vier Bieren",
+  "Traces für die Maischtemperatur und den Gärtank",
+  "Simulation ist an: Simulieren drücken, um ohne Hardware zu brauen, 30-mal schneller",
+]
+
+[fr]
+name = "Brasserie maison"
+description = "Journée de brassage et fermentation : paliers d'empâtage, ébullition avec ajouts de houblon, refroidissement et profil de fermentation, avec une IHM prête et un modèle de la brasserie pour Simuler."
+highlights = [
+  "Projet Procerion Runtime, tâche de 100 ms : Main avec FB_Brewday, FB_Fermentation et régulation PI du chauffage",
+  "Journée de brassage : eau d'empâtage, empâtage, jusqu'à trois paliers, mash-out, filtration, ébullition avec trois ajouts de houblon, refroidissement, transfert",
+  "Profil de fermentation : ensemencement, fermentation active, repos diacétyle et cold crash, avec commande manuelle",
+  "IHM avec les pages Journée de brassage, Fermentation, Recette et Alarmes",
+  "Configuration des alarmes avec messages en anglais et en norvégien ; gestionnaire de recettes avec quatre bières",
+  "Traces pour la température d'empâtage et le fermenteur",
+  "La simulation est activée : appuyez sur Simuler pour brasser sans matériel, 30 fois plus vite",
+]

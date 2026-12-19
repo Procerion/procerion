@@ -1,0 +1,13 @@
+schema_version = 1
+name = "Custom company example"
+base = "light"
+[palette]
+accent = "#234E70"
+brand = "#327FA8"
+[branding]
+company = "Your Company"
+product = "Procerion Logic Studio"
+subtitle = "Automation engineering"
+# Optional local PNG/BMP assets, relative to this folder:
+# logo = "assets/logo.png"
+# splash_image = "assets/splash.png"

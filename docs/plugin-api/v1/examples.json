@@ -1,0 +1,1180 @@
+{
+  "description": "Contract cases for plugin API v1.1. 'valid' is the schema verdict for a v1.1 sender; 'host_accepts' (default: same as valid) is whether a host built on plc-runtime-client accepts the message. Checked by crates/runtime/tests/contract.rs.",
+  "cases": [
+    {
+      "name": "the data sources of the running program (v1.35)",
+      "def": "dataStatus",
+      "valid": true,
+      "value": { "configured": true, "sources": [{ "name": "Spot", "status": 0, "message": "HTTP 200 · 1840 bytes", "last_ok_ms": 1796000000000, "last_try_ms": 1796000000000, "http_status": 200, "bytes": 1840, "fetches": 3 }, { "name": "Weather", "status": -6, "message": "the secret met-key is not kept on the PLC", "bytes": 0, "fetches": 1 }] }
+    },
+    {
+      "name": "an MQTT broker after a web source (v1.36)",
+      "def": "dataStatus",
+      "valid": true,
+      "value": { "configured": true, "sources": [{ "name": "Spot", "status": 0, "message": "HTTP 200 · 1840 bytes", "http_status": 200, "bytes": 1840, "fetches": 3 }, { "name": "Home", "status": -8, "message": "the broker refused the topic plant/#", "last_try_ms": 1796000000000, "bytes": 512, "fetches": 14 }] }
+    },
+    {
+      "name": "a program without data sources",
+      "def": "dataStatus",
+      "valid": true,
+      "value": { "configured": false, "sources": [] }
+    },
+    {
+      "name": "a secret for a header (v1.35)",
+      "def": "secretSet",
+      "valid": true,
+      "value": { "name": "spot-key", "value": "abc123" }
+    },
+    {
+      "name": "a secret's name with a space",
+      "def": "secretSet",
+      "valid": false,
+      "value": { "name": "spot key", "value": "abc123" }
+    },
+    {
+      "name": "the log of an extension's service (v1.46)",
+      "def": "serviceLogRequest",
+      "valid": true,
+      "value": { "name": "extension:org.procerion.ocpp" }
+    },
+    {
+      "name": "the last lines of the OCPP central system",
+      "def": "serviceLog",
+      "valid": true,
+      "value": { "name": "extension:org.procerion.ocpp", "lines": [{ "time_ms": 1797000000000, "text": "CP1 connected" }, { "time_ms": 1797000000500, "text": "procerion-runtime: exited with exit code: 1" }] }
+    },
+    {
+      "name": "a log line without its time",
+      "def": "serviceLog",
+      "valid": false,
+      "value": { "name": "hmi-gateway", "lines": [{ "text": "listening" }] }
+    },
+    {
+      "name": "the names of the secrets on the PLC",
+      "def": "secretList",
+      "valid": true,
+      "value": { "names": ["met-key", "spot-key"] }
+    },
+    {
+      "name": "the recipes on the PLC, one saved by the program (v1.32)",
+      "def": "recipeList",
+      "valid": true,
+      "value": { "configured": true, "definitions": [{ "name": "Beer", "control": { "load": "MAININSTANCE.Recipe_Beer_Load", "save": "MAININSTANCE.Recipe_Beer_Save", "loaded": "MAININSTANCE.Recipe_Beer_Loaded", "status": "MAININSTANCE.Recipe_Beer_Status" }, "variables": [{ "path": "MAININSTANCE.MASHTEMP", "type": "REAL" }, { "path": "MAININSTANCE.BOILTIME", "type": "TIME" }], "recipes": [{ "name": "IPA", "values": [66.5, "3600000000000"], "saved_ms": 1796000000000 }, { "name": "Stout", "values": [64.0, null] }] }] }
+    },
+    {
+      "name": "a recipe list without definitions",
+      "def": "recipeList",
+      "valid": true,
+      "value": { "configured": false, "message": "recipes: MAIN.MALT is not a REAL of the program" }
+    },
+    {
+      "name": "a recipe without values is not a recipe",
+      "def": "recipeList",
+      "valid": false,
+      "value": { "configured": true, "definitions": [{ "name": "Beer", "control": { "load": "A", "save": "B", "loaded": "C", "status": "D" }, "variables": [], "recipes": [{ "name": "IPA" }] }] }
+    },
+    {
+      "name": "the users the runtime keeps and who is logged in (v1.38)",
+      "def": "userList",
+      "valid": true,
+      "value": { "you": { "name": "admin", "level": "admin", "source": "device" }, "device": [{ "name": "admin", "level": "admin" }], "users": [{ "name": "operator-1", "level": "operator" }, { "name": "service.tech", "level": "engineer", "disabled": true }] }
+    },
+    {
+      "name": "a user list never carries a hash",
+      "def": "userList",
+      "valid": false,
+      "value": { "you": { "name": "admin", "level": "admin", "source": "device" }, "users": [{ "name": "operator-1", "level": "operator", "hash": "$6$..." }] }
+    },
+    {
+      "name": "a new operator (v1.38)",
+      "def": "setUser",
+      "valid": true,
+      "value": { "name": "operator-1", "password": "correct horse", "level": "operator" }
+    },
+    {
+      "name": "an existing user disabled, keeping the password",
+      "def": "setUser",
+      "valid": true,
+      "value": { "name": "service.tech", "level": "engineer", "disabled": true }
+    },
+    {
+      "name": "a PIN for the touch panels (v1.42)",
+      "def": "setUser",
+      "valid": true,
+      "value": { "name": "operator-1", "level": "operator", "pin": "480516" }
+    },
+    {
+      "name": "a PIN has digits only",
+      "def": "setUser",
+      "valid": false,
+      "value": { "name": "operator-1", "level": "operator", "pin": "48a5" }
+    },
+    {
+      "name": "a PIN alone checks a login on an HMI panel (v1.42)",
+      "def": "verifyUser",
+      "valid": true,
+      "value": { "pin": "480516" }
+    },
+    {
+      "name": "a password of seven characters is too short",
+      "def": "setUser",
+      "valid": false,
+      "value": { "name": "operator-1", "password": "1234567", "level": "operator" }
+    },
+    {
+      "name": "the roles are the four levels",
+      "def": "setUser",
+      "valid": false,
+      "value": { "name": "operator-1", "level": "superuser" }
+    },
+    {
+      "name": "a user name has no spaces",
+      "def": "deleteUser",
+      "valid": false,
+      "value": { "name": "ola olsen" }
+    },
+    {
+      "name": "the own password changed (v1.38)",
+      "def": "changePassword",
+      "valid": true,
+      "value": { "old": "correct horse", "new": "battery staple" }
+    },
+    {
+      "name": "an OPC UA client's login to check (v1.40)",
+      "def": "verifyUser",
+      "valid": true,
+      "value": { "name": "operator-1", "password": "correct horse" }
+    },
+    {
+      "name": "a checked login comes back with its role (v1.40)",
+      "def": "verified",
+      "valid": true,
+      "value": { "login": { "name": "operator-1", "level": "operator", "source": "runtime" } }
+    },
+    {
+      "name": "a wrong password gives no login (v1.40)",
+      "def": "verified",
+      "valid": true,
+      "value": {}
+    },
+    {
+      "name": "the login in a snapshot (v1.38)",
+      "def": "login",
+      "valid": true,
+      "value": { "name": "operator-1", "level": "operator", "source": "runtime" }
+    },
+    {
+      "name": "RETAIN reset on a stopped program (v1.30)",
+      "def": "retainReset",
+      "valid": true,
+      "value": { "retained": 12 }
+    },
+    {
+      "name": "a RETAIN reset result has nothing else",
+      "def": "retainReset",
+      "valid": false,
+      "value": { "retained": 12, "file": "retain.json" }
+    },
+    {
+      "name": "the alarm history erased (v1.26)",
+      "def": "alarmErase",
+      "valid": true,
+      "value": { "erased": 812, "seq": 1044 }
+    },
+    {
+      "name": "the event that begins an erased history (v1.26)",
+      "def": "alarmEvent",
+      "valid": true,
+      "value": { "seq": 1044, "time_ms": 1765101600000, "alarm": "", "event": "erased", "severity": 0, "message": "812 events erased by lab" }
+    },
+    {
+      "name": "the alarm history after an event already read (v1.25)",
+      "def": "alarmHistoryRequest",
+      "valid": true,
+      "value": { "after": 41, "max": 500 }
+    },
+    {
+      "name": "the alarm history",
+      "def": "alarmHistory",
+      "valid": true,
+      "value": { "configured": true, "alarms": 2, "last": 43, "events": [{ "seq": 42, "time_ms": 1765101600000, "alarm": "TankHigh", "event": "raised", "severity": 4, "message": "Tank level high" }, { "seq": 43, "time_ms": 1765101660000, "alarm": "TankHigh", "event": "acknowledged", "severity": 4, "message": "Tank level high" }] }
+    },
+    {
+      "name": "an alarm event of an unknown kind is invalid",
+      "def": "alarmEvent",
+      "valid": false,
+      "value": { "seq": 1, "time_ms": 1, "alarm": "TankHigh", "event": "shelved", "severity": 4 }
+    },
+    {
+      "name": "a note from an IDE at a sample of a recording (v1.24)",
+      "def": "scopeNote",
+      "valid": true,
+      "value": { "kind": "note", "text": "Valve opened by hand", "recording": 3, "time_ns": 1500000000 }
+    },
+    {
+      "name": "a note with a recording but no time is refused by the host",
+      "def": "scopeNote",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "kind": "note", "text": "Valve opened by hand", "recording": 3 }
+    },
+    {
+      "name": "an alarm that came, for the black box (v1.23)",
+      "def": "scopeNote",
+      "valid": true,
+      "value": { "kind": "alarm", "text": "raised: Zone 1 high (MAIN.ZONE1_HIGH)", "raised": true }
+    },
+    {
+      "name": "an alarm note (v1.22)",
+      "def": "scopeNote",
+      "valid": true,
+      "value": { "kind": "alarm", "text": "raised: Zone 1 high (MAIN.ZONE1_HIGH)" }
+    },
+    {
+      "name": "a note of another kind is invalid",
+      "def": "scopeNote",
+      "valid": false,
+      "value": { "kind": "write", "text": "MAIN.X := 1" }
+    },
+    {
+      "name": "scope data with events (v1.21)",
+      "def": "scopeData",
+      "valid": true,
+      "value": { "recording": 5, "first": 10, "times_ns": [100000000, 110000000], "values": [[0.0, 1.0]], "next": 12, "lost": 0, "running": true, "events": [{ "sample": 11, "time_ns": 110000000, "kind": "force", "text": "MAIN.RUN := TRUE" }] }
+    },
+    {
+      "name": "a scope event without its sample is invalid",
+      "def": "scopeEvent",
+      "valid": false,
+      "value": { "time_ns": 110000000, "kind": "write", "text": "MAIN.X := 1" }
+    },
+    {
+      "name": "black box list (v1.20)",
+      "def": "blackboxList",
+      "valid": true,
+      "value": { "configured": true, "channels": [{ "path": "MAIN.ALARM", "type": "BOOL" }], "task": "Fast", "suppressed": 0, "recordings": [{ "id": "bb-1733220000000-trigger-2000", "saved_ms": 1733220000000, "reason": "trigger", "samples": 2000, "bytes": 81234 }] }
+    },
+    {
+      "name": "black box recording",
+      "def": "blackboxRecording",
+      "valid": true,
+      "value": { "format": 1, "id": "bb-1-watchdog-2", "saved_ms": 1, "reason": "watchdog: overloaded", "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "task": "Fast", "period_ns": 10000000, "channels": [{ "path": "MAIN.COUNT", "type": "DINT" }], "trigger_ns": 20000000, "times_ns": [10000000, 20000000], "values": [[1.0, null]] }
+    },
+    {
+      "name": "scope start with a trigger (v1.19)",
+      "def": "scopeStart",
+      "valid": true,
+      "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "channels": [{ "path": "MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 1 } }], "every": 1, "samples": 100000, "trigger": { "channel": 0, "edge": "rising", "level": 0.5, "window": 2000, "pre": 25, "single": true } }
+    },
+    {
+      "name": "a trigger on a channel the recording does not have is refused by hosts",
+      "def": "scopeStart",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "channels": [{ "path": "MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 1 } }], "trigger": { "channel": 3, "edge": "both", "window": 100 } }
+    },
+    {
+      "name": "scope start with a trigger on overruns, in auto mode (v1.33)",
+      "def": "scopeStart",
+      "valid": true,
+      "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "channels": [{ "path": "MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 1 } }], "every": 1, "samples": 100000, "trigger": { "channel": 0, "edge": "rising", "level": 0.5, "pre": 20, "window": 500, "single": false, "source": "overrun", "auto": true } }
+    },
+    {
+      "name": "a window kept by auto (v1.33)",
+      "def": "scopeData",
+      "valid": true,
+      "value": { "recording": 4, "first": 95, "times_ns": [950000000], "values": [[0.0]], "next": 2, "lost": 0, "running": true, "trigger_ns": 950000000, "frame": 2, "armed": false, "reason": "auto" }
+    },
+    {
+      "name": "a trigger on something else than a channel or an overrun is invalid",
+      "def": "scopeTrigger",
+      "valid": false,
+      "value": { "channel": 0, "edge": "rising", "window": 100, "source": "alarm" }
+    },
+    {
+      "name": "a triggered window",
+      "def": "scopeData",
+      "valid": true,
+      "value": { "recording": 4, "first": 95, "times_ns": [950000000, 960000000], "values": [[0.0, 1.0]], "next": 1, "lost": 0, "running": true, "trigger_ns": 960000000, "frame": 1, "armed": true }
+    },
+    {
+      "name": "scope start (v1.18)",
+      "def": "scopeStart",
+      "valid": true,
+      "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "channels": [{ "path": "MAIN.SPEED", "type": "REAL", "address": { "array": 0, "element": 3 } }], "task": "Fast", "every": 1, "samples": 100000 }
+    },
+    {
+      "name": "scope start with a STRING channel is refused by hosts",
+      "def": "scopeStart",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "channels": [{ "path": "MAIN.NAME", "type": "STRING", "address": { "array": 0, "element": 4 } }] }
+    },
+    {
+      "name": "scope data with a value that could not be read",
+      "def": "scopeData",
+      "valid": true,
+      "value": { "recording": 3, "first": 100, "times_ns": [1000000000, 1010000000], "values": [[1.5, null], [0.0, 1.0]], "next": 102, "lost": 0, "running": true }
+    },
+    {
+      "name": "scope read",
+      "def": "scopeRead",
+      "valid": true,
+      "value": { "recording": 3, "after": 102, "max": 20000 }
+    },
+    {
+      "name": "initialize params",
+      "def": "initializeParams",
+      "valid": true,
+      "value": { "api": { "major": 1, "minor": 1 } }
+    },
+    {
+      "name": "initialize result of a runtime plugin that reads variables",
+      "def": "initializeResult",
+      "valid": true,
+      "value": {
+        "api": { "major": 1, "minor": 1 },
+        "roles": ["runtime"],
+        "capabilities": {
+          "status": true,
+          "start_stop": true,
+          "deploy": false,
+          "debug": false,
+          "variables": { "read": true, "write": false, "subscribe": false, "max_symbols": 512 }
+        }
+      }
+    },
+    {
+      "name": "v1.0 initialize result without variable access",
+      "def": "initializeResult",
+      "valid": true,
+      "canonical": false,
+      "value": {
+        "api": { "major": 1, "minor": 0 },
+        "roles": ["runtime"],
+        "capabilities": { "status": true, "start_stop": true, "deploy": false, "debug": false }
+      }
+    },
+    {
+      "name": "capability from a later minor version is ignored by hosts",
+      "def": "capabilities",
+      "valid": false,
+      "host_accepts": true,
+      "value": { "status": true, "trace": { "max_channels": 8 } }
+    },
+    {
+      "name": "status snapshot",
+      "def": "snapshot",
+      "valid": true,
+      "value": {
+        "version": "v4.3.1",
+        "state": "RUNNING",
+        "capabilities": {
+          "status": true,
+          "start_stop": true,
+          "deploy": false,
+          "debug": false,
+          "variables": { "read": true, "write": false, "subscribe": false, "max_symbols": 512 }
+        },
+        "test_server": false
+      }
+    },
+    {
+      "name": "read request with plugin-defined addresses",
+      "def": "readParams",
+      "valid": true,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "symbols": [
+          { "path": "RES0.MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 3 } },
+          { "path": "RES0.MAIN.COUNT", "type": "LINT", "address": { "array": 3, "element": 0 } },
+          { "path": "RES0.MAIN.SPEED", "type": "REAL", "address": { "array": 2, "element": 7 } }
+        ]
+      }
+    },
+    {
+      "name": "read result",
+      "def": "readResult",
+      "valid": true,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "values": [
+          { "path": "RES0.MAIN.RUN", "type": "BOOL", "value": true },
+          { "path": "RES0.MAIN.COUNT", "type": "LINT", "value": "9223372036854775807" },
+          { "path": "RES0.MAIN.SPEED", "type": "REAL", "value": 0.1 }
+        ]
+      }
+    },
+    {
+      "name": "every elementary type",
+      "def": "readResult",
+      "valid": true,
+      "value": {
+        "program": "build-42",
+        "values": [
+          { "path": "A", "type": "SINT", "value": -128 },
+          { "path": "B", "type": "INT", "value": 32767 },
+          { "path": "C", "type": "DINT", "value": -2147483648 },
+          { "path": "D", "type": "USINT", "value": 255 },
+          { "path": "E", "type": "BYTE", "value": 0 },
+          { "path": "F", "type": "UINT", "value": 65535 },
+          { "path": "G", "type": "WORD", "value": 1 },
+          { "path": "H", "type": "UDINT", "value": 4294967295 },
+          { "path": "I", "type": "DWORD", "value": 2 },
+          { "path": "J", "type": "ULINT", "value": "18446744073709551615" },
+          { "path": "K", "type": "LWORD", "value": "0" },
+          { "path": "L", "type": "TIME", "value": "-1500000" },
+          { "path": "M", "type": "LREAL", "value": "-Infinity" },
+          { "path": "N", "type": "REAL", "value": "NaN" },
+          { "path": "O", "type": "LREAL", "value": 2.5 }
+        ]
+      }
+    },
+    {
+      "name": "64-bit integer as JSON number loses precision",
+      "def": "iecValue",
+      "valid": false,
+      "value": { "type": "LINT", "value": 9007199254740993 }
+    },
+    {
+      "name": "64-bit integer with a leading zero is not canonical",
+      "def": "iecValue",
+      "valid": false,
+      "value": { "type": "ULINT", "value": "042" }
+    },
+    {
+      "name": "INT out of range",
+      "def": "iecValue",
+      "valid": false,
+      "value": { "type": "INT", "value": 40000 }
+    },
+    {
+      "name": "BOOL as number",
+      "def": "iecValue",
+      "valid": false,
+      "value": { "type": "BOOL", "value": 1 }
+    },
+    {
+      "name": "unknown value type",
+      "def": "iecValue",
+      "valid": false,
+      "value": { "type": "WSTRING", "value": "x" }
+    },
+    {
+      "name": "STRING value (v1.13)",
+      "def": "iecValue",
+      "valid": true,
+      "value": { "type": "STRING", "value": "Pumpe 1 i drift" }
+    },
+    {
+      "name": "STRING value longer than 126 bytes",
+      "def": "iecValue",
+      "valid": false,
+      "value": { "type": "STRING", "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    },
+    {
+      "name": "read of a non-elementary symbol",
+      "def": "readParams",
+      "valid": false,
+      "value": {
+        "program": "build-42",
+        "symbols": [{ "path": "RES0.MAIN.NAME", "type": "WSTRING", "address": 1 }]
+      }
+    },
+    {
+      "name": "read without symbols",
+      "def": "readParams",
+      "valid": false,
+      "value": { "program": "build-42", "symbols": [] }
+    },
+    {
+      "name": "read without program identity",
+      "def": "readParams",
+      "valid": false,
+      "value": { "symbols": [{ "path": "A", "type": "BOOL", "address": 1 }] }
+    },
+    {
+      "name": "prepare a deployment",
+      "def": "prepareParams",
+      "valid": true,
+      "value": {
+        "artifact": {
+          "path": "C:/Users/me/project/.studio/build/program.zip",
+          "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+        }
+      }
+    },
+    {
+      "name": "deployment plan",
+      "def": "plan",
+      "valid": true,
+      "value": {
+        "id": "plan-1",
+        "artifact": {
+          "path": "C:/Users/me/project/.studio/build/program.zip",
+          "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+        },
+        "requires_stop": true,
+        "replaces_program": true,
+        "rollback": false,
+        "expires_in_ms": 300000
+      }
+    },
+    {
+      "name": "artifact digest in upper case",
+      "def": "prepareParams",
+      "valid": false,
+      "value": {
+        "artifact": {
+          "path": "program.zip",
+          "sha256": "9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08",
+          "program": "p"
+        }
+      }
+    },
+    {
+      "name": "commit with a host-chosen operation id",
+      "def": "commitParams",
+      "valid": true,
+      "value": { "plan": "plan-1", "operation": "op-4120-1763244000000000000" }
+    },
+    {
+      "name": "operation id with a space",
+      "def": "commitParams",
+      "valid": false,
+      "value": { "plan": "plan-1", "operation": "op 1" }
+    },
+    {
+      "name": "poll an operation",
+      "def": "operationParams",
+      "valid": true,
+      "value": { "operation": "op-4120-1763244000000000000" }
+    },
+    {
+      "name": "running operation",
+      "def": "operation",
+      "valid": true,
+      "value": { "id": "op-1", "state": "running", "stage": "Kompilerer på runtime", "message": "" }
+    },
+    {
+      "name": "succeeded operation with runtime status",
+      "def": "operation",
+      "valid": true,
+      "value": {
+        "id": "op-1",
+        "state": "succeeded",
+        "stage": "Programmet kjører",
+        "message": "",
+        "snapshot": {
+          "version": "v4.3.1",
+          "state": "RUNNING",
+          "capabilities": {
+            "status": true,
+            "start_stop": true,
+            "deploy": true,
+            "debug": false,
+            "variables": { "read": true, "write": false, "subscribe": false, "max_symbols": 512 }
+          },
+          "test_server": false
+        }
+      }
+    },
+    {
+      "name": "succeeded operation without runtime status",
+      "def": "operation",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "id": "op-1", "state": "succeeded", "stage": "Done", "message": "" }
+    },
+    {
+      "name": "failed operation",
+      "def": "operation",
+      "valid": true,
+      "value": { "id": "op-1", "state": "failed", "stage": "Bygging på runtime feilet", "message": "Bygging på runtime feilet: line 3: error" }
+    },
+    {
+      "name": "symbol table exported for the HMI gateway",
+      "def": "symbolTable",
+      "valid": true,
+      "value": {
+        "schema_version": 1,
+        "runtime": "org.procerion.openplc",
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "symbols": [
+          { "path": "RES0.MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 3 } },
+          { "path": "RES0.MAIN.NAME", "type": "STRING", "address": { "array": 5, "element": 0 } }
+        ]
+      }
+    },
+    {
+      "name": "symbol table with the retained variables",
+      "def": "symbolTable",
+      "valid": true,
+      "value": {
+        "schema_version": 1,
+        "runtime": "org.procerion.runtime",
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "symbols": [
+          { "path": "CONFIG0.RES0.MAININSTANCE.PUMP.HOURS", "type": "DINT", "address": { "array": 0, "element": 3 } }
+        ],
+        "retained": ["CONFIG0.RES0.MAININSTANCE.PUMP.HOURS"]
+      }
+    },
+    {
+      "name": "symbol table of an unknown schema version",
+      "def": "symbolTable",
+      "valid": false,
+      "value": { "schema_version": 2, "runtime": "org.example", "program": "p", "symbols": [] }
+    },
+    {
+      "name": "error with a kind",
+      "def": "rpcError",
+      "valid": true,
+      "value": { "code": -32000, "message": "Et bygg pågår allerede", "data": { "kind": "busy" } }
+    },
+    {
+      "name": "unclassified error",
+      "def": "rpcError",
+      "valid": true,
+      "value": { "code": -32000, "message": "Runtime svarte HTTP 500" }
+    },
+    {
+      "name": "error with a kind from a later minor version",
+      "def": "rpcError",
+      "valid": false,
+      "host_accepts": true,
+      "canonical": false,
+      "value": { "code": -32000, "message": "Kvoten er brukt opp", "data": { "kind": "quota_exceeded" } }
+    },
+    {
+      "name": "error without message",
+      "def": "rpcError",
+      "valid": false,
+      "value": { "code": -32000, "data": { "kind": "busy" } }
+    },
+    {
+      "name": "initialize result of a plugin that is both runtime and compiler",
+      "def": "initializeResult",
+      "valid": true,
+      "value": {
+        "api": { "major": 1, "minor": 3 },
+        "roles": ["runtime", "compiler"],
+        "capabilities": {
+          "status": true,
+          "start_stop": true,
+          "deploy": true,
+          "debug": false,
+          "variables": { "read": true, "write": false, "subscribe": false, "max_symbols": 512 },
+          "compile": { "toolchains": ["openplc-v4"] }
+        }
+      }
+    },
+    {
+      "name": "build params with a Modbus configuration",
+      "def": "buildParams",
+      "valid": true,
+      "value": {
+        "operation": "op-7",
+        "toolchain": "openplc-v4",
+        "source": "C:/project/.studio/editor-builds/1/Main.st",
+        "output": "C:/project/.studio/editor-builds/1",
+        "cache": "C:/project/.studio/toolchains",
+        "task": { "name": "MainTask", "instance": "MainInstance", "interval_ms": 100 },
+        "runtime_io": [{ "protocol": "modbus", "path": "C:/project/.studio/editor-builds/1/runtime-io/modbus_master.json" }]
+      }
+    },
+    {
+      "name": "build params with a task name that is not an IEC identifier",
+      "def": "buildParams",
+      "valid": false,
+      "value": {
+        "operation": "op-7",
+        "toolchain": "openplc-v4",
+        "source": "Main.st",
+        "output": "out",
+        "cache": "cache",
+        "task": { "name": "1Task", "instance": "MainInstance", "interval_ms": 100 }
+      }
+    },
+    {
+      "name": "build params with a zero task interval",
+      "def": "buildParams",
+      "valid": false,
+      "value": {
+        "operation": "op-7",
+        "toolchain": "openplc-v4",
+        "source": "Main.st",
+        "output": "out",
+        "cache": "cache",
+        "task": { "name": "MainTask", "instance": "MainInstance", "interval_ms": 0 }
+      }
+    },
+    {
+      "name": "running build",
+      "def": "buildOperation",
+      "valid": true,
+      "value": { "id": "op-7", "state": "running", "stage": "Kompilerer ST", "message": "", "log": "" }
+    },
+    {
+      "name": "succeeded build",
+      "def": "buildOperation",
+      "valid": true,
+      "value": {
+        "id": "op-7",
+        "state": "succeeded",
+        "stage": "Bygg ferdig",
+        "message": "",
+        "log": "C:/project/.studio/editor-builds/1/build.log",
+        "result": {
+          "artifact": {
+            "path": "C:/project/.studio/editor-builds/1/program.zip",
+            "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+          },
+          "symbol_table": "C:/project/.studio/editor-builds/1/symbols.json"
+        }
+      }
+    },
+    {
+      "name": "succeeded build without a result",
+      "def": "buildOperation",
+      "valid": true,
+      "host_accepts": false,
+      "value": { "id": "op-7", "state": "succeeded", "stage": "Bygg ferdig", "message": "", "log": "" }
+    },
+    {
+      "name": "failed build with log",
+      "def": "buildOperation",
+      "valid": true,
+      "value": {
+        "id": "op-7",
+        "state": "failed",
+        "stage": "Kompilering feilet",
+        "message": "Main.st:3: undefined variable X",
+        "log": "C:/project/.studio/editor-builds/1/build.log"
+      }
+    },
+    {
+      "name": "capabilities of a runtime that forces and releases",
+      "def": "capabilities",
+      "valid": true,
+      "value": {
+        "status": true,
+        "start_stop": true,
+        "deploy": true,
+        "debug": false,
+        "variables": { "read": true, "write": true, "subscribe": false, "max_symbols": 512, "write_modes": ["force", "release"] }
+      }
+    },
+    {
+      "name": "force an INT and a LINT",
+      "def": "writeParams",
+      "valid": true,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "mode": "force",
+        "targets": [
+          { "path": "RES0.MAIN.SPEED", "type": "INT", "address": { "array": 1, "element": 4 }, "value": -20 },
+          { "path": "RES0.MAIN.COUNT", "type": "LINT", "address": { "array": 3, "element": 0 }, "value": "9007199254740993" }
+        ]
+      }
+    },
+    {
+      "name": "release a force",
+      "def": "writeParams",
+      "valid": true,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "mode": "release",
+        "targets": [{ "path": "RES0.MAIN.SPEED", "type": "INT", "address": { "array": 1, "element": 4 } }]
+      }
+    },
+    {
+      "name": "force without a value",
+      "def": "writeParams",
+      "valid": false,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "mode": "force",
+        "targets": [{ "path": "RES0.MAIN.SPEED", "type": "INT", "address": { "array": 1, "element": 4 } }]
+      }
+    },
+    {
+      "name": "release with a value",
+      "def": "writeParams",
+      "valid": false,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "mode": "release",
+        "targets": [{ "path": "RES0.MAIN.SPEED", "type": "INT", "address": { "array": 1, "element": 4 }, "value": 1 }]
+      }
+    },
+    {
+      "name": "force outside the type's range",
+      "def": "writeParams",
+      "valid": false,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "mode": "force",
+        "targets": [{ "path": "RES0.MAIN.SPEED", "type": "INT", "address": { "array": 1, "element": 4 }, "value": 40000 }]
+      }
+    },
+    {
+      "name": "the same path twice",
+      "def": "writeParams",
+      "valid": true,
+      "host_accepts": false,
+      "value": {
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "mode": "release",
+        "targets": [
+          { "path": "RES0.MAIN.SPEED", "type": "INT", "address": { "array": 1, "element": 4 } },
+          { "path": "res0.main.speed", "type": "INT", "address": { "array": 1, "element": 4 } }
+        ]
+      }
+    },
+    {
+      "name": "write result",
+      "def": "writeResult",
+      "valid": true,
+      "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0" }
+    },
+    {
+      "name": "capabilities of a runtime with subscriptions",
+      "def": "capabilities",
+      "valid": true,
+      "value": {
+        "status": true,
+        "start_stop": true,
+        "deploy": true,
+        "debug": false,
+        "variables": { "read": true, "write": true, "subscribe": true, "max_symbols": 512, "min_interval_ms": 50, "write_modes": ["force", "release"] }
+      }
+    },
+    {
+      "name": "subscribe to two symbols",
+      "def": "subscribeParams",
+      "valid": true,
+      "value": {
+        "subscription": "watch-1",
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "symbols": [
+          { "path": "RES0.MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 3 } },
+          { "path": "RES0.MAIN.COUNT", "type": "LINT", "address": { "array": 3, "element": 0 } }
+        ],
+        "interval_ms": 100
+      }
+    },
+    {
+      "name": "subscribe with interval 0",
+      "def": "subscribeParams",
+      "valid": false,
+      "value": {
+        "subscription": "watch-1",
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "symbols": [{ "path": "RES0.MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 3 } }],
+        "interval_ms": 0
+      }
+    },
+    {
+      "name": "subscribe to the same path twice",
+      "def": "subscribeParams",
+      "valid": true,
+      "host_accepts": false,
+      "value": {
+        "subscription": "watch-1",
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "symbols": [
+          { "path": "RES0.MAIN.RUN", "type": "BOOL", "address": { "array": 0, "element": 3 } },
+          { "path": "res0.main.run", "type": "BOOL", "address": { "array": 0, "element": 3 } }
+        ],
+        "interval_ms": 100
+      }
+    },
+    {
+      "name": "subscribe result with a longer interval",
+      "def": "subscribeResult",
+      "valid": true,
+      "value": { "subscription": "watch-1", "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "interval_ms": 150 }
+    },
+    {
+      "name": "unsubscribe",
+      "def": "unsubscribe",
+      "valid": true,
+      "value": { "subscription": "watch-1" }
+    },
+    {
+      "name": "first update with every symbol",
+      "def": "update",
+      "valid": true,
+      "value": {
+        "subscription": "watch-1",
+        "seq": 1,
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "values": [
+          { "index": 0, "type": "BOOL", "value": true },
+          { "index": 1, "type": "LINT", "value": "9223372036854775807" }
+        ]
+      }
+    },
+    {
+      "name": "later update after missed intervals",
+      "def": "update",
+      "valid": true,
+      "value": {
+        "subscription": "watch-1",
+        "seq": 2,
+        "skipped": 3,
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "values": [{ "index": 0, "type": "BOOL", "value": false }]
+      }
+    },
+    {
+      "name": "update that ends the subscription",
+      "def": "update",
+      "valid": true,
+      "value": {
+        "subscription": "watch-1",
+        "seq": 3,
+        "error": { "code": -32000, "message": "Runtime kjører et annet program", "data": { "kind": "identity_mismatch" } }
+      }
+    },
+    {
+      "name": "update with both values and error",
+      "def": "update",
+      "valid": false,
+      "value": {
+        "subscription": "watch-1",
+        "seq": 3,
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "values": [{ "index": 0, "type": "BOOL", "value": false }],
+        "error": { "code": -32000, "message": "x" }
+      }
+    },
+    {
+      "name": "update with seq 0",
+      "def": "update",
+      "valid": false,
+      "value": {
+        "subscription": "watch-1",
+        "seq": 0,
+        "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "values": [{ "index": 0, "type": "BOOL", "value": false }]
+      }
+    },
+    {
+      "name": "change with a value of the wrong type",
+      "def": "change",
+      "valid": false,
+      "value": { "index": 0, "type": "INT", "value": true }
+    },
+    {
+      "name": "snapshot of a runtime that names its platform (v1.7)",
+      "def": "snapshot",
+      "valid": true,
+      "value": { "version": "procerion-runtime 0.2.0", "state": "EMPTY", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "target": "linux-arm" }
+    },
+    {
+      "name": "build params for the connected runtime's platform (v1.7)",
+      "def": "buildParams",
+      "valid": true,
+      "value": { "operation": "op-8", "toolchain": "procerion-strucpp", "source": "C:/project/.studio/editor-builds/2/Main.st", "output": "C:/project/.studio/editor-builds/2", "cache": "C:/project/.studio/toolchains", "task": { "name": "MainTask", "instance": "MainInstance", "interval_ms": 10 }, "runtime_io": [], "target": "linux-arm" }
+    },
+    {
+      "name": "build params with a platform that is not {os}-{arch}",
+      "def": "buildParams",
+      "valid": false,
+      "value": { "operation": "op-8", "toolchain": "procerion-strucpp", "source": "Main.st", "output": "out", "cache": "cache", "task": { "name": "MainTask", "instance": "MainInstance", "interval_ms": 10 }, "target": "Linux ARM" }
+    },
+    {
+      "name": "build params with the signal bus setup for the program package (v1.8)",
+      "def": "buildParams",
+      "valid": true,
+      "value": { "operation": "op-9", "toolchain": "procerion-strucpp", "source": "C:/project/.studio/editor-builds/2/Main.st", "output": "C:/project/.studio/editor-builds/2", "cache": "C:/project/.studio/toolchains", "task": { "name": "MainTask", "instance": "MainInstance", "interval_ms": 10 }, "runtime_io": [], "target": "linux-arm", "files": [{ "name": "bus.json", "path": "C:/project/.studio/editor-builds/2/package/bus.json" }, { "name": "bus-bindings.json", "path": "C:/project/.studio/editor-builds/2/package/bus-bindings.json" }, { "name": "knx-gateway.json", "path": "C:/project/.studio/editor-builds/2/package/knx-gateway.json" }] }
+    },
+    {
+      "name": "build params with a package file name that is a path",
+      "def": "buildParams",
+      "valid": false,
+      "value": { "operation": "op-9", "toolchain": "procerion-strucpp", "source": "Main.st", "output": "out", "cache": "cache", "task": { "name": "MainTask", "instance": "MainInstance", "interval_ms": 10 }, "files": [{ "name": "../bus.json", "path": "bus.json" }] }
+    },
+    {
+      "name": "compile capability with package files (v1.8)",
+      "def": "compile",
+      "valid": true,
+      "value": { "toolchains": ["procerion-strucpp"], "package_files": ["bus.json", "bus-bindings.json", "knx-gateway.json"] }
+    },
+    {
+      "name": "snapshot with the KNX gateway restarting (v1.9)",
+      "def": "snapshot",
+      "valid": true,
+      "value": { "version": "procerion-runtime 0.4.1", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "target": "linux-arm", "services": [{ "name": "knx-gateway", "state": "restarting", "restarts": 3, "message": "exited with exit status: 1" }] }
+    },
+    {
+      "name": "snapshot with an unknown service state",
+      "def": "snapshot",
+      "valid": false,
+      "value": { "version": "procerion-runtime 0.4.1", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "services": [{ "name": "knx-gateway", "state": "sleeping", "restarts": 0 }] }
+    },
+    {
+      "name": "snapshot with the K-bus module table (v1.10)",
+      "def": "snapshot",
+      "valid": true,
+      "value": { "version": "procerion-runtime 0.5.1", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "target": "linux-arm", "io": { "kind": "kbus", "modules": [{ "position": 1, "label": "2DI/2DO", "input_offset_bits": 1344, "output_offset_bits": 768, "input_bits": 2, "output_bits": 2 }, { "position": 7, "label": "750-459", "number": 459, "input_offset_bits": 0, "output_offset_bits": 0, "input_bits": 64, "output_bits": 0 }] } }
+    },
+    {
+      "name": "snapshot with a K-bus module without position",
+      "def": "snapshot",
+      "valid": false,
+      "value": { "version": "procerion-runtime 0.5.1", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "io": { "kind": "kbus", "modules": [{ "label": "750-459", "input_offset_bits": 0, "output_offset_bits": 0, "input_bits": 64, "output_bits": 0 }] } }
+    },
+    {
+      "name": "snapshot with a coupler beside the K-bus (v1.11)",
+      "def": "snapshot",
+      "valid": true,
+      "value": { "version": "procerion-runtime 0.7.0", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "target": "linux-arm", "io": { "kind": "kbus", "modules": [] }, "remote_io": [{ "kind": "modbus", "address": "192.168.10.225:502", "sizes": { "input_word_bits": 48, "output_word_bits": 0, "input_digital_bits": 4, "output_digital_bits": 4 }, "modules": [{ "position": 1, "label": "750-466", "number": 466, "input_offset_bits": 0, "output_offset_bits": 0, "input_bits": 0, "output_bits": 0 }, { "position": 2, "label": "4DI", "input_offset_bits": 48, "output_offset_bits": 0, "input_bits": 4, "output_bits": 0 }] }] }
+    },
+    {
+      "name": "snapshot with coupler sizes missing a field",
+      "def": "snapshot",
+      "valid": false,
+      "value": { "version": "procerion-runtime 0.7.0", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "remote_io": [{ "kind": "modbus", "sizes": { "input_word_bits": 48 }, "modules": [] }] }
+    },
+    { "name": "initialize result of a device plugin (v1.12)", "def": "initializeResult", "valid": true, "value": { "api": { "major": 1, "minor": 12}, "roles": ["device"], "capabilities": { "status": true, "start_stop": false, "deploy": false, "debug": false, "variables": { "read": true, "write": false, "subscribe": false, "max_symbols": 64}, "points": true} }},
+    { "name": "device points (v1.12)", "def": "points", "valid": true, "value": { "program": "device:67108865:9f3c", "symbols": [{ "path": "Ahu1.SupplyTemp", "type": "LREAL", "address": { "object": 8388609} },{ "path": "Ventilasjon.FRIKJ_ROM_SP", "type": "LREAL", "address": { "object": 8388625} }] } },
+    { "name": "device points that the device has more of (v1.12)", "def": "points", "valid": true, "value": { "program": "device:67108865:9f3c", "symbols": [{ "path": "Ahu1.SupplyTemp", "type": "LREAL", "address": { "object": 8388609} }], "truncated": true} },
+    { "name": "device points with the same path twice", "def": "points", "valid": true, "host_accepts": false, "value": { "program": "device:1", "symbols": [{ "path": "A.TS", "type": "LREAL", "address": { "object": 1} },{ "path": "a.ts", "type": "LREAL", "address": { "object": 2} }] } },
+    { "name": "device points with an unreadable type", "def": "points", "valid": false, "value": { "program": "device:1", "symbols": [{ "path": "A.Name", "type": "WSTRING", "address": { "object": 1} }] } },
+    { "name": "read result with device quality (v1.12)", "def": "readResult", "valid": true, "value": { "program": "device:67108865:9f3c", "values": [{ "path": "Ahu1.SupplyTemp", "type": "LREAL", "value": -15.5, "quality": "good" },{ "path": "Ventilasjon.RT01_MV", "type": "LREAL", "value": 0.5, "quality": "bad", "quality_text": "No sensor" }] } },
+    { "name": "read result with an unknown quality", "def": "readResult", "valid": false, "host_accepts": false, "value": { "program": "device:1", "values": [{ "path": "A.TS", "type": "LREAL", "value": 1, "quality": "excellent" }] } },
+    { "name": "scan a Modbus coupler (v1.14)", "def": "scanRequest", "valid": true, "value": { "protocol": "modbus", "address": "192.168.10.225:502", "unit": 1, "communication": { "profile": "process-image", "module_list": 8240 } } },
+    { "name": "scan an EtherCAT line (v1.14)", "def": "scanRequest", "valid": true, "value": { "protocol": "ethercat", "interface": "eth1" } },
+    { "name": "scan with an invalid protocol", "def": "scanRequest", "valid": false, "host_accepts": false, "value": { "protocol": "" } },
+    { "name": "scan with an unknown field", "def": "scanRequest", "valid": false, "host_accepts": false, "value": { "protocol": "modbus", "port": 502 } },
+    { "name": "scan result of a Modbus coupler (v1.14)", "def": "scanResult", "valid": true, "value": { "protocol": "modbus", "devices": [{ "position": 1, "address": "192.168.10.225:502", "identity": { "module_list": "0x2030", "number": 362 }, "modules": [{ "position": 1, "label": "750-459", "number": 459, "input_offset_bits": 0, "output_offset_bits": 0, "input_bits": 64, "output_bits": 0 }] }] } },
+    { "name": "scan result of an EtherCAT line (v1.14)", "def": "scanResult", "valid": true, "value": { "protocol": "ethercat", "devices": [{ "position": 1, "identity": { "vendor_id": 2, "product_code": 71971922, "revision": 1179648 }, "label": "EK1100" }] } },
+    { "name": "scan result without devices", "def": "scanResult", "valid": false, "host_accepts": false, "value": { "protocol": "modbus" } },
+    { "name": "capabilities of a runtime that drives and scans Modbus (v1.14)", "def": "capabilities", "valid": true, "value": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": true, "subscribe": true, "max_symbols": 512 }, "fieldbus": ["modbus"], "scan": true } },
+    { "name": "snapshot with tasks on their own threads (v1.17)", "def": "snapshot", "valid": true, "value": { "version": "procerion-runtime 0.18.0", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "tasks": [{ "name": "FAST", "priority": 0, "period_ns": 10000000, "runs": 6000, "overruns": 0, "last_ns": 41000, "max_ns": 180000, "max_jitter_ns": 95000, "thread": true, "bus": true }, { "name": "MAINTASK", "priority": 5, "period_ns": 100000000, "runs": 600, "overruns": 0, "last_ns": 5500000, "max_ns": 6100000, "max_jitter_ns": 0, "thread": true, "bus": false }] } },
+    { "name": "snapshot with its bus drivers (v1.29)", "def": "snapshot", "valid": true, "value": { "version": "procerion-runtime 0.51.0", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "drivers": [{ "name": "profinet", "version": "0.8.0", "protocols": ["profinet"], "description": "PROFINET IO controller", "running": true }, { "name": "ethercat", "version": "0.4.0", "protocols": ["ethercat"] }] } },
+    { "name": "snapshot with a driver without its version (v1.29)", "def": "snapshot", "valid": false, "value": { "version": "x", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "drivers": [{ "name": "profinet" }] } },
+    { "name": "snapshot with a task without its figures (v1.17)", "def": "snapshot", "valid": false, "value": { "version": "x", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "tasks": [{ "name": "FAST" }] } },
+    { "name": "snapshot with a lost coupler (v1.14)", "def": "snapshot", "valid": true, "value": { "version": "procerion-runtime 0.11.0", "state": "RUNNING", "capabilities": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": false, "subscribe": true, "max_symbols": 512 } }, "test_server": false, "remote_io": [{ "kind": "modbus", "name": "Coupler1", "state": "lost", "message": "no answer for 2 s", "modules": [] }] } },
+    { "name": "certificate request (v1.15)", "def": "certificateRequest", "valid": true, "value": { "endpoint": "tls://192.168.10.90:7400" } },
+    { "name": "certificate request with a password", "def": "certificateRequest", "valid": false, "host_accepts": false, "value": { "endpoint": "tls://192.168.10.90:7400", "password": "x" } },
+    { "name": "certificate chain with its CA (v1.15)", "def": "certificateChain", "valid": true, "value": { "certificates": [{ "pem": "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n", "subject": "192.168.10.90", "issuer": "Procerion runtime CA 192.168.10.90", "not_before": "2026-01-01", "not_after": "2036-01-01", "ca": false, "sha256": "AB:CD" }, { "pem": "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n", "subject": "Procerion runtime CA 192.168.10.90", "issuer": "Procerion runtime CA 192.168.10.90", "not_before": "2026-01-01", "not_after": "2036-01-01", "ca": true, "sha256": "AB:CD" }] } },
+    { "name": "capabilities of a runtime that takes updates (v1.16)", "def": "capabilities", "valid": true, "value": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": true, "subscribe": true, "max_symbols": 512 }, "fieldbus": ["modbus", "ethercat"], "scan": true, "update": true } },
+    { "name": "empty certificate chain", "def": "certificateChain", "valid": false, "host_accepts": false, "value": { "certificates": [] } },
+    { "name": "name a PROFINET device (v1.28)", "def": "configureRequest", "valid": true, "value": { "protocol": "profinet", "interface": "br0", "device": "00:30:de:00:03:75", "action": { "kind": "name", "name": "ahu-1", "permanent": true } } },
+    { "name": "give a PROFINET device an address until it is switched off (v1.28)", "def": "configureRequest", "valid": true, "value": { "protocol": "profinet", "interface": "br0", "device": "00:30:de:00:03:75", "action": { "kind": "ip", "ip": "192.168.10.61", "mask": "255.255.255.0", "gateway": "192.168.10.1", "permanent": false } } },
+    { "name": "make a PROFINET device flash its LEDs (v1.28)", "def": "configureRequest", "valid": true, "value": { "protocol": "profinet", "device": "00:30:de:00:03:75", "action": { "kind": "signal" } } },
+    { "name": "device setting without a device", "def": "configureRequest", "valid": false, "host_accepts": false, "value": { "protocol": "profinet", "device": "", "action": { "kind": "signal" } } },
+    { "name": "device setting with an unknown action", "def": "configureRequest", "valid": false, "host_accepts": false, "value": { "protocol": "profinet", "device": "00:30:de:00:03:75", "action": { "kind": "reset" } } },
+    { "name": "a named PROFINET device (v1.28)", "def": "configureResult", "valid": true, "value": { "protocol": "profinet", "message": "00:30:de:00:03:75 is named ahu-1 (permanent)", "device": { "position": 1, "identity": { "mac": "00:30:de:00:03:75", "name_of_station": "ahu-1", "vendor_id": 285 }, "label": "WAGO 750-375" } } },
+    { "name": "capabilities of a runtime that names PROFINET devices (v1.28)", "def": "capabilities", "valid": true, "value": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": true, "subscribe": true, "max_symbols": 512 }, "fieldbus": ["modbus", "profinet"], "scan": true, "configure": ["profinet"] } },
+    { "name": "read result with the scan count (v1.34)", "def": "readResult", "valid": true, "value": { "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "values": [{ "path": "MAIN.RUN", "type": "BOOL", "value": true }], "scans": 120345 } },
+    { "name": "subscription with heartbeat (v1.34)", "def": "subscribeParams", "valid": true, "value": { "subscription": "hmi-1", "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "symbols": [{ "path": "MAIN.RUN", "type": "BOOL", "address": 1 }], "interval_ms": 250, "heartbeat": true } },
+    { "name": "update with values and the scan count (v1.34)", "def": "update", "valid": true, "value": { "subscription": "hmi-1", "seq": 2, "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "values": [{ "index": 0, "type": "BOOL", "value": false }], "scans": 120400 } },
+    { "name": "heartbeat: the scan count changed, no value did (v1.34)", "def": "update", "valid": true, "value": { "subscription": "hmi-1", "seq": 3, "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "scans": 120420 } },
+    { "name": "update with neither values nor scans", "def": "update", "valid": false, "host_accepts": false, "value": { "subscription": "hmi-1", "seq": 3, "program": "0f1e2d3c4b5a69788796a5b4c3d2e1f0" } },
+    { "name": "capabilities of a runtime that proves it runs (v1.34)", "def": "capabilities", "valid": true, "value": { "status": true, "start_stop": true, "deploy": true, "debug": false, "variables": { "read": true, "write": true, "subscribe": true, "max_symbols": 512 }, "life": true } },
+    {
+      "name": "the runtime's certificate store (v1.39)",
+      "def": "certificateList",
+      "valid": true,
+      "value": { "control": { "chain": [{ "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "192.168.10.90", "issuer": "Procerion runtime CA 192.168.10.90", "not_before": "2026-12-10", "not_after": "2036-12-08", "ca": false, "sha256": "AB:CD:EF:01" }, { "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "Procerion runtime CA 192.168.10.90", "issuer": "Procerion runtime CA 192.168.10.90", "not_before": "2026-12-10", "not_after": "2046-12-06", "ca": true, "sha256": "AB:CD:EF:01" }], "hosts": ["192.168.10.90", "plc-1.local"], "days_left": 3650, "own_authority": true }, "request": null, "trusted": [{ "certificate": { "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "opc-client", "issuer": "opc-client", "not_before": "2026-12-10", "not_after": "2036-12-08", "ca": false, "sha256": "AB:CD:EF:01" }, "days_left": 400 }], "rejected": [], "issuers": [] }
+    },
+    {
+      "name": "a store without TLS has no control certificate",
+      "def": "certificateList",
+      "valid": true,
+      "value": { "control": null, "request": { "hosts": ["plc.plant.example"], "csr": "-----BEGIN CERTIFICATE REQUEST-----\n...", "created_ms": 1765411200000 }, "trusted": [], "rejected": [], "issuers": [] }
+    },
+    {
+      "name": "a certificate list never carries a key",
+      "def": "certificateList",
+      "valid": false,
+      "value": { "control": null, "request": null, "trusted": [], "rejected": [], "issuers": [], "key": "-----BEGIN PRIVATE KEY-----" }
+    },
+    {
+      "name": "a renewal for two hosts, valid a year (v1.39)",
+      "def": "renewRequest",
+      "valid": true,
+      "value": { "hosts": ["192.168.10.90", "plc-1.local"], "days": 365 }
+    },
+    {
+      "name": "a renewal names at least one host",
+      "def": "renewRequest",
+      "valid": false,
+      "value": { "hosts": [] }
+    },
+    {
+      "name": "a renewal is valid at most ten years",
+      "def": "renewRequest",
+      "valid": false,
+      "value": { "hosts": ["plc-1.local"], "days": 4000 }
+    },
+    {
+      "name": "the answer to a renewal with a new CA",
+      "def": "renewed",
+      "valid": true,
+      "value": { "authority": "-----BEGIN CERTIFICATE-----\n...", "new_authority": true, "control": { "chain": [{ "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "plc-1.local", "issuer": "Procerion runtime CA plc-1.local", "not_before": "2026-12-10", "not_after": "2036-12-08", "ca": false, "sha256": "AB:CD:EF:01" }], "hosts": ["plc-1.local"], "days_left": 365, "own_authority": true } }
+    },
+    {
+      "name": "a signing request for the plant's CA",
+      "def": "signingRequest",
+      "valid": true,
+      "value": { "hosts": ["plc.plant.example"] }
+    },
+    {
+      "name": "the issued certificate with its CA",
+      "def": "installRequest",
+      "valid": true,
+      "value": { "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n" }
+    },
+    {
+      "name": "trusting a refused client by its fingerprint",
+      "def": "certificateTarget",
+      "valid": true,
+      "value": { "sha256": "AB:CD:EF:01" }
+    },
+    {
+      "name": "trusting a CA as an issuer",
+      "def": "certificateTarget",
+      "valid": true,
+      "value": { "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "issuer": true }
+    },
+    {
+      "name": "a target has no other fields",
+      "def": "certificateTarget",
+      "valid": false,
+      "value": { "sha256": "AB", "folder": "trusted" }
+    },
+    {
+      "name": "a stored certificate that has ended",
+      "def": "storedCertificate",
+      "valid": true,
+      "value": { "certificate": { "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "old", "issuer": "old", "not_before": "2026-12-10", "not_after": "2036-12-08", "ca": false, "sha256": "AB:CD:EF:01" }, "days_left": -3 }
+    },
+    {
+      "name": "a pending request has its CSR",
+      "def": "pendingRequest",
+      "valid": false,
+      "value": { "hosts": ["plc.plant.example"], "created_ms": 0 }
+    },
+    {
+      "name": "the control certificate says whose CA signed it",
+      "def": "controlCertificate",
+      "valid": false,
+      "value": { "chain": [{ "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "x", "issuer": "x", "not_before": "2026-12-10", "not_after": "2036-12-08", "ca": false, "sha256": "AB:CD:EF:01" }], "hosts": [], "days_left": 0 }
+    },
+    {
+      "name": "one presented certificate",
+      "def": "presentedCertificate",
+      "valid": true,
+      "value": { "pem": "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n", "subject": "x", "issuer": "x", "not_before": "2026-12-10", "not_after": "2036-12-08", "ca": false, "sha256": "AB:CD:EF:01" }
+    }
+  ]
+}
