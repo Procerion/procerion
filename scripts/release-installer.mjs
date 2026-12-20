@@ -67,7 +67,7 @@ if (packagesDir && existsSync(packagesDir)) {
 }
 
 // The libraries, each a component, named after its newest version.
-const libraries = readdirSync(join(tree, "libraries"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((entry) => {
+const libraries = readdirSync(join(tree, "libraries"), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")).map((entry) => {
     const versions = readdirSync(join(tree, "libraries", entry.name)).filter((v) => existsSync(join(tree, "libraries", entry.name, v, "library.toml")))
         .sort((a, b) => a.split(".").map(Number).reduce((r, n, i) => r || n - Number(b.split(".")[i] ?? 0), 0));
     const newest = versions[versions.length - 1];
@@ -75,6 +75,27 @@ const libraries = readdirSync(join(tree, "libraries"), { withFileTypes: true }).
     const name = manifest.match(/^name\s*=\s*"([^"]+)"/m)?.[1] ?? entry.name;
     return { folder: entry.name, name: `${name} ${newest ?? ""}`.trim(), component: `libraries\\${entry.name.replace(/[^A-Za-z0-9]/g, "_")}` };
 });
+
+// The licence as plain text for the wizard: LICENSE is Markdown wrapped at about 100 characters,
+// and the wizard's narrower box wrapped each line again. Each paragraph becomes one line, so the
+// box wraps it, and the Markdown marks go.
+function licenseText() {
+    const paragraphs = readFileSync(join(tree, "LICENSE"), "utf8").replace(/\r\n/g, "\n").split(/\n\s*\n/);
+    const item = /^([-*]|\d+\.)\s/;
+    const text = paragraphs.map((p) => {
+        const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
+        // List items keep their own lines.
+        if (lines.some((l) => item.test(l))) {
+            const items = [];
+            for (const l of lines) item.test(l) || !items.length ? items.push(l) : (items[items.length - 1] += " " + l);
+            return items.join("\r\n");
+        }
+        return lines.join(" ").replace(/^#+\s*/, "");
+    }).filter(Boolean).join("\r\n\r\n");
+    const file = join(stage, "LICENSE.txt");
+    writeFileSync(file, text.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1") + "\r\n");
+    return file;
+}
 
 const quote = (text) => text.replace(/"/g, '""');
 const lines = [];
@@ -100,7 +121,7 @@ push(
     "SolidCompression=yes",
     "ArchitecturesAllowed=x64compatible",
     "ArchitecturesInstallIn64BitMode=x64compatible",
-    `LicenseFile=${join(tree, "LICENSE")}`,
+    `LicenseFile=${licenseText()}`,
     "WizardStyle=modern",
     "UninstallDisplayIcon={app}\\procerion.exe",
     "UninstallDisplayName=Procerion",

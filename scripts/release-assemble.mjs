@@ -88,7 +88,8 @@ for (const pkg of ["org.procerion.runtime", "org.procerion.openplc"]) {
 }
 
 // What Studio reads from its folder.
-const skipGit = (path) => basename(path) !== ".git";
+// Git and the repository's own folders (.github with its CI) are not part of the libraries.
+const skipGit = (path) => ![".git", ".github", ".gitignore", ".gitattributes"].includes(basename(path));
 for (const folder of ["templates", "themes"]) cpSync(need(join(root, folder)), join(tree, folder), { recursive: true });
 need(join(root, "libraries", "LICENSE"));
 cpSync(join(root, "libraries"), join(tree, "libraries"), { recursive: true, filter: skipGit });
