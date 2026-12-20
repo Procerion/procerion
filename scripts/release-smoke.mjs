@@ -76,7 +76,9 @@ END_PROGRAM
     }
     const scans = ran.values?.["MAININSTANCE.SCANS"];
     console.log(`release-smoke: ${process.platform}-${process.arch}: ${scans} scans counted`);
-    if (scans !== 25) fail(`the program counted ${JSON.stringify(scans)} of 25 scans`);
+    // --scans waits until the runtime has run at least that many and then stops it, so a scan
+    // more can come in between (the Mac's sleep is coarser).
+    if (!(scans >= 25 && scans <= 27)) fail(`the program counted ${JSON.stringify(scans)} of 25 scans`);
 } finally {
     rmSync(work, { recursive: true, force: true });
 }

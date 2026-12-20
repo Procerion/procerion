@@ -7,7 +7,7 @@ kontrollere lengre levetid og la ett prosjekt flytte mellom runtimer uten å
 bytte verktøy.
 
 Første maskinvaremål for runtimen er WAGO PFC200 (ARMv7 Linux). Runtimen går
-også på Windows- og Linux-PC-er, og det er slik **Simuler**-knappen i Studio
+også på Windows-, Linux- og macOS-PC-er, og det er slik **Simuler**-knappen i Studio
 virker. OpenPLC støttes som alternativ runtime gjennom en egen adapter og
 endres aldri.
 
@@ -67,6 +67,29 @@ endres aldri.
 - Valgfrie tjenester som runtimen starter: HMI-gateway, KNX-gateway,
   datakilder, alarmhistorikk, oppskrifter.
 
+## Last ned
+
+[Siste utgivelse](https://github.com/Procerion/procerion/releases/latest) har:
+
+| Fil | For |
+|---|---|
+| `procerion-<versjon>-setup.exe` | Windows: installeren; velg runtimer, funksjonsblokkbiblioteker og utvidelser |
+| `procerion-<versjon>-windows-x86_64.zip` | Windows, portabel: pakk ut og start `procerion.exe` |
+| `procerion-<versjon>-linux-x86_64.tar.gz` | Linux (x86-64, glibc 2.35 eller nyere): pakk ut og start `procerion` |
+| `procerion-<versjon>-macos-aarch64.tar.gz` | macOS på Apple Silicon: pakk ut og start `procerion` |
+| `procerion-runtime_<versjon>_armhf.ipk` | WAGO PFC200: første installasjon fra det nettbaserte oppsettet (WBM) |
+| `procerion-runtime-<versjon>-linux-arm.zip` | WAGO PFC200: oppdateringspakken Studio tilbyr over kontrollporten |
+
+Å bygge et PLS-program krever Node.js 18 eller nyere med npm; Studio henter
+kompilatorene (STruC++ og Zig) og sjekker dem ved første bygg. Filene er ikke
+kodesignert ennå: Windows SmartScreen kan advare, og på macOS kjører du
+`xattr -dr com.apple.quarantine <mappe>` én gang når arkivet er åpnet i Safari
+eller Finder. Utvidelser og CNC kommer som pakker fra egne utgivelser
+([utvidelser](https://github.com/Procerion/procerion-extensions/releases),
+[CNC](https://github.com/Procerion/procerion-cnc/releases)), hver zip for
+Windows, Linux, macOS og PFC200. `SHA256SUMS` er signert; sjekk den med
+`procerion-runtime verify-sums <mappe>`.
+
 ## Repoer
 
 | Repo | Innhold |
@@ -98,9 +121,10 @@ cargo run --locked --manifest-path crates/studio/Cargo.toml --release
 ```
 
 Å bygge PLS-programmer for Procerion Runtime krever Node.js og STruC++
-(`scripts/install-strucpp.ps1`) og en C++-kompilator: Zig på Windows, også for
-krysskompilering til PFC200 (`scripts/install-zig.ps1`; Studio installerer begge
-ved første bruk), eller g++ på Linux. Runtimen krysskompileres for PFC200 med
+og en C++-kompilator: Zig, for PC-en selv og for krysskompilering til PFC200
+(Studio installerer begge ved første bruk: `scripts/install-strucpp.ps1` og
+`scripts/install-zig.ps1` på Windows, `scripts/install-toolchain.mjs` på Linux
+og macOS), eller g++ når `PROCERION_CXX` peker på den. Runtimen krysskompileres for PFC200 med
 `cargo-zigbuild`; se [Procerion Runtime](docs/PROCERION-RUNTIME.md).
 
 HMI-gatewayen bygges uten skrivebordsdelene:

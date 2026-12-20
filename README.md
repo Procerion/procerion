@@ -7,7 +7,7 @@ to give working controllers a longer life and to let one project move between
 runtimes without changing tools.
 
 The first hardware target for the runtime is the WAGO PFC200 (ARMv7 Linux).
-The runtime also runs on Windows and Linux PCs, which is how Studio's
+The runtime also runs on Windows, Linux and macOS PCs, which is how Studio's
 **Simulate** button works. OpenPLC is supported as an alternative runtime
 through its own adapter and is never modified.
 
@@ -70,6 +70,29 @@ through its own adapter and is never modified.
 - Optional services started by the runtime: HMI gateway, KNX gateway, data
   sources, alarm history, recipes.
 
+## Download
+
+The [latest release](https://github.com/Procerion/procerion/releases/latest) has:
+
+| File | For |
+|---|---|
+| `procerion-<version>-setup.exe` | Windows: the installer; choose the runtimes, function block libraries and extensions |
+| `procerion-<version>-windows-x86_64.zip` | Windows, portable: unzip and start `procerion.exe` |
+| `procerion-<version>-linux-x86_64.tar.gz` | Linux (x86-64, glibc 2.35 or later): unpack and start `procerion` |
+| `procerion-<version>-macos-aarch64.tar.gz` | macOS on Apple Silicon: unpack and start `procerion` |
+| `procerion-runtime_<version>_armhf.ipk` | WAGO PFC200: the first installation from its web-based management |
+| `procerion-runtime-<version>-linux-arm.zip` | WAGO PFC200: the runtime update package Studio offers over the control port |
+
+Building a PLC program needs Node.js 18 or later with npm; Studio fetches the
+compilers (STruC++ and Zig) and checks them on the first build. The files are
+not code-signed yet: Windows SmartScreen may warn, and on macOS run
+`xattr -dr com.apple.quarantine <folder>` once when the archive was opened in
+Safari or Finder. Extensions and CNC come as packages from their own releases
+([extensions](https://github.com/Procerion/procerion-extensions/releases),
+[CNC](https://github.com/Procerion/procerion-cnc/releases)), each zip for
+Windows, Linux, macOS and the PFC200. `SHA256SUMS` is signed; check it with
+`procerion-runtime verify-sums <folder>`.
+
 ## Repositories
 
 | Repository | What it holds |
@@ -101,9 +124,10 @@ cargo run --locked --manifest-path crates/studio/Cargo.toml --release
 ```
 
 Building PLC programs for the Procerion Runtime needs Node.js and STruC++
-(`scripts/install-strucpp.ps1`) and a C++ compiler: Zig on Windows, also for
-cross-compiling to the PFC200 (`scripts/install-zig.ps1`; Studio installs both
-on first use), or g++ on Linux. Cross-building the runtime for the PFC200 uses
+and a C++ compiler: Zig, for the PC itself and for cross-compiling to the PFC200
+(Studio installs both on first use: `scripts/install-strucpp.ps1` and
+`scripts/install-zig.ps1` on Windows, `scripts/install-toolchain.mjs` on Linux
+and macOS), or g++ when `PROCERION_CXX` names it. Cross-building the runtime for the PFC200 uses
 `cargo-zigbuild`; see [Procerion Runtime](docs/PROCERION-RUNTIME.md).
 
 The HMI gateway builds without the desktop parts:
