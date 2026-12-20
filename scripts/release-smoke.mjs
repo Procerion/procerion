@@ -39,6 +39,11 @@ try {
     }
     delete env.PROCERION_VCVARS;
     delete env.PROCERION_CXX;
+    // --cxx COMPILER builds with that g++ or clang++ instead of Zig.
+    if (option("--cxx")) {
+        delete env.PROCERION_ZIG;
+        env.PROCERION_CXX = option("--cxx");
+    }
     writeFileSync(join(work, "Main.st"), `PROGRAM Main
 VAR
     Scans : DINT := 0;
@@ -54,7 +59,21 @@ END_PROGRAM
         status_log_s: 0,
         retain: { enabled: false },
     }));
-    const ran = JSON.parse(execFileSync(runtime, ["--config", join(work, "runtime.json"), "--scans", "25", "--read", "MAININSTANCE.SCANS"], { cwd: work, encoding: "utf8" }));
+    const run = ["--config", join(work, "runtime.json"), "--scans", "25", "--read", "MAININSTANCE.SCANS"];
+    let ran;
+    try {
+        ran = JSON.parse(execFileSync(runtime, run, { cwd: work, encoding: "utf8" }));
+    } catch (error) {
+        // A crash says nothing by itself: where it happened, from gdb when the system has it.
+        if (!windows && error.signal) {
+            try {
+                execFileSync("gdb", ["-q", "-batch", "-ex", "run", "-ex", "bt 30", "-ex", "info sharedlibrary", "--args", runtime, ...run], { cwd: work, stdio: "inherit" });
+            } catch {
+                console.error("release-smoke: no gdb for a backtrace");
+            }
+        }
+        fail(`the runtime stopped (${error.signal ?? `exit ${error.status}`}): ${error.stderr ?? ""}`);
+    }
     const scans = ran.values?.["MAININSTANCE.SCANS"];
     console.log(`release-smoke: ${process.platform}-${process.arch}: ${scans} scans counted`);
     if (scans !== 25) fail(`the program counted ${JSON.stringify(scans)} of 25 scans`);

@@ -370,4 +370,15 @@ PROCERION_EXPORT uint32_t procerion_variable_write(uint8_t array, uint16_t eleme
     }
 }
 
+#if defined(__ELF__) && !defined(__APPLE__)
+// The destructors of the library's static objects are registered with __cxa_atexit under this
+// library's __dso_handle. GCC's crtbeginS.o runs them at dlclose with __cxa_finalize; a library
+// linked by Zig has no such code, so they stayed registered after the runtime let the library go,
+// and exit() called into unmapped memory. The runtime calls this before it unloads the library
+// (runtime v0.86.0); a second __cxa_finalize for the same handle finds nothing left to run.
+extern void *__dso_handle;
+void __cxa_finalize(void *);
+PROCERION_EXPORT void procerion_unload(void) { __cxa_finalize(&__dso_handle); }
+#endif
+
 }  // extern "C"

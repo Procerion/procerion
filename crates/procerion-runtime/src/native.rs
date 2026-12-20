@@ -24,6 +24,7 @@ type Identity = unsafe extern "C" fn() -> *const c_char;
 type Count = unsafe extern "C" fn() -> u32;
 type TaskInfo = unsafe extern "C" fn(u32, *mut *const c_char, *mut i64) -> u32;
 type TaskRun = unsafe extern "C" fn(u32);
+type Unload = unsafe extern "C" fn();
 type TaskRunAt = unsafe extern "C" fn(u32, i64);
 type TaskPriority = unsafe extern "C" fn(u32) -> i32;
 type TaskLocated = unsafe extern "C" fn(u32, u32, *mut u32, *mut u32) -> u32;
@@ -112,8 +113,24 @@ pub struct NativeProgram {
     take_fault: Option<TakeFault>,
     read: VariableRead,
     write: VariableWrite,
+    /// `procerion_unload` (runtime v0.86.0 builds on Linux): runs the library's static
+    /// destructors before it is unloaded, see [`Drop`].
+    unload: Option<Unload>,
     // Kept last so the function pointers above are dropped before the library.
     _library: Library,
+}
+
+impl Drop for NativeProgram {
+    fn drop(&mut self) {
+        // A library linked by Zig leaves its static destructors registered with __cxa_atexit
+        // after dlclose; exit() would then call into unmapped memory. The glue runs and removes
+        // them here, while the library is still loaded.
+        if let Some(unload) = self.unload {
+            // SAFETY: the program is no longer run (it is being dropped), and the function only
+            // calls __cxa_finalize for this library's own handle.
+            unsafe { unload() };
+        }
+    }
 }
 
 // The library's state is only touched from the thread that owns the program.
@@ -253,6 +270,7 @@ impl NativeProgram {
                 take_fault,
                 read: symbol(&lib, "procerion_variable_read")?,
                 write: symbol(&lib, "procerion_variable_write")?,
+                unload: symbol(&lib, "procerion_unload").ok(),
                 _library: lib,
             })
         }
