@@ -1,6 +1,6 @@
 [package]
 name = "plc-studio"
-version = "0.999.326"
+version = "0.999.327"
 edition = "2021"
 default-run = "plc-studio"
 license = "LicenseRef-Sustainable-Use-1.0"

@@ -67,6 +67,13 @@ pub fn zig_target(platform: &str) -> Option<(String, &'static str)> {
         // MSVC toolchain) loads it like any DLL; C++ exceptions stay inside it.
         return Some(("x86_64-windows-gnu".into(), "-mcpu=baseline"));
     }
+    // macOS (runtime v0.86.0): for Simulate on a Mac; Zig brings libc++ and the system's stubs,
+    // so no Xcode is needed. The library is a Mach-O dylib under the same name.
+    match platform {
+        "macos-aarch64" => return Some(("aarch64-macos".into(), "-mcpu=baseline")),
+        "macos-x86_64" => return Some(("x86_64-macos".into(), "-mcpu=baseline")),
+        _ => {}
+    }
     let (triple, cpu) = match platform {
         // ARMv7-A with VFPv3 and NEON: Cortex-A8 (PFC200 G2) and Cortex-A9 (PLCnext AXC F 2152).
         "linux-arm" => (

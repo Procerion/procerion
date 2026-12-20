@@ -6,7 +6,7 @@
 //! Tools: STruC++ from `PROCERION_COMPILER` or the host's tool cache (installed there from the
 //! verified release on first use), and `zig c++` (Clang) from `PROCERION_ZIG` or the tool cache
 //! (installed there from the verified release on first use): for this PC itself on Windows
-//! (adapter 0.10.0) and Linux (adapter 0.11.4), and for a Linux platform other than this PC's, so a program is built with
+//! (adapter 0.10.0), Linux (adapter 0.11.4) and macOS (adapter 0.11.5), and for a Linux platform other than this PC's, so a program is built with
 //! GPL-compatible tools only, as the STruC++ Runtime Library Exception asks. `PROCERION_CXX`
 //! names a g++ instead (Linux, a vendor SDK), and Visual C++ is used only when
 //! `PROCERION_VCVARS` names its `vcvars64.bat`. `PROCERION_TARGET` names the platform when

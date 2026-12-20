@@ -10,7 +10,8 @@
 //       bin/runtime/windows-x86_64 and the PFC200 runtime package in bin/runtime/linux-arm) and of
 //       the OpenPLC adapter, the templates, the libraries, the themes and the scripts Studio runs.
 //       Without the installer's marker Studio keeps its settings in .studio beside itself.
-//   procerion-<studio version>-linux-x86_64.tar.gz  the same for Linux (on Linux, see below).
+//   procerion-<studio version>-linux-x86_64.tar.gz, procerion-<studio version>-macos-aarch64.tar.gz  the
+//       same for Linux and macOS (put together on that system, see below).
 //   procerion-runtime-<runtime version>-linux-arm.zip  the runtime package for the WAGO PFC200
 //       (runtime, gateways, adapter, OPC UA server, bus drivers, runtime.toml).
 //   procerion-runtime_<runtime version>_armhf.ipk  the same for the first installation on a PFC200
@@ -19,7 +20,7 @@
 // The runtime package is not signed here: scripts/sign-release.ps1 signs it (and SHA256SUMS) on
 // the computer that has the key, never in CI.
 //
-// On Linux only the Linux folder is written (with SHA256SUMS over what is in --out): the PFC200
+// On Linux and macOS only that system’s folder is written (with SHA256SUMS over what is in --out): the PFC200
 // package in it comes from a Windows build (release.yml), which also writes the PFC200 files.
 //
 // Before: cargo build --release of the root workspace (procerion-runtime, procerion-mcp) and of
@@ -51,10 +52,14 @@ const need = (path) => (existsSync(path) ? path : fail(`${path} is missing; buil
 const studio = version("crates/studio/Cargo.toml");
 const runtime = version("crates/procerion-runtime/Cargo.toml");
 const windows = process.platform === "win32";
-if (!windows && !(process.platform === "linux" && process.arch === "x64")) fail("a release is put together on Windows or on Linux (x86-64)");
-const exe = windows ? ".exe" : "";
 // This PC as Studio and the runtime packages name it (std::env::consts OS-ARCH).
-const host = windows ? "windows-x86_64" : "linux-x86_64";
+const host = {
+    "win32-x64": "windows-x86_64",
+    "linux-x64": "linux-x86_64",
+    "darwin-arm64": "macos-aarch64",
+    "darwin-x64": "macos-x86_64",
+}[`${process.platform}-${process.arch}`] ?? fail(`no release for ${process.platform} on ${process.arch}`);
+const exe = windows ? ".exe" : "";
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

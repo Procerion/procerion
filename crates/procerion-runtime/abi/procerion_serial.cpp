@@ -164,7 +164,18 @@ int32_t open_tcp(Port &port, const char *text) {
     }
     port.socket = s;
 #else
+#if defined(SOCK_NONBLOCK) && defined(SOCK_CLOEXEC)
     int s = ::socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+#else
+    // macOS has no SOCK_NONBLOCK/SOCK_CLOEXEC: the same with fcntl.
+    int s = ::socket(AF_INET, SOCK_STREAM, 0);
+    if (s >= 0 && (::fcntl(s, F_SETFL, ::fcntl(s, F_GETFL) | O_NONBLOCK) != 0 ||
+                   ::fcntl(s, F_SETFD, FD_CLOEXEC) != 0)) {
+        fail(system_text(errno));
+        ::close(s);
+        return CANNOT_OPEN;
+    }
+#endif
     if (s < 0) {
         fail(system_text(errno));
         return CANNOT_OPEN;
