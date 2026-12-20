@@ -16,7 +16,48 @@ through its own adapter and is never modified.
 > a lab. File formats can still change. Do not use it to control machines
 > where a fault can hurt people or equipment.
 
-![Templates](screenshots/templates.png)
+![The start window with the project templates](screenshots/templates.png)
+
+![A function block diagram with online values, Watch and the project tree](screenshots/function_block_diagram.png)
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+Structured Text with online values
+
+![Structured Text](screenshots/structured_text.png)
+
+Ladder Diagram
+
+![Ladder Diagram](screenshots/ladder_diagram.png)
+
+Sequential Function Chart with the active step
+
+![Sequential Function Chart](screenshots/sequential_function_chart.png)
+
+The HMI designer
+
+![HMI designer](screenshots/hmi.png)
+
+The device view: a PFC200 with its K-bus modules and the I/O addresses
+
+![Device view](screenshots/device_view.png)
+
+The network view: the controller, a Modbus TCP coupler and an EtherCAT coupler
+
+![Network view](screenshots/network_view.png)
+
+The runtime connection: version, bus drivers, helper processes, users and certificates
+
+![Runtime connection](screenshots/runtime.png)
+
+The scope: a recording from the PLC, and its spectrum
+
+![Scope](screenshots/scope.png)
+
+![Scope spectrum](screenshots/scope_fft.png)
+
+</details>
 
 ## What is in it
 

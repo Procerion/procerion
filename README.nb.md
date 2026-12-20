@@ -16,7 +16,48 @@ endres aldri.
 > Filformater kan fortsatt endres. Ikke bruk det til å styre maskiner der en
 > feil kan skade folk eller utstyr.
 
-![Maler](screenshots/templates.png)
+![Startvinduet med prosjektmalene](screenshots/templates.png)
+
+![Et funksjonsblokkdiagram med online-verdier, Watch og prosjekttreet](screenshots/function_block_diagram.png)
+
+<details>
+<summary><b>Flere skjermbilder</b></summary>
+
+Strukturert tekst med online-verdier
+
+![Strukturert tekst](screenshots/structured_text.png)
+
+Ladder
+
+![Ladder](screenshots/ladder_diagram.png)
+
+Sekvensielt funksjonsskjema med det aktive trinnet
+
+![Sekvensielt funksjonsskjema](screenshots/sequential_function_chart.png)
+
+HMI-designeren
+
+![HMI-designeren](screenshots/hmi.png)
+
+Enhetsvisningen: en PFC200 med K-bus-modulene og I/O-adressene
+
+![Enhetsvisning](screenshots/device_view.png)
+
+Nettverksvisningen: kontrolleren, en Modbus TCP-kobler og en EtherCAT-kobler
+
+![Nettverksvisning](screenshots/network_view.png)
+
+Runtime-tilkoblingen: versjon, bussdrivere, hjelpeprosesser, brukere og sertifikater
+
+![Runtime-tilkobling](screenshots/runtime.png)
+
+Skopet: et opptak fra PLS-en, og spekteret
+
+![Skop](screenshots/scope.png)
+
+![Skopets spekter](screenshots/scope_fft.png)
+
+</details>
 
 ## Innhold
 
