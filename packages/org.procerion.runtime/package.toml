@@ -1,7 +1,7 @@
 schema_version = 1
 id = "org.procerion.runtime"
 name = "Procerion Runtime"
-version = "0.11.3"
+version = "0.11.4"
 kind = "runtime"
 status = "adapter-ready"
 libraries = []
@@ -67,6 +67,6 @@ category = "Environnement de test"
 description = "Le runtime Procerion sur cet ordinateur avec un port de contrôle non chiffré sur 127.0.0.1 (plaintext_loopback). Pour le développement uniquement."
 
 [executables]
-windows = "bin/procerion-runtime-adapter-v0.11.3.exe"
+windows = "bin/procerion-runtime-adapter-v0.11.4.exe"
 linux = "bin/procerion-runtime-adapter"
 macos = "bin/procerion-runtime-adapter"

@@ -1,8 +1,9 @@
 name: Release
 # A tag v<Studio version> builds the release and puts it in a draft release: Logic Studio for
 # Windows as an installer (Inno Setup: the user chooses runtimes, libraries and extensions) and
-# as a portable zip, and the runtime package for the WAGO PFC200 (cross-built with Zig), with
-# SHA256SUMS. The runtime package is signed afterwards on the computer that has the update key
+# as a portable zip, Logic Studio for Linux (x86-64) as a portable .tar.gz, and the runtime package
+# for the WAGO PFC200 (cross-built with Zig on Windows; the Linux folder gets the same package),
+# with SHA256SUMS. The runtime package is signed afterwards on the computer that has the update key
 # (scripts/sign-release.ps1), never here; that script also publishes the draft.
 # Started by hand, the same build is kept as a workflow artifact instead (a trial run).
 on:
@@ -83,33 +84,120 @@ jobs:
           node scripts/release-installer.mjs --tree $top.FullName --out dist --packages extension-packages
           if ($LASTEXITCODE -ne 0) { throw 'The installer was not built.' }
           Remove-Item -Recurse -Force $tree
-          # SHA256SUMS again with the installer (sign-release.ps1 writes it once more after signing).
-          Get-ChildItem dist -File | Where-Object Name -notlike 'SHA256SUMS*' | Sort-Object Name | ForEach-Object {
-            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
-          } | Set-Content -Encoding ascii dist/SHA256SUMS
+          # The release job writes SHA256SUMS over the Windows and the Linux files.
+          Remove-Item -Force dist/SHA256SUMS
+
+      - name: Keep the Windows files
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/
+          retention-days: 7
+      # The Linux build puts the same PFC200 package in its folder.
+      - name: Keep the PFC200 runtime package
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm
+          path: packages/org.procerion.runtime/bin/runtime/linux-arm/
+          retention-days: 7
+
+  linux:
+    needs: windows
+    # The oldest image GitHub has, so Studio runs on systems with an older glibc too.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Linux packages for the desktop build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libssl-dev \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libegl1-mesa-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            crates/studio -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # What the adapter does on a user's first build on Linux: STruC++ and Zig from their checked releases.
+      - name: The toolchain installer
+        run: |
+          node scripts/install-toolchain.mjs strucpp "$RUNNER_TEMP/tools"
+          node scripts/install-toolchain.mjs zig "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/zig-0.17.1/zig-x86_64-linux-0.17.1/zig" version
+      - name: The PFC200 runtime package from the Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-arm
+          path: packages/org.procerion.runtime/bin/runtime/linux-arm
+      - name: Runtime adapters
+        shell: pwsh
+        run: |
+          ./scripts/build-procerion-adapter.ps1 -Release
+          ./scripts/build-openplc.ps1 -Release
+      - name: Runtime for Simulate and the MCP server
+        run: cargo build --release --locked -p procerion-runtime -p procerion-mcp
+      - name: Logic Studio, Visu and the HMI gateway
+        run: cargo build --release --locked --manifest-path crates/studio/Cargo.toml
+      - name: Put the release together
+        run: node scripts/release-assemble.mjs --out dist
+      - name: Keep the Linux files
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*.tar.gz
+          retention-days: 7
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist
+      # sign-release.ps1 writes it once more, with its signature, after signing.
+      - name: SHA256SUMS over every file
+        run: |
+          cd dist
+          rm -f SHA256SUMS
+          sha256sum $(ls | sort) > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Draft release
         if: github.event_name == 'push'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           cat > notes.md <<EOF
-          Procerion Logic Studio ${version} for Windows (x64) and the Procerion Runtime package for the WAGO PFC200.
+          Procerion Logic Studio ${version} for Windows and Linux (x86-64) and the Procerion Runtime package for the WAGO PFC200.
 
           - \`procerion-${version}-setup.exe\`: the installer. Choose the runtimes, function block libraries and extensions; Studio keeps its settings in %LOCALAPPDATA%\\Procerion.
           - \`procerion-${version}-windows-x86_64.zip\`: or unzip and start \`procerion.exe\` (it keeps its settings in \`.studio\` beside itself). The Windows files are not code-signed yet, so SmartScreen may warn.
+          - \`procerion-${version}-linux-x86_64.tar.gz\`: Studio for Linux (glibc 2.35 or later, X11 or Wayland): unpack and start \`procerion\` (it keeps its settings in \`.studio\` beside itself). Building a program needs Node.js 18 or later with npm; STruC++ and Zig are fetched and checked on the first build.
           - \`procerion-runtime_*_armhf.ipk\`: the first installation on a WAGO PFC200: WBM → Software → Software Uploads, Upload, Activate; then choose "none" in Configuration → PLC Runtime.
           - \`procerion-runtime-*-linux-arm.zip\`: the runtime package for the PFC200; Studio offers it as an update over the control port.
           - \`SHA256SUMS\` and \`SHA256SUMS.sig\`: check with \`procerion-runtime verify-sums <folder>\`.
           EOF
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion ${version}" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" --draft --title "Procerion ${version}" --notes-file notes.md
 
       - name: Keep the trial build
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: procerion-windows-x86_64
+          name: procerion
           path: dist/
           retention-days: 7

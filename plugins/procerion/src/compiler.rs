@@ -5,8 +5,8 @@
 //!
 //! Tools: STruC++ from `PROCERION_COMPILER` or the host's tool cache (installed there from the
 //! verified release on first use), and `zig c++` (Clang) from `PROCERION_ZIG` or the tool cache
-//! (installed there from the verified release on first use): for Windows itself (adapter
-//! 0.10.0) and for a Linux platform other than this PC's, so a program is built with
+//! (installed there from the verified release on first use): for this PC itself on Windows
+//! (adapter 0.10.0) and Linux (adapter 0.11.4), and for a Linux platform other than this PC's, so a program is built with
 //! GPL-compatible tools only, as the STruC++ Runtime Library Exception asks. `PROCERION_CXX`
 //! names a g++ instead (Linux, a vendor SDK), and Visual C++ is used only when
 //! `PROCERION_VCVARS` names its `vcvars64.bat`. `PROCERION_TARGET` names the platform when
@@ -24,10 +24,23 @@ use std::time::Instant;
 
 pub const TOOLCHAIN: &str = "procerion-strucpp";
 
-/// The Zig release `install-zig.ps1` installs.
+/// The Zig release `install-zig.ps1` and `install-toolchain.mjs` install.
 const ZIG: &str = "0.17.1";
 
-/// Where the build scripts (`compile-openplc.mjs` and its modules, `install-strucpp.ps1`) are.
+/// This PC in the names of Zig's release archives, when the installers have a verified release
+/// for it (Windows and Linux on x86-64, Linux on ARM64, macOS).
+fn zig_host() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("windows", "x86_64") => Some("x86_64-windows"),
+        ("linux", "x86_64") => Some("x86_64-linux"),
+        ("linux", "aarch64") => Some("aarch64-linux"),
+        ("macos", "x86_64") => Some("x86_64-macos"),
+        ("macos", "aarch64") => Some("aarch64-macos"),
+        _ => None,
+    }
+}
+
+/// Where the build scripts (`compile-openplc.mjs` and its modules, the installers) are.
 #[derive(Clone, Debug)]
 pub struct Tools {
     pub scripts: PathBuf,
@@ -53,26 +66,36 @@ impl Tools {
         if package.join("dist/index.js").is_file() {
             return Ok(package);
         }
-        if !cfg!(windows) {
-            return Err("STruC++ is missing: set PROCERION_COMPILER".into());
-        }
         log.push_str("Installing STruC++ 0.8.1 in the tool cache\n");
-        self.install("install-strucpp.ps1", cache, log)?;
+        self.install("strucpp", cache, log)?;
         if !package.join("dist/index.js").is_file() {
             return Err("STruC++ could not be installed; see the log".into());
         }
         Ok(package)
     }
 
-    /// Runs one of the verified installers in `scripts` for the tool cache (Windows).
-    fn install(&self, script: &str, cache: &Path, log: &mut String) -> Result<(), String> {
-        let mut command = std::process::Command::new("powershell.exe");
-        command
-            .env_remove("PSModulePath")
-            .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
-            .arg(self.scripts.join(script))
-            .arg("-ToolRoot")
-            .arg(cache);
+    /// Installs `tool` (`strucpp` or `zig`) in the tool cache with the verified installer in
+    /// `scripts`: `install-<tool>.ps1` on Windows, `install-toolchain.mjs` (Node) elsewhere.
+    fn install(&self, tool: &str, cache: &Path, log: &mut String) -> Result<(), String> {
+        let script = if cfg!(windows) {
+            format!("install-{tool}.ps1")
+        } else {
+            "install-toolchain.mjs".to_owned()
+        };
+        let mut command = if cfg!(windows) {
+            let mut command = std::process::Command::new("powershell.exe");
+            command
+                .env_remove("PSModulePath")
+                .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
+                .arg(self.scripts.join(&script))
+                .arg("-ToolRoot")
+                .arg(cache);
+            command
+        } else {
+            let mut command = std::process::Command::new("node");
+            command.arg(self.scripts.join(&script)).arg(tool).arg(cache);
+            command
+        };
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -94,15 +117,16 @@ impl Tools {
         if let Some(path) = std::env::var_os("PROCERION_ZIG") {
             return Ok(path.into());
         }
-        let zig = cache.join(format!("zig-{ZIG}/zig-x86_64-windows-{ZIG}/zig.exe"));
+        let Some(host) = zig_host() else {
+            return Err("Zig is missing: set PROCERION_ZIG or PROCERION_CXX".into());
+        };
+        let program = if cfg!(windows) { "zig.exe" } else { "zig" };
+        let zig = cache.join(format!("zig-{ZIG}/zig-{host}-{ZIG}/{program}"));
         if zig.is_file() {
             return Ok(zig);
         }
-        if !cfg!(windows) {
-            return Err("Zig is missing: set PROCERION_ZIG or PROCERION_CXX".into());
-        }
         log.push_str(&format!("Installing Zig {ZIG} in the tool cache\n"));
-        self.install("install-zig.ps1", cache, log)?;
+        self.install("zig", cache, log)?;
         if !zig.is_file() {
             return Err("Zig could not be installed; see the log".into());
         }
@@ -132,7 +156,7 @@ impl Tools {
                 vcvars: vcvars.into(),
             });
         }
-        if cfg!(windows) && zig_target(platform).is_some() {
+        if zig_host().is_some() && zig_target(platform).is_some() {
             return Ok(Cxx::Zig {
                 zig: self.zig(cache, log)?,
                 platform: platform.into(),

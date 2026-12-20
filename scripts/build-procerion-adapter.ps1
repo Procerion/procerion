@@ -11,7 +11,7 @@ try {
     $binaryName = if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') { 'procerion-runtime-adapter.exe' } else { 'procerion-runtime-adapter' }
     $packageBin = Join-Path $projectRoot 'packages/org.procerion.runtime/bin'
     New-Item -ItemType Directory -Path $packageBin -Force | Out-Null
-    $packageBinaryName = if ($binaryName.EndsWith('.exe')) { 'procerion-runtime-adapter-v0.11.3.exe' } else { $binaryName }
+    $packageBinaryName = if ($binaryName.EndsWith('.exe')) { 'procerion-runtime-adapter-v0.11.4.exe' } else { $binaryName }
     Copy-Item -LiteralPath (Join-Path $projectRoot "target/$buildProfile/$binaryName") -Destination (Join-Path $packageBin $packageBinaryName) -Force
     # Earlier adapter versions are not referenced by package.toml; a running one stays.
     Get-ChildItem -LiteralPath $packageBin -File -Filter 'procerion-runtime-adapter*' |
@@ -23,7 +23,7 @@ try {
     }
     $toolchain = Join-Path $packageBin 'toolchain'
     New-Item -ItemType Directory -Path $toolchain -Force | Out-Null
-    foreach ($file in 'compile-openplc.mjs', 'compiler-diagnostics.mjs', 'gvl-locations.mjs', 'iec-standard-library.mjs', 'openplc-configuration.mjs', 'st-source-scan.mjs', 'st-rewrite.mjs', 'install-strucpp.ps1', 'install-zig.ps1') {
+    foreach ($file in 'compile-openplc.mjs', 'compiler-diagnostics.mjs', 'gvl-locations.mjs', 'iec-standard-library.mjs', 'openplc-configuration.mjs', 'st-source-scan.mjs', 'st-rewrite.mjs', 'install-strucpp.ps1', 'install-zig.ps1', 'install-toolchain.mjs') {
         Copy-Item -LiteralPath (Join-Path $projectRoot "scripts/$file") -Destination (Join-Path $toolchain $file) -Force
     }
     Write-Output 'Adapteren for Procerion-runtimen er bygget og installert lokalt.'

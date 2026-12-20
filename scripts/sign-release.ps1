@@ -1,8 +1,8 @@
 # Signs a draft release that GitHub Actions built (release.yml), on the computer that has the
 # update key; CI never sees the key. Downloads the release's files with gh, signs the PFC200
 # runtime package (update-signature.json, which runtime v0.74.0 and later require) both in
-# procerion-runtime-<version>-linux-arm.zip and inside the Windows zip, where Studio offers it as
-# an update, writes SHA256SUMS and SHA256SUMS.sig over the files, checks them against the keys the
+# procerion-runtime-<version>-linux-arm.zip and inside the Windows zip and the Linux .tar.gz, where
+# Studio offers it as an update, writes SHA256SUMS and SHA256SUMS.sig over the files, checks them against the keys the
 # runtime trusts, and uploads the files again. It also makes the installer (setup.exe) again from the
 # signed folder with scripts/release-installer.mjs and Inno Setup 6, so the installer holds the
 # signed package; -NoInstaller leaves the installer out of the release instead. -Publish then
@@ -86,6 +86,23 @@ try {
     Remove-Item -Recurse -Force $inside
     Copy-Item -Recurse $package $inside
     Write-Zip $windows.FullName $winFolder $top.Name
+
+    # 2a. And inside the Linux folder, written again with release-tar.mjs, which gives the programs
+    # their modes from their contents (unpacked on Windows they have none).
+    $linux = Get-ChildItem $assets -Filter 'procerion-*-linux-x86_64.tar.gz' | Select-Object -First 1
+    if ($linux) {
+        $linuxFolder = Join-Path $work 'linux'
+        New-Item -ItemType Directory -Path $linuxFolder -Force | Out-Null
+        & $tar -x -f $linux.FullName -C $linuxFolder
+        if ($LASTEXITCODE -ne 0) { throw "Could not unpack $($linux.Name)." }
+        $linuxTop = Get-ChildItem $linuxFolder -Directory | Select-Object -First 1
+        $inside = Join-Path $linuxTop.FullName 'packages/org.procerion.runtime/bin/runtime/linux-arm'
+        if (-not (Test-Path $inside)) { throw 'The Linux folder has no runtime package.' }
+        Remove-Item -Recurse -Force $inside
+        Copy-Item -Recurse $package $inside
+        node (Join-Path $projectRoot 'scripts/release-tar.mjs') $linuxTop.FullName $linux.FullName
+        if ($LASTEXITCODE -ne 0) { throw "Could not write $($linux.Name)." }
+    }
 
     # 2b. The installer again from the signed folder, so it holds the signed runtime package too,
     # with the newest packages of the extensions and CNC repositories.

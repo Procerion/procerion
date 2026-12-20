@@ -10,6 +10,7 @@
 //       bin/runtime/windows-x86_64 and the PFC200 runtime package in bin/runtime/linux-arm) and of
 //       the OpenPLC adapter, the templates, the libraries, the themes and the scripts Studio runs.
 //       Without the installer's marker Studio keeps its settings in .studio beside itself.
+//   procerion-<studio version>-linux-x86_64.tar.gz  the same for Linux (on Linux, see below).
 //   procerion-runtime-<runtime version>-linux-arm.zip  the runtime package for the WAGO PFC200
 //       (runtime, gateways, adapter, OPC UA server, bus drivers, runtime.toml).
 //   procerion-runtime_<runtime version>_armhf.ipk  the same for the first installation on a PFC200
@@ -18,9 +19,13 @@
 // The runtime package is not signed here: scripts/sign-release.ps1 signs it (and SHA256SUMS) on
 // the computer that has the key, never in CI.
 //
+// On Linux only the Linux folder is written (with SHA256SUMS over what is in --out): the PFC200
+// package in it comes from a Windows build (release.yml), which also writes the PFC200 files.
+//
 // Before: cargo build --release of the root workspace (procerion-runtime, procerion-mcp) and of
 // crates/studio, scripts/build-procerion-adapter.ps1 -Release, scripts/build-openplc.ps1 -Release
-// and scripts/build-pfc200-runtime.ps1 -Package. Zips with tar (bsdtar on Windows).
+// and scripts/build-pfc200-runtime.ps1 -Package. Zips with tar (bsdtar on Windows); the Linux
+// archive is written by scripts/release-tar.mjs.
 //
 // Uses only Node and tar.
 import { createHash } from "node:crypto";
@@ -28,6 +33,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tarGzFolder } from "./release-tar.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => (args.indexOf(name) >= 0 ? args[args.indexOf(name) + 1] : undefined);
@@ -44,30 +50,33 @@ const need = (path) => (existsSync(path) ? path : fail(`${path} is missing; buil
 
 const studio = version("crates/studio/Cargo.toml");
 const runtime = version("crates/procerion-runtime/Cargo.toml");
-const exe = process.platform === "win32" ? ".exe" : "";
-if (exe !== ".exe") fail("the Windows release is put together on Windows");
+const windows = process.platform === "win32";
+if (!windows && !(process.platform === "linux" && process.arch === "x64")) fail("a release is put together on Windows or on Linux (x86-64)");
+const exe = windows ? ".exe" : "";
+// This PC as Studio and the runtime packages name it (std::env::consts OS-ARCH).
+const host = windows ? "windows-x86_64" : "linux-x86_64";
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const name = `procerion-${studio}-windows-x86_64`;
+const name = `procerion-${studio}-${host}`;
 const tree = join(out, name);
 mkdirSync(tree);
 
 // The programs.
 const studioRelease = join(root, "crates", "studio", "target", "release");
 const rootRelease = join(root, "target", "release");
-cpSync(need(join(studioRelease, "plc-studio.exe")), join(tree, "procerion.exe"));
+cpSync(need(join(studioRelease, `plc-studio${exe}`)), join(tree, `procerion${exe}`));
 for (const program of ["procerion-visu", "procerion-hmi-gateway"]) {
-    cpSync(need(join(studioRelease, `${program}.exe`)), join(tree, `${program}.exe`));
+    cpSync(need(join(studioRelease, `${program}${exe}`)), join(tree, `${program}${exe}`));
 }
-cpSync(need(join(rootRelease, "procerion-mcp.exe")), join(tree, "procerion-mcp.exe"));
+cpSync(need(join(rootRelease, `procerion-mcp${exe}`)), join(tree, `procerion-mcp${exe}`));
 
 // The packages: the runtime's with the runtime for Simulate beside the PFC200 package.
 const runtimePackage = join(root, "packages", "org.procerion.runtime");
 need(join(runtimePackage, "bin", "runtime", "linux-arm", "runtime.toml"));
-const simulate = join(runtimePackage, "bin", "runtime", "windows-x86_64");
+const simulate = join(runtimePackage, "bin", "runtime", host);
 mkdirSync(simulate, { recursive: true });
-cpSync(need(join(rootRelease, "procerion-runtime.exe")), join(simulate, "procerion-runtime.exe"));
+cpSync(need(join(rootRelease, `procerion-runtime${exe}`)), join(simulate, `procerion-runtime${exe}`));
 for (const pkg of ["org.procerion.runtime", "org.procerion.openplc"]) {
     need(join(root, "packages", pkg, "bin"));
     cpSync(join(root, "packages", pkg), join(tree, "packages", pkg), { recursive: true });
@@ -90,14 +99,18 @@ for (const file of ["LICENSE", "LICENSE-MIT", "LICENSING.md", "THIRD-PARTY-NOTIC
     cpSync(need(join(root, file)), join(tree, file));
 }
 
-// Windows' own tar (bsdtar) writes zip files; a GNU tar earlier in PATH (Git Bash) does not.
-const tar = join(process.env.SystemRoot ?? "C:/Windows", "System32", "tar.exe");
-const zip = (folder, file, cwd) => execFileSync(need(tar), ["-a", "-c", "-f", join(out, file), "-C", cwd, folder], { stdio: "inherit" });
-zip(name, `${name}.zip`, out);
-const arm = `procerion-runtime-${runtime}-linux-arm`;
-zip("linux-arm", `${arm}.zip`, join(runtimePackage, "bin", "runtime"));
-// The first installation on a PFC200 through its web-based management (scripts/release-pfc200-ipk.mjs).
-execFileSync(process.execPath, [join(root, "scripts", "release-pfc200-ipk.mjs"), "--out", out], { stdio: "inherit" });
+if (windows) {
+    // Windows' own tar (bsdtar) writes zip files; a GNU tar earlier in PATH (Git Bash) does not.
+    const tar = join(process.env.SystemRoot ?? "C:/Windows", "System32", "tar.exe");
+    const zip = (folder, file, cwd) => execFileSync(need(tar), ["-a", "-c", "-f", join(out, file), "-C", cwd, folder], { stdio: "inherit" });
+    zip(name, `${name}.zip`, out);
+    const arm = `procerion-runtime-${runtime}-linux-arm`;
+    zip("linux-arm", `${arm}.zip`, join(runtimePackage, "bin", "runtime"));
+    // The first installation on a PFC200 through its web-based management (scripts/release-pfc200-ipk.mjs).
+    execFileSync(process.execPath, [join(root, "scripts", "release-pfc200-ipk.mjs"), "--out", out], { stdio: "inherit" });
+} else {
+    writeFileSync(join(out, `${name}.tar.gz`), tarGzFolder(tree));
+}
 rmSync(tree, { recursive: true, force: true });
 
 // SHA256SUMS over every file in --out, as sha256sum and procerion-runtime sign-sums write it.
