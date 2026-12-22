@@ -1,0 +1,15 @@
+schema_version = 1
+id = "org.procerion.ev-charging"
+name = "EV charging with electricity prices"
+description = "Charge an electric car in the cheapest hours before it must be ready: spot prices for today and tomorrow from the internet, a charging plan for the energy still missing, and the charger's current limit over OCPP, with a ready HMI."
+category = "Energy / EV charging"
+order = 18
+project = "EvCharging.procerion"
+highlights = [
+    "Procerion Runtime project, 100 ms task: Main with FB_PRICE_SERIES and FB_PRICE_OPTIMIZER (Energy Prices library)",
+    "Data source Prices: today's and tomorrow's spot prices from hvakosterstrommen.no, fetched every hour, the date and price area in the address",
+    "The cheapest hours before the car must be ready (07:00), for the energy still missing in the session",
+    "OCPP 1.6J central system on the PLC: the charger connects to ws://<PLC>:8887/CP1 and gets 32 A or 0 A",
+    "Modes Off, Cheapest hours and Charge now; charges at once when there are no prices",
+    "HMI with the pages Charging, Settings and Alarms; alarms in English and Norwegian; a trace of power, limit and price",
+]

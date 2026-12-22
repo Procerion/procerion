@@ -62,4 +62,27 @@ Die Blackbox ist eine Aufzeichnung, die immer auf der SPS läuft. Der Ausschnitt
 - Die Einstellung gehört zur SPS im Projekt und wird mit dem nächsten Hochladen gesendet.
 - Die Liste zeigt die Aufzeichnungen auf der SPS mit Zeit und Grund. Öffnen zeigt eine im Scope mit dem Moment bei t = 0, und × löscht sie.
 
+## Profiler
+
+Debug → Profiler zeigt, was jede POU auf der SPS kostet (Procerion-Runtime v0.90.0 oder neuer).
+
+- Schalten Sie Zeit jeder POU im Programm messen ein, dann bauen und hochladen. Jedes PROGRAM, FUNCTION_BLOCK, FUNCTION und METHOD wird gemessen; jeder Aufruf kostet zwei Ablesungen der Uhr, schalten Sie es also aus, wenn Sie fertig sind.
+- Die Tabelle zeigt je POU ihre Eigenzeit im letzten Durchlauf einer Task (ohne die Aufrufe, die sie macht), die Zeit mit ihren Aufrufen, die Aufrufe in diesem Durchlauf, die Mittelwerte, den längsten Aufruf und alle Aufrufe. Anteil ist der Teil der POU an allen Eigenzeiten zusammen.
+- Zählungen zurücksetzen setzt Aufrufe, Mittelwerte und längsten Aufruf auf 0. Tabelle kopieren gibt sie als Text für eine Tabellenkalkulation.
+- Oszilloskop zeichnet die Zeit jedes Durchlaufs einer POU im Oszilloskop auf, neben den Signalen des Programms. Watch kann die Werte ebenfalls lesen: es sind die Variablen PROCERION_PROFILE.<POU>.<FELD>.
+
+## Debugger
+
+Debuggen → Debugger hält das Programm an einer Zeile an und lässt Sie es Zeile für Zeile durchgehen (Procerion-Runtime v0.91.0 oder neuer).
+
+- Haken Sie Mit Debugging erstellen an, erstellen Sie und laden Sie hoch. Jede Zeile erhält eine Prüfung, das Programm wird also etwas langsamer; schalten Sie es vor der Inbetriebnahme aus.
+- Klicken Sie in den Rand links im ST-Editor oder drücken Sie F9, um einen Haltepunkt zu setzen oder zu entfernen. Ein Haltepunkt auf einer Zeile ohne Anweisung (eine Deklaration, END_IF) nimmt die nächste Zeile mit einer Anweisung in derselben POU.
+- Erreicht eine Task einen Haltepunkt, öffnet Studio die Zeile und markiert sie. Nur diese Task wartet; mit einem Thread pro Task laufen die anderen weiter.
+- Fortsetzen (F5) läuft bis zum nächsten Haltepunkt. Prozedurschritt (F10) geht zur nächsten Zeile, Einzelschritt (F11) auch in einen aufgerufenen Baustein, eine Funktion oder Methode, Ausführen bis Rücksprung (Umschalt+F11) zur Zeile nach dem Aufruf.
+- Die Aufrufliste zeigt die POUs von der Task bis zur Zeile; ein Klick öffnet eine.
+- Solange das Programm steht, zeigen Watch und der Editor seine Werte dort, und ein Wert kann geschrieben (nicht geforct) werden. Die Ausgänge behalten ihre Werte, die E/A werden nicht ausgetauscht; ein Feldbuskoppler kann seine Ausgänge mit seinem eigenen Watchdog abschalten. Der Watchdog der Runtime lässt eine wartende Task in Ruhe.
+- Ein Stopp, ein Hochladen oder Alle Haltepunkte entfernen lässt das Programm weiterlaufen.
+- In einem FBD-, LD- oder SFC-Objekt haken Sie im Debugger-Fenster die Netzwerke oder Schritte an, an denen das Programm anhalten soll: ein FBD- oder LD-Netzwerk hält bei seiner ersten Anweisung, ein SFC-Schritt in jedem Zyklus, in dem er aktiv ist. Studio öffnet das Netzwerk, wenn das Programm dort anhält.
+- Ein Haltepunkt kann eine Bedingung haben, etwa Zaehler > 10 AND NOT Fertig, und einen Trefferzähler: Er hält nur, wenn die Bedingung gilt, und nur jedes n-te Mal (Runtime v0.92.0 oder neuer). Ein Name ohne Pfad ist eine Variable der Instanz des Objekts, wenn das Objekt eine Instanz hat; sonst schreiben Sie den ganzen Pfad. Ein Haltepunkt mit Bedingung hat einen hohlen Punkt im Rand.
+
 Siehe auch [[WATCH]] und [[HMI]].

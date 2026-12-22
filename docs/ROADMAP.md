@@ -17,6 +17,21 @@ new vendor integrations are added.
 - Lab verification on a WAGO PFC200 with couplers and the field bus devices described below.
 - Bugs found along the way are fixed before new features.
 
+## Maintenance of running plants
+
+The next work, before new languages and protocols: functions that save time when a plant is
+commissioned, debugged and kept running for years.
+
+| Step | Area | State |
+| --- | --- | --- |
+| 1 | Online change: an upload to a running PLC keeps the values of all variables with the same path and type, and Studio shows beforehand what is kept and what starts from its initial value | Done in 0.999.330 (runtime v0.87.0); later: changed initial values, data migration |
+| 2 | Compare with the PLC: the upload carries a copy of the project, and Studio shows what differs from the project open | Done in 0.999.331 (runtime v0.88.0) |
+| 3 | Cross reference over the whole project: declarations, reads, writes and calls in all languages, and the bindings of the HMI, alarms, MQTT, OPC UA and extensions | Done in 0.999.332; later: from a scope event to the writer |
+| 4 | Static analysis: a set of rules (writes from several tasks, several writers to one output, unused variables, division by zero, CASE without ELSE, and more) | Done in 0.999.333 |
+| 5 | Test manager: tests of your own POUs in the simulation, with inputs and expected outputs over time | Done in 0.999.334 (runtime v0.89.0) |
+| 6 | Time per POU and function block, next to the scope | Done in 0.999.335 (runtime v0.90.0) |
+| 7 | Debugger with breakpoints, stepping and a call stack | Done in 0.999.336 (runtime v0.91.0) for ST; conditions, hit counts and breakpoints on FBD/LD networks and SFC steps in 0.999.337 (runtime v0.92.0) |
+
 ## Before the first public release
 
 | Area | State |

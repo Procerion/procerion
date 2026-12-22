@@ -122,6 +122,9 @@ pub struct Scanner {
     forces: Vec<(Variable, Vec<u8>)>,
     /// When the program was installed (`now_ns`): TIME() in the program counts from here.
     epoch_ns: u64,
+    /// The next program installed keeps the clock of this one (online change, runtime v0.87.0):
+    /// the timers carried over count from start times on the same clock.
+    keep_clock: bool,
     /// How long each task ran in the last scan; `None` when it did not run.
     ran: Vec<Option<u64>>,
     /// The scope recording (runtime v0.25.0), shared with the controller.
@@ -134,6 +137,9 @@ pub struct Scanner {
     /// A fault in the program's code during the last scan (runtime v0.38.0); the scan sent
     /// all-zero outputs instead of the image, and the loop stops.
     program_fault: Option<String>,
+    /// A test run (runtime v0.89.0): TIME() is the scan count times this period, so the
+    /// program sees an exact cycle whatever the scan really took.
+    simulated_period: Option<u64>,
 }
 
 /// The bytes of `area` up to the last one a located variable uses.
@@ -210,11 +216,13 @@ impl Scanner {
             scans: 0,
             forces: Vec::new(),
             epoch_ns: now_ns(),
+            keep_clock: false,
             ran,
             recorder: Default::default(),
             black_box: Default::default(),
             release_ns: None,
             program_fault: None,
+            simulated_period: None,
         })
     }
 
@@ -362,6 +370,13 @@ impl Scanner {
         Ok(self.install(program, cycle, every))
     }
 
+    /// The next program swapped in keeps this program's clock (TIME() goes on), so the values
+    /// of an online change fit together (runtime v0.87.0). Only until that swap; `false` takes
+    /// it back when the swap was refused.
+    pub fn keep_clock(&mut self, keep: bool) {
+        self.keep_clock = keep;
+    }
+
     fn install(
         &mut self,
         program: Box<dyn Program>,
@@ -376,7 +391,7 @@ impl Scanner {
         self.ran = vec![None; every.len()];
         self.every = every;
         self.scans = 0;
-        let epoch_ns = now_ns();
+        let epoch_ns = if std::mem::take(&mut self.keep_clock) { self.epoch_ns } else { now_ns() };
         self.carry_recordings(program.as_ref(), epoch_ns.saturating_sub(self.epoch_ns));
         self.epoch_ns = epoch_ns;
         self.image.outputs.fill(0);
@@ -514,6 +529,16 @@ impl Scanner {
         self.program.as_ref()
     }
 
+    /// From now on TIME() in the program is the scan count times `period_ns` (a test run).
+    pub fn simulate_clock(&mut self, period_ns: u64) {
+        self.simulated_period = Some(period_ns);
+    }
+
+    /// The fault in the program's code from the last scan, if any.
+    pub fn take_program_fault(&mut self) -> Option<String> {
+        self.program_fault.take()
+    }
+
     pub fn bus_counters(&self) -> Option<&BusCounters> {
         self.bus.as_ref().map(|bus| &bus.counters)
     }
@@ -606,9 +631,15 @@ impl Scanner {
             self.slave_outputs(0..self.located.len());
         }
         // TIME() in the program: the same value for every task in this scan.
-        let time = start.saturating_sub(self.epoch_ns) as i64;
+        let time = match self.simulated_period {
+            Some(period) => self.scans.saturating_mul(period) as i64,
+            None => start.saturating_sub(self.epoch_ns) as i64,
+        };
         // The scope stamps a sample with when the scan was due, not when it began.
-        let released = self.release_ns.take().unwrap_or(start).saturating_sub(self.epoch_ns);
+        let released = match self.simulated_period {
+            Some(_) => time as u64,
+            None => self.release_ns.take().unwrap_or(start).saturating_sub(self.epoch_ns),
+        };
         for task in 0..self.every.len() {
             self.ran[task] = None;
             if self.scans.is_multiple_of(self.every[task]) {
@@ -1058,6 +1089,8 @@ impl Threads {
 
 /// The scan loop on its own thread (or a thread per task), with its watchdog.
 pub struct Running {
+    /// The program's debugger (runtime v0.91.0): a stop lets a waiting task go on first.
+    debugger: Option<Box<crate::debug::Debugger>>,
     stop: Arc<AtomicBool>,
     stats: Arc<Stats>,
     cycle_ns: u64,
@@ -1101,6 +1134,8 @@ struct Watch {
     /// Ends the waits for mutexes and semaphores, so a task that hung waiting returns.
     #[allow(clippy::type_complexity)]
     threads: Option<Arc<dyn Fn(u32) + Send + Sync>>,
+    /// A task that waits in a breakpoint does not hang (runtime v0.91.0).
+    debugger: Option<crate::debug::Debugger>,
 }
 
 /// The watchdog: a scan, or a task's run, longer than its limit trips it.
@@ -1111,19 +1146,30 @@ fn spawn_watchdog(watch: Watch) -> std::thread::JoinHandle<()> {
             watchdog_priority(watch.priority);
             let shortest = watch.limits.iter().copied().min().unwrap_or(100_000_000);
             let interval = Duration::from_nanos((shortest / 4).clamp(1_000_000, 50_000_000));
+            // Runs that waited in a breakpoint are timed from when the wait ended.
+            let mut pauses = 0;
+            let mut resumed = 0;
             while !watch.stop.load(Ordering::Relaxed) {
                 std::thread::park_timeout(interval);
+                if let Some(debugger) = &watch.debugger {
+                    let (count, paused) = debugger.count();
+                    if paused || count != pauses {
+                        pauses = count;
+                        resumed = now_ns();
+                        continue;
+                    }
+                }
                 // (when it started, its limit, its thread)
                 let hung = match &watch.tid {
                     Some(tid) => {
                         let started = watch.stats.scan_started.load(Ordering::Relaxed);
-                        (started != 0 && now_ns().saturating_sub(started) > watch.limits[0])
+                        (started != 0 && now_ns().saturating_sub(started.max(resumed)) > watch.limits[0])
                             .then(|| (watch.limits[0], tid.load(Ordering::Relaxed), None))
                     }
                     None => watch.stats.tasks.iter().zip(&watch.limits).enumerate().find_map(
                         |(index, (task, &limit))| {
                             let started = task.started.load(Ordering::Relaxed);
-                            (started != 0 && now_ns().saturating_sub(started) > limit)
+                            (started != 0 && now_ns().saturating_sub(started.max(resumed)) > limit)
                                 .then(|| (limit, task.tid.load(Ordering::Relaxed), Some(index)))
                         },
                     ),
@@ -1198,6 +1244,7 @@ struct TaskThread {
     take_fault: Option<Arc<dyn Fn() -> Option<String> + Send + Sync>>,
     epoch_ns: u64,
     threads: usize,
+    debugger: Option<crate::debug::Debugger>,
 }
 
 impl Running {
@@ -1238,6 +1285,7 @@ impl Running {
     }
 
     fn start_one(mut scanner: Scanner, guard: Guard) -> Self {
+        let debugger = scanner.program.debugger();
         let stop = Arc::new(AtomicBool::new(false));
         let stats = Arc::new(Stats::new(scanner.every.len()));
         let realtime_text = Arc::new(Mutex::new(String::new()));
@@ -1261,6 +1309,7 @@ impl Running {
             let (reads, fault, tid) = (reads.clone(), fault.clone(), tid.clone());
             let writes = writes.clone();
             let (priority, halt_file) = (guard.priority, guard.halt_file.clone());
+            let debugger = debugger.clone();
             std::thread::Builder::new()
                 .name("procerion-scan".into())
                 .spawn(move || {
@@ -1281,8 +1330,12 @@ impl Running {
                         }
                         stats.scan_started.store(started.max(1), Ordering::Relaxed);
                         scanner.release_ns = Some(deadline);
+                        let pauses = debugger.as_ref().map(|d| d.count().0);
                         let took = scanner.scan();
                         stats.scan_started.store(0, Ordering::Relaxed);
+                        // A scan that waited in a breakpoint is neither timed nor an overrun,
+                        // and the next one starts a cycle from now.
+                        let waited = debugger.as_ref().map(|d| d.count().0) != pauses;
                         if let Some(error) = scanner.program_fault.take() {
                             trip(&fault, halt_file.as_deref(), program_fault(&error));
                             stop.store(true, Ordering::Relaxed);
@@ -1292,10 +1345,10 @@ impl Running {
                         stats.last_ns.store(took, Ordering::Relaxed);
                         for (task, ran) in stats.tasks.iter().zip(&scanner.ran) {
                             if let Some(ran) = *ran {
-                                task.record(late, ran, first);
+                                task.record(late, ran, first || waited);
                             }
                         }
-                        if !std::mem::take(&mut first) {
+                        if !std::mem::take(&mut first) && !waited {
                             stats.record(late, took);
                         }
                         if let Some(bus) = scanner.bus_counters() {
@@ -1304,6 +1357,10 @@ impl Running {
                         stats.io_errors.store(scanner.io.errors(), Ordering::Relaxed);
                         reads.serve(scanner.program());
                         writes.serve(&mut scanner);
+                        if waited {
+                            deadline = now_ns();
+                            overloaded_since = None;
+                        }
                         deadline += cycle_ns;
                         let now = now_ns();
                         if now >= deadline {
@@ -1347,8 +1404,10 @@ impl Running {
             halt_file: guard.halt_file,
             emergency_off,
             threads: None,
+            debugger: debugger.clone(),
         });
         Self {
+            debugger: debugger.map(Box::new),
             stop,
             stats,
             cycle_ns,
@@ -1368,6 +1427,7 @@ impl Running {
     }
 
     fn start_per_task(mut scanner: Scanner, guard: Guard, parallel: Parallel) -> Self {
+        let debugger = scanner.program.debugger();
         // Mutexes and semaphores may wait now: each task has its own thread.
         let sync_threads = parallel.threads.clone();
         if let Some(tell) = &sync_threads {
@@ -1443,6 +1503,7 @@ impl Running {
                     take_fault: parallel.fault.clone(),
                     epoch_ns,
                     threads: count,
+                    debugger: debugger.clone(),
                 };
                 let (shared, stop, stats) = (shared.clone(), stop.clone(), stats.clone());
                 let (fault, realtime_text) = (fault.clone(), realtime_text.clone());
@@ -1476,8 +1537,10 @@ impl Running {
             halt_file: guard.halt_file,
             emergency_off,
             threads: sync_threads.clone(),
+            debugger: debugger.clone(),
         });
         Self {
+            debugger: debugger.map(Box::new),
             stop,
             stats,
             cycle_ns,
@@ -1565,6 +1628,10 @@ impl Running {
     /// Stops all threads; the scanner comes back unless a thread is stuck.
     fn halt(&mut self) -> Option<Scanner> {
         self.stop.store(true, Ordering::Relaxed);
+        // A task waiting in a breakpoint goes on, so its thread can end.
+        if let Some(debugger) = &self.debugger {
+            debugger.release();
+        }
         // A task waiting for a mutex or semaphore gives up, so its thread can end.
         if let Some(threads) = &self.threads {
             threads(0);
@@ -1661,7 +1728,10 @@ impl TaskThread {
                 }
                 scanner.task_in(&self.own, &self.global, &mut before);
             }
+            let pauses = self.debugger.as_ref().map(|d| d.count().0);
             (self.run)(self.index, deadline.saturating_sub(self.epoch_ns) as i64);
+            // A run that waited in a breakpoint is neither timed nor an overrun.
+            let waited = self.debugger.as_ref().map(|d| d.count().0) != pauses;
             if let Some(error) = self.take_fault.as_ref().and_then(|take| take()) {
                 // The task ended halfway: its outputs are not taken, and every task stops.
                 trip(fault, halt_file, program_fault(&error));
@@ -1687,11 +1757,11 @@ impl TaskThread {
             }
             let took = now_ns().saturating_sub(started);
             figures.started.store(0, Ordering::Relaxed);
-            figures.record(late, took, first);
+            figures.record(late, took, first || waited);
             if self.bus {
                 stats.scans.fetch_add(1, Ordering::Relaxed);
                 stats.last_ns.store(took, Ordering::Relaxed);
-                if !first {
+                if !first && !waited {
                     stats.record(late, took);
                 }
             }
@@ -1704,6 +1774,10 @@ impl TaskThread {
                     continue;
                 }
                 Release::Event(_) => continue,
+            }
+            if waited {
+                deadline = now_ns();
+                overloaded_since = None;
             }
             deadline += self.period_ns;
             let now = now_ns();

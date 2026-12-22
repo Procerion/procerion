@@ -127,6 +127,28 @@ pub fn compile_with_io(
 /// it to the plugin. `package` are extra files (name, content) for the program package (plugin
 /// API v1.8), for example the KNX bus setup.
 #[allow(clippy::too_many_arguments)]
+/// Gzip of `bytes` (the project copy in a package).
+pub fn gzip(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    use std::io::Write;
+    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    encoder.write_all(bytes).map_err(|e| e.to_string())?;
+    encoder.finish().map_err(|e| e.to_string())
+}
+
+/// The project text from a gzip copy, at most `limit` bytes unpacked.
+pub fn gunzip(bytes: &[u8], limit: u64) -> Result<String, String> {
+    use std::io::Read;
+    let mut text = Vec::new();
+    flate2::read::GzDecoder::new(bytes)
+        .take(limit + 1)
+        .read_to_end(&mut text)
+        .map_err(|e| e.to_string())?;
+    if text.len() as u64 > limit {
+        return Err(crate::i18n::tr("Prosjektkopien er større enn en prosjektfil kan være.").into());
+    }
+    String::from_utf8(text).map_err(|e| e.to_string())
+}
+
 pub fn compile_with_toolchain(
     source: String,
     task: crate::task::Settings,
@@ -197,7 +219,12 @@ pub fn compile_with_toolchain(
         std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
         for (name, text) in &package {
             let path = directory.join(name);
-            std::fs::write(&path, text).map_err(|e| e.to_string())?;
+            if name == plc_runtime_client::project_copy::FILE {
+                // The project copy goes compressed; the runtime keeps it as it comes.
+                std::fs::write(&path, gzip(text.as_bytes())?).map_err(|e| e.to_string())?;
+            } else {
+                std::fs::write(&path, text).map_err(|e| e.to_string())?;
+            }
             files.push(plc_runtime_client::PackageFile {
                 name: name.clone(),
                 path: path.to_string_lossy().into(),

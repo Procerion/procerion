@@ -115,6 +115,17 @@ fn default_interval() -> u32 {
     900
 }
 
+fn one_day() -> u8 {
+    1
+}
+
+fn is_one_day(days: &u8) -> bool {
+    *days == 1
+}
+
+/// The most days one source fetches.
+pub const MAX_DAYS: u8 = 7;
+
 fn default_timeout() -> u32 {
     10_000
 }
@@ -140,6 +151,17 @@ pub struct HttpSource {
     /// own CA; without it the usual public roots.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub ca_pem: String,
+    /// Fetches the address for this many days in a row (1–7; v1.51): each `{date…}` of the
+    /// address one day further for each, the arrays at `join` put together into the first
+    /// answer. A later day the server does not have yet (HTTP 404) is left out.
+    #[serde(default = "one_day", skip_serializing_if = "is_one_day")]
+    pub days: u8,
+    /// JSON pointer to the array the days are joined at; empty: the whole answer.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub join: String,
+    /// The time zone of `{date…}` (v1.51): empty for the PLC's own, `UTC`, or a POSIX TZ rule.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub time_zone: String,
     pub control: SourceControl,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub headers: Vec<Header>,
@@ -329,16 +351,39 @@ impl DataSetup {
                 return Err(format!("data source {name}: the name is used twice"));
             }
             let url = source.url.trim();
-            let lower = url.to_ascii_lowercase();
+            let template =
+                crate::url_template::parse(url).map_err(|e| format!("data source {name}: {e}"))?;
+            if url[..crate::url_template::authority_end(url)].contains('{') {
+                return Err(format!(
+                    "data source {name}: placeholders belong in the path or the query, not in the host"
+                ));
+            }
+            let sample = template.sample();
+            let lower = sample.to_ascii_lowercase();
             if url.len() > MAX_URL
-                || !plain(url)
-                || url.contains(' ')
+                || !plain(&sample)
+                || sample.contains(' ')
                 || !(lower.starts_with("http://") || lower.starts_with("https://"))
             {
                 return Err(format!(
                     "data source {name}: the address must be an http:// or https:// URL"
                 ));
             }
+            if !(1..=MAX_DAYS).contains(&source.days) {
+                return Err(format!("data source {name}: days 1–{MAX_DAYS}"));
+            }
+            if source.days > 1 && !template.has_dates() {
+                return Err(format!(
+                    "data source {name}: several days need a {{date:…}} in the address"
+                ));
+            }
+            if !(source.join.is_empty() || source.join.starts_with('/')) || !plain(&source.join) {
+                return Err(format!(
+                    "data source {name}: a JSON pointer starts with '/'"
+                ));
+            }
+            crate::url_template::parse_zone(&source.time_zone)
+                .map_err(|e| format!("data source {name}: {e}"))?;
             if !(10..=86_400).contains(&source.interval_s) {
                 return Err(format!("data source {name}: interval 10–86400 s"));
             }
@@ -524,6 +569,35 @@ impl DataSetup {
         }
         Ok(())
     }
+}
+
+/// The answers of the days joined: the arrays at `pointer` of all of them, in order, put into
+/// the first.
+pub fn join_days(
+    mut answers: Vec<serde_json::Value>,
+    pointer: &str,
+) -> Result<serde_json::Value, String> {
+    let mut all = Vec::new();
+    for (day, answer) in answers.iter_mut().enumerate() {
+        let shown = if pointer.is_empty() {
+            "the answer"
+        } else {
+            pointer
+        };
+        match answer.pointer_mut(pointer) {
+            Some(serde_json::Value::Array(items)) => all.append(items),
+            Some(_) => return Err(format!("day {}: {shown} is not an array", day + 1)),
+            None => return Err(format!("day {}: {pointer} is not in the answer", day + 1)),
+        }
+    }
+    let mut first = answers
+        .into_iter()
+        .next()
+        .unwrap_or(serde_json::Value::Null);
+    if let Some(slot) = first.pointer_mut(pointer) {
+        *slot = serde_json::Value::Array(all);
+    }
+    Ok(first)
 }
 
 /// The host, port and TLS of an `mqtt://` or `mqtts://` address.
@@ -835,6 +909,9 @@ mod tests {
             timeout_ms: 10_000,
             max_bytes: 65_536,
             ca_pem: String::new(),
+            days: 1,
+            join: String::new(),
+            time_zone: String::new(),
             control: SourceControl {
                 status: "Main.S".into(),
                 age: "Main.A".into(),
@@ -899,6 +976,33 @@ mod tests {
         broken(&|s| s.values[1].count = Some(0), "elements");
         broken(&|s| s.values[0].field = "/x".into(), "array value");
         broken(&|s| s.control.age.clear(), "control variable");
+        broken(
+            &|s| s.url = "https://{Host}/prices".into(),
+            "not in the host",
+        );
+        broken(&|s| s.url = "https://x/{date:YYYY".into(), "'{'");
+        broken(&|s| s.days = 2, "{date");
+        broken(&|s| s.days = 8, "days 1");
+        broken(&|s| s.join = "items".into(), "pointer");
+        broken(&|s| s.time_zone = "Europe/Oslo".into(), "POSIX");
+        let mut dated = source();
+        dated.url =
+            "https://example.org/prices/{date:YYYY/MM-DD}_{Main.Area}.json?key={secret:k}".into();
+        dated.days = 2;
+        dated.time_zone = "CET-1CEST,M3.5.0,M10.5.0/3".into();
+        let with_dates = DataSetup {
+            format: 1,
+            http: vec![dated],
+            mqtt: Vec::new(),
+        };
+        assert_eq!(with_dates.check(), Ok(()));
+        let text = serde_json::to_string(&with_dates).unwrap();
+        assert!(text.contains("\"days\":2"), "{text}");
+        assert_eq!(
+            serde_json::from_str::<DataSetup>(&text).unwrap(),
+            with_dates
+        );
+        assert!(!serde_json::to_string(&setup).unwrap().contains("days"));
         setup.http.push(source());
         assert!(setup.check().unwrap_err().contains("twice"));
         assert!(is_string_type("STRING[80]") && !is_string_type("STRING[0]"));

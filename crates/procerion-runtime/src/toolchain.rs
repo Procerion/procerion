@@ -377,6 +377,18 @@ impl Toolchain {
                 "\nextern \"C\" PROCERION_EXPORT const char *procerion_bus_task(void) {{ return \"{bus}\"; }}\n"
             ));
         }
+        // The POUs the profiler measures (runtime v0.90.0), checked names joined by ';'.
+        let names = crate::profile::names_beside(&generated.join("debug-map.json"))?;
+        if !names.is_empty() {
+            glue.push_str(&format!(
+                "\nextern \"C\" PROCERION_EXPORT const char *procerion_profile_names(void) {{ return \"{}\"; }}\n",
+                names.join(";")
+            ));
+        }
+        // The debugger's POUs and lines (runtime v0.91.0).
+        if let Some(info) = crate::debug::DebugInfo::beside(&generated.join("debug-map.json"))? {
+            glue.push_str(&info.glue());
+        }
         std::fs::write(generated.join("procerion_glue.cpp"), glue).map_err(|e| e.to_string())?;
         std::fs::write(generated.join("procerion_std.hpp"), STANDARD).map_err(|e| e.to_string())?;
         std::fs::write(generated.join("procerion_serial.cpp"), SERIAL).map_err(|e| e.to_string())?;
@@ -482,8 +494,9 @@ impl Toolchain {
 /// The symbol table Studio and the HMI gateway use: the readable variables of a build, with
 /// the addresses the control port takes.
 pub fn symbol_table(debug_map: &Path) -> Result<plc_runtime_client::SymbolTable, String> {
-    let (program, variables, retained) = crate::native::read_debug_map_retained(debug_map)?;
+    let (program, mut variables, retained) = crate::native::read_debug_map_retained(debug_map)?;
     plc_runtime_client::validate_program(&program)?;
+    variables.extend(crate::profile::variables(&crate::profile::names_beside(debug_map)?));
     let retained = retained
         .into_iter()
         .filter(|v| plc_runtime_client::width(&v.kind).is_some())

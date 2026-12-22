@@ -62,4 +62,27 @@ The black box is a recording that always runs on the PLC. The window around a mo
 - The setup belongs to the PLC in the project and is sent with the next upload.
 - The list shows the recordings on the PLC with time and reason. Open shows one in the scope with the moment at t = 0, and × deletes it.
 
+## Profiler
+
+Debug → Profiler shows what each POU costs on the PLC (Procerion runtime v0.90.0 or newer).
+
+- Turn on Measure the time of each POU in the program, then build and upload. Every PROGRAM, FUNCTION_BLOCK, FUNCTION and METHOD is measured; each call costs two readings of the clock, so turn it off when you are done.
+- The table shows, per POU, its own time in the latest run of a task (without the calls it makes), the time with its calls, the calls in that run, the means, the longest call and all calls. Share is the POU's part of all own times together.
+- Reset the counts sets the calls, means and longest call back to 0. Copy the table gives it as text for a spreadsheet.
+- Scope records the time of each run of a POU in the scope, next to the program's own signals. Watch can read the figures too: they are the variables PROCERION_PROFILE.<POU>.<FIELD>.
+
+## Debugger
+
+Debug → Debugger stops the program at a line and lets you go through it line by line (Procerion runtime v0.91.0 or newer).
+
+- Tick Build with debugging, then build and upload. Each line gets a check, so the program gets a little slower; turn it off before the plant goes into operation.
+- Click in the margin to the left of the ST editor, or press F9, to set or remove a breakpoint. A breakpoint on a line without a statement (a declaration, END_IF) takes the next line with one in the same POU.
+- When a task reaches a breakpoint, Studio opens the line and marks it. Only that task waits; with a thread per task the other tasks go on.
+- Continue (F5) goes on to the next breakpoint. Step over (F10) goes to the next line, Step into (F11) also into a block, function or method it calls, Step out (Shift+F11) to the line after the call.
+- The call stack shows the POUs from the task down to the line; a click opens one.
+- While the program waits, Watch and the editor show its values there, and a value can be written (not forced). The outputs keep their values and the I/O is not exchanged; a fieldbus coupler may switch its outputs off with its own watchdog. The runtime's watchdog leaves a waiting task alone.
+- A stop, an upload or Remove all breakpoints lets the program go on.
+- In an FBD, LD or SFC object, tick the networks or steps in the Debugger window to stop there: an FBD or LD network stops at its first statement, an SFC step each cycle it is active. Studio opens the network when the program stops there.
+- A breakpoint can have a condition, such as Count > 10 AND NOT Done, and a hit count: it stops only when the condition holds, and only at every n-th time (runtime v0.92.0 or newer). A name without a path is a variable of the object's instance when the object has one instance; write the full path otherwise. A breakpoint with a condition has a hollow dot in the margin.
+
 See also [[WATCH]] and [[HMI]].

@@ -46,6 +46,10 @@ pub struct Plan {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CommitRequest {
     pub plan: String,
+    /// Online change (v1.47): the new program takes over the values of every variable with the
+    /// same path and type. Only sent to a plugin with `capabilities.keep_values`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub keep_values: bool,
     /// Chosen by the host. Committing an operation id again returns that operation
     /// instead of deploying twice.
     pub operation: String,
@@ -196,6 +200,7 @@ pub(crate) fn follow<O: Tracked>(
 /// program, so the user must check its status first.
 pub(crate) fn run(
     artifact: &Artifact,
+    keep_values: bool,
     mut progress: impl FnMut(&str),
     interval: std::time::Duration,
     mut call: impl FnMut(&str, serde_json::Value) -> Result<serde_json::Value, crate::RpcError>,
@@ -223,6 +228,7 @@ pub(crate) fn run(
     };
     let commit = serde_json::to_value(CommitRequest {
         plan: plan.id,
+        keep_values,
         operation: id.clone(),
     })
     .map_err(|_| procerion_i18n::tr("Invalid upload request"))?;
@@ -357,6 +363,7 @@ mod tests {
             serde_json::json!({"state": "succeeded", "stage": "Kjører", "snapshot": snapshot()});
         let snapshot = run(
             &artifact(),
+            false,
             |s| stages.push(s.to_owned()),
             zero,
             plugin(3, done, &mut calls),
@@ -379,6 +386,7 @@ mod tests {
             serde_json::json!({"state": "failed", "stage": "Bygging feilet", "message": "line 3"});
         let error = run(
             &artifact(),
+            false,
             |_| {},
             zero,
             plugin(1, failed, &mut Vec::new()),
@@ -393,6 +401,7 @@ mod tests {
         let mut lost = plugin(usize::MAX, serde_json::Value::Null, &mut calls);
         let error = run(
             &artifact(),
+            false,
             |_| {},
             zero,
             |method, params| {
@@ -429,7 +438,7 @@ mod tests {
             Ok(plan)
         };
         assert_eq!(
-            run(&artifact(), |_| {}, zero, wrong).unwrap_err().kind,
+            run(&artifact(), false, |_| {}, zero, wrong).unwrap_err().kind,
             Some(crate::ErrorKind::ArtifactMismatch)
         );
     }

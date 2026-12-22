@@ -10,6 +10,16 @@ En mal er et utgangspunkt på startsiden: et helt prosjekt å begynne fra, eller
 - Velg en mal på startsiden og Opprett prosjekt. Et komplett prosjekt (for eksempel Hjemmebryggeri) åpnes som et nytt, ulagret prosjekt: Lagre som gir det navn og plass.
 - Startvinduet viser alle malene på én gang. De utvalgte skifter av seg selv øverst (pilene blar mellom dem); lista til venstre viser favorittene, dine egne maler eller én kategori, og søket finner en mal på navn, beskrivelse eller innhold. Stjerna på et kort gjør malen til favoritt. Lukker du vinduet uten et prosjekt, får du et tomt prosjekt.
 
+## Ta deler av en mal inn i prosjektet ditt
+
+**Fil → Importer fra mal …** tar deler av en mal inn i det åpne prosjektet, på PLS-en som er valgt i prosjekttreet. Velg malen til venstre og kryss av det du vil ha: hovedprogrammet, programmer og blokker, biblioteker, datakilder, oppsett av utvidelser (som OCPP), alarmer, oppskrifter, traces og HMI-visualiseringer.
+
+- Malens hovedprogram blir et eget program (med malens navn, som du kan endre), kalt av malens task. En task prosjektet mangler, legges til.
+- Et navn som finnes i prosjektet fra før, får et nytt som du kan endre. En del som finnes i prosjektet slik den er, utelates.
+- Får en instans nytt navn, følger stiene i de importerte HMI-sidene, traces, oppskriftene og datakildene med (for eksempel `MainInstance.Mode` → `EVChargingInstance.Mode`).
+- Biblioteker hentes fra bibliotekkatalogen sammen med bibliotekene de trenger. Et bibliotek prosjektet har i en annen versjon, endres ikke: bytt det i bibliotekkatalogen først.
+- Alarmene til en PLS kjører i ett program, og det samme gjør datakildene. Har prosjektet alarmer i et annet program enn malen, kan ikke malens alarmer krysses av.
+
 ## Lag en mal av prosjektet ditt
 
 - Fil → Lagre som mal … spør etter navn, beskrivelse, kategori, høydepunkter (én linje hver) og et PNG-bilde til kortet.

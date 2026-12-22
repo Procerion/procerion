@@ -200,6 +200,37 @@ fn studio_builds_and_deploys_to_an_empty_runtime_and_replaces_the_program() {
     tampered.sha256 = "0".repeat(64);
     assert!(client.deploy(&tampered, |_| {}).is_err());
 
+    // Compare with the PLC (runtime v0.88.0, API v1.48): a program without a copy says so; one
+    // whose package carries the project copy gives it back whole, in pieces.
+    assert!(client.capabilities().project_copy);
+    let without = client.project_copy(|_, _| {}).unwrap();
+    assert_eq!(without.program, second.artifact.program);
+    assert!(without.bytes.is_none());
+    let copy: Vec<u8> = (0..1_500_000u32).map(|i| (i * 7 % 251) as u8).collect();
+    let copy_path = dir.path().join("copy.gz");
+    std::fs::write(&copy_path, &copy).unwrap();
+    let with_copy = build_with(
+        &mut client,
+        dir.path(),
+        "with-copy",
+        &source(100),
+        None,
+        vec![plc_runtime_client::PackageFile {
+            name: plc_runtime_client::project_copy::FILE.into(),
+            path: copy_path.to_string_lossy().into(),
+        }],
+    )
+    .unwrap()
+    .result
+    .unwrap();
+    client.deploy(&with_copy.artifact, |_| {}).unwrap();
+    let mut pieces = 0;
+    let fetched = client.project_copy(|_, _| pieces += 1).unwrap();
+    assert_eq!(fetched.program, with_copy.artifact.program);
+    assert_eq!(fetched.bytes.as_deref(), Some(&copy[..]));
+    assert_eq!(pieces, 3, "1.5 MB in pieces of 512 KiB");
+    client.deploy(&second.artifact, |_| {}).unwrap();
+
     // After a restart the runtime loads the last deployed program.
     drop(client);
     let Runtime { controller, server } = runtime;

@@ -67,3 +67,4 @@ Ugyldig JSON-RPC-forespørsel	Invalid JSON-RPC request	Ungültige JSON-RPC-Anfra
 runtime.toml mangler version eller target	runtime.toml has no version or target	runtime.toml hat keine version oder target	runtime.toml n'a pas de version ou de target
 Runtimen svarte ikke med en oppdatering	The runtime did not answer with an update	Die Runtime hat nicht mit einer Aktualisierung geantwortet	Le runtime n'a pas répondu par une mise à jour
 utvidelse	extension	Erweiterung	extension
+Runtimen kan ikke beholde verdiene under en opplasting (Online Change krever runtime v0.87.0)	The runtime cannot keep the values during an upload (online change needs runtime v0.87.0)	Die Runtime kann die Werte beim Download nicht behalten (Online Change erfordert Runtime v0.87.0)	Le runtime ne peut pas conserver les valeurs pendant le chargement (la modification en ligne nécessite le runtime v0.87.0)

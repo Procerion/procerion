@@ -1,6 +1,6 @@
 [package]
 name = "plc-studio"
-version = "0.999.329"
+version = "0.999.341"
 edition = "2021"
 default-run = "plc-studio"
 license = "LicenseRef-Sustainable-Use-1.0"
@@ -50,6 +50,7 @@ serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 regex = "=1.13.1"
 quick-xml = "=0.41.0"
 sha2 = "=0.10.9"
+flate2 = "=1.1.10"
 zip = { version = "=9.1.1", default-features = false, features = ["deflate-flate2"] }
 tungstenite = { version = "=0.29.0", default-features = false, features = ["handshake"] }
 reqwest = { version = "=0.12.28", default-features = false, features = ["blocking", "rustls-tls"] }

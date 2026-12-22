@@ -207,6 +207,10 @@ Included complete projects:
 - Home brewery (SFC) (`13-brewing-sfc`): the home brewery with its brew day
   drawn as an SFC function block (macro steps, a parallel branch, a selective
   branch with a loop and a reset). See its README.
+- EV charging with electricity prices (`15-ev-charging`): spot prices from the
+  internet into a price series, a charging plan for the cheapest hours before
+  the car must be ready, and the charger's current limit over OCPP, with HMI,
+  alarms and a trace. Its README describes the recipe step by step.
 
 Included starters:
 

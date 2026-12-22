@@ -364,6 +364,7 @@ fn the_couplers_travel_in_the_package_and_swap_with_the_program() {
             Box::new(program("b", 1, false)),
             None,
             Some(Remote::open(&sources).unwrap()),
+            procerion_runtime::retain::Carry::Retained,
         )
         .unwrap();
     assert_eq!(controller.remote_sources(), sources);
@@ -372,11 +373,11 @@ fn the_couplers_travel_in_the_package_and_swap_with_the_program() {
     });
     // A deploy without couplers changes nothing; an empty list closes them.
     controller
-        .replace_with_io(Box::new(program("c", 1, false)), None, None)
+        .replace_with_io(Box::new(program("c", 1, false)), None, None, procerion_runtime::retain::Carry::Retained)
         .unwrap();
     assert_eq!(controller.remote_sources(), sources);
     controller
-        .replace_with_io(Box::new(program("d", 1, false)), None, Some(Vec::new()))
+        .replace_with_io(Box::new(program("d", 1, false)), None, Some(Vec::new()), procerion_runtime::retain::Carry::Retained)
         .unwrap();
     assert!(controller.remote_sources().is_empty());
 }

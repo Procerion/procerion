@@ -90,6 +90,8 @@ mod template_brewing;
 mod template_ventilation;
 #[cfg(test)]
 mod template_brewing_sfc;
+#[cfg(test)]
+mod template_ev_charging;
 use plc_studio::profiles;
 mod plcopen;
 mod plcopen_fbd;
@@ -124,8 +126,17 @@ mod scope_filter;
 mod scope_flicker;
 mod scope_icons;
 mod recipes;
+mod online_change;
+mod plc_compare;
+mod cross_reference;
+mod cross_reference_view;
+mod static_analysis;
+mod profiler;
+mod debugger;
+mod test_manager;
 mod retained_view;
 mod alarm_config;
+mod data_examples;
 mod data_sources;
 mod extension_setup;
 mod alarm_history;
@@ -183,6 +194,7 @@ mod task_examples;
 mod task_view;
 mod template_loading;
 mod template_dialog;
+mod template_import;
 mod template_setup;
 mod packages;
 mod user_templates;
@@ -264,6 +276,7 @@ struct Studio {
     visu_dialogs: visualizations::Dialogs,
     trace_dialogs: traces::Dialogs,
     template_dialog: Option<template_dialog::Dialog>,
+    template_import: Option<template_import::Dialog>,
     symbol_view: symbol_config::View,
     symbol_remove: Option<u64>,
     recipe_view: recipes::View,
@@ -305,6 +318,10 @@ struct Studio {
     assistant: assistant::Assistant,
     symbol_search: symbol_search::Search,
     project_search: project_search::Search,
+    cross_reference: cross_reference_view::View,
+    static_analysis: static_analysis::View,
+    test_manager: test_manager::View,
+    profiler: profiler::View,
     semantic_info: Option<semantic::Info>,
     generated_diagnostic: Option<st_messages::GeneratedView>,
     auto_check: semantic::AutoCheck,
@@ -390,6 +407,7 @@ impl Studio {
             visu_dialogs: Default::default(),
             trace_dialogs: Default::default(),
             template_dialog: None,
+            template_import: None,
             symbol_view: Default::default(),
             symbol_remove: None,
             recipe_view: Default::default(),
@@ -430,6 +448,10 @@ impl Studio {
             assistant: assistant::Assistant::default(),
             symbol_search: symbol_search::Search::default(),
             project_search: project_search::Search::default(),
+            cross_reference: cross_reference_view::View::default(),
+            static_analysis: static_analysis::View::default(),
+            test_manager: test_manager::View::default(),
+            profiler: profiler::View::default(),
             semantic_info: None,
             generated_diagnostic: None,
             auto_check: semantic::AutoCheck::live(),
@@ -1275,6 +1297,14 @@ impl Studio {
                             ui.close_menu();
                         }
                         if ui
+                            .button(crate::i18n::tr("Import from template …"))
+                            .on_hover_text(crate::i18n::tr("Bring programs, libraries, data sources, alarms, recipes, traces and HMI pages of a template into this project, onto the selected controller"))
+                            .clicked()
+                        {
+                            self.begin_template_import();
+                            ui.close_menu();
+                        }
+                        if ui
                             .button(crate::i18n::tr("Versions …"))
                             .on_hover_text(crate::i18n::tr("Saved versions of the project, compare, synchronize with a server"))
                             .clicked()
@@ -1314,6 +1344,7 @@ impl Studio {
                     });
                     ui.menu_button(crate::i18n::tr("Rediger"), |ui| {
                         if ui.button(crate::i18n::tr("Search in Project…")).on_hover_text("Ctrl+Shift+F").clicked() {self.begin_project_search();ui.close_menu();}
+                        if ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {self.cross_reference.open = true;ui.close_menu();}
                         let can_navigate = self.can_navigate_project_search();
                         if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Next Project Match")).shortcut_text("Alt+F3")).clicked() {self.navigate_project_search(false);ui.close_menu();}
                         if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Previous Project Match")).shortcut_text("Alt+Shift+F3")).clicked() {self.navigate_project_search(true);ui.close_menu();}
@@ -1359,6 +1390,8 @@ impl Studio {
                         }
                     });
                     ui.menu_button(crate::i18n::tr("Bygg"), |ui| {
+                        if ui.button(crate::i18n::tr("Statisk analyse …")).on_hover_text(crate::i18n::tr("Regler over hele prosjektet: tasks, utganger, deling, løkker, CASE, ubrukte variabler og POU-er.")).clicked() {self.begin_static_analysis();ui.close_menu();}
+                        ui.separator();
                         let analysis = self.device_analysis_source();
                         if ui.add_enabled(!self.device_semantic.busy && analysis.is_ok(),
                             egui::Button::new(crate::i18n::tr("Analyser symboler på valgt enhet")))
@@ -1402,8 +1435,21 @@ impl Studio {
                             self.open(Tab::Connection);
                             ui.close_menu();
                         }
+                        let refusal = self.plc_compare_refusal();
+                        if ui
+                            .add_enabled(refusal.is_none(), egui::Button::new(crate::i18n::tr("Sammenlign med PLS-en")))
+                            .on_hover_text(crate::i18n::tr("Viser forskjellene mellom prosjektet programmet på PLS-en ble bygget fra og prosjektet i Studio nå."))
+                            .on_disabled_hover_text(refusal.unwrap_or_default())
+                            .clicked()
+                        {
+                            self.compare_with_plc();
+                            ui.close_menu();
+                        }
                     });
                     ui.menu_button(crate::i18n::tr("Debug"), |ui| {
+                        if ui.button(crate::i18n::tr("Testbehandler …")).on_hover_text(crate::i18n::tr("Tester av egne funksjonsblokker og funksjoner med en tidstabell, kjørt med nøyaktig syklustid.")).clicked() {self.test_manager.open = true;ui.close_menu();}
+                        if ui.button(crate::i18n::tr("Profilering …")).on_hover_text(crate::i18n::tr("Hvor lang tid hver POU bruker per kjøring, målt i programmet på PLS-en.")).clicked() {self.profiler.open = true;ui.close_menu();}
+                        if ui.button(crate::i18n::tr("Feilsøker …")).on_hover_text(crate::i18n::tr("Stoppunkter, steg og kallstakk i programmet på PLS-en.")).clicked() {self.current_runtime_mut().debug.open = true;ui.close_menu();}
                         if ui.button(crate::i18n::tr("Skop")).on_hover_text(crate::i18n::tr("Every cycle recorded by the runtime on its own clock, with cursors and zoom.")).clicked() {
                             self.open(Tab::Scope);
                             ui.close_menu();
@@ -2703,6 +2749,7 @@ impl Studio {
     }
     fn document(&mut self, ui: &mut egui::Ui) {
         self.online_values_ui(ui);
+        self.debug_marks_ui(ui);
         match self.active {
             Tab::Object(index) => {
                 if let Some(object) = self.objects.get(index) {
@@ -3548,7 +3595,15 @@ impl eframe::App for Studio {
         self.symbol_search_dialog(ctx);
         self.project_search_requests();
         self.extension_offer_requests();
+        self.cross_reference_requests();
+        self.runtime_build_requests();
+        self.plc_compare_tick();
         self.project_search_dialog(ctx);
+        self.cross_reference_window(ctx);
+        self.static_analysis_window(ctx);
+        self.test_manager_window(ctx);
+        self.profiler_window(ctx);
+        self.debugger_frame(ctx);
         self.rename_requests();
         self.rename_dialog(ctx);
         self.help_requests(ctx);
@@ -3556,6 +3611,7 @@ impl eframe::App for Studio {
         self.trace_dialog_windows(ctx);
         self.coupler_removal_window(ctx);
         self.template_dialog_window(ctx);
+        self.template_import_window(ctx);
         self.symbol_dialogs(ctx);
         self.recipe_dialogs(ctx);
         self.alarm_dialogs(ctx);

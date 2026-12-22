@@ -971,6 +971,12 @@ struct Device {
     name: String,
     package: String,
     model: String,
+    /// Builds measure the time of each POU (Studio 0.999.335); a value, so before the tables.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    profile: bool,
+    /// Builds carry the debugger (Studio 0.999.336); a value, so before the tables.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    debug: bool,
     #[serde(default)]
     task: crate::task::Settings,
     connection: profiles::Profile,
@@ -1169,6 +1175,8 @@ impl Studio {
                     knx: d.runtime.knx.clone(),
                     plc_hmi: d.runtime.plc_hmi.clone(),
                     plc_opcua: d.runtime.plc_opcua.clone(),
+                    profile: d.runtime.profile,
+                    debug: d.runtime.debug.on,
                     plc_services: d.runtime.plc_services.clone(),
                     blackbox: d.runtime.scope.black_box.clone(),
                     scope: d.runtime.scope.view(),
@@ -1636,6 +1644,8 @@ impl Studio {
             instance.runtime.knx = device.knx;
             instance.runtime.plc_hmi = device.plc_hmi;
             instance.runtime.plc_opcua = device.plc_opcua;
+            instance.runtime.profile = device.profile;
+            instance.runtime.debug.on = device.debug;
             instance.runtime.plc_services = device.plc_services;
             instance.runtime.scope.black_box = device.blackbox;
             instance.runtime.scope.set_view(device.scope);

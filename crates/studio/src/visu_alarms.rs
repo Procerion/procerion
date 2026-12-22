@@ -348,7 +348,7 @@ fn civil_text(seconds: i64) -> String {
 }
 
 /// The local time zone's offset from UTC now, in seconds (to the quarter hour).
-fn local_offset() -> i64 {
+pub fn local_offset() -> i64 {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs() as i64);

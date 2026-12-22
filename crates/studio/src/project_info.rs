@@ -22,6 +22,9 @@ pub(super) struct Information {
     pub description: String,
     #[serde(default)]
     pub notes: String,
+    /// The rules of the static analysis switched off (Studio 0.999.333), by id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub analysis_off: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub documents: Vec<Document>,
     /// The CNC setup of projects before Studio 0.999.321, read only to move it to the CNC
@@ -36,6 +39,9 @@ pub(super) struct Information {
     /// never read by Studio (`plc_runtime_client::project_tool`).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub tools: std::collections::BTreeMap<String, toml::Value>,
+    /// The tests of the test manager (Studio 0.999.334). Last: an array of tables.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tests: Vec<crate::test_manager::TestCase>,
 }
 impl Information {
     pub(super) fn new(name: String) -> Self {
@@ -59,6 +65,8 @@ impl Information {
             status: String::new(),
             description: String::new(),
             notes: String::new(),
+            analysis_off: Vec::new(),
+            tests: Vec::new(),
             documents: Vec::new(),
             motion:None,
             visu:None,

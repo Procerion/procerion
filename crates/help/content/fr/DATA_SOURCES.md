@@ -1,7 +1,7 @@
 ---
 title: Sources de données
 category: studio
-keys: UTC_SECONDS
+keys: UTC_SECONDS, FB_TIME_SERIES
 ---
 Les sources de données permettent à l’automate de récupérer des valeurs de services web : prix de l’électricité, prévisions météo, consignes d’un système de bâtiment. L’automate récupère chaque adresse par HTTP GET, lit la réponse en JSON et écrit les valeurs choisies dans des variables du programme. Il faut le Procerion Runtime (v0.65.0 ou plus récent).
 
@@ -12,6 +12,24 @@ Les sources de données permettent à l’automate de récupérer des valeurs de
 - Sous Valeurs, choisissez chaque valeur avec un pointeur JSON : `/price` est le champ price, `/data/0/value` le champ value du premier élément du tableau data. Un pointeur vide prend toute la réponse.
 - Choisissez la variable de destination avec «…» après un build, ou écrivez son nom. Un nom sans point est une variable du programme ; `GVL.Price` est une variable globale.
 - Avec Éléments supérieur à 0, un tableau de la réponse remplit une variable tableau : l’élément i va à l’indice Premier + i, Champ choisit une valeur dans chaque élément, et Longueur dans reçoit le nombre d’éléments de la réponse. Les éléments manquants valent 0.
+
+## Dates et variables dans l'adresse
+
+Avec le runtime v0.93.0 ou plus récent, l'automate remplit des espaces réservés dans l'adresse à chaque récupération, seulement dans le chemin et la requête :
+
+- `{date:YYYY-MM-DD}` : la date du jour. `YYYY`, `YY`, `MM`, `DD`, `hh`, `mm` et `ss` sont remplacés, les autres caractères restent. `{date+1:…}` est demain, `{date-1:…}` hier.
+- `{Zone}` : la valeur d'une variable du programme (un nom sans point est celle du programme), lue juste avant la récupération.
+- `{secret:Cle}` : un secret sur l'automate, pour un service qui veut sa clé dans la requête.
+- Fuseau horaire : l'horloge de l'automate, ou un fuseau choisi pour la source (l'automate tourne souvent en UTC).
+- Jours : une source peut récupérer la même adresse pour plusieurs jours de suite. Chaque `{date…}` avance d'un jour à chaque fois, et les tableaux des réponses sont réunis en un seul (Réunir à choisit le tableau ; vide est toute la réponse). Un jour suivant que le serveur n'a pas encore (HTTP 404) est omis ; Longueur dans indique combien d'éléments sont arrivés.
+
+Prix de l'électricité d'aujourd'hui et de demain sur hvakosterstrommen.no (Norvège), un élément par heure :
+
+```
+https://www.hvakosterstrommen.no/api/v1/prices/{date:YYYY/MM-DD}_{PriceArea}.json
+```
+
+avec Jours 2, le fuseau Europe centrale et `PriceArea : STRING := 'NO3';` dans le programme. « Ajouter une série de prix … » avec un tableau vide et les champs `/time_start`, `/time_end` et `/NOK_per_kWh` remplit un `FB_PRICE_SERIES` (voir Séries de prix).
 
 ## Dans le programme
 
@@ -142,18 +160,40 @@ déclarations** les donne en ST à coller dans le programme.
   récent). Le partage de puissance entre plusieurs bornes et la maison se fait dans le programme,
   par exemple avec `FB_EV_POWER_ALLOCATION` de la bibliothèque Energy EV.
 
-## Séries de prix
+## Séries : prévisions, mesures et prix
 
-À partir du runtime v0.68.0, une heure dans la réponse, comme `2026-12-09T13:00:00+01:00` ou `2026-12-09T12:00:00Z`, devient des secondes depuis le 1970-01-01 en UTC lorsque la variable est de type entier (LINT ou DINT). `UTC_SECONDS()` donne l'horloge de l'automate sous la même forme, en LINT. Une heure sans décalage est prise en UTC.
+Avec le runtime v0.68.0 ou plus récent, une heure dans la réponse, comme `2026-12-09T13:00:00+01:00` ou `2026-12-09T12:00:00Z`, devient des secondes depuis 1970-01-01 en UTC quand la variable est d'un type entier (LINT ou DINT) ; un temps Unix a déjà cette forme. `UTC_SECONDS()` donne l'horloge de l'automate sous la même forme, en LINT. Une heure sans décalage est prise en UTC. Avec le runtime v0.94.0 ou plus récent, null dans un REAL ou LREAL, ou un champ absent d'un élément de tableau qui va dans un REAL ou LREAL, est NaN : aucune valeur. Pour les autres types, la récupération s'arrête, comme avant.
 
-La bibliothèque Energy Prices contient `FB_PRICE_SERIES` (jusqu'à 192 périodes avec début, fin et prix) et `FB_PRICE_OPTIMIZER` (charge dans les périodes les moins chères avant une échéance). Ajoutez un `FB_PRICE_SERIES` au programme et utilisez «Ajouter une série de prix …» sous les valeurs d'une source web ou d'un sujet MQTT : indiquez l'instance, le tableau de la réponse et les champs du début, de la fin et du prix, et Studio ajoute les valeurs (192 éléments à partir de l'indice 1, et Count à partir du nombre d'éléments). Le bloc vérifie chaque nouvelle série (périodes dans l'ordre, sans chevauchement) et garde la dernière approuvée quand une nouvelle est erronée. `Valid` n'est TRUE que tant qu'une période approuvée contient Now, si bien que d'anciens prix ne passent jamais pour nouveaux.
+«Ajouter une série …» sous les valeurs d'une source web ou d'un sujet MQTT remplit un bloc à partir d'un tableau de la réponse :
+
+- **Série temporelle** : `FB_TIME_SERIES` de la bibliothèque Data Series, jusqu'à 192 points avec une heure et une valeur, pour la météo, le pollen, le niveau de la mer et d'autres prévisions ou mesures. Les heures et les valeurs viennent d'un tableau d'objets (le même tableau deux fois avec un champ chacun, comme `/properties/timeseries` de MET Norvège avec `/time` et `/data/instant/details/air_temperature`) ou de deux tableaux parallèles (`/hourly/time` et `/hourly/temperature_2m` d'Open-Meteo, champs vides). Le bloc donne `Value` maintenant et `ValueAhead` à Now + Ahead (maintenue, ou en ligne droite avec Interpolate), et `Minimum`, `Maximum`, `Mean` et `Sum` sur Window à partir de maintenant. Les points sans valeur sont ignorés (`HasValue`, `Samples`).
+- **Périodes de prix** : `FB_PRICE_SERIES` de la bibliothèque Energy Prices, jusqu'à 192 périodes avec début, fin et prix, et `FB_PRICE_OPTIMIZER` pour charger dans les périodes les moins chères avant une échéance.
+
+Les deux blocs vérifient chaque nouvelle série et gardent la dernière approuvée quand une nouvelle est fausse ; `Valid` n'est TRUE que tant que la série couvre Now, si bien qu'une ancienne prévision ne passe jamais pour une nouvelle.
 
 ```
 Now := UTC_SECONDS();
+Temperature(Now := Now, Interpolate := TRUE, Window := T#12h);
+Frost := Temperature.Samples > 0 AND Temperature.Minimum < 0.0;
 Prices(Now := Now);
 Charging(Series := Prices, Now := Now, EnergyNeeded := 20.0, Power := 11.0, ChargeBelow := 0.0);
-ChargerOn := Charging.Charge;
 ```
+
+### Exemples prêts
+
+«À partir d'un exemple …» à côté de «+ Source» crée toute la source, ajoute la bibliothèque, et déclare et appelle les blocs dans le programme choisi en haut (avec des noms propres quand les noms sont pris) :
+
+| Exemple | Blocs | Service |
+| --- | --- | --- |
+| Prévisions météo (MET Norvège) | WeatherTemperature, WeatherWind, WeatherPressure, WeatherRain | api.met.no, neuf jours, pour Latitude et Longitude |
+| Prévisions météo (Open-Meteo) | les mêmes | api.open-meteo.com, trois jours |
+| Prévisions de pollen (Open-Meteo, Europe) | PollenBirch, PollenGrass, PollenAlder, PollenMugwort | air-quality-api.open-meteo.com |
+| Niveau de la mer et marée (Open-Meteo) | SeaLevel | marine-api.open-meteo.com ; valeurs de modèle, pas pour la navigation |
+| Prix de l'électricité (hvakosterstrommen.no) | Prices | deux jours, pour PriceArea |
+
+Vérifiez les conditions de chaque service. MET Norvège veut savoir qui demande : le runtime envoie le User-Agent procerion-runtime avec sa version, et l'exemple récupère toutes les 30 minutes. Open-Meteo est gratuit pour un usage non commercial. Les tables de marée officielles norvégiennes (Kartverket) sont en XML, que les sources de données ne lisent pas.
+
+Le modèle **Recharge de VE avec les prix de l'électricité** associe les prix à un plan de charge et une borne OCPP (voir `templates/15-ev-charging/README.md`).
 
 ## Secrets
 

@@ -50,7 +50,10 @@ pub const DATA_SOURCES: &str = plc_runtime_client::datasources::FILE;
 pub const OPCUA_SETUP: &str = plc_runtime_client::opcua::FILE;
 /// The services of extensions the program uses (runtime v0.79.0, [`crate::extensions`]).
 pub const SERVICES: &str = plc_runtime_client::extensions::SETUP_FILE;
-pub const EXTRAS: [&str; 14] = [BUS_LAYOUT, BUS_BINDINGS, KNX_GATEWAY, IO_SOURCES, FIELDBUS, HMI_SETUP, PLC_SERVICES, BLACK_BOX, SYMBOLS, ALARMS, RECIPES, DATA_SOURCES, OPCUA_SETUP, SERVICES];
+/// A gzip copy of the project the program was built from (runtime v0.88.0), given back by
+/// `runtime.project.get` so Studio can compare it with its own.
+pub const PROJECT_COPY: &str = plc_runtime_client::project_copy::FILE;
+pub const EXTRAS: [&str; 15] = [BUS_LAYOUT, BUS_BINDINGS, KNX_GATEWAY, IO_SOURCES, FIELDBUS, HMI_SETUP, PLC_SERVICES, BLACK_BOX, SYMBOLS, ALARMS, RECIPES, DATA_SOURCES, OPCUA_SETUP, SERVICES, PROJECT_COPY];
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

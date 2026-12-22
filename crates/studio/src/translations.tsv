@@ -5028,3 +5028,288 @@ Bygger programmet og laster det opp til den tilkoblede PLS-en, som kjører det.	
 Bygg · F7	Build · F7	Erstellen · F7	Compiler · F7
 Bygg eller bygg og last opp	Build, or build and upload	Erstellen oder erstellen und übertragen	Compiler, ou compiler et charger
 Globale variabler	Global variables	Globale Variablen	Variables globales
+Last opp til et program som kjører	Upload to a running program	Auf ein laufendes Programm laden	Charger sur un programme en cours
+Runtimen kan beholde verdiene til variablene som har samme navn og type i det nye programmet (Online Change). Tidtakere og tellere fortsetter der de var.	The runtime can keep the values of the variables that have the same name and type in the new program (online change). Timers and counters continue where they were.	Die Runtime kann die Werte der Variablen behalten, die im neuen Programm denselben Namen und Typ haben (Online Change). Zeitgeber und Zähler laufen weiter, wo sie waren.	Le runtime peut conserver les valeurs des variables qui ont le même nom et le même type dans le nouveau programme (Online Change). Les temporisations et compteurs continuent là où ils étaient.
+{} variabler beholder verdien.	{} variables keep their value.	{} Variablen behalten ihren Wert.	{} variables conservent leur valeur.
+Nye variabler, starter med startverdien	New variables, start from the initial value	Neue Variablen, beginnen mit dem Anfangswert	Nouvelles variables, partent de la valeur initiale
+Ny type, starter med startverdien	New type, starts from the initial value	Neuer Typ, beginnt mit dem Anfangswert	Nouveau type, part de la valeur initiale
+Fjernet, verdien forsvinner	Removed, the value is gone	Entfernt, der Wert geht verloren	Supprimées, la valeur est perdue
+Studio vet ikke hvilket bygg som kjører nå, så det kan ikke vise hvilke verdier som beholdes.	Studio does not know which build is running now, so it cannot show which values are kept.	Studio weiß nicht, welcher Build gerade läuft, und kann daher nicht zeigen, welche Werte erhalten bleiben.	Studio ne sait pas quelle compilation tourne actuellement et ne peut donc pas montrer quelles valeurs sont conservées.
+Behold verdiene	Keep the values	Werte behalten	Conserver les valeurs
+Variabler med samme navn og type beholder verdien.	Variables with the same name and type keep their value.	Variablen mit gleichem Namen und Typ behalten ihren Wert.	Les variables de même nom et de même type conservent leur valeur.
+Start med startverdiene	Start from the initial values	Mit den Anfangswerten beginnen	Partir des valeurs initiales
+Bare RETAIN- og PERSISTENT-variabler beholder verdien.	Only RETAIN and PERSISTENT variables keep their value.	Nur RETAIN- und PERSISTENT-Variablen behalten ihren Wert.	Seules les variables RETAIN et PERSISTENT conservent leur valeur.
+Opplastingen ble avbrutt.	The upload was cancelled.	Das Laden wurde abgebrochen.	Le chargement a été annulé.
+Den tilkoblede runtimen har ingen prosjektkopi (Sammenlign med PLS-en krever runtime v0.88.0).	The connected runtime keeps no project copy (compare with the PLC needs runtime v0.88.0).	Die verbundene Runtime hat keine Projektkopie (Vergleich mit der SPS erfordert Runtime v0.88.0).	Le runtime connecté ne garde pas de copie du projet (la comparaison avec l'automate nécessite le runtime v0.88.0).
+Brukeren din kan ikke hente prosjektkopien (krever rollen ingeniør).	Your user cannot fetch the project copy (needs the engineer role).	Ihr Benutzer kann die Projektkopie nicht abrufen (erfordert die Rolle Ingenieur).	Votre utilisateur ne peut pas récupérer la copie du projet (rôle ingénieur requis).
+Prosjektkopien er større enn en prosjektfil kan være.	The project copy is larger than a project file may be.	Die Projektkopie ist größer, als eine Projektdatei sein darf.	La copie du projet dépasse la taille autorisée d'un fichier de projet.
+Koble til PLS-en først.	Connect to the PLC first.	Zuerst mit der SPS verbinden.	Connectez-vous d'abord à l'automate.
+Prosjektkopien kunne ikke hentes: {}	The project copy could not be fetched: {}	Die Projektkopie konnte nicht abgerufen werden: {}	La copie du projet n'a pas pu être récupérée : {}
+PLS-en har ikke noe program.	The PLC has no program.	Die SPS hat kein Programm.	L'automate n'a pas de programme.
+PLS-en kjører det siste bygget fra Studio, men programmet ble lastet opp uten prosjektkopi. Last opp på nytt for å kunne sammenligne.	The PLC runs Studio's last build, but the program was uploaded without a project copy. Upload it again to be able to compare.	Die SPS führt den letzten Build aus Studio aus, aber das Programm wurde ohne Projektkopie geladen. Laden Sie es erneut, um vergleichen zu können.	L'automate exécute la dernière compilation de Studio, mais le programme a été chargé sans copie du projet. Rechargez-le pour pouvoir comparer.
+PLS-en kjører et annet program enn det siste bygget i Studio, og det ble lastet opp uten prosjektkopi (fra en eldre Studio). Last opp fra denne Studio for å kunne sammenligne.	The PLC runs another program than Studio's last build, and it was uploaded without a project copy (from an older Studio). Upload from this Studio to be able to compare.	Die SPS führt ein anderes Programm als den letzten Build in Studio aus, und es wurde ohne Projektkopie geladen (aus einem älteren Studio). Laden Sie aus diesem Studio, um vergleichen zu können.	L'automate exécute un autre programme que la dernière compilation de Studio, chargé sans copie du projet (depuis un Studio plus ancien). Chargez depuis ce Studio pour pouvoir comparer.
+Prosjektkopien fra PLS-en kunne ikke leses: {}	The project copy from the PLC could not be read: {}	Die Projektkopie von der SPS konnte nicht gelesen werden: {}	La copie du projet venant de l'automate n'a pas pu être lue : {}
+Prosjektet på PLS-en er det samme som i Studio.	The project on the PLC is the same as in Studio.	Das Projekt auf der SPS ist dasselbe wie in Studio.	Le projet sur l'automate est identique à celui de Studio.
+Sammenligningen med PLS-en er åpnet.	The comparison with the PLC is open.	Der Vergleich mit der SPS ist geöffnet.	La comparaison avec l'automate est ouverte.
+Sammenlign med PLS-en	Compare with the PLC	Mit der SPS vergleichen	Comparer avec l'automate
+Viser forskjellene mellom prosjektet programmet på PLS-en ble bygget fra og prosjektet i Studio nå.	Shows the differences between the project the program on the PLC was built from and the project in Studio now.	Zeigt die Unterschiede zwischen dem Projekt, aus dem das Programm auf der SPS erstellt wurde, und dem Projekt in Studio jetzt.	Affiche les différences entre le projet à partir duquel le programme de l'automate a été compilé et le projet actuel dans Studio.
+Filtrer …	Filter …	Filtern …	Filtrer …
+Global	Global	Global	Global
+Ingen bruk funnet i prosjektet.	No use found in the project.	Keine Verwendung im Projekt gefunden.	Aucune utilisation trouvée dans le projet.
+Inndata	Input	Eingabe	Saisie
+Inngang	Input	Eingang	Entrée
+Kall	Call	Aufruf	Appel
+Kommando	Command	Befehl	Commande
+Kryssreferanse	Cross Reference	Querverweis	Références croisées
+Kryssreferanse …	Cross Reference …	Querverweis …	Références croisées …
+Lesing og skriving	Read and write	Lesen und Schreiben	Lecture et écriture
+Lokalt prosjekt	Local project	Lokales Projekt	Projet local
+Skriv navnet på en variabel.	Type the name of a variable.	Geben Sie den Namen einer Variablen ein.	Saisissez le nom d’une variable.
+Tidtaker	Timer	Timer	Temporisateur
+Utgang	Output	Ausgang	Sortie
+Åpne stedet	Open the place	Stelle öffnen	Ouvrir l’emplacement
+i {}	in {}	in {}	dans {}
+{} · linje {}	{} · line {}	{} · Zeile {}	{} · ligne {}
+{} · nettverk {}	{} · network {}	{} · Netzwerk {}	{} · réseau {}
+CASE uten ELSE	CASE without ELSE	CASE ohne ELSE	CASE sans ELSE
+CASE uten ELSE gjør ingenting for verdier som ikke er listet.	A CASE without ELSE does nothing for values that are not listed.	Ein CASE ohne ELSE tut nichts für Werte, die nicht aufgeführt sind.	Un CASE sans ELSE ne fait rien pour les valeurs non listées.
+Deling eller MOD med 0, eller med en heltallsvariabel som aldri sammenlignes med 0 i samme tekst. Heltallsdeling på null stopper programmet.	Division or MOD by 0, or by an integer variable that is never compared with 0 in the same text. An integer division by zero stops the program.	Division oder MOD durch 0 oder durch eine Ganzzahlvariable, die im selben Text nie mit 0 verglichen wird. Eine Ganzzahldivision durch null hält das Programm an.	Division ou MOD par 0, ou par une variable entière jamais comparée à 0 dans le même texte. Une division entière par zéro arrête le programme.
+Deling på 0	Division by 0	Division durch 0	Division par 0
+Deling på {}, som aldri sammenlignes med 0	Division by {}, which is never compared with 0	Division durch {}, das nie mit 0 verglichen wird	Division par {}, jamais comparé à 0
+En funksjonsblokk eller funksjon ingen bruker, eller et program ingen task kaller.	A function block or function nobody uses, or a program no task calls.	Ein Funktionsbaustein oder eine Funktion, die niemand verwendet, oder ein Programm, das keine Task aufruft.	Un bloc fonctionnel ou une fonction que personne n’utilise, ou un programme qu’aucune tâche n’appelle.
+En global variabel som programmer i flere tasks skriver, eller et program flere tasks kaller: verdien avhenger av hvilken task som kom sist.	A global variable that programs in several tasks write, or a program several tasks call: the value depends on which task came last.	Eine globale Variable, die Programme in mehreren Tasks schreiben, oder ein Programm, das mehrere Tasks aufrufen: der Wert hängt davon ab, welche Task zuletzt lief.	Une variable globale écrite par des programmes de plusieurs tâches, ou un programme appelé par plusieurs tâches : la valeur dépend de la dernière tâche exécutée.
+En kommando eller et settpunkt i HMI-et skriver en variabel som programmet tilordner hver syklus, så operatørens verdi forsvinner.	A command or setpoint in the HMI writes a variable the program assigns every cycle, so the operator’s value is lost.	Ein Befehl oder Sollwert im HMI schreibt eine Variable, die das Programm in jedem Zyklus zuweist, sodass der Wert des Bedieners verloren geht.	Une commande ou une consigne de l’IHM écrit une variable que le programme affecte à chaque cycle : la valeur de l’opérateur est perdue.
+En kommentar (* procerion:allow regel *) på linja eller linja over tar bort funnet der.	A comment (* procerion:allow rule *) on the line or the line above removes the finding there.	Ein Kommentar (* procerion:allow Regel *) in der Zeile oder darüber entfernt den Befund dort.	Un commentaire (* procerion:allow règle *) sur la ligne ou la ligne au-dessus supprime le constat à cet endroit.
+En utgang (%Q) som flere variabler ligger på, eller som skrives fra flere POU-er: den siste skrivingen i syklusen vinner.	An output (%Q) several variables are located on, or written from several POUs: the last write in the cycle wins.	Ein Ausgang (%Q), auf dem mehrere Variablen liegen oder der aus mehreren POUs geschrieben wird: der letzte Schreibzugriff im Zyklus gewinnt.	Une sortie (%Q) sur laquelle se trouvent plusieurs variables, ou écrite par plusieurs POU : la dernière écriture du cycle l’emporte.
+En variabel som er deklarert, men aldri brukt i programmet, diagrammene eller oppsettene.	A variable that is declared but never used in the program, the diagrams or the setups.	Eine Variable, die deklariert, aber nie im Programm, in den Diagrammen oder in den Einstellungen verwendet wird.	Une variable déclarée mais jamais utilisée dans le programme, les diagrammes ou les configurations.
+Flere skrivere til en utgang	Several writers to an output	Mehrere Schreiber auf einen Ausgang	Plusieurs écritures sur une sortie
+HMI-et skriver {}, men programmet tilordner den hver syklus	The HMI writes {}, but the program assigns it every cycle	Das HMI schreibt {}, aber das Programm weist es in jedem Zyklus zu	L’IHM écrit {}, mais le programme l’affecte à chaque cycle
+Ingen funn.	No findings.	Keine Befunde.	Aucun constat.
+Kjør analysen	Run the analysis	Analyse ausführen	Lancer l’analyse
+Løkke uten sikker slutt	Loop without a safe end	Schleife ohne sicheres Ende	Boucle sans fin sûre
+Mulig deling på null	Possible division by zero	Mögliche Division durch null	Division par zéro possible
+Programmet {} kalles fra flere tasks: {}	The program {} is called from several tasks: {}	Das Programm {} wird aus mehreren Tasks aufgerufen: {}	Le programme {} est appelé par plusieurs tâches : {}
+Programmet {} kalles ikke av noen task	The program {} is not called by any task	Das Programm {} wird von keiner Task aufgerufen	Le programme {} n’est appelé par aucune tâche
+Regler	Rules	Regeln	Règles
+Settpunkt som programmet overskriver	Setpoint the program overwrites	Sollwert, den das Programm überschreibt	Consigne écrasée par le programme
+Skrevet fra flere tasks	Written from several tasks	Aus mehreren Tasks geschrieben	Écrite par plusieurs tâches
+Statisk analyse	Static Analysis	Statische Analyse	Analyse statique
+Statisk analyse …	Static Analysis …	Statische Analyse …	Analyse statique …
+Regler over hele prosjektet: tasks, utganger, deling, løkker, CASE, ubrukte variabler og POU-er.	Rules over the whole project: tasks, outputs, division, loops, CASE, unused variables and POUs.	Regeln über das ganze Projekt: Tasks, Ausgänge, Division, Schleifen, CASE, unbenutzte Variablen und POUs.	Règles sur tout le projet : tâches, sorties, division, boucles, CASE, variables et POU inutilisées.
+Trykk «Kjør analysen».	Press «Run the analysis».	Drücken Sie «Analyse ausführen».	Appuyez sur « Lancer l’analyse ».
+Ubrukt POU	Unused POU	Unbenutzte POU	POU inutilisée
+Ubrukt variabel	Unused variable	Unbenutzte Variable	Variable inutilisée
+WHILE eller REPEAT der ingen variabel i betingelsen endres i løkka og det ikke er EXIT eller RETURN, eller FOR med BY 0.	WHILE or REPEAT where no variable of the condition changes in the loop and there is no EXIT or RETURN, or FOR with BY 0.	WHILE oder REPEAT, bei dem sich keine Variable der Bedingung in der Schleife ändert und es kein EXIT oder RETURN gibt, oder FOR mit BY 0.	WHILE ou REPEAT où aucune variable de la condition ne change dans la boucle et sans EXIT ni RETURN, ou FOR avec BY 0.
+{} ({}) skrives fra flere POU-er: {}	{} ({}) is written from several POUs: {}	{} ({}) wird aus mehreren POUs geschrieben: {}	{} ({}) est écrite par plusieurs POU : {}
+{} advarsler · {} merknader	{} warnings · {} notes	{} Warnungen · {} Hinweise	{} avertissements · {} remarques
+{} brukes ikke av noen POU	{} is not used by any POU	{} wird von keiner POU verwendet	{} n’est utilisé par aucune POU
+{} er deklarert av flere variabler: {}	{} is declared by several variables: {}	{} ist von mehreren Variablen deklariert: {}	{} est déclarée par plusieurs variables : {}
+{} er deklarert, men brukes ikke	{} is declared but not used	{} ist deklariert, wird aber nicht verwendet	{} est déclarée mais pas utilisée
+{} skrives fra flere tasks: {}	{} is written from several tasks: {}	{} wird aus mehreren Tasks geschrieben: {}	{} est écrite par plusieurs tâches : {}
++ Rad	+ Row	+ Zeile	+ Ligne
++ Test	+ Test	+ Test	+ Test
+BESTÅTT	PASSED	BESTANDEN	RÉUSSI
+Bestått	Passed	Bestanden	Réussi
+En test kan vare høyst ett døgn.	A test can last at most one day.	Ein Test darf höchstens einen Tag dauern.	Un test peut durer au plus un jour.
+FEIL	FAIL	FEHLER	ÉCHEC
+FEILET	FAILED	FEHLGESCHLAGEN	ÉCHOUÉ
+Feil i programmet ved skann {}: {}	Fault in the program at scan {}: {}	Fehler im Programm bei Zyklus {}: {}	Erreur dans le programme au cycle {} : {}
+Feilet	Failed	Fehlgeschlagen	Échoué
+Fikk {}	Got {}	Erhalten: {}	Obtenu : {}
+Fjern raden	Remove the row	Zeile entfernen	Supprimer la ligne
+Høyst {} rader.	At most {} rows.	Höchstens {} Zeilen.	Au plus {} lignes.
+Innganger holder verdien fra raden sin; utganger sjekkes ved radens tid. Forventet: 12, 21.5 ±0.2, 20..22, >= 5, T#2s, TRUE. Tom celle sjekkes ikke.	Inputs hold their value from their row; outputs are checked at the row's time. Expected: 12, 21.5 ±0.2, 20..22, >= 5, T#2s, TRUE. An empty cell is not checked.	Eingänge halten ihren Wert ab ihrer Zeile; Ausgänge werden zur Zeit der Zeile geprüft. Erwartet: 12, 21.5 ±0.2, 20..22, >= 5, T#2s, TRUE. Eine leere Zelle wird nicht geprüft.	Les entrées gardent leur valeur à partir de leur ligne ; les sorties sont vérifiées au temps de la ligne. Attendu : 12, 21.5 ±0.2, 20..22, >= 5, T#2s, TRUE. Une cellule vide n’est pas vérifiée.
+Kjør alle	Run all	Alle ausführen	Tout exécuter
+Kjør testen	Run the test	Test ausführen	Exécuter le test
+Kjører … ({} igjen)	Running … ({} left)	Läuft … ({} übrig)	En cours … ({} restants)
+Kolonner	Columns	Spalten	Colonnes
+Kopier rapport	Copy report	Bericht kopieren	Copier le rapport
+Lag en test med «+ Test».	Make a test with «+ Test».	Legen Sie mit «+ Test» einen Test an.	Créez un test avec « + Test ».
+Prosjektet har ingen funksjonsblokk eller funksjon å teste.	The project has no function block or function to test.	Das Projekt hat keinen Funktionsbaustein und keine Funktion zum Testen.	Le projet n’a aucun bloc fonctionnel ni fonction à tester.
+Rad {}, {}: {}	Row {}, {}: {}	Zeile {}, {}: {}	Ligne {}, {} : {}
+Rad {}: tiden {} ms er ikke et helt antall sykluser på {} ms.	Row {}: the time {} ms is not a whole number of cycles of {} ms.	Zeile {}: die Zeit {} ms ist kein ganzes Vielfaches des Zyklus von {} ms.	Ligne {} : le temps {} ms n’est pas un nombre entier de cycles de {} ms.
+Rad {}: tidene må gå framover.	Row {}: the times must go forward.	Zeile {}: die Zeiten müssen vorwärts gehen.	Ligne {} : les temps doivent avancer.
+Slett testen	Delete the test	Test löschen	Supprimer le test
+Syklustiden må være 1–60000 ms.	The cycle must be 1–60000 ms.	Der Zyklus muss 1–60000 ms sein.	Le cycle doit être de 1 à 60000 ms.
+Test	Test	Test	Test
+Test «{}» ({}, {} ms): {} – {} av {} kontroller	Test «{}» ({}, {} ms): {} – {} of {} checks	Test «{}» ({}, {} ms): {} – {} von {} Prüfungen	Test « {} » ({}, {} ms) : {} – {} sur {} vérifications
+Testbehandler	Test Manager	Testverwaltung	Gestionnaire de tests
+Testbehandler …	Test Manager …	Testverwaltung …	Gestionnaire de tests …
+Testen forventer ingenting: fyll inn en forventet verdi for en utgang.	The test expects nothing: fill in an expected value for an output.	Der Test erwartet nichts: tragen Sie einen erwarteten Wert für einen Ausgang ein.	Le test n’attend rien : saisissez une valeur attendue pour une sortie.
+Testen har ingen rader.	The test has no rows.	Der Test hat keine Zeilen.	Le test n’a aucune ligne.
+Tester av egne funksjonsblokker og funksjoner med en tidstabell, kjørt med nøyaktig syklustid.	Tests of your own function blocks and functions with a time table, run with an exact cycle.	Tests eigener Funktionsbausteine und Funktionen mit einer Zeittabelle, mit exaktem Zyklus ausgeführt.	Tests de vos blocs fonctionnels et fonctions avec une table temporelle, exécutés avec un cycle exact.
+Tester kjører på Procerion-runtimen, og den finnes ikke for denne PC-en i pakken.	Tests run on the Procerion runtime, and the package has none for this PC.	Tests laufen auf der Procerion-Runtime, und das Paket hat keine für diesen PC.	Les tests s’exécutent sur le runtime Procerion, et le paquet n’en contient pas pour ce PC.
+Tid (ms)	Time (ms)	Zeit (ms)	Temps (ms)
+Velg en runtime-pakke først.	Choose a runtime package first.	Wählen Sie zuerst ein Runtime-Paket.	Choisissez d’abord un paquet runtime.
+fikk	got	erhalten	obtenu
+forventet	expected	erwartet	attendu
+inn	in	ein	entrée
+inn/ut	in/out	ein/aus	entrée/sortie
+ut	out	aus	sortie
+{} av {} bestått	{} of {} passed	{} von {} bestanden	{} sur {} réussis
+{} av {} kontroller · {} skann · {} s	{} of {} checks · {} scans · {} s	{} von {} Prüfungen · {} Zyklen · {} s	{} sur {} vérifications · {} cycles · {} s
+{} finnes ikke i prosjektet.	{} is not in the project.	{} ist nicht im Projekt.	{} n’est pas dans le projet.
+{} har ingen pinne {}.	{} has no pin {}.	{} hat keinen Anschluss {}.	{} n’a pas de broche {}.
+«{}» er ikke en verdi for {}	«{}» is not a value for {}	«{}» ist kein Wert für {}	« {} » n’est pas une valeur pour {}
+«{}» er ikke en verdi for {}: {}	«{}» is not a value for {}: {}	«{}» ist kein Wert für {}: {}	« {} » n’est pas une valeur pour {} : {}
+Profilering …	Profiler …	Profiler …	Profileur …
+Hvor lang tid hver POU bruker per kjøring, målt i programmet på PLS-en.	How long each POU takes per run, measured in the program on the PLC.	Wie lange jede POU pro Durchlauf braucht, gemessen im Programm auf der SPS.	Le temps que prend chaque POU par exécution, mesuré dans le programme sur l’automate.
+Profilering	Profiler	Profiler	Profileur
+Mål tiden til hver POU i programmet	Measure the time of each POU in the program	Zeit jeder POU im Programm messen	Mesurer le temps de chaque POU du programme
+Neste bygg måler hver PROGRAM, FUNCTION_BLOCK, FUNCTION og METHOD. Hvert kall koster to avlesninger av klokka; slå det av når du er ferdig.	The next build measures every PROGRAM, FUNCTION_BLOCK, FUNCTION and METHOD. Each call costs two readings of the clock; turn it off when you are done.	Der nächste Build misst jedes PROGRAM, FUNCTION_BLOCK, FUNCTION und METHOD. Jeder Aufruf kostet zwei Ablesungen der Uhr; schalten Sie es aus, wenn Sie fertig sind.	La prochaine compilation mesure chaque PROGRAM, FUNCTION_BLOCK, FUNCTION et METHOD. Chaque appel coûte deux lectures de l’horloge ; désactivez-la quand vous avez fini.
+Slå på målingen, og bygg og last opp programmet.	Turn the measuring on, then build and upload the program.	Schalten Sie die Messung ein, dann bauen und laden Sie das Programm hoch.	Activez la mesure, puis compilez et téléversez le programme.
+Det siste bygget måler ikke. Bygg og last opp programmet på nytt.	The latest build does not measure. Build and upload the program again.	Der letzte Build misst nicht. Bauen und laden Sie das Programm erneut hoch.	La dernière compilation ne mesure pas. Compilez et téléversez à nouveau le programme.
+Koble til runtimen for å se målingene.	Connect to the runtime to see the figures.	Verbinden Sie sich mit der Runtime, um die Messwerte zu sehen.	Connectez-vous au runtime pour voir les mesures.
+Målingen er av for neste bygg; programmet på PLS-en måler fortsatt.	The measuring is off for the next build; the program on the PLC still measures.	Die Messung ist für den nächsten Build aus; das Programm auf der SPS misst weiterhin.	La mesure est désactivée pour la prochaine compilation ; le programme sur l’automate mesure toujours.
+Les nå	Read now	Jetzt lesen	Lire maintenant
+Hvert sekund	Every second	Jede Sekunde	Chaque seconde
+Nullstill tellingene	Reset the counts	Zählungen zurücksetzen	Remettre les compteurs à zéro
+Setter kall, snitt og lengste kall tilbake til 0 på PLS-en.	Sets the calls, the means and the longest call back to 0 on the PLC.	Setzt Aufrufe, Mittelwerte und längsten Aufruf auf der SPS auf 0 zurück.	Remet à 0 les appels, les moyennes et l’appel le plus long sur l’automate.
+Tellingene starter på 0 igjen.	The counts start again from 0.	Die Zählungen beginnen wieder bei 0.	Les compteurs repartent de 0.
+Sortering	Order	Sortierung	Tri
+Tar opp tiden for hver kjøring av denne POU-en i skopet.	Records the time of each run of this POU in the scope.	Zeichnet die Zeit jedes Durchlaufs dieser POU im Oszilloskop auf.	Enregistre le temps de chaque exécution de cette POU dans l’oscilloscope.
+Tidene gjelder siste kjøring av en task som kalte POU-en. Egen tid er uten kallene den gjør; andelen er av alle egne tider sammen.	The times are those of the latest run of a task that called the POU. Own time leaves out the calls it makes; the share is of all own times together.	Die Zeiten sind die des letzten Durchlaufs einer Task, die die POU aufgerufen hat. Die Eigenzeit lässt die Aufrufe, die sie macht, weg; der Anteil bezieht sich auf alle Eigenzeiten zusammen.	Les temps sont ceux de la dernière exécution d’une tâche qui a appelé la POU. Le temps propre exclut les appels qu’elle fait ; la part est celle de tous les temps propres ensemble.
+Lest for {} s siden.	Read {} s ago.	Vor {} s gelesen.	Lu il y a {} s.
+Andel	Share	Anteil	Part
+Egen tid (µs)	Own time (µs)	Eigenzeit (µs)	Temps propre (µs)
+Tid (µs)	Time (µs)	Zeit (µs)	Temps (µs)
+Kall i kjøringen	Calls in the run	Aufrufe im Durchlauf	Appels dans l’exécution
+Snitt (µs)	Mean (µs)	Mittel (µs)	Moyenne (µs)
+Snitt egen (µs)	Mean own (µs)	Mittel eigen (µs)	Moyenne propre (µs)
+Lengste (µs)	Longest (µs)	Längster (µs)	Le plus long (µs)
+Kall totalt	Calls	Aufrufe	Appels
+Egen tid	Own time	Eigenzeit	Temps propre
+Tid med kall	Time with calls	Zeit mit Aufrufen	Temps avec appels
+Lengste kall	Longest call	Längster Aufruf	Appel le plus long
+Profileringen måler bare programmer på Procerion-runtimen; slå den av under Debug → Profilering.	The profiler measures programs on the Procerion runtime only; turn it off under Debug → Profiler.	Der Profiler misst nur Programme auf der Procerion-Runtime; schalten Sie ihn unter Debug → Profiler aus.	Le profileur ne mesure que les programmes sur le runtime Procerion ; désactivez-le sous Debug → Profileur.
+Den tilkoblede runtimen ({}) kan ikke måle programmet (runtime v0.90.0 eller nyere). Oppdater runtimen, eller slå av profileringen under Debug → Profilering.	The connected runtime ({}) cannot measure the program (runtime v0.90.0 or newer). Update the runtime, or turn the profiler off under Debug → Profiler.	Die verbundene Runtime ({}) kann das Programm nicht messen (Runtime v0.90.0 oder neuer). Aktualisieren Sie die Runtime oder schalten Sie den Profiler unter Debug → Profiler aus.	Le runtime connecté ({}) ne peut pas mesurer le programme (runtime v0.90.0 ou plus récent). Mettez le runtime à jour, ou désactivez le profileur sous Debug → Profileur.
+Feilsøker	Debugger	Debugger	Débogueur
+Feilsøker …	Debugger …	Debugger …	Débogueur …
+Stoppunkter, steg og kallstakk i programmet på PLS-en.	Breakpoints, steps and the call stack in the program on the PLC.	Haltepunkte, Einzelschritte und Aufrufliste im Programm auf der SPS.	Points d’arrêt, pas à pas et pile d’appels dans le programme sur l’automate.
+Feilsøking virker bare med Procerion-runtimen; slå den av under Debug → Feilsøker.	Debugging works with the Procerion runtime only; turn it off under Debug → Debugger.	Debuggen geht nur mit der Procerion-Runtime; schalten Sie es unter Debuggen → Debugger aus.	Le débogage ne fonctionne qu’avec le runtime Procerion ; désactivez-le sous Débogage → Débogueur.
+Den tilkoblede runtimen ({}) kan ikke feilsøke programmet (runtime v0.91.0 eller nyere). Oppdater runtimen, eller slå av feilsøking under Debug → Feilsøker.	The connected runtime ({}) cannot debug the program (runtime v0.91.0 or newer). Update the runtime, or turn debugging off under Debug → Debugger.	Die verbundene Runtime ({}) kann das Programm nicht debuggen (Runtime v0.91.0 oder neuer). Aktualisieren Sie die Runtime oder schalten Sie das Debuggen unter Debuggen → Debugger aus.	Le runtime connecté ({}) ne peut pas déboguer le programme (runtime v0.91.0 ou plus récent). Mettez le runtime à jour ou désactivez le débogage sous Débogage → Débogueur.
+Klikk for å sette eller fjerne et stoppunkt (F9).	Click to set or remove a breakpoint (F9).	Klicken, um einen Haltepunkt zu setzen oder zu entfernen (F9).	Cliquez pour poser ou retirer un point d’arrêt (F9).
+Bygg med feilsøking (stoppunkter og steg)	Build with debugging (breakpoints and steps)	Mit Debugging erstellen (Haltepunkte und Einzelschritte)	Compiler avec le débogage (points d’arrêt et pas à pas)
+Bygget får en kontroll før hver linje. Programmet blir litt tregere; slå det av før anlegget settes i drift.	The build gets a check before each line. The program gets a little slower; turn it off before the plant goes into operation.	Das Build erhält vor jeder Zeile eine Prüfung. Das Programm wird etwas langsamer; schalten Sie es vor der Inbetriebnahme der Anlage aus.	Le programme compilé reçoit un contrôle avant chaque ligne. Il devient un peu plus lent ; désactivez-le avant la mise en service de l’installation.
+Bygg og last opp programmet på nytt for å bruke stoppunktene.	Build and upload the program again to use the breakpoints.	Erstellen Sie das Programm neu und laden Sie es hoch, um die Haltepunkte zu verwenden.	Recompilez et rechargez le programme pour utiliser les points d’arrêt.
+Slå på feilsøking, bygg og last opp. Klikk så i margen til venstre i ST-editoren for å sette stoppunkter.	Turn debugging on, build and upload. Then click in the margin on the left of the ST editor to set breakpoints.	Debugging einschalten, erstellen und hochladen. Klicken Sie dann in den linken Rand des ST-Editors, um Haltepunkte zu setzen.	Activez le débogage, compilez et chargez. Cliquez ensuite dans la marge à gauche de l’éditeur ST pour poser des points d’arrêt.
+Mens programmet står i et stoppunkt, får utgangene ingen nye verdier, og I/O utveksles ikke. En feltbusskobler kan slå av utgangene med sin egen vakthund. Bruk ikke stoppunkter på et anlegg i drift.	While the program waits at a breakpoint, the outputs get no new values and the I/O is not exchanged. A fieldbus coupler may switch its outputs off with its own watchdog. Do not use breakpoints on a plant in operation.	Während das Programm an einem Haltepunkt steht, erhalten die Ausgänge keine neuen Werte und die E/A werden nicht ausgetauscht. Ein Feldbuskoppler kann seine Ausgänge mit seinem eigenen Watchdog abschalten. Verwenden Sie keine Haltepunkte an einer Anlage im Betrieb.	Tant que le programme est arrêté sur un point d’arrêt, les sorties ne reçoivent pas de nouvelles valeurs et les E/S ne sont pas échangées. Un coupleur de bus de terrain peut couper ses sorties avec son propre chien de garde. N’utilisez pas de points d’arrêt sur une installation en service.
+Ikke tilkoblet. Stoppunktene sendes når Studio er koblet til PLS-en.	Not connected. The breakpoints are sent when Studio is connected to the PLC.	Nicht verbunden. Die Haltepunkte werden gesendet, sobald Studio mit der SPS verbunden ist.	Non connecté. Les points d’arrêt sont envoyés lorsque Studio est connecté à l’automate.
+Runtimen må være v{} eller nyere for å feilsøke.	The runtime must be v{} or newer to debug.	Zum Debuggen muss die Runtime v{} oder neuer sein.	Le runtime doit être en v{} ou plus récent pour déboguer.
+Koden er endret siden siste bygg. Stoppunktene gjelder linjene i bygget; bygg og last opp på nytt.	The code has changed since the last build. The breakpoints apply to the lines of the build; build and upload again.	Der Code wurde seit dem letzten Build geändert. Die Haltepunkte gelten für die Zeilen des Builds; erneut erstellen und hochladen.	Le code a changé depuis la dernière compilation. Les points d’arrêt s’appliquent aux lignes compilées ; recompilez et rechargez.
+Programmet på PLS-en er bygget uten feilsøking. Bygg og last opp på nytt.	The program on the PLC was built without debugging. Build and upload again.	Das Programm auf der SPS wurde ohne Debugging erstellt. Erneut erstellen und hochladen.	Le programme sur l’automate a été compilé sans débogage. Recompilez et rechargez.
+PLS-en kjører et annet bygg enn Studios siste. Last opp bygget for å feilsøke.	The PLC runs another build than Studio's latest. Upload the build to debug.	Die SPS führt ein anderes Build aus als das letzte von Studio. Laden Sie das Build hoch, um zu debuggen.	L’automate exécute une autre compilation que la dernière de Studio. Chargez-la pour déboguer.
+Står i task {} på linje {}	Waits in task {} at line {}	Steht in Task {} in Zeile {}	Arrêté dans la tâche {} à la ligne {}
+▶ Fortsett	▶ Continue	▶ Fortsetzen	▶ Continuer
+Steg over	Step over	Prozedurschritt	Pas à pas principal
+Steg inn	Step into	Einzelschritt	Pas à pas détaillé
+Steg ut	Step out	Ausführen bis Rücksprung	Pas à pas sortant
+Kallstakk	Call stack	Aufrufliste	Pile d’appels
+Verdiene i Watch og i editoren er de programmet har der det står. En verdi kan skrives, men ikke forces, mens det står.	The values in Watch and in the editor are those the program has where it waits. A value can be written, but not forced, while it waits.	Die Werte in Watch und im Editor sind die, die das Programm dort hat, wo es steht. Ein Wert kann geschrieben, aber nicht geforct werden, solange es steht.	Les valeurs dans Watch et dans l’éditeur sont celles du programme là où il est arrêté. Une valeur peut être écrite, mais pas forcée, tant qu’il est arrêté.
+Programmet kjører. {} stopp så langt.	The program runs. {} stops so far.	Das Programm läuft. Bisher {} Halte.	Le programme s’exécute. {} arrêts jusqu’ici.
+Stoppunkter ({})	Breakpoints ({})	Haltepunkte ({})	Points d’arrêt ({})
+Fjern alle stoppunkter	Remove all breakpoints	Alle Haltepunkte entfernen	Retirer tous les points d’arrêt
+Fjern stoppunktet	Remove the breakpoint	Haltepunkt entfernen	Retirer le point d’arrêt
+Hovedprogram	Entry program	Hauptprogramm	Programme principal
+{} linje {}	{} line {}	{} Zeile {}	{} ligne {}
+{} (ingen setning der)	{} (no statement there)	{} (dort keine Anweisung)	{} (aucune instruction ici)
+{} (ikke i bygget)	{} (not in the build)	{} (nicht im Build)	{} (pas dans la compilation)
+{} nettverk {}	{} network {}	{} Netzwerk {}	{} réseau {}
+{} trinn {}	{} step {}	{} Schritt {}	{} étape {}
+Stoppunkter i {}	Breakpoints in {}	Haltepunkte in {}	Points d’arrêt dans {}
+Trinn {}	Step {}	Schritt {}	Étape {}
+Står i task {} i {}	Waits in task {} at {}	Wartet in Task {} bei {}	Attend dans la tâche {} à {}
+linje {}	line {}	Zeile {}	ligne {}
+Runtimen må være v{} eller nyere for betingelser; stoppunktet stopper hver gang.	The runtime must be v{} or newer for conditions; the breakpoint stops every time.	Für Bedingungen muss die Runtime v{} oder neuer sein; der Haltepunkt hält jedes Mal.	Le runtime doit être en v{} ou plus récent pour les conditions ; le point d’arrêt s’arrête à chaque fois.
+Når	When	Wenn	Quand
+gang	times	Mal	fois
+alltid	always	immer	toujours
+Slå på feilsøking, bygg og last opp. Klikk så i margen til venstre i ST-editoren for å sette stoppunkter, eller velg nettverk og trinn her når et FBD-, LD- eller SFC-objekt er åpent.	Turn debugging on, build and upload. Then click in the margin to the left of the ST editor to set breakpoints, or choose networks and steps here while an FBD, LD or SFC object is open.	Schalten Sie das Debuggen ein, erstellen und laden Sie hoch. Klicken Sie dann in den Rand links im ST-Editor, um Haltepunkte zu setzen, oder wählen Sie hier Netzwerke und Schritte, wenn ein FBD-, LD- oder SFC-Objekt geöffnet ist.	Activez le débogage, compilez et chargez. Cliquez ensuite dans la marge à gauche de l’éditeur ST pour poser des points d’arrêt, ou choisissez ici des réseaux et des étapes quand un objet FBD, LD ou SFC est ouvert.
+Et uttrykk som må være sant for at programmet skal stoppe, f.eks. Teller > 10 AND NOT Ferdig. Navn uten sti er variablene til objektets instans.	An expression that must be true for the program to stop, e.g. Count > 10 AND NOT Done. Names without a path are the variables of the object's instance.	Ein Ausdruck, der wahr sein muss, damit das Programm hält, z. B. Zaehler > 10 AND NOT Fertig. Namen ohne Pfad sind die Variablen der Instanz des Objekts.	Une expression qui doit être vraie pour que le programme s’arrête, par ex. Compteur > 10 AND NOT Fini. Les noms sans chemin sont les variables de l’instance de l’objet.
+Stopp bare ved hver n-te gang stoppunktet nås (og betingelsen holder). 0 eller 1 = hver gang.	Stop only every n-th time the breakpoint is reached (and the condition holds). 0 or 1 = every time.	Nur jedes n-te Mal halten, wenn der Haltepunkt erreicht wird (und die Bedingung gilt). 0 oder 1 = jedes Mal.	Ne s’arrêter qu’une fois sur n quand le point d’arrêt est atteint (et que la condition est vraie). 0 ou 1 = à chaque fois.
+Den tilkoblede runtimen ({}) kan ikke fylle ut {date…}, variabler eller hemmeligheter i en adresse eller hente flere dager (runtime v0.93.0 eller nyere). Oppdater runtimen.	The connected runtime ({}) cannot fill in {date…}, variables or secrets in an address, or fetch several days (runtime v0.93.0 or newer). Update the runtime.	Die verbundene Runtime ({}) kann {date…}, Variablen oder Geheimnisse in einer Adresse nicht ausfüllen und nicht mehrere Tage abrufen (Runtime v0.93.0 oder neuer). Aktualisieren Sie die Runtime.	Le runtime connecté ({}) ne sait pas remplir {date…}, des variables ou des secrets dans une adresse, ni récupérer plusieurs jours (runtime v0.93.0 ou plus récent). Mettez le runtime à jour.
+Skriv en verdi for {} for testen.	Type a value for {} for the test.	Geben Sie für den Test einen Wert für {} ein.	Saisissez une valeur pour {} pour le test.
+PLS-ens egen	The PLC's own	Die der SPS	Celui de l'automate
+Egen regel (POSIX TZ)	Own rule (POSIX TZ)	Eigene Regel (POSIX TZ)	Règle personnalisée (POSIX TZ)
+slik PLS-ens klokke er stilt; velg en sone når PLS-en går i UTC	as the PLC's clock is set; choose a zone when the PLC runs in UTC	wie die Uhr der SPS eingestellt ist; wählen Sie eine Zone, wenn die SPS in UTC läuft	selon le réglage de l'horloge de l'automate ; choisissez un fuseau si l'automate est en UTC
+Plassholdere PLS-en fyller ut ved hver henting: {date:YYYY-MM-DD} datoen (også hh, mm, ss, YY), {date+1:…} i morgen, {Variabel} en variabel i programmet, {secret:Navn} en hemmelighet på PLS-en. Bare i stien og spørringen.	Placeholders the PLC fills in at each fetch: {date:YYYY-MM-DD} the date (also hh, mm, ss, YY), {date+1:…} tomorrow, {Variable} a variable of the program, {secret:Name} a secret on the PLC. Only in the path and the query.	Platzhalter, die die SPS bei jedem Abruf ausfüllt: {date:YYYY-MM-DD} das Datum (auch hh, mm, ss, YY), {date+1:…} morgen, {Variable} eine Variable des Programms, {secret:Name} ein Geheimnis auf der SPS. Nur im Pfad und in der Abfrage.	Espaces réservés que l'automate remplit à chaque récupération : {date:YYYY-MM-DD} la date (aussi hh, mm, ss, YY), {date+1:…} demain, {Variable} une variable du programme, {secret:Nom} un secret sur l'automate. Seulement dans le chemin et la requête.
+{date:YYYY/MM-DD}, {date+1:…}, {Variabel} og {secret:Navn} i adressen fylles ut av PLS-en ved hver henting.	{date:YYYY/MM-DD}, {date+1:…}, {Variable} and {secret:Name} in the address are filled in by the PLC at each fetch.	{date:YYYY/MM-DD}, {date+1:…}, {Variable} und {secret:Name} in der Adresse füllt die SPS bei jedem Abruf aus.	{date:YYYY/MM-DD}, {date+1:…}, {Variable} et {secret:Nom} dans l'adresse sont remplis par l'automate à chaque récupération.
+Dager	Days	Tage	Jours
+på rad: hver {date…} én dag lenger for hver, svarene slått sammen til én tabell	in a row: each {date…} one day further for each, the answers joined into one array	nacheinander: jedes {date…} pro Tag einen Tag weiter, die Antworten zu einem Array zusammengefügt	à la suite : chaque {date…} avance d'un jour à chaque fois, les réponses réunies en un seul tableau
+Slå sammen ved	Join at	Zusammenfügen bei	Réunir à
+En senere dag serveren ikke har ennå (HTTP 404), utelates; lengdevariabelen sier hvor mange elementer som kom.	A later day the server does not have yet (HTTP 404) is left out; the length variable says how many elements came.	Ein späterer Tag, den der Server noch nicht hat (HTTP 404), wird ausgelassen; die Längenvariable sagt, wie viele Elemente kamen.	Un jour suivant que le serveur n'a pas encore (HTTP 404) est omis ; la variable de longueur indique combien d'éléments sont arrivés.
+Tidssone	Time zone	Zeitzone	Fuseau horaire
+Nå blir adressen: {}	Now: {}	Jetzt: {}	Maintenant : {}
+Verdi for {}	Value of {}	Wert von {}	Valeur de {}
+{} av {} dager · {} byte	{} of {} days · {} bytes	{} von {} Tagen · {} Byte	{} sur {} jours · {} octets
+Svaret ble brutt: {}	The answer broke off: {}	Die Antwort brach ab: {}	La réponse a été interrompue : {}
+Storbritannia, Irland, Portugal	United Kingdom, Ireland, Portugal	Vereinigtes Königreich, Irland, Portugal	Royaume-Uni, Irlande, Portugal
+Norge, Sverige, Danmark, Tyskland, Sentral-Europa	Norway, Sweden, Denmark, Germany, Central Europe	Norwegen, Schweden, Dänemark, Deutschland, Mitteleuropa	Norvège, Suède, Danemark, Allemagne, Europe centrale
+Finland, Baltikum, Øst-Europa	Finland, the Baltics, Eastern Europe	Finnland, Baltikum, Osteuropa	Finlande, pays baltes, Europe de l'Est
+USA øst	US Eastern	USA Ost	États-Unis (Est)
+USA sentral	US Central	USA Zentral	États-Unis (Centre)
+USA vest	US Pacific	USA Pazifik	États-Unis (Pacifique)
+Australia øst	Australia East	Australien Ost	Australie (Est)
+NaN (ingen verdi)	NaN (no value)	NaN (kein Wert)	NaN (aucune valeur)
+Fra et eksempel …	From an example …	Aus einem Beispiel …	À partir d'un exemple …
+Lager hele kilden, legger til biblioteket med blokken som tar serien, og deklarerer og kaller blokkene i programmet over.	Makes the whole source, adds the library whose block takes the series, and declares and calls the blocks in the program above.	Legt die ganze Quelle an, fügt die Bibliothek mit dem Baustein für die Reihe hinzu und deklariert und ruft die Bausteine im Programm oben auf.	Crée toute la source, ajoute la bibliothèque dont le bloc reçoit la série, et déclare et appelle les blocs dans le programme ci-dessus.
+Legg til serie …	Add series …	Reihe hinzufügen …	Ajouter une série …
+Tidsserie	Time series	Zeitreihe	Série temporelle
+Prisperioder	Price periods	Preisperioden	Périodes de prix
+Fyller en FB_TIME_SERIES fra biblioteket Data Series: tid og verdi for hvert punkt (inntil 192), og Count fra antall punkter. Vær-, pollen-, tidevanns- og andre varsler eller målinger. En tid som 2026-12-22T11:00:00Z, eller Unix-tid, blir sekunder siden 1970 i UTC; null eller et manglende felt er ingen verdi.	Fills an FB_TIME_SERIES of the Data Series library: the time and value of each point (up to 192), and Count from the number of points. Weather, pollen, tide and other forecasts or measurements. A time such as 2026-12-22T11:00:00Z, or a Unix time, becomes seconds since 1970 in UTC; null or a missing field is no value.	Füllt einen FB_TIME_SERIES der Bibliothek Data Series: Zeit und Wert jedes Punkts (bis zu 192) und Count aus der Anzahl der Punkte. Wetter-, Pollen-, Gezeiten- und andere Vorhersagen oder Messungen. Eine Zeit wie 2026-12-22T11:00:00Z oder eine Unix-Zeit wird zu Sekunden seit 1970 in UTC; null oder ein fehlendes Feld ist kein Wert.	Remplit un FB_TIME_SERIES de la bibliothèque Data Series : l'heure et la valeur de chaque point (jusqu'à 192), et Count à partir du nombre de points. Prévisions ou mesures météo, pollen, marée et autres. Une heure comme 2026-12-22T11:00:00Z, ou un temps Unix, devient des secondes depuis 1970 en UTC ; null ou un champ absent n'est aucune valeur.
+Felt i hvert element	Field in each element	Feld in jedem Element	Champ de chaque élément
+Tider	Times	Zeiten	Heures
+Én tabell med objekter: samme tabell to ganger, med et felt hver. To parallelle tabeller: feltene tomme.	One array of objects: the same array twice, with a field each. Two parallel arrays: fields empty.	Ein Array von Objekten: dasselbe Array zweimal, mit je einem Feld. Zwei parallele Arrays: Felder leer.	Un tableau d'objets : le même tableau deux fois, avec un champ chacun. Deux tableaux parallèles : champs vides.
+Værvarsel (MET Norge)	Weather forecast (MET Norway)	Wettervorhersage (MET Norwegen)	Prévisions météo (MET Norvège)
+Temperatur, vind, lufttrykk og nedbør for de neste ni dagene fra api.met.no, for Latitude og Longitude i programmet: hver time først, så hver sjette time. Nedbør per time finnes bare de første dagene; de andre punktene har ingen verdi.	Temperature, wind, air pressure and precipitation for the next nine days from api.met.no, for Latitude and Longitude in the program: hourly at first, then every six hours. Precipitation per hour is given for the first days only; the other points have no value.	Temperatur, Wind, Luftdruck und Niederschlag für die nächsten neun Tage von api.met.no, für Latitude und Longitude im Programm: zuerst stündlich, dann alle sechs Stunden. Niederschlag pro Stunde gibt es nur für die ersten Tage; die anderen Punkte haben keinen Wert.	Température, vent, pression et précipitations pour les neuf prochains jours depuis api.met.no, pour Latitude et Longitude du programme : toutes les heures d'abord, puis toutes les six heures. Les précipitations horaires ne sont données que pour les premiers jours ; les autres points n'ont pas de valeur.
+Værvarsel (Open-Meteo)	Weather forecast (Open-Meteo)	Wettervorhersage (Open-Meteo)	Prévisions météo (Open-Meteo)
+Temperatur, vind, lufttrykk og nedbør for tre dager, time for time, fra api.open-meteo.com, for Latitude og Longitude i programmet. Gratis for ikke-kommersiell bruk; se open-meteo.com for vilkårene.	Temperature, wind, air pressure and precipitation for three days, hour by hour, from api.open-meteo.com, for Latitude and Longitude in the program. Free for non-commercial use; see open-meteo.com for the terms.	Temperatur, Wind, Luftdruck und Niederschlag für drei Tage, Stunde für Stunde, von api.open-meteo.com, für Latitude und Longitude im Programm. Kostenlos für nicht-kommerzielle Nutzung; Bedingungen auf open-meteo.com.	Température, vent, pression et précipitations pour trois jours, heure par heure, depuis api.open-meteo.com, pour Latitude et Longitude du programme. Gratuit pour un usage non commercial ; voir les conditions sur open-meteo.com.
+Pollenvarsel (Open-Meteo, Europa)	Pollen forecast (Open-Meteo, Europe)	Pollenvorhersage (Open-Meteo, Europa)	Prévisions de pollen (Open-Meteo, Europe)
+Bjørk, gress, or og burot for tre dager, time for time, fra Open-Meteos luftkvalitetstjeneste (CAMS, bare Europa), for Latitude og Longitude i programmet. Utenfor sesongen gir tjenesten ingen verdi.	Birch, grass, alder and mugwort pollen for three days, hour by hour, from the Open-Meteo air quality service (CAMS, Europe only), for Latitude and Longitude in the program. Out of season the service gives no value.	Birken-, Gräser-, Erlen- und Beifußpollen für drei Tage, Stunde für Stunde, vom Luftqualitätsdienst von Open-Meteo (CAMS, nur Europa), für Latitude und Longitude im Programm. Außerhalb der Saison liefert der Dienst keinen Wert.	Pollen de bouleau, graminées, aulne et armoise pour trois jours, heure par heure, depuis le service de qualité de l'air d'Open-Meteo (CAMS, Europe seulement), pour Latitude et Longitude du programme. Hors saison, le service ne donne pas de valeur.
+Havnivå og tidevann (Open-Meteo)	Sea level and tide (Open-Meteo)	Meeresspiegel und Gezeiten (Open-Meteo)	Niveau de la mer et marée (Open-Meteo)
+Havnivået over middelvann for tre dager, time for time, fra Open-Meteos marintjeneste, for Latitude og Longitude i programmet: tidevann og vær sammen, fra en modell med grovt rutenett. Ikke for navigasjon; de offisielle tidevannstabellene kommer fra Kartverket.	The sea level above mean sea level for three days, hour by hour, from the Open-Meteo marine service, for Latitude and Longitude in the program: tide and weather together, from a model with a coarse grid. Not for navigation; the official tide tables come from the national mapping authority.	Der Meeresspiegel über dem mittleren Meeresspiegel für drei Tage, Stunde für Stunde, vom Meeresdienst von Open-Meteo, für Latitude und Longitude im Programm: Gezeiten und Wetter zusammen, aus einem Modell mit grobem Raster. Nicht für die Navigation; die amtlichen Gezeitentafeln kommen von der nationalen Vermessungsbehörde.	Le niveau de la mer au-dessus du niveau moyen pour trois jours, heure par heure, depuis le service marin d'Open-Meteo, pour Latitude et Longitude du programme : marée et météo ensemble, d'un modèle à maille grossière. Pas pour la navigation ; les tables de marée officielles viennent du service hydrographique national.
+Strømpriser (hvakosterstrommen.no)	Electricity prices (hvakosterstrommen.no)	Strompreise (hvakosterstrommen.no)	Prix de l'électricité (hvakosterstrommen.no)
+Spotpriser for i dag og i morgen i Norge, time for time, for PriceArea i programmet (NO1 … NO5), i NOK per kWh uten nettleie og avgifter. Morgendagens priser kommer ca. kl. 13.	Today's and tomorrow's spot prices for Norway, hour by hour, for PriceArea in the program (NO1 … NO5), in NOK per kWh without grid tariff and taxes. Tomorrow's prices come at about 13:00.	Spotpreise für heute und morgen in Norwegen, Stunde für Stunde, für PriceArea im Programm (NO1 … NO5), in NOK pro kWh ohne Netzentgelt und Abgaben. Die Preise für morgen kommen gegen 13:00.	Prix spot d'aujourd'hui et de demain en Norvège, heure par heure, pour PriceArea du programme (NO1 … NO5), en NOK par kWh sans tarif réseau ni taxes. Les prix de demain arrivent vers 13 h.
+{}: eksempelet deklarerer blokkene i et ST-program; velg et under Program.	{}: the example declares its blocks in an ST program; choose one under Program.	{}: Das Beispiel deklariert seine Bausteine in einem ST-Programm; wählen Sie eines unter Programm.	{} : l'exemple déclare ses blocs dans un programme ST ; choisissez-en un sous Programme.
+Biblioteket kunne ikke legges til: {}	The library could not be added: {}	Die Bibliothek konnte nicht hinzugefügt werden: {}	La bibliothèque n'a pas pu être ajoutée : {}
+{} lagt til: kilden {}, blokkene {} i {}.	{} added: the source {}, the blocks {} in {}.	{} hinzugefügt: die Quelle {}, die Bausteine {} in {}.	{} ajouté : la source {}, les blocs {} dans {}.
+Programmer og blokker	Programs and blocks	Programme und Bausteine	Programmes et blocs
+Utvidelser på PLS-en (import)	Extensions on the PLC	Erweiterungen auf der SPS	Extensions sur l'automate
+alarmer	alarms	Alarme	alarmes
+datakilder	data sources	Datenquellen	sources de données
+Hovedprogrammet, som et eget program	The main program, as a program of its own	Das Hauptprogramm als eigenes Programm	Le programme principal, comme programme à part entière
+Bibliotek fra bibliotekkatalogen	Library of the library catalogue	Bibliothek aus dem Bibliothekskatalog	Bibliothèque du catalogue de bibliothèques
+Webkilde	Web source	Webquelle	Source web
+Utvidelsen er satt opp på PLS-en fra før.	The controller has this extension set up already.	Die Erweiterung ist auf der Steuerung bereits eingerichtet.	L'extension est déjà configurée sur l'automate.
+Oppsett av utvidelse	Extension setup	Einrichtung der Erweiterung	Configuration de l'extension
+{} alarmer	{} alarms	{} Alarme	{} alarmes
+Alarmkonfigurasjonen	The alarm configuration	Die Alarmkonfiguration	La configuration des alarmes
+{} oppskrifter	{} recipes	{} Rezepte	{} recettes
+{} kanaler	{} channels	{} Kanäle	{} canaux
+{} elementer	{} elements	{} Elemente	{} éléments
+PLS-en har versjon {} av dette biblioteket. Bytt den i bibliotekkatalogen først.	The controller has version {} of this library. Change it in the library catalogue first.	Die Steuerung hat Version {} dieser Bibliothek. Ändern Sie sie zuerst im Bibliothekskatalog.	L'automate a la version {} de cette bibliothèque. Changez-la d'abord dans le catalogue de bibliothèques.
+Den kjører i hovedprogrammet, som ikke er krysset av.	It runs in the main program, which is not ticked.	Es läuft im Hauptprogramm, das nicht angekreuzt ist.	Elle s'exécute dans le programme principal, qui n'est pas coché.
+Den kjører i programmet {}, som ikke er krysset av.	It runs in the program {}, which is not ticked.	Es läuft im Programm {}, das nicht angekreuzt ist.	Elle s'exécute dans le programme {}, qui n'est pas coché.
+Navnet er tatt.	The name is taken.	Der Name ist vergeben.	Le nom est déjà pris.
+Et prosjekt har høyst {} visualiseringer.	A project has at most {} visualizations.	Ein Projekt hat höchstens {} Visualisierungen.	Un projet a au plus {} visualisations.
+PLS-ens {} kjører i {}; disse kjører i {}. Ett program har dem alle.	The controller's {} run in {}; these run in {}. One program holds them all.	Die {} der Steuerung laufen in {}; diese laufen in {}. Ein Programm enthält sie alle.	Les {} de l'automate s'exécutent dans {} ; celles-ci dans {}. Un seul programme les contient toutes.
+{}: ingen task kaller det i malen; legg til et kall i task-konfigurasjonen.	{}: no task calls it in the template; add a call in the task configuration.	{}: Keine Task ruft es in der Vorlage auf; fügen Sie in der Task-Konfiguration einen Aufruf hinzu.	{} : aucune tâche ne l'appelle dans le modèle ; ajoutez un appel dans la configuration des tâches.
+Tasken {} fikk ikke plass; {} kjører i første task.	The task {} did not fit; {} runs in the first task.	Die Task {} passte nicht mehr; {} läuft in der ersten Task.	La tâche {} n'a pas pu être ajoutée ; {} s'exécute dans la première tâche.
+Alarmen {} finnes i prosjektet fra før; utelatt.	The alarm {} is in the project already; left out.	Der Alarm {} ist bereits im Projekt; ausgelassen.	L'alarme {} est déjà dans le projet ; ignorée.
+Instanser:	Instances:	Instanzen:	Instances :
+Velg en PLS i prosjekttreet først: malens deler kommer på den.	Select a controller in the project tree first: the template's parts come onto it.	Wählen Sie zuerst eine Steuerung im Projektbaum: Die Teile der Vorlage kommen auf sie.	Sélectionnez d'abord un automate dans l'arborescence du projet : les éléments du modèle y seront ajoutés.
+Importert fra {}: {} deler, {} biblioteker.	Imported from {}: {} parts, {} libraries.	Aus {} importiert: {} Teile, {} Bibliotheken.	Importé depuis {} : {} éléments, {} bibliothèques.
+Hovedprogrammet er nå programmet {}.	The main program is now the program {}.	Das Hauptprogramm ist jetzt das Programm {}.	Le programme principal est maintenant le programme {}.
+Importer fra mal	Import from template	Aus Vorlage importieren	Importer depuis un modèle
+Delene som er krysset av, kommer på {}.	The ticked parts come onto {}.	Die angekreuzten Teile kommen auf {}.	Les éléments cochés seront ajoutés à {}.
+Velg en mal til venstre.	Choose a template on the left.	Wählen Sie links eine Vorlage.	Choisissez un modèle à gauche.
+Fra PLS-en i malen	From the controller	Von der Steuerung	Depuis l'automate
+Malen har ingenting å importere.	The template has nothing to import.	Die Vorlage hat nichts zu importieren.	Le modèle n'a rien à importer.
+Kryss av alle	Tick all	Alle ankreuzen	Tout cocher
+Kryss av ingen	Tick none	Keine ankreuzen	Ne rien cocher
+Finnes i prosjektet fra før	In the project already	Bereits im Projekt	Déjà dans le projet
+Navnet er tatt i prosjektet	The name is taken in the project	Der Name ist im Projekt vergeben	Le nom est déjà pris dans le projet
+Importer {} deler	Import {} parts	{} Teile importieren	Importer {} éléments
+PLS-en finnes ikke lenger.	The controller is gone.	Die Steuerung ist nicht mehr da.	L'automate n'existe plus.
+Importer fra mal …	Import from template …	Aus Vorlage importieren …	Importer depuis un modèle …
+Ta programmer, biblioteker, datakilder, alarmer, oppskrifter, traces og HMI-sider fra en mal inn i dette prosjektet, på valgt PLS	Bring programs, libraries, data sources, alarms, recipes, traces and HMI pages of a template into this project, onto the selected controller	Programme, Bibliotheken, Datenquellen, Alarme, Rezepte, Traces und HMI-Seiten einer Vorlage in dieses Projekt übernehmen, auf die gewählte Steuerung	Reprendre les programmes, bibliothèques, sources de données, alarmes, recettes, traces et pages IHM d'un modèle dans ce projet, sur l'automate sélectionné

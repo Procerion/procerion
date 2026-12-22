@@ -1,7 +1,7 @@
 ---
 title: Data sources
 category: studio
-keys: UTC_SECONDS
+keys: UTC_SECONDS, FB_TIME_SERIES
 ---
 Data sources let the PLC fetch values from web services: electricity prices, weather forecasts, setpoints from a building system. The PLC fetches each address with HTTP GET, reads the answer as JSON and writes the values you pick into program variables. It needs the Procerion Runtime (v0.65.0 or newer).
 
@@ -12,6 +12,24 @@ Data sources let the PLC fetch values from web services: electricity prices, wea
 - Under Values, pick each value with a JSON pointer: `/price` is the field price, `/data/0/value` the field value of the first element of the array data. An empty pointer takes the whole answer.
 - Choose the variable it goes into with «…» after a build, or write its name. A name without a dot is a variable of the program; `GVL.Price` is a global variable.
 - With Elements above 0, an array in the answer fills an array variable: element i goes to index First + i, Field picks a value inside each element, and Length into gets the number of elements the answer had. Missing elements become 0.
+
+## Dates and variables in the address
+
+With runtime v0.93.0 or newer the PLC fills in placeholders in the address at each fetch, in the path and the query only:
+
+- `{date:YYYY-MM-DD}`: today's date. `YYYY`, `YY`, `MM`, `DD`, `hh`, `mm` and `ss` are replaced, other characters stay. `{date+1:…}` is tomorrow, `{date-1:…}` yesterday.
+- `{Area}`: the value of a variable of the program (a name without a dot is the program's own), read just before the fetch.
+- `{secret:Key}`: a secret on the PLC, for a service that wants its key in the query.
+- Time zone: the PLC's own clock, or a zone chosen for the source (the PLC often runs in UTC).
+- Days: a source can fetch the same address for several days in a row. Each `{date…}` moves one day for each, and the arrays of the answers are joined into one (Join at picks the array; empty is the whole answer). A later day the server does not have yet (HTTP 404) is left out, so Length into tells how many elements came.
+
+Electricity prices for today and tomorrow from hvakosterstrommen.no, one element per hour:
+
+```
+https://www.hvakosterstrommen.no/api/v1/prices/{date:YYYY/MM-DD}_{PriceArea}.json
+```
+
+with Days 2, Time zone Norway, and a `PriceArea : STRING := 'NO3';` in the program. Tomorrow's prices come at about 13:00; an interval of 3600 s finds them within the hour. «Add price series …» with an empty array and the fields `/time_start`, `/time_end` and `/NOK_per_kWh` fills an `FB_PRICE_SERIES` (see Price series).
 
 ## In the program
 
@@ -133,18 +151,40 @@ whether the limit was taken). **Standard names** names them `Ev1_LimitA`, `Ev1_S
   sharing between several chargers and the house is done in the program, for example with
   `FB_EV_POWER_ALLOCATION` from the library Energy EV.
 
-## Price series
+## Series: forecasts, measurements and prices
 
-With runtime v0.68.0 or newer a time in the answer, such as `2026-12-09T13:00:00+01:00` or `2026-12-09T12:00:00Z`, becomes seconds since 1970-01-01 in UTC when the variable is an integer type (LINT, or DINT). `UTC_SECONDS()` gives the PLC's clock in the same form, as LINT. A time without an offset is taken as UTC.
+With runtime v0.68.0 or newer a time in the answer, such as `2026-12-09T13:00:00+01:00` or `2026-12-09T12:00:00Z`, becomes seconds since 1970-01-01 in UTC when the variable is an integer type (LINT, or DINT); a Unix time is already in that form. `UTC_SECONDS()` gives the PLC's clock in the same form, as LINT. A time without an offset is taken as UTC. With runtime v0.94.0 or newer, null in a REAL or LREAL, or a field missing in an array element that goes into a REAL or LREAL, is NaN: no value. For other types it stops the fetch, as before.
 
-The library Energy Prices has `FB_PRICE_SERIES` (up to 192 periods with start, end and price) and `FB_PRICE_OPTIMIZER` (charging in the cheapest periods before a deadline). Add an `FB_PRICE_SERIES` to the program and use «Add price series …» under the values of a web source or an MQTT topic: give the instance, the array in the answer and the fields of start, end and price, and Studio adds the values (192 elements from index 1, and Count from the number of elements). The block checks each new series (periods in order, none overlapping) and keeps the last approved one when a new one is wrong; `Valid` is TRUE only while an approved period holds Now, so old prices never pass for new ones.
+«Add series …» under the values of a web source or an MQTT topic fills a block from an array in the answer:
+
+- **Time series**: `FB_TIME_SERIES` from the library Data Series, up to 192 points with a time and a value, for weather, pollen, sea level and other forecasts or measurements. Times and values come from one array of objects (the same array twice with a field each, as MET Norway's `/properties/timeseries` with `/time` and `/data/instant/details/air_temperature`) or from two parallel arrays (Open-Meteo's `/hourly/time` and `/hourly/temperature_2m`, fields empty). The block gives `Value` now and `ValueAhead` at Now + Ahead (held, or in a straight line with Interpolate), and `Minimum`, `Maximum`, `Mean` and `Sum` over Window from now. Points without a value are left out (`HasValue`, `Samples`).
+- **Price periods**: `FB_PRICE_SERIES` from the library Energy Prices, up to 192 periods with start, end and price, and `FB_PRICE_OPTIMIZER` for charging in the cheapest periods before a deadline.
+
+Both blocks check each new series and keep the last approved one when a new one is wrong; `Valid` is TRUE only while the series holds Now, so an old forecast never passes for a new one.
 
 ```
 Now := UTC_SECONDS();
+Temperature(Now := Now, Interpolate := TRUE, Window := T#12h);
+Frost := Temperature.Samples > 0 AND Temperature.Minimum < 0.0;
 Prices(Now := Now);
 Charging(Series := Prices, Now := Now, EnergyNeeded := 20.0, Power := 11.0, ChargeBelow := 0.0);
-ChargerOn := Charging.Charge;
 ```
+
+### Ready examples
+
+«From an example …» beside «+ Source» makes the whole source, adds the library, and declares and calls the blocks in the program chosen at the top (with names of their own when the names are taken):
+
+| Example | Blocks | Service |
+| --- | --- | --- |
+| Weather forecast (MET Norway) | WeatherTemperature, WeatherWind, WeatherPressure, WeatherRain | api.met.no, nine days, for Latitude and Longitude |
+| Weather forecast (Open-Meteo) | the same | api.open-meteo.com, three days |
+| Pollen forecast (Open-Meteo, Europe) | PollenBirch, PollenGrass, PollenAlder, PollenMugwort | air-quality-api.open-meteo.com |
+| Sea level and tide (Open-Meteo) | SeaLevel | marine-api.open-meteo.com; model values, not for navigation |
+| Electricity prices (hvakosterstrommen.no) | Prices | two days, for PriceArea |
+
+Check the terms of each service. MET Norway wants to know who asks: the runtime sends the User-Agent procerion-runtime with its version, and the example fetches every 30 minutes. Open-Meteo is free for non-commercial use. The official Norwegian tide tables (Kartverket) come as XML, which data sources do not read.
+
+The template **EV charging with electricity prices** puts prices together with a charging plan and an OCPP charger (see `templates/15-ev-charging/README.md`).
 
 ## Secrets
 

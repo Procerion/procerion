@@ -24,6 +24,8 @@ struct Prepared {
 
 struct Transfer {
     operation: Operation,
+    /// Online change: the runtime carries every value over (API v1.47).
+    keep_values: bool,
     bytes: Vec<u8>,
     upload: String,
     chunk: usize,
@@ -149,6 +151,12 @@ impl Deployments {
             Some(p) if p.plan.id == request.plan && p.created.elapsed() < PLAN_LIFETIME => p.plan,
             _ => return Ok(Err(invalid(procerion_i18n::tr("The plan is unknown, used or expired")))),
         };
+        if request.keep_values && !link.remote.keep_values {
+            return Ok(Err(RpcError::new(
+                ErrorKind::Unsupported,
+                procerion_i18n::tr("The runtime cannot keep the values during an upload (online change needs runtime v0.87.0)"),
+            )));
+        }
         let (bytes, header) = match package(&plan.artifact) {
             Ok(package) => package,
             Err(error) => return Ok(Err(error)),
@@ -178,6 +186,7 @@ impl Deployments {
         };
         self.transfer = Some(Transfer {
             operation: operation.clone(),
+            keep_values: request.keep_values,
             bytes,
             upload: upload.to_owned(),
             chunk: (chunk as usize).clamp(1024, 512 * 1024),
@@ -223,7 +232,11 @@ impl Deployments {
             return Ok(Ok(transfer.operation.clone()));
         }
         transfer.operation.stage = procerion_i18n::tr("The runtime checks and swaps the program").into();
-        let finish = json!({"upload": transfer.upload});
+        let finish = if transfer.keep_values {
+            json!({"upload": transfer.upload, "keep": "all"})
+        } else {
+            json!({"upload": transfer.upload})
+        };
         match link.call("procerion.deploy.finish", finish, arrived)? {
             Ok(reply) => match serde_json::from_value::<Snapshot>(reply) {
                 Ok(snapshot) => {

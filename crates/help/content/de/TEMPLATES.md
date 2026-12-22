@@ -10,6 +10,16 @@ Eine Vorlage ist ein Ausgangspunkt auf der Startseite: ein ganzes Projekt zum We
 - Wählen Sie auf der Startseite eine Vorlage und Projekt erstellen. Ein vollständiges Projekt (zum Beispiel Heimbrauerei) öffnet sich als neues, ungespeichertes Projekt: Speichern unter gibt ihm Namen und Ort.
 - Das Startfenster zeigt alle Vorlagen auf einmal. Oben wechseln die empfohlenen von selbst (mit den Pfeilen blättern Sie); die Liste links zeigt Favoriten, eigene Vorlagen oder eine Kategorie, und die Suche findet eine Vorlage nach Name, Beschreibung oder Inhalt. Der Stern auf einer Karte macht die Vorlage zum Favoriten. Wird das Fenster ohne Projekt geschlossen, entsteht ein leeres Projekt.
 
+## Teile einer Vorlage ins Projekt übernehmen
+
+**Datei → Aus Vorlage importieren …** übernimmt Teile einer Vorlage in das offene Projekt, auf die im Projektbaum gewählte Steuerung. Wählen Sie links die Vorlage und kreuzen Sie an, was Sie übernehmen: das Hauptprogramm, Programme und Bausteine, Bibliotheken, Datenquellen, Einrichtungen von Erweiterungen (etwa OCPP), Alarme, Rezepte, Traces und HMI-Visualisierungen.
+
+- Das Hauptprogramm der Vorlage wird ein eigenes Programm (mit dem Namen der Vorlage, den Sie ändern können), aufgerufen von der Task der Vorlage. Eine Task, die dem Projekt fehlt, wird hinzugefügt.
+- Ein Name, den das Projekt schon hat, bekommt einen neuen, den Sie ändern können. Ein Teil, der unverändert im Projekt ist, wird ausgelassen.
+- Bekommt eine Instanz einen neuen Namen, folgen ihr die Pfade der übernommenen HMI-Seiten, Traces, Rezepte und Datenquellen (zum Beispiel `MainInstance.Mode` → `EVChargingInstance.Mode`).
+- Bibliotheken kommen aus dem Bibliothekskatalog, zusammen mit den Bibliotheken, die sie brauchen. Eine Bibliothek, die das Projekt in einer anderen Version hat, wird nicht geändert: Ändern Sie sie zuerst im Bibliothekskatalog.
+- Die Alarme einer Steuerung laufen in einem Programm, ebenso ihre Datenquellen. Hat das Projekt Alarme in einem anderen Programm als die Vorlage, lassen sich die Alarme der Vorlage nicht ankreuzen.
+
 ## Eine Vorlage aus dem Projekt machen
 
 - Datei → Als Vorlage speichern … fragt nach Name, Beschreibung, Kategorie, Höhepunkten (je eine Zeile) und einem PNG-Bild für die Karte.

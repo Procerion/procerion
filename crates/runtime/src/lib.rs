@@ -39,11 +39,15 @@ pub mod blackbox;
 pub mod alarms;
 pub mod recipes;
 pub mod datasources;
+pub mod url_template;
 pub mod mqtt;
 pub mod mdns;
 pub mod extensions;
 pub mod extension_setup;
 pub mod project_tool;
+pub mod debug;
+pub mod debug_expr;
+pub mod project_copy;
 pub mod service;
 pub mod opcua;
 pub mod users;
@@ -90,8 +94,13 @@ pub const API_MAJOR: u64 = 1;
 /// broker; 44: extension services (`runtime.extensions.*`, `services.json`); 45: Home Assistant
 /// withdrawn again (`home_assistant` on a broker and `capabilities.home_assistant`
 /// are gone; Home Assistant is the extension org.procerion.homeassistant, a service beside the
-/// runtime).
-pub const API_MINOR: u64 = 46;
+/// runtime); 47: online change (`capabilities.keep_values`, `keep_values` on `runtime.commit`);
+/// 48: the project copy with the program (`capabilities.project_copy`, `runtime.project.get`).
+/// 49: the debugger (`capabilities.debug`, `runtime.debug.set/state/resume`).
+/// 50: conditions and hit counts of breakpoints (`capabilities.debug_conditions`).
+/// 51: placeholders in the address of a data source and several days joined
+/// (`capabilities.url_templates`).
+pub const API_MINOR: u64 = 51;
 /// Updates the connected runtime from a folder of Studio's runtime package (v1.16).
 pub const UPDATE_METHOD: &str = "runtime.update";
 /// Gives the stopped program its initial values again, RETAIN and PERSISTENT too, and deletes
@@ -250,7 +259,12 @@ pub struct Capabilities {
     pub status: bool,
     pub start_stop: bool,
     pub deploy: bool,
+    /// From v1.49: a program built with `// procerion:debug` can stop at breakpoints and step
+    /// (`runtime.debug.*`).
     pub debug: bool,
+    /// From v1.50: breakpoints with a condition and a hit count (`Breakpoints.conditions`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub debug_conditions: bool,
     pub variables: VariableAccess,
     #[serde(skip_serializing_if = "Compile::is_empty")]
     pub compile: Compile,
@@ -325,6 +339,10 @@ pub struct Capabilities {
     /// MQTT brokers may publish variables and keep a status topic (v1.37).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub mqtt_publish: bool,
+    /// Placeholders (`{date:…}`, `{variable}`, `{secret:…}`) in the address of a data source,
+    /// `days`, `join` and `time_zone` (v1.51, see [`url_template`]).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub url_templates: bool,
     /// Logins have roles, and the runtime keeps its own users: `runtime.users.list`/`set`/
     /// `delete`/`password` (v1.38, see [`users`]).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -348,6 +366,14 @@ pub struct Capabilities {
     /// (v1.46, see [`ServiceLog`]).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub service_logs: bool,
+    /// An upload can keep the values of every variable with the same path and type, not only the
+    /// RETAIN ones: `keep_values` on `runtime.commit` (v1.47, online change).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub keep_values: bool,
+    /// A package may carry a copy of the project ([`project_copy::FILE`]), and
+    /// `runtime.project.get` gives it back (v1.48, compare with the PLC).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub project_copy: bool,
     /// Updates must be signed by one of [`Capabilities::update_keys`] (v1.41); the package's
     /// `update-signature.json` goes with an update.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -928,6 +954,20 @@ impl RpcClient {
             procerion_i18n::tr("A new runtime connection ended the subscription"),
         ));
     }
+    /// The project copy that went with the running program (v1.48); `progress` gets the bytes
+    /// read and the size. Refused when the runtime did not announce `capabilities.project_copy`.
+    pub fn project_copy(
+        &mut self,
+        progress: impl FnMut(u64, u64),
+    ) -> Result<project_copy::ProjectCopy, RpcError> {
+        if !self.capabilities.project_copy {
+            return Err(RpcError::new(
+                ErrorKind::Unsupported,
+                procerion_i18n::tr("The runtime keeps no project copy (compare with the PLC needs runtime v0.88.0)"),
+            ));
+        }
+        project_copy::fetch(|params| self.call(project_copy::GET_METHOD, params), progress)
+    }
     pub fn call(&mut self, method: &str, params: Value) -> Result<Value, RpcError> {
         self.next_id += 1;
         let request = json!({"jsonrpc":"2.0","id":self.next_id,"method":method,"params":params});
@@ -1030,6 +1070,24 @@ impl RpcClient {
         artifact: &Artifact,
         progress: impl FnMut(&str),
     ) -> Result<Snapshot, RpcError> {
+        self.deploy_keeping(artifact, false, progress)
+    }
+
+    /// Like [`Self::deploy`]; `keep_values` asks the runtime to carry every value over by path and
+    /// type (online change, v1.47). Refused when the plugin did not announce
+    /// `capabilities.keep_values`, so the values are never reset by surprise.
+    pub fn deploy_keeping(
+        &mut self,
+        artifact: &Artifact,
+        keep_values: bool,
+        progress: impl FnMut(&str),
+    ) -> Result<Snapshot, RpcError> {
+        if keep_values && !self.capabilities.keep_values {
+            return Err(RpcError::new(
+                ErrorKind::Unsupported,
+                procerion_i18n::tr("The runtime cannot keep the values during an upload (online change needs runtime v0.87.0)"),
+            ));
+        }
         if !self.capabilities.deploy {
             return Err(RpcError::new(
                 ErrorKind::Unsupported,
@@ -1038,6 +1096,7 @@ impl RpcClient {
         }
         let snapshot = deploy::run(
             artifact,
+            keep_values,
             progress,
             Duration::from_secs(1),
             |method, params| self.call(method, params),

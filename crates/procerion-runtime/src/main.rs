@@ -23,6 +23,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 const USAGE: &str = "usage: procerion-runtime --config runtime.json [--scans N [--read PATH,PATH...]]\n       procerion-runtime build Main.st OUT [--interval-ms N] [--target linux-arm]
+       procerion-runtime test PACKAGE --cycle-ms N --scans N [--trace PATH,PATH...]
        procerion-runtime certificate DIR --host NAME_OR_ADDRESS [--host ...]
        procerion-runtime update-key new SECRET_FILE [COMMENT] | update-key public SECRET_FILE
        procerion-runtime sign-update DIR [--key SECRET_FILE] | sign-sums DIR [--key SECRET_FILE]
@@ -115,6 +116,27 @@ fn scalar(kind: &str, bytes: &[u8]) -> serde_json::Value {
         }
         _ => serde_json::json!(bytes),
     }
+}
+
+/// `test PACKAGE --cycle-ms N --scans N [--trace PATHS]`: see `test_run`.
+fn test(mut args: impl Iterator<Item = String>) -> Result<(), String> {
+    let package = args.next().ok_or(USAGE)?;
+    let (mut cycle, mut scans, mut trace) = (None, None, Vec::new());
+    while let Some(arg) = args.next() {
+        let value = args.next().ok_or(USAGE)?;
+        match arg.as_str() {
+            "--cycle-ms" => cycle = value.parse::<u64>().ok(),
+            "--scans" => scans = value.parse::<u64>().ok(),
+            "--trace" => trace.extend(value.split(',').filter(|p| !p.trim().is_empty()).map(str::to_owned)),
+            _ => return Err(USAGE.into()),
+        }
+    }
+    let (Some(cycle), Some(scans)) = (cycle, scans) else {
+        return Err(USAGE.into());
+    };
+    let result = procerion_runtime::test_run::run(Path::new(&package), cycle, scans, &trace)?;
+    println!("{result}");
+    Ok(())
 }
 
 /// `certificate DIR --host H...`: TLS files for the control port, see `certificate::issue`.
@@ -260,6 +282,11 @@ fn main() {
     if args.peek().map(String::as_str) == Some("build") {
         args.next();
         build(args).unwrap_or_else(|e| fail(e));
+        return;
+    }
+    if args.peek().map(String::as_str) == Some("test") {
+        args.next();
+        test(args).unwrap_or_else(|e| fail(e));
         return;
     }
     // Before anything is opened: an older runtime that replaced itself in an update may have

@@ -746,7 +746,26 @@ impl Studio {
             .map(|call| self.resolve_task_program(&call.program))
             .transpose()
     }
+    /// The source a build of the active device compiles: the programs its tasks call with
+    /// their configuration, and the line that has the profiler measure it when it is on
+    /// (Studio 0.999.335; read by st-rewrite.mjs, a comment to everything else).
     pub(super) fn configured_build_source(&self) -> Result<String, String> {
+        let mut source = self.configured_program_source()?;
+        // And the line that builds the debugger in (Studio 0.999.336).
+        for (on, line) in [(self.current_runtime().profile, crate::profiler::LINE), (self.current_runtime().debug.on, crate::debugger::LINE)] {
+            if !on {
+                continue;
+            }
+            if !source.ends_with('\n') {
+                source.push('\n');
+            }
+            source.push_str(line);
+            source.push('\n');
+        }
+        Ok(source)
+    }
+
+    fn configured_program_source(&self) -> Result<String, String> {
         if let Some(device) = self.instances.iter().find(|d| Some(d.id) == self.active_device && !d.entry.package.programmable()) {
             return Err(crate::i18n::format("Program build and deployment are not supported by {}.", &[device.entry.package.name_in(crate::i18n::code())]));
         }
@@ -900,7 +919,10 @@ impl Studio {
             return;
         }
         match self.configured_build_source() {
-            Ok(source) => self.current_runtime_mut().build_source(source),
+            Ok(source) => {
+                self.give_project_copy();
+                self.current_runtime_mut().build_source(source)
+            }
             Err(error) => self.current_runtime_mut().build_error(error),
         }
         self.message_tab = 1;
@@ -943,7 +965,10 @@ impl Studio {
             return;
         }
         match self.configured_build_source() {
-            Ok(source) => self.current_runtime_mut().build_and_deploy_source(source),
+            Ok(source) => {
+                self.give_project_copy();
+                self.current_runtime_mut().build_and_deploy_source(source)
+            }
             Err(error) => self.current_runtime_mut().build_error(error),
         }
         self.message_tab = 1;

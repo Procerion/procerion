@@ -105,6 +105,7 @@ pub fn capabilities() -> Capabilities {
         start_stop: true,
         deploy: true,
         debug: false,
+        debug_conditions: false,
         variables: VariableAccess {
             read: true,
             write: true,
@@ -129,6 +130,7 @@ pub fn capabilities() -> Capabilities {
         data_sources: false,
         mqtt: false,
         mqtt_publish: false,
+        url_templates: false,
         users: false,
         certificates: false,
         opcua: false,
@@ -136,6 +138,8 @@ pub fn capabilities() -> Capabilities {
         signed_updates: false,
         pins: false,
         service_logs: false,
+        keep_values: false,
+        project_copy: false,
         update_keys: Vec::new(),
         blackbox: false,
         scope_events: false,
@@ -247,6 +251,8 @@ pub(crate) struct Remote {
     pub(crate) program: String,
     /// The runtime's version, for example 0.17.0.
     pub(crate) version: String,
+    /// `keep` on procerion.deploy.finish: online change (runtime v0.87.0).
+    pub(crate) keep_values: bool,
 }
 
 impl Link {
@@ -619,6 +625,10 @@ impl Adapter {
             | plc_runtime_client::extensions::LIST_METHOD
             | plc_runtime_client::extensions::REMOVE_METHOD
             | plc_runtime_client::SERVICE_LOG_METHOD
+            | plc_runtime_client::project_copy::GET_METHOD
+            | plc_runtime_client::debug::SET_METHOD
+            | plc_runtime_client::debug::STATE_METHOD
+            | plc_runtime_client::debug::RESUME_METHOD
             | procerion_runtime::hmi::TOKEN_METHOD => {}
             _ => {
                 return Err(RpcError::new(
@@ -738,6 +748,7 @@ fn hello(link: &mut Link) -> Result<String, RpcError> {
         deploy: reply.get("deploy").and_then(Value::as_bool) == Some(true),
         program: text("program").unwrap_or_default(),
         version: runtime.clone(),
+        keep_values: reply.get("keep_values").and_then(Value::as_bool) == Some(true),
     };
     Ok(runtime)
 }

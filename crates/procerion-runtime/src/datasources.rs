@@ -17,6 +17,8 @@ use plc_runtime_client::datasources::{
     SourceValue, FILE, STATUS_CONNECTION, STATUS_HTTP, STATUS_NOT_JSON, STATUS_OK, STATUS_SECRET,
     STATUS_TOO_BIG, STATUS_VALUE, STATUS_WAITING, STATUS_WRITE,
 };
+use plc_runtime_client::datasources::{join_days, VALUE_TYPES};
+use plc_runtime_client::url_template::{self, Missing, Template, Zone};
 use plc_runtime_client::IecValue;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -721,6 +723,24 @@ fn zero(kind: &str) -> IecValue {
     }
 }
 
+/// NaN for a REAL or LREAL that the answer has no value for (null, or a field missing in an array
+/// element, as forecasts often have): `None` for other types, which stay an error.
+fn no_value(kind: &str) -> Option<IecValue> {
+    match program_kind(kind) {
+        "REAL" => Some(IecValue::Real(f32::NAN)),
+        "LREAL" => Some(IecValue::Lreal(f64::NAN)),
+        _ => None,
+    }
+}
+
+/// `value` as `kind`, with NaN for null in a REAL or LREAL.
+fn convert_or_nan(kind: &str, value: &Value) -> Result<IecValue, String> {
+    match (value, no_value(kind)) {
+        (Value::Null, Some(nan)) => Ok(nan),
+        _ => convert(kind, value),
+    }
+}
+
 pub(crate) fn job(variable: &Variable, value: IecValue) -> WriteJob {
     WriteJob {
         variable: variable.clone(),
@@ -741,7 +761,7 @@ pub fn extract(answer: &Value, planned: &[Planned]) -> Result<Vec<WriteJob>, Str
             Target::One(variable) => {
                 jobs.push(job(
                     variable,
-                    convert(&value.kind, at).map_err(|e| format!("{}: {e}", value.path))?,
+                    convert_or_nan(&value.kind, at).map_err(|e| format!("{}: {e}", value.path))?,
                 ));
             }
             Target::Many { elements, length } => {
@@ -751,17 +771,25 @@ pub fn extract(answer: &Value, planned: &[Planned]) -> Result<Vec<WriteJob>, Str
                 for (index, variable) in elements.iter().enumerate() {
                     let converted = match list.get(index) {
                         Some(element) => {
-                            let element = element.pointer(&value.field).ok_or_else(|| {
-                                format!(
-                                    "{}[{}]: the element has no {:?}",
-                                    value.path,
-                                    value.first + index as i64,
-                                    value.field
-                                )
-                            })?;
-                            convert(&value.kind, element).map_err(|e| {
-                                format!("{}[{}]: {e}", value.path, value.first + index as i64)
-                            })?
+                            match (element.pointer(&value.field), no_value(&value.kind)) {
+                                (None, Some(nan)) => nan,
+                                (None, None) => {
+                                    return Err(format!(
+                                        "{}[{}]: the element has no {:?}",
+                                        value.path,
+                                        value.first + index as i64,
+                                        value.field
+                                    ))
+                                }
+                                (Some(element), _) => convert_or_nan(&value.kind, element)
+                                    .map_err(|e| {
+                                        format!(
+                                            "{}[{}]: {e}",
+                                            value.path,
+                                            value.first + index as i64
+                                        )
+                                    })?,
+                            }
                         }
                         None => zero(&value.kind),
                     };
@@ -793,10 +821,99 @@ pub trait Program: Send + Sync {
 /// One source ready to run.
 pub struct Prepared {
     pub source: HttpSource,
+    /// The address with its placeholders filled in by samples: the server it talks to.
     pub url: Url,
+    pub template: Template,
+    pub zone: Zone,
+    /// The variables in the address: (the placeholder's path, the program's variable).
+    pub url_variables: Vec<(String, Variable)>,
     /// status, age, fetch.
     pub control: Vec<Variable>,
     pub planned: Vec<Planned>,
+}
+
+/// A source with its address, time zone and variables found among the program's.
+pub fn prepare(source: &HttpSource, variables: &[Variable]) -> Result<Prepared, String> {
+    let what = format!("data source {}", source.name);
+    let template = url_template::parse(source.url.trim()).map_err(|e| format!("{what}: {e}"))?;
+    let url = parse_url(&template.sample()).map_err(|e| format!("{what}: {e}"))?;
+    let zone = url_template::parse_zone(&source.time_zone).map_err(|e| format!("{what}: {e}"))?;
+    let url_variables = template
+        .variables()
+        .into_iter()
+        .map(|path| {
+            let variable = variables
+                .iter()
+                .find(|v| v.path.eq_ignore_ascii_case(path))
+                .ok_or_else(|| {
+                    format!("{what}: {path} in the address is not a variable of the program")
+                })?;
+            if !VALUE_TYPES.contains(&variable.kind.as_str()) && variable.kind != "STRING" {
+                return Err(format!(
+                    "{what}: {path} in the address is a {}, not a number, BOOL or STRING",
+                    variable.kind
+                ));
+            }
+            Ok((path.to_owned(), variable.clone()))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let (control, planned) = plan(source, variables)?;
+    Ok(Prepared {
+        source: source.clone(),
+        url,
+        template,
+        zone,
+        url_variables,
+        control,
+        planned,
+    })
+}
+
+/// Seconds east of UTC of the PLC's own time zone at `utc` (seconds since 1970).
+#[cfg(unix)]
+pub fn local_offset(utc: i64) -> i64 {
+    let time = utc as libc::time_t;
+    // SAFETY: localtime_r writes only into `tm`, which lives on this stack.
+    unsafe {
+        let mut tm: libc::tm = std::mem::zeroed();
+        if libc::localtime_r(&time, &mut tm).is_null() {
+            0
+        } else {
+            tm.tm_gmtoff as i64
+        }
+    }
+}
+
+/// Seconds east of UTC of the PC's time zone now (Windows: the simulation).
+#[cfg(windows)]
+pub fn local_offset(_utc: i64) -> i64 {
+    use windows_sys::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+    // SAFETY: the call fills the struct it is given.
+    unsafe {
+        let mut info: TIME_ZONE_INFORMATION = std::mem::zeroed();
+        let id = GetTimeZoneInformation(&mut info);
+        let bias = info.Bias
+            + match id {
+                2 => info.DaylightBias,
+                1 => info.StandardBias,
+                _ => 0,
+            };
+        -i64::from(bias) * 60
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
+pub fn local_offset(_utc: i64) -> i64 {
+    0
+}
+
+/// The local time of `zone` as seconds since 1970 at `utc`.
+pub fn local_seconds(zone: &Zone, utc: i64) -> i64 {
+    utc + match zone {
+        Zone::Plc => local_offset(utc),
+        Zone::Utc => 0,
+        Zone::Rule(rule) => rule.offset_at(utc),
+    }
 }
 
 /// The sources of the running program and their threads.
@@ -956,8 +1073,9 @@ impl Worker {
                 .and_then(|values| values.first().and_then(|b| b.first().copied()))
                 .is_some_and(|b| b != 0);
             if asked || Instant::now() >= due {
+                let texts = self.url_texts(program.as_ref());
                 drop(program);
-                let outcome = self.fetch_once();
+                let outcome = self.fetch_once(&texts);
                 if self.stop.load(Ordering::SeqCst) {
                     return;
                 }
@@ -1038,32 +1156,93 @@ impl Worker {
         }
     }
 
-    /// One GET: the values to write and a note, or why not.
-    fn fetch_once(&self) -> Result<(Vec<WriteJob>, String), Failure> {
+    /// The values of the variables in the address, as text, read now.
+    fn url_texts(&self, program: &dyn Program) -> BTreeMap<String, String> {
+        let variables = &self.source.url_variables;
+        if variables.is_empty() {
+            return BTreeMap::new();
+        }
+        let Ok(values) = program.read(variables.iter().map(|(_, v)| v.clone()).collect()) else {
+            return BTreeMap::new();
+        };
+        variables
+            .iter()
+            .zip(values)
+            .filter_map(|((path, variable), bytes)| {
+                let text = crate::mqtt_sources::message_text(&variable.kind, &bytes)?;
+                Some((path.to_ascii_uppercase(), text))
+            })
+            .collect()
+    }
+
+    /// One fetch (a GET per day): the values to write and a note, or why not.
+    fn fetch_once(
+        &self,
+        texts: &BTreeMap<String, String>,
+    ) -> Result<(Vec<WriteJob>, String), Failure> {
         let source = &self.source.source;
         self.update(|s| {
             s.last_try_ms = Some(now_ms());
             s.fetches += 1;
         });
-        let headers = headers(
-            &source.headers,
-            &self.secrets.lock().unwrap_or_else(|e| e.into_inner()),
-        )?;
-        let answer = fetch(
-            &self.source.url,
-            &headers,
-            Duration::from_millis(source.timeout_ms as u64),
-            source.max_bytes as usize,
-            &source.ca_pem,
-        );
-        let answer = answer?;
-        let bytes = answer.body.len() as u64;
-        self.update(|s| {
-            s.http_status = Some(answer.status);
-            s.bytes = bytes;
-        });
-        judge(&answer, &self.source.planned)
-            .map(|jobs| (jobs, format!("HTTP {} · {bytes} bytes", answer.status)))
+        let utc = (now_ms() / 1000) as i64;
+        let local = local_seconds(&self.source.zone, utc);
+        let days = source.days.max(1);
+        // The secrets only while the addresses and headers are made, not over the network.
+        let (headers, urls) = {
+            let secrets = self.secrets.lock().unwrap_or_else(|e| e.into_inner());
+            let headers = headers(&source.headers, &secrets)?;
+            let urls = (0..days)
+                .map(|day| address(&self.source, local, day as i32, texts, &secrets))
+                .collect::<Result<Vec<_>, Failure>>()?;
+            (headers, urls)
+        };
+        let mut answers = Vec::new();
+        let mut bytes = 0u64;
+        let mut last_status = 0;
+        for (day, url) in urls.iter().enumerate() {
+            let answer = fetch(
+                url,
+                &headers,
+                Duration::from_millis(source.timeout_ms as u64),
+                source.max_bytes as usize,
+                &source.ca_pem,
+            )?;
+            bytes += answer.body.len() as u64;
+            last_status = answer.status;
+            self.update(|s| {
+                s.http_status = Some(answer.status);
+                s.bytes = bytes;
+            });
+            // A later day the server does not have yet.
+            if day > 0 && answer.status == 404 {
+                break;
+            }
+            answers.push(json_of(&answer)?);
+        }
+        let got = answers.len();
+        let joined = if days == 1 {
+            answers.pop().unwrap_or(Value::Null)
+        } else {
+            join_days(answers, &source.join).map_err(|message| Failure {
+                status: STATUS_VALUE,
+                message,
+                http_status: Some(last_status),
+            })?
+        };
+        let jobs = extract(&joined, &self.source.planned).map_err(|message| Failure {
+            status: STATUS_VALUE,
+            message,
+            http_status: Some(last_status),
+        })?;
+        let note = if days == 1 {
+            format!("HTTP {last_status} · {bytes} bytes")
+        } else if got < days as usize {
+            format!("{got} of {days} days (the next are not there yet) · {bytes} bytes")
+        } else {
+            format!("{got} of {days} days · {bytes} bytes")
+        };
+        Ok((jobs, note))
     }
 }
 
@@ -1086,8 +1265,48 @@ pub fn headers(headers: &[Header], secrets: &Secrets) -> Result<Vec<(String, Str
         .collect()
 }
 
-/// What an answer gives: the writes, or the status and words for what is wrong with it.
-pub fn judge(answer: &Answer, planned: &[Planned]) -> Result<Vec<WriteJob>, Failure> {
+/// The address of `day` (0 = the first) at the local time `local`: the placeholders filled
+/// in with `texts` (the address's variables by upper-case path) and `secrets`.
+pub fn address(
+    prepared: &Prepared,
+    local: i64,
+    day: i32,
+    texts: &BTreeMap<String, String>,
+    secrets: &Secrets,
+) -> Result<Url, Failure> {
+    if prepared.template.is_plain() {
+        return Ok(prepared.url.clone());
+    }
+    let rendered = prepared
+        .template
+        .render(&url_template::Fill {
+            local_seconds: local,
+            day,
+            variable: &|path| texts.get(&path.to_ascii_uppercase()).cloned(),
+            secret: &|name| secrets.get(name).map(str::to_owned),
+        })
+        .map_err(|missing| match missing {
+            Missing::Variable(path) => Failure {
+                status: STATUS_VALUE,
+                message: format!("{path} in the address could not be read"),
+                http_status: None,
+            },
+            Missing::Secret(name) => Failure {
+                status: STATUS_SECRET,
+                message: format!("the secret {name} is not kept on the PLC (set it in Studio: Data sources → Secrets)"),
+                http_status: None,
+            },
+        })?;
+    // Never the address in the words: it may hold a secret.
+    parse_url(&rendered).map_err(|_| Failure {
+        status: STATUS_VALUE,
+        message: "the address filled in is not an address".into(),
+        http_status: None,
+    })
+}
+
+/// The JSON of an answer with a 2xx status, or the status and words for what is wrong.
+pub fn json_of(answer: &Answer) -> Result<Value, Failure> {
     if !(200..300).contains(&answer.status) {
         let mut message = format!("the server answered HTTP {}", answer.status);
         if let (300..=399, Some(location)) = (answer.status, &answer.location) {
@@ -1099,11 +1318,16 @@ pub fn judge(answer: &Answer, planned: &[Planned]) -> Result<Vec<WriteJob>, Fail
             http_status: Some(answer.status),
         });
     }
-    let json: Value = serde_json::from_slice(&answer.body).map_err(|e| Failure {
+    serde_json::from_slice(&answer.body).map_err(|e| Failure {
         status: STATUS_NOT_JSON,
         message: format!("the answer is not JSON: {e}"),
         http_status: Some(answer.status),
-    })?;
+    })
+}
+
+/// What an answer gives: the writes, or the status and words for what is wrong with it.
+pub fn judge(answer: &Answer, planned: &[Planned]) -> Result<Vec<WriteJob>, Failure> {
+    let json = json_of(answer)?;
     extract(&json, planned).map_err(|message| Failure {
         status: STATUS_VALUE,
         message,
@@ -1149,6 +1373,41 @@ pub(crate) mod tests {
             }
         });
         Server { address, requests }
+    }
+
+    #[test]
+    fn the_days_are_joined_at_their_array() {
+        let days = vec![
+            serde_json::json!({"area": "NO3", "prices": [1, 2]}),
+            serde_json::json!({"area": "NO3", "prices": [3]}),
+        ];
+        assert_eq!(
+            join_days(days.clone(), "/prices").unwrap(),
+            serde_json::json!({"area": "NO3", "prices": [1, 2, 3]})
+        );
+        assert_eq!(
+            join_days(vec![serde_json::json!([1]), serde_json::json!([2, 3])], "").unwrap(),
+            serde_json::json!([1, 2, 3])
+        );
+        assert!(join_days(days, "/area")
+            .unwrap_err()
+            .contains("not an array"));
+        let Zone::Rule(oslo) = url_template::parse_zone("CET-1CEST,M3.5.0,M10.5.0/3").unwrap()
+        else {
+            panic!()
+        };
+        // 23:30 UTC on 21 December is 00:30 on the 22nd in Norway.
+        let utc = 1_797_895_800;
+        assert_eq!(
+            url_template::date_text(local_seconds(&Zone::Rule(oslo), utc), "YYYY-MM-DD hh:mm"),
+            "2026-12-22 00:30"
+        );
+        assert_eq!(
+            url_template::date_text(local_seconds(&Zone::Utc, utc), "YYYY-MM-DD hh:mm"),
+            "2026-12-21 23:30"
+        );
+        // The PLC's own zone is some whole number of quarter hours from UTC.
+        assert_eq!(local_offset(utc) % 900, 0);
     }
 
     pub(crate) fn ok(body: &str) -> Vec<u8> {
@@ -1247,6 +1506,9 @@ pub(crate) mod tests {
             timeout_ms: 1000,
             max_bytes: 4096,
             ca_pem: String::new(),
+            days: 1,
+            join: String::new(),
+            time_zone: String::new(),
             control: plc_runtime_client::datasources::SourceControl {
                 status: "M.S".into(),
                 age: "M.A".into(),
@@ -1345,6 +1607,32 @@ pub(crate) mod tests {
         assert!(extract(&missing, &planned)
             .unwrap_err()
             .contains("/now/price"));
+        // Null in a REAL, and null or a missing field in a REAL array element, is NaN: a
+        // forecast that lacks a value at some points. Other types stay an error.
+        let gaps: Value = serde_json::from_str(
+            r#"{"now":{"price":null,"area":"NO1","ok":1},"count":7,"hours":[{"v":1},{"v":null},{}]}"#,
+        )
+        .unwrap();
+        let jobs = extract(&gaps, &planned).unwrap();
+        let value = |path: &str| {
+            let job = jobs
+                .iter()
+                .find(|j| j.variable.path == path.to_ascii_uppercase())
+                .unwrap();
+            IecValue::from_le_bytes(&job.variable.kind, &job.bytes).unwrap()
+        };
+        assert!(matches!(value("M.Price"), IecValue::Real(x) if x.is_nan()));
+        assert_eq!(value("M.Hours[1]"), IecValue::Lreal(1.));
+        assert!(matches!(value("M.Hours[2]"), IecValue::Lreal(x) if x.is_nan()));
+        assert!(matches!(value("M.Hours[3]"), IecValue::Lreal(x) if x.is_nan()));
+        assert_eq!(value("M.N"), IecValue::Dint(3));
+        let null_count: Value = serde_json::from_str(
+            r#"{"now":{"price":1,"area":"NO1","ok":1},"count":null,"hours":[]}"#,
+        )
+        .unwrap();
+        assert!(extract(&null_count, &planned)
+            .unwrap_err()
+            .contains("M.Count"));
         assert!(convert("INT", &Value::from(40000)).is_err());
         assert_eq!(
             convert("DINT", &serde_json::json!(12.0)).unwrap(),

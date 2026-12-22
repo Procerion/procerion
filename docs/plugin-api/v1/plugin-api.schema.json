@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://procerion.org/schemas/plugin-api/v1.46.json",
+  "$id": "https://procerion.org/schemas/plugin-api/v1.51.json",
   "title": "Procerion plugin API v1.12",
   "description": "JSON-RPC 2.0 params, results and notifications that a v1.11 sender produces. Receivers ignore unknown fields so later minor versions can add optional fields; additionalProperties=false here only checks senders.",
   "$defs": {
@@ -41,7 +41,9 @@
         "status": { "type": "boolean" },
         "start_stop": { "type": "boolean" },
         "deploy": { "type": "boolean" },
-        "debug": { "type": "boolean" },
+        "debug": { "description": "runtime.debug.set/state/resume: breakpoints and steps in a program built for them (v1.49).", "type": "boolean" },
+        "debug_conditions": { "description": "runtime.debug.set takes conditions and hit counts (v1.50).", "type": "boolean" },
+        "url_templates": { "description": "The address of a data source may hold {date:…}, {variable} and {secret:…}, and days, join and time_zone fetch several days joined (v1.51).", "type": "boolean" },
         "variables": { "$ref": "#/$defs/variableAccess" },
         "compile": { "$ref": "#/$defs/compile" },
         "points": { "description": "device.points lists the readable points of the device's own application (v1.12).", "type": "boolean" },
@@ -69,6 +71,8 @@
         "update_keys": { "description": "The ids of the update keys the runtime trusts (v1.41).", "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }, "maxItems": 64 },
         "pins": { "description": "Users may have a PIN for the touch panels, and runtime.users.verify takes one from the HMI gateway (v1.42).", "type": "boolean" },
         "service_logs": { "description": "runtime.services.log gives the last lines each helper process wrote (v1.46).", "type": "boolean" },
+        "keep_values": { "description": "runtime.commit takes keep_values: the new program keeps the values of every variable with the same path and type (online change, v1.47).", "type": "boolean" },
+        "project_copy": { "description": "A package may carry project.procerion.gz, and runtime.project.get gives it back (v1.48, compare with the PLC).", "type": "boolean" },
         "extensions": { "description": "Services from extensions run on the PLC: runtime.extensions.* and services.json in a program package (v1.44).", "type": "boolean" },
         "mqtt_publish": { "description": "MQTT brokers may publish program variables (publish in datasources.json: on change at most once per min_interval_ms, and every every_s) and keep online/offline in a retained status_topic with a last will (v1.37).", "type": "boolean" },
         "life": { "description": "runtime.read gives scans, and runtime.subscribe with heartbeat sends an update each time scans changes, also without changed values (v1.34).", "type": "boolean" },
@@ -410,6 +414,81 @@
       "properties": {
         "name": { "type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$" },
         "value": { "type": "string", "maxLength": 4096 }
+      },
+      "additionalProperties": false
+    },
+    "projectRequest": {
+      "description": "runtime.project.get params (v1.48, engineer): the piece of the project copy from offset, at most max bytes (0 and above 512 KiB = 512 KiB).",
+      "type": "object",
+      "properties": { "offset": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0, "maximum": 524288 } },
+      "additionalProperties": false
+    },
+    "projectChunk": {
+      "description": "runtime.project.get result (v1.48): a piece of the gzip project copy that went with the running program; available is false when the program came without one.",
+      "type": "object",
+      "required": ["program", "available"],
+      "properties": {
+        "program": { "type": "string" },
+        "available": { "type": "boolean" },
+        "size": { "type": "integer", "minimum": 0, "maximum": 67108864 },
+        "sha256": { "description": "SHA-256 of the whole copy, lowercase hex.", "type": "string", "maxLength": 64 },
+        "offset": { "type": "integer", "minimum": 0 },
+        "data": { "description": "The bytes from offset, base64.", "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "debugBreakpoints": {
+      "description": "runtime.debug.set params (v1.49, engineer): the breakpoints, as lines of the source the build compiled (1 is the first); all others are taken away. conditions (v1.50, capability debug_conditions): for a breakpoint of lines, an expression over the program's variables (full paths; numbers, TRUE/FALSE, T#…, comparisons, + - * / MOD, AND OR XOR NOT, parentheses; at most 16 variables) that must be true, and a hit count (stop at every n-th pass where it holds).",
+      "type": "object",
+      "required": ["lines"],
+      "properties": {
+        "lines": { "type": "array", "maxItems": 256, "items": { "type": "integer", "minimum": 1 } },
+        "conditions": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "required": ["line"],
+            "properties": {
+              "line": { "type": "integer", "minimum": 1 },
+              "when": { "type": "string", "maxLength": 500 },
+              "hits": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "debugResume": {
+      "description": "runtime.debug.resume params (v1.49, engineer): the waiting task goes on to the next breakpoint, or takes a step into a call, over it, or out of the POU.",
+      "type": "object",
+      "properties": { "mode": { "enum": ["continue", "into", "over", "out"] } },
+      "additionalProperties": false
+    },
+    "debugState": {
+      "description": "The result of runtime.debug.set, .state and .resume (v1.49): where the program stands. available is false when it was built without the debugger; breakpoints are the lines that took them (the first line with a statement at or after each asked for).",
+      "type": "object",
+      "required": ["program", "available"],
+      "properties": {
+        "program": { "type": "string" },
+        "available": { "type": "boolean" },
+        "paused": { "type": "boolean" },
+        "task": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "stack": {
+          "description": "The calls, outermost first; the last is where the task waits.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["pou", "line"],
+            "properties": { "pou": { "type": "string" }, "line": { "type": "integer", "minimum": 0 } },
+            "additionalProperties": false
+          }
+        },
+        "pauses": { "type": "integer", "minimum": 0 },
+        "breakpoints": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
       },
       "additionalProperties": false
     },
@@ -913,7 +992,8 @@
       "required": ["plan", "operation"],
       "properties": {
         "plan": { "$ref": "#/$defs/id" },
-        "operation": { "$ref": "#/$defs/id" }
+        "operation": { "$ref": "#/$defs/id" },
+        "keep_values": { "description": "Online change (v1.47): the new program takes over the values of every variable with the same path and type; the others start from their initial values. Only for a plugin with capabilities.keep_values.", "type": "boolean" }
       },
       "additionalProperties": false
     },

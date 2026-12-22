@@ -1425,6 +1425,39 @@ TRUE` from Watch after the cable is back. Make a source with a secret, save the
 secret from Studio, restart the runtime and see that it still works; check that
 the value is not in `/var/log/messages`.
 
+### No value (v0.94.0)
+
+A forecast often lacks a value at some points (MET Norway gives `next_1_hours` only for
+the first days; Open-Meteo gives `null` for pollen out of season). `null` for a REAL or
+LREAL, and a field missing in an array element that goes into a REAL or LREAL, is written as
+NaN. Other types still stop the fetch with the path in the status. `FB_TIME_SERIES` in the
+library Data Series leaves NaN points out of its figures.
+
+### Placeholders and several days (v0.93.0, plugin API v1.51)
+
+The address may hold placeholders in its path and query (never in the host),
+filled in at each fetch (`plc_runtime_client::url_template`):
+`{date:YYYY/MM-DD}` (also `YY`, `hh`, `mm`, `ss`; `{date+1:…}`, `{date-1:…}`),
+`{MAININSTANCE.AREA}` (a number, BOOL or STRING of the program, read just
+before the fetch, percent-encoded) and `{secret:key}` (a secret on the PLC,
+percent-encoded; the address is never logged or shown in the status).
+`time_zone` is empty for the PLC's own clock (`localtime_r`), `UTC`, or a
+POSIX TZ rule such as `CET-1CEST,M3.5.0,M10.5.0/3`. `days` (1–7) fetches the
+address once per day, each date one day further, and joins the arrays at
+`join` (a JSON pointer, empty = the whole answer) into the first answer; a
+later day that answers 404 is left out, and the status message says
+"1 of 2 days". The capability is `url_templates`.
+
+```json
+{"name": "Prices", "url": "https://www.hvakosterstrommen.no/api/v1/prices/{date:YYYY/MM-DD}_{MAININSTANCE.PRICEAREA}.json",
+ "days": 2, "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3", "interval_s": 3600, ...}
+```
+
+Lab check: set the PFC's time zone to UTC in the WBM and the source's zone to
+Norway; just after midnight Norwegian time the request (with `tcpdump` or the
+server's log) asks for the new date. Before 13:00 the status says "1 of 2 days"
+and `Count` is 24; after the next fetch past 13:00 it is 48.
+
 ### MQTT brokers (v0.66.0, plugin API v1.36)
 
 `datasources.json` can also hold `mqtt`, a list of brokers (the capability

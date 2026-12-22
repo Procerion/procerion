@@ -62,4 +62,27 @@ Den svarte boksen er et opptak som alltid går på PLS-en. Utsnittet rundt et ø
 - Oppsettet hører til PLS-en i prosjektet og sendes med neste opplasting.
 - Lista viser opptakene på PLS-en med tid og årsak. Åpne viser et opptak i skopet med øyeblikket ved t = 0, og × sletter det.
 
+## Profilering
+
+Debug → Profilering viser hva hver POU koster på PLS-en (Procerion-runtime v0.90.0 eller nyere).
+
+- Slå på Mål tiden til hver POU i programmet, og bygg og last opp. Hver PROGRAM, FUNCTION_BLOCK, FUNCTION og METHOD måles; hvert kall koster to avlesninger av klokka, så slå det av når du er ferdig.
+- Tabellen viser per POU egen tid i siste kjøring av en task (uten kallene den gjør), tiden med kallene, kall i den kjøringen, snitt, lengste kall og alle kall. Andel er POU-ens del av alle egne tider sammen.
+- Nullstill tellingene setter kall, snitt og lengste kall tilbake til 0. Kopier tabellen gir den som tekst til et regneark.
+- Skop tar opp tiden for hver kjøring av en POU i skopet, ved siden av programmets egne signaler. Watch kan også lese tallene: de er variablene PROCERION_PROFILE.<POU>.<FELT>.
+
+## Feilsøker
+
+Debug → Feilsøker stopper programmet på en linje og lar deg gå gjennom det linje for linje (Procerion-runtime v0.91.0 eller nyere).
+
+- Kryss av for Bygg med feilsøking, og bygg og last opp. Hver linje får en kontroll, så programmet blir litt tregere; slå det av før anlegget settes i drift.
+- Klikk i margen til venstre i ST-editoren, eller trykk F9, for å sette eller fjerne et stoppunkt. Et stoppunkt på en linje uten setning (en deklarasjon, END_IF) tar neste linje med en setning i samme POU.
+- Når en task kommer til et stoppunkt, åpner Studio linja og merker den. Bare den tasken venter; med én tråd per task går de andre videre.
+- Fortsett (F5) går til neste stoppunkt. Steg over (F10) går til neste linje, Steg inn (F11) også inn i en blokk, funksjon eller metode den kaller, Steg ut (Shift+F11) til linja etter kallet.
+- Kallstakken viser POU-ene fra tasken ned til linja; klikk åpner en av dem.
+- Mens programmet står, viser Watch og editoren verdiene der, og en verdi kan skrives (ikke forces). Utgangene beholder verdiene, og I/O utveksles ikke; en feltbusskobler kan slå av utgangene med sin egen vakthund. Runtimens vakthund lar en task som venter, være.
+- Stopp, opplasting eller Fjern alle stoppunkter lar programmet gå videre.
+- I et FBD-, LD- eller SFC-objekt krysser du av for nettverk eller trinn i Feilsøker-vinduet for å stoppe der: et FBD- eller LD-nettverk stopper ved første setning, et SFC-trinn hver syklus det er aktivt. Studio åpner nettverket når programmet stopper der.
+- Et stoppunkt kan ha en betingelse, som Teller > 10 AND NOT Ferdig, og en treffteller: det stopper bare når betingelsen holder, og bare hver n-te gang (runtime v0.92.0 eller nyere). Et navn uten sti er en variabel i objektets instans når objektet har én instans; skriv ellers hele stien. Et stoppunkt med betingelse har en hul prikk i margen.
+
 Se også [[WATCH]] og [[HMI]].

@@ -32,6 +32,78 @@
       "value": { "name": "spot key", "value": "abc123" }
     },
     {
+      "name": "breakpoints on two lines of the build (v1.49)",
+      "def": "debugBreakpoints",
+      "valid": true,
+      "value": { "lines": [12, 40] }
+    },
+    {
+      "name": "a breakpoint with a condition and a hit count (v1.50)",
+      "def": "debugBreakpoints",
+      "valid": true,
+      "value": { "lines": [12, 40], "conditions": [{ "line": 40, "when": "MAININSTANCE.COUNT > 10 AND NOT MAININSTANCE.DONE", "hits": 3 }] }
+    },
+    {
+      "name": "a hit count above the largest",
+      "def": "debugBreakpoints",
+      "valid": false,
+      "value": { "lines": [12], "conditions": [{ "line": 12, "hits": 1000001 }] }
+    },
+    {
+      "name": "a breakpoint on line 0",
+      "def": "debugBreakpoints",
+      "valid": false,
+      "value": { "lines": [0] }
+    },
+    {
+      "name": "a step over",
+      "def": "debugResume",
+      "valid": true,
+      "value": { "mode": "over" }
+    },
+    {
+      "name": "a step backwards",
+      "def": "debugResume",
+      "valid": false,
+      "value": { "mode": "back" }
+    },
+    {
+      "name": "a task waits in a block called from Main",
+      "def": "debugState",
+      "valid": true,
+      "value": { "program": "9f2c1e", "available": true, "paused": true, "task": "MainTask", "line": 5, "stack": [{ "pou": "Main", "line": 11 }, { "pou": "FB_Add", "line": 5 }], "pauses": 3, "breakpoints": [5] }
+    },
+    {
+      "name": "a program built without the debugger",
+      "def": "debugState",
+      "valid": true,
+      "value": { "program": "9f2c1e", "available": false }
+    },
+    {
+      "name": "the first piece of the project copy (v1.48, offset 0 left out)",
+      "def": "projectRequest",
+      "valid": true,
+      "value": { "max": 524288 }
+    },
+    {
+      "name": "a piece of the project copy",
+      "def": "projectChunk",
+      "valid": true,
+      "value": { "program": "9f2c1e", "available": true, "size": 3, "sha256": "39a3b4e85b8fb2fdbc2e0a3c1a8f2a7e9d3d2f4b6c8e0a1b2c3d4e5f60718293", "data": "H4sI" }
+    },
+    {
+      "name": "a program without a project copy",
+      "def": "projectChunk",
+      "valid": true,
+      "value": { "program": "9f2c1e", "available": false }
+    },
+    {
+      "name": "a piece with a negative offset",
+      "def": "projectRequest",
+      "valid": false,
+      "value": { "offset": -1 }
+    },
+    {
       "name": "the log of an extension's service (v1.46)",
       "def": "serviceLogRequest",
       "valid": true,
@@ -539,6 +611,18 @@
       "def": "commitParams",
       "valid": true,
       "value": { "plan": "plan-1", "operation": "op-4120-1763244000000000000" }
+    },
+    {
+      "name": "commit that keeps the values of the running program (v1.47)",
+      "def": "commitParams",
+      "valid": true,
+      "value": { "plan": "plan-1", "operation": "op-4120-1763244000000000001", "keep_values": true }
+    },
+    {
+      "name": "keep_values as text",
+      "def": "commitParams",
+      "valid": false,
+      "value": { "plan": "plan-1", "operation": "op-1", "keep_values": "yes" }
     },
     {
       "name": "operation id with a space",

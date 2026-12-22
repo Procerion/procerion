@@ -54,6 +54,10 @@ for (const file of result.cppFiles) {
 }
 fs.writeFileSync(path.join(output, 'generated_debug.cpp'), result.debugTableCpp);
 fs.writeFileSync(path.join(output, 'debug-map.json'), JSON.stringify(result.debugMap, null, 2));
+// The POUs the profiler measures (runtime v0.90.0), in the order of their guards.
+if (rewritten.profile?.length) fs.writeFileSync(path.join(output, 'profile.json'), JSON.stringify(rewritten.profile));
+// The debugger's POUs and lines (runtime v0.91.0).
+if (rewritten.debug) fs.writeFileSync(path.join(output, 'debug.json'), JSON.stringify(rewritten.debug));
 fs.writeFileSync(path.join(output, 'defines.h'), `#pragma once\n#define PROGRAM_MD5 "${md5}"\n`);
 fs.cpSync(path.join(compilerRoot, 'src/runtime/include'), path.join(output, 'strucpp_runtime/include'), { recursive: true });
 fs.copyFileSync(path.join(compilerRoot, 'COPYING.RUNTIME'), path.join(output, 'COPYING.RUNTIME'));

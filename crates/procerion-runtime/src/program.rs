@@ -159,6 +159,10 @@ pub trait Program: Send {
     fn parallel(&self) -> Option<Parallel> {
         None
     }
+    /// The debugger, if the program was built with `// procerion:debug` (runtime v0.91.0).
+    fn debugger(&self) -> Option<crate::debug::Debugger> {
+        None
+    }
     /// Reads a variable's raw little-endian value. Empty if it cannot be read.
     fn read(&self, variable: &Variable) -> Vec<u8>;
     /// Writes a variable's raw value. The program may overwrite it on the next scan.

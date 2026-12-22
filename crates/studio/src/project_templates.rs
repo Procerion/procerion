@@ -700,7 +700,7 @@ mod tests {
         let (templates, errors) =
             discover(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../templates"));
         assert!(errors.is_empty(), "{errors:?}");
-        assert_eq!(templates.len(), 14);
+        assert_eq!(templates.len(), 15);
         templates
     }
     fn fixture(id: &str) -> Template {

@@ -119,6 +119,12 @@ pub fn required(method: &str, params: &Value) -> Level {
         | datasources::SECRET_SET_METHOD
         // What helper processes write may name addresses and devices (v1.46).
         | crate::SERVICE_LOG_METHOD
+        // The project copy holds the program's source (v1.48).
+        | crate::project_copy::GET_METHOD
+        // Stopping a task at a breakpoint stops the machine as much as a stop does (v1.49).
+        | crate::debug::SET_METHOD
+        | crate::debug::STATE_METHOD
+        | crate::debug::RESUME_METHOD
         // Installing a service is no more than deploying a program (v1.44).
         | crate::extensions::BEGIN_METHOD
         | crate::extensions::CHUNK_METHOD

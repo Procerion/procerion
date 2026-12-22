@@ -73,6 +73,8 @@ pub struct StEditor {
     pub project_search_request: Option<crate::project_search::Request>,
     /// An extension's command on the name at the caret: (extension, name).
     pub offer_request: Option<(String, String)>,
+    /// «Kryssreferanse» chosen on a name (Studio 0.999.332).
+    pub cross_reference_request: Option<String>,
     pub definition_request: Option<usize>,
     pub info_request: Option<usize>,
     pub rename_request: Option<usize>,
@@ -139,6 +141,7 @@ impl Default for StEditor {
             semantic_hover: None,
             project_search_request: None,
             offer_request: None,
+            cross_reference_request: None,
             definition_request: None,
             info_request: None,
             rename_request: None,
@@ -1960,6 +1963,7 @@ impl StEditor {
                     .inner;
                 delimiters.paint(ui, &result, source);
                 crate::online_values::paint_st(ui, &result, source);
+                crate::debugger::paint_st(ui, &result, source, gutter, id);
                 if let Some(hover) = hover {
                     hover.paint_occurrences(ui, &result, source);
                 }
@@ -2223,6 +2227,7 @@ impl StEditor {
         // An extension's command on the name at the caret («Show in Home Assistant»).
         let offer_name = symbol_name(source, context_selection.end, dialect);
         let mut chosen_offer = None;
+        let mut chosen_cross = false;
         output.response.context_menu(|ui| {
             for (label, shortcut, action) in [
                 (
@@ -2300,10 +2305,17 @@ impl StEditor {
                     }
                 }
             });
+            if offer_name.is_some() && ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {
+                chosen_cross = true;
+                ui.close_menu();
+            }
             if offer_name.is_some() {
                 chosen_offer = crate::extension_setup::offer_menu(ui, "");
             }
         });
+        if chosen_cross {
+            self.cross_reference_request = offer_name.clone();
+        }
         if let (Some(id), Some(name)) = (chosen_offer, offer_name) {
             self.offer_request = Some((id, name));
         }

@@ -285,6 +285,7 @@ mod tests {
         assert!(plan.requires_stop && !plan.rollback);
         let commit = CommitRequest {
             plan: plan.id.clone(),
+            keep_values: false,
             operation: "op-1".into(),
         };
         let started = deployments.commit(&mut target, commit.clone()).unwrap();
@@ -305,6 +306,7 @@ mod tests {
         );
         let reused = CommitRequest {
             plan: plan.id,
+            keep_values: false,
             operation: "op-2".into(),
         };
         assert!(deployments.commit(&mut target, reused).is_err());
@@ -339,6 +341,7 @@ mod tests {
         target.state = RunState::Running;
         let commit = CommitRequest {
             plan: plan.id,
+            keep_values: false,
             operation: "op-1".into(),
         };
         assert_eq!(

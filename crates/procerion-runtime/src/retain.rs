@@ -134,14 +134,80 @@ pub fn report(when: &str, restored: usize, skipped: &[String]) {
     }
 }
 
+/// What a deploy carries over from the program it replaces (runtime v0.87.0).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Carry {
+    /// Only the RETAIN and PERSISTENT variables; the others start from their initial values.
+    #[default]
+    Retained,
+    /// Every variable with the same path and type (online change): timers, counters and steps
+    /// go on where they were.
+    All,
+}
+
+/// What [`carry_all`] did.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Carried {
+    /// Values written into the new program.
+    pub kept: usize,
+    /// Variables of the new program the old one did not have: they start from their initial value.
+    pub new: usize,
+    /// Variables whose type changed (`path (old → new)`) or that the program refused: initial value.
+    pub changed: Vec<String>,
+}
+
+/// Writes the values of the old program into every variable of the new one with the same path
+/// and type.
+pub fn carry_all(program: &mut dyn Program, saved: &[Saved]) -> Carried {
+    // The profiler's figures are measured anew (runtime v0.90.0).
+    let variables: Vec<Variable> = program.variables().iter().filter(|v| !crate::profile::is_profile(&v.path)).cloned().collect();
+    let by_path = by_path(saved);
+    let new = variables
+        .iter()
+        .filter(|v| !by_path.contains_key(&v.path.to_ascii_uppercase()))
+        .count();
+    let (kept, changed) = restore_into(program, saved, &variables);
+    Carried { kept, new, changed }
+}
+
+/// Logs what an online change carried over.
+pub fn report_carried(carried: &Carried) {
+    eprintln!(
+        "online change: {} value(s) kept, {} new variable(s) start from their initial value",
+        carried.kept, carried.new
+    );
+    if !carried.changed.is_empty() {
+        let shown: Vec<&str> = carried.changed.iter().take(20).map(String::as_str).collect();
+        let more = carried.changed.len().saturating_sub(shown.len());
+        eprintln!(
+            "online change: initial value, the type changed: {}{}",
+            shown.join(", "),
+            if more > 0 { format!(" and {more} more") } else { String::new() }
+        );
+    }
+}
+
 /// Writes the saved values into `program`'s retained variables with the same path and type.
 /// Returns how many were restored, and the paths that could not be (type changed, refused).
 pub fn restore(program: &mut dyn Program, saved: &[Saved]) -> (usize, Vec<String>) {
+    let retained: Vec<Variable> = program.retained().to_vec();
+    restore_into(program, saved, &retained)
+}
+
+/// The saved values by upper-case path: an online change looks up thousands of them while the
+/// scan waits.
+fn by_path(saved: &[Saved]) -> std::collections::HashMap<String, &Saved> {
+    saved.iter().map(|s| (s.path.to_ascii_uppercase(), s)).collect()
+}
+
+/// Like [`restore`], into the given variables of `program`.
+fn restore_into(program: &mut dyn Program, saved: &[Saved], variables: &[Variable]) -> (usize, Vec<String>) {
+    let by_path = by_path(saved);
     let mut restored = 0;
     let mut skipped = Vec::new();
-    let retained: Vec<Variable> = program.retained().to_vec();
-    for variable in &retained {
-        let Some(value) = saved.iter().find(|s| s.path.eq_ignore_ascii_case(&variable.path)) else {
+    for variable in variables {
+        let Some(value) = by_path.get(&variable.path.to_ascii_uppercase()) else {
             continue;
         };
         if !value.kind.eq_ignore_ascii_case(&variable.kind) {
@@ -357,6 +423,81 @@ mod tests {
         assert!(controller.scan_status().is_none(), "the program stays stopped");
         // Without a deployer there is no installed program to load again.
         assert!(controller.retain_reset("lab").is_err());
+    }
+
+    /// A program whose Count goes up by one each scan, with Setpoint of type `setpoint` and the
+    /// extra variables in `more`.
+    fn counting(setpoint: &str, more: &[(&'static str, &'static str)]) -> FakeProgram {
+        let mut cells = vec![("Main.Count", "DINT", None), ("Main.Setpoint", setpoint, None)];
+        cells.extend(more.iter().map(|(path, kind)| (*path, *kind, None)));
+        FakeProgram::new(
+            vec![Task { name: "Main".into(), interval_ns: 1_000_000 }],
+            cells,
+            Box::new(|_, cells| {
+                let count = FakeProgram::cell(cells, "Main.Count");
+                let value = i32::from_le_bytes(cells[count].bytes[..4].try_into().unwrap()) + 1;
+                cells[count].bytes[..4].copy_from_slice(&value.to_le_bytes());
+            }),
+        )
+    }
+
+    #[test]
+    fn an_online_change_keeps_every_value_with_the_same_path_and_type() {
+        use crate::control::Controller;
+        use crate::io::SimulatedIo;
+        use crate::scan::Scanner;
+        let (io, _) = SimulatedIo::new(16);
+        let scanner = Scanner::new(Box::new(counting("REAL", &[])), Box::new(io), None, None).unwrap();
+        let controller = Controller::new(scanner, None, true);
+        let count = Variable { path: "MAIN.COUNT".into(), kind: "DINT".into(), array: 0, element: 0 };
+        let setpoint = Variable { path: "MAIN.SETPOINT".into(), kind: "REAL".into(), array: 0, element: 1 };
+        let value = |controller: &Controller, variable: &Variable| {
+            i32::from_le_bytes(controller.read(vec![variable.clone()]).unwrap()[0][..4].try_into().unwrap())
+        };
+        controller
+            .write(vec![crate::scan::WriteJob {
+                variable: setpoint.clone(),
+                kind: crate::scan::WriteKind::Write,
+                bytes: 21.5f32.to_le_bytes().to_vec(),
+            }])
+            .unwrap();
+        let started = std::time::Instant::now();
+        while value(&controller, &count) < 20 {
+            assert!(started.elapsed() < Duration::from_secs(5), "the program does not count");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        // Online change: Count goes on, Setpoint keeps its value, New starts from 0.
+        let before = value(&controller, &count);
+        controller
+            .replace_with_io(Box::new(counting("REAL", &[("Main.New", "INT")])), None, None, Carry::All)
+            .unwrap();
+        assert!(value(&controller, &count) >= before, "Count went on from {before}");
+        assert_eq!(controller.read(vec![setpoint.clone()]).unwrap()[0], 21.5f32.to_le_bytes());
+
+        // A type that changed starts from its initial value, the others are still kept.
+        let before = value(&controller, &count);
+        controller.replace_with_io(Box::new(counting("INT", &[])), None, None, Carry::All).unwrap();
+        assert!(value(&controller, &count) >= before);
+        let changed = Variable { kind: "INT".into(), ..setpoint.clone() };
+        assert_eq!(controller.read(vec![changed]).unwrap()[0], 0i16.to_le_bytes());
+
+        // A plain upload starts from the initial values, as before.
+        controller.replace_with_io(Box::new(counting("INT", &[])), None, None, Carry::Retained).unwrap();
+        assert!(value(&controller, &count) < before, "Count started again");
+    }
+
+    #[test]
+    fn carrying_reports_what_was_kept_new_and_changed() {
+        let mut old = counting("REAL", &[("Main.Gone", "BOOL")]);
+        let count = old.variable("MAIN.COUNT").unwrap().clone();
+        old.write(&count, &7i32.to_le_bytes()).unwrap();
+        let saved = read(&old, old.variables());
+        let mut new = counting("INT", &[("Main.New", "BOOL")]);
+        let carried = carry_all(&mut new, &saved);
+        assert_eq!(carried.kept, 1);
+        assert_eq!(carried.new, 1);
+        assert_eq!(carried.changed, ["MAIN.SETPOINT (REAL → INT)"]);
+        assert_eq!(new.read(&count), 7i32.to_le_bytes());
     }
 
     #[test]

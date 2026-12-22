@@ -1,0 +1,40 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Elbillading med strømpriser"
+description = "Lad elbilen i de billigste timene før den skal være klar: spotpriser for i dag og i morgen fra internett, en ladeplan for energien som mangler, og laderens strømgrense over OCPP, med ferdig HMI."
+category = "Energi / Elbillading"
+highlights = [
+    "Procerion Runtime-prosjekt, 100 ms task: Main med FB_PRICE_SERIES og FB_PRICE_OPTIMIZER (biblioteket Energy Prices)",
+    "Datakilden Prices: spotpriser for i dag og i morgen fra hvakosterstrommen.no, hentet hver time, med dato og prisområde i adressen",
+    "De billigste timene før bilen skal være klar (07:00), for energien som mangler i ladeøkten",
+    "OCPP 1.6J-sentralsystem på PLS-en: laderen kobler til ws://<PLS>:8887/CP1 og får 32 A eller 0 A",
+    "Modusene Av, Billigste timer og Lad nå; lader med en gang når prisene mangler",
+    "HMI med sidene Lading, Innstillinger og Alarmer; alarmer på engelsk og norsk; trace av effekt, grense og pris",
+]
+
+[de]
+name = "E-Auto laden mit Strompreisen"
+description = "Ein Elektroauto in den günstigsten Stunden laden, bevor es bereit sein muss: Spotpreise für heute und morgen aus dem Internet, ein Ladeplan für die noch fehlende Energie und die Stromgrenze der Wallbox über OCPP, mit fertiger HMI."
+category = "Energie / E-Auto laden"
+highlights = [
+    "Procerion-Runtime-Projekt, 100-ms-Task: Main mit FB_PRICE_SERIES und FB_PRICE_OPTIMIZER (Bibliothek Energy Prices)",
+    "Datenquelle Prices: Spotpreise für heute und morgen von hvakosterstrommen.no (Norwegen), stündlich abgerufen, Datum und Preiszone in der Adresse",
+    "Die günstigsten Stunden, bevor das Auto bereit sein muss (07:00), für die in der Sitzung noch fehlende Energie",
+    "OCPP-1.6J-Zentralsystem auf der SPS: die Wallbox verbindet sich mit ws://<SPS>:8887/CP1 und bekommt 32 A oder 0 A",
+    "Die Modi Aus, Günstigste Stunden und Jetzt laden; lädt sofort, wenn Preise fehlen",
+    "HMI mit den Seiten Laden, Einstellungen und Alarme; Alarme auf Englisch und Norwegisch; ein Trace von Leistung, Grenze und Preis",
+]
+
+[fr]
+name = "Recharge de VE avec les prix de l'électricité"
+description = "Recharger une voiture électrique aux heures les moins chères avant qu'elle doive être prête : prix spot d'aujourd'hui et de demain depuis Internet, un plan de charge pour l'énergie qui manque, et la limite de courant de la borne par OCPP, avec une IHM prête."
+category = "Énergie / Recharge de VE"
+highlights = [
+    "Projet Procerion Runtime, tâche de 100 ms : Main avec FB_PRICE_SERIES et FB_PRICE_OPTIMIZER (bibliothèque Energy Prices)",
+    "Source Prices : prix spot d'aujourd'hui et de demain de hvakosterstrommen.no, chaque heure, date et zone de prix dans l'adresse",
+    "Les heures les moins chères avant que la voiture doive être prête (07:00), pour l'énergie qui manque dans la session",
+    "Système central OCPP 1.6J sur l'automate : la borne se connecte à ws://<automate>:8887/CP1 et reçoit 32 A ou 0 A",
+    "Modes Arrêt, Heures les moins chères et Charger maintenant ; charge tout de suite quand les prix manquent",
+    "IHM avec les pages Recharge, Réglages et Alarmes ; alarmes en anglais et en norvégien ; une trace de la puissance, de la limite et du prix",
+]

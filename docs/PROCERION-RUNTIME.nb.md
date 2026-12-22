@@ -1201,6 +1201,32 @@ Labsjekk: PFC-en må nå Internett (standardrute og DNS i WBM). Lag en kilde mot
 er tilbake. Lag en kilde med en hemmelighet, lagre hemmeligheten fra Studio, start runtimen på nytt
 og se at den fortsatt virker; sjekk at verdien ikke står i `/var/log/messages`.
 
+### Ingen verdi (v0.94.0)
+
+Et varsel mangler ofte verdi i noen punkter (MET Norge gir `next_1_hours` bare de første
+dagene; Open-Meteo gir `null` for pollen utenfor sesongen). `null` for en REAL eller LREAL,
+og et felt som mangler i et tabellelement som går til en REAL eller LREAL, skrives som NaN.
+Andre typer stopper fortsatt hentingen med stien i statusen. `FB_TIME_SERIES` i biblioteket
+Data Series utelater NaN-punkter fra tallene sine.
+
+### Plassholdere og flere dager (v0.93.0, plugin-API v1.51)
+
+Adressen kan ha plassholdere i stien og spørringen (aldri i verten), fylt ut ved
+hver henting (`plc_runtime_client::url_template`): `{date:YYYY/MM-DD}` (også
+`YY`, `hh`, `mm`, `ss`; `{date+1:…}`, `{date-1:…}`), `{MAININSTANCE.AREA}` (et tall,
+BOOL eller STRING i programmet, lest rett før hentingen, prosentkodet) og
+`{secret:key}` (en hemmelighet på PLS-en, prosentkodet; adressen logges aldri og
+vises ikke i statusen). `time_zone` er tom for PLS-ens egen klokke
+(`localtime_r`), `UTC` eller en POSIX TZ-regel som `CET-1CEST,M3.5.0,M10.5.0/3`.
+`days` (1–7) henter adressen én gang per dag, hver dato én dag lenger, og slår
+sammen tabellene ved `join` (JSON-peker, tom = hele svaret) inn i det første
+svaret; en senere dag som svarer 404, utelates, og statusen sier «1 of 2 days».
+Evnen heter `url_templates`.
+
+Labsjekk: sett PFC-ens tidssone til UTC i WBM og kildens sone til Norge; rett
+etter midnatt norsk tid spør forespørselen etter den nye datoen. Før kl. 13 sier
+statusen «1 of 2 days» og `Count` er 24; etter neste henting over kl. 13 er den 48.
+
 ### MQTT-meglere (runtime v0.66.0, Studio 0.999.253, plugin-API v1.36)
 
 `datasources.json` kan også ha `mqtt`, en liste med meglere (evnen `mqtt`):

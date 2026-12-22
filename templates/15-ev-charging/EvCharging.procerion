@@ -1,0 +1,834 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-00000000000000000000000000e7c4a6"
+name = "EV charging"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = "Charges an electric car in the cheapest hours before it must be ready: spot prices for today and tomorrow from the internet, a plan for the energy still missing, and the charger's current limit over OCPP."
+notes = ""
+
+[[information.visualizations]]
+id = "charging"
+name = "Charging"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "charging"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 330
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Procerion EV charging"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 356
+y = 8
+width = 420
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MainInstance.StateText"
+sample = "Waiting for a cheap hour"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0d1d16"
+border = "#3ecf8e"
+border_width = 1
+radius = 6
+text = "#3ecf8e"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Charging"
+target = "charging"
+icon = "zap"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Settings"
+target = "settings"
+icon = "settings"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 260
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Price now"
+binding = "MainInstance.PriceNow"
+sample = "1.42"
+unit = "NOK/kWh"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 464
+y = 80
+width = 260
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Power"
+binding = "MainInstance.Ev1_PowerKW"
+sample = "7.3"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 80
+width = 260
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "This session"
+binding = "MainInstance.Ev1_SessionKWh"
+sample = "8.4"
+unit = "kWh"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1008
+y = 80
+width = 250
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Still missing"
+binding = "MainInstance.Remaining"
+sample = "11.6"
+unit = "kWh"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 202
+width = 260
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Next cheap hour"
+binding = "MainInstance.NextStartText"
+sample = "02:00"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 464
+y = 202
+width = 260
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Ready at"
+binding = "MainInstance.ReadyText"
+sample = "07:00"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 202
+width = 260
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Planned hours"
+binding = "MainInstance.PlannedHours"
+sample = "3"
+unit = "h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1008
+y = 202
+width = 250
+height = 110
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Planned cost"
+binding = "MainInstance.PlannedCost"
+sample = "12.35"
+unit = "NOK"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 324
+width = 532
+height = 54
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MainInstance.Ev1_Error"
+sample = "NoError"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 324
+width = 522
+height = 54
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Charger connected"
+binding = "MainInstance.Ev1_Online"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Car plugged in"
+binding = "MainInstance.Ev1_CarConnected"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 390
+width = 532
+height = 310
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Charging"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mode"
+binding = "MainInstance.Mode"
+kind = "number"
+[[information.visualizations.design.widgets.preset.rows.input.options]]
+label = "Off"
+value = "0"
+
+[[information.visualizations.design.widgets.preset.rows.input.options]]
+label = "Cheapest hours"
+value = "1"
+
+[[information.visualizations.design.widgets.preset.rows.input.options]]
+label = "Charge now"
+value = "2"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Energy to add"
+binding = "MainInstance.EnergyNeeded"
+unit = "kWh"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "200"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Ready at (hour)"
+binding = "MainInstance.ReadyHour"
+unit = "h"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "23"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 390
+width = 522
+height = 310
+panel = "charging"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "No electricity prices for this hour"
+binding = "MainInstance.Alarm_NoPrices_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Ingen strømpriser for denne timen"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The charger is not connected to the PLC"
+binding = "MainInstance.Alarm_ChargerOffline_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Laderen er ikke koblet til PLS-en"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The cheap hours do not give the energy before the car must be ready"
+binding = "MainInstance.Alarm_PlanShort_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "De billige timene gir ikke nok energi før bilen skal være klar"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 532
+height = 620
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Charger"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Charger"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Current when charging"
+binding = "MainInstance.MaxCurrentA"
+unit = "A"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "6"
+max = "32"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Phases"
+binding = "MainInstance.Phases"
+kind = "number"
+[[information.visualizations.design.widgets.preset.rows.input.options]]
+label = "1"
+value = "1"
+
+[[information.visualizations.design.widgets.preset.rows.input.options]]
+label = "3"
+value = "3"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Prices"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Never above"
+binding = "MainInstance.MaxPrice"
+unit = "NOK/kWh"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "-10"
+max = "100"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Always at or below"
+binding = "MainInstance.ChargeBelow"
+unit = "NOK/kWh"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "-10"
+max = "100"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Charge when there are no prices"
+binding = "MainInstance.ChargeWithoutPrices"
+kind = "switch"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 80
+width = 522
+height = 40
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Price area (NO1 … NO5): PriceArea in Main."
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 124
+width = 522
+height = 40
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "The charger connects to ws://<PLC>:8887/CP1."
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1066
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "No electricity prices for this hour"
+binding = "MainInstance.Alarm_NoPrices_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Ingen strømpriser for denne timen"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The charger is not connected to the PLC"
+binding = "MainInstance.Alarm_ChargerOffline_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Laderen er ikke koblet til PLS-en"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The cheap hours do not give the energy before the car must be ready"
+binding = "MainInstance.Alarm_PlanShort_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "De billige timene gir ikke nok energi før bilen skal være klar"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "(* EV charging in the cheapest hours (Procerion template, MIT).\n   The data source Prices fetches today's and tomorrow's spot prices for PriceArea from\n   hvakosterstrommen.no once an hour into Prices (FB_PRICE_SERIES). Plan (FB_PRICE_OPTIMIZER)\n   picks the cheapest hours before the car must be ready, for the energy still missing, and the\n   OCPP central system on the PLC gives the charger its current limit: MaxCurrentA in a planned\n   hour, 0 A (pause) otherwise.\n   Mode: 0 off, 1 cheapest hours, 2 charge now. Without prices (no internet, the series has run\n   out) the car charges at once when ChargeWithoutPrices is TRUE.\n   Times are seconds since 1970 in UTC. The local time comes from the price series: its first\n   period starts at local midnight (UtcOffsetMinutes is used until a series has come). *)\nPROGRAM Main\nVAR\n    (* Settings: the HMI's settings page *)\n    PriceArea : STRING[8] := 'NO3';         (* NO1 … NO5, in the data source's address *)\n    Mode : INT := 1;                         (* 0 off, 1 cheapest hours, 2 charge now *)\n    EnergyNeeded : REAL := 20.0;             (* kWh to add while the car is plugged in *)\n    ReadyHour : INT := 7;                    (* the car is ready at this local hour *)\n    MaxCurrentA : REAL := 32.0;              (* the charger's current when it charges *)\n    Phases : INT := 1;                       (* 1 or 3 *)\n    MaxPrice : REAL := 5.0;                  (* never charge above this price per kWh *)\n    ChargeBelow : REAL := 0.0;               (* always charge at or below this price *)\n    ChargeWithoutPrices : BOOL := TRUE;      (* charge at once when there are no prices *)\n    UtcOffsetMinutes : INT := 60;            (* local time before the first price series *)\n\n    (* OCPP: the charger CP1, the standard names of the OCPP setup tool *)\n    Ev1_LimitA : REAL := 0.0;                (* Current limit [A] *)\n    Ev1_Start : BOOL;                        (* Start (rising edge) *)\n    Ev1_Stop : BOOL;                         (* Stop (rising edge) *)\n    Ev1_Online : BOOL;                       (* Connected *)\n    Ev1_Status : INT;                        (* Status *)\n    Ev1_CarConnected : BOOL;                 (* Car plugged in *)\n    Ev1_Charging : BOOL;                     (* Charging *)\n    Ev1_PowerKW : REAL;                      (* Power [kW] *)\n    Ev1_MeterKWh : LREAL;                    (* Meter [kWh] *)\n    Ev1_SessionKWh : REAL;                   (* Session [kWh] *)\n    Ev1_CurrentA : REAL;                     (* Current [A] *)\n    Ev1_VoltageV : REAL;                     (* Voltage [V] *)\n    Ev1_Transaction : DINT;                  (* Transaction *)\n    Ev1_IdTag : STRING;                      (* Id tag *)\n    Ev1_Error : STRING;                      (* Error code *)\n    Ev1_LimitAccepted : BOOL;                (* Limit accepted *)\n\n    (* Prices and the plan *)\n    Now : LINT;\n    Prices : FB_PRICE_SERIES;\n    Plan : FB_PRICE_OPTIMIZER;\n    PowerKW : REAL;\n    Remaining : REAL;\n    LocalOffset : LINT;\n    LocalNow : LINT;\n    Deadline : LINT;\n    Charge : BOOL;\n    StartAsked : BOOL;\n\n    (* Shown on the HMI *)\n    PriceNow : REAL;\n    PlannedHours : REAL;\n    PlannedCost : REAL;\n    StateText : STRING[48];\n    NextStartText : STRING[8];\n    ReadyText : STRING[8];\n    PricesMissing : BOOL;\n    PlanShort : BOOL;\nEND_VAR\nVAR_TEMP\n    Seconds : LINT;\n    Hour : LINT;\n    Minute : LINT;\nEND_VAR\n\nNow := UTC_SECONDS();\nPrices(Now := Now);\n\n(* The local time: the first period of the series starts at local midnight. *)\nIF Prices.Periods > 0 THEN\n    LocalOffset := (86400 - (Prices.PeriodStart[1] MOD 86400)) MOD 86400;\n    IF LocalOffset > 43200 THEN\n        LocalOffset := LocalOffset - 86400;\n    END_IF;\nELSE\n    LocalOffset := INT_TO_LINT(UtcOffsetMinutes) * 60;\nEND_IF;\nLocalNow := Now + LocalOffset;\n\n(* The car must be ready at ReadyHour: today, or tomorrow when that has passed. *)\nDeadline := Now - (LocalNow MOD 86400) + INT_TO_LINT(ReadyHour) * 3600;\nIF Deadline <= Now THEN\n    Deadline := Deadline + 86400;\nEND_IF;\n\nPowerKW := INT_TO_REAL(Phases) * 230.0 * MaxCurrentA / 1000.0;\nIF Ev1_CarConnected THEN\n    Remaining := EnergyNeeded - Ev1_SessionKWh;\nELSE\n    Remaining := EnergyNeeded;\nEND_IF;\nIF Remaining < 0.0 THEN\n    Remaining := 0.0;\nEND_IF;\n\nPlan(Series := Prices, Now := Now, Deadline := Deadline, EnergyNeeded := Remaining,\n    Power := PowerKW, MaxPrice := MaxPrice, ChargeBelow := ChargeBelow);\n\nPricesMissing := NOT Prices.Valid;\nPlanShort := Mode = 1 AND Prices.Valid AND Ev1_CarConnected AND Remaining > 0.0 AND NOT Plan.Feasible;\n\n(* What the charger does. *)\nIF Mode = 0 THEN\n    Charge := FALSE;\n    StateText := 'Off';\nELSIF NOT Ev1_Online THEN\n    Charge := FALSE;\n    StateText := 'The charger is not connected';\nELSIF NOT Ev1_CarConnected THEN\n    Charge := FALSE;\n    StateText := 'No car plugged in';\nELSIF Mode = 2 THEN\n    Charge := TRUE;\n    StateText := 'Charging now';\nELSIF NOT Prices.Valid THEN\n    Charge := ChargeWithoutPrices;\n    IF Charge THEN\n        StateText := 'No prices: charging now';\n    ELSE\n        StateText := 'No prices: waiting';\n    END_IF;\nELSIF Remaining <= 0.0 THEN\n    Charge := FALSE;\n    StateText := 'Done';\nELSIF Plan.Charge THEN\n    Charge := TRUE;\n    StateText := 'Charging in a cheap hour';\nELSE\n    Charge := FALSE;\n    StateText := 'Waiting for a cheap hour';\nEND_IF;\n\nIF Charge THEN\n    Ev1_LimitA := MaxCurrentA;\nELSE\n    Ev1_LimitA := 0.0;\nEND_IF;\n\n(* A charger that waits for a start gets one remote start per plug-in. *)\nEv1_Start := FALSE;\nIF NOT Ev1_CarConnected THEN\n    StartAsked := FALSE;\nELSIF Charge AND Ev1_Transaction = 0 AND NOT StartAsked THEN\n    Ev1_Start := TRUE;\n    StartAsked := TRUE;\nEND_IF;\n\n(* For the HMI. *)\nPriceNow := Prices.CurrentPrice;\nPlannedHours := DINT_TO_REAL(Plan.PlannedPeriods);\nPlannedCost := Plan.PlannedCost;\nSeconds := (Deadline + LocalOffset) MOD 86400;\nHour := Seconds / 3600;\nMinute := (Seconds MOD 3600) / 60;\nReadyText := CONCAT(RIGHT(CONCAT('0', LINT_TO_STRING(Hour)), 2), ':', RIGHT(CONCAT('0', LINT_TO_STRING(Minute)), 2));\nIF Plan.NextStart > 0 AND Mode = 1 AND Prices.Valid THEN\n    Seconds := (Plan.NextStart + LocalOffset) MOD 86400;\n    Hour := Seconds / 3600;\n    Minute := (Seconds MOD 3600) / 60;\n    NextStartText := CONCAT(RIGHT(CONCAT('0', LINT_TO_STRING(Hour)), 2), ':', RIGHT(CONCAT('0', LINT_TO_STRING(Minute)), 2));\nELSE\n    NextStartText := '--:--';\nEND_IF;\nEND_PROGRAM\n"
+id = 1
+name = "Charging"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 100
+name = "ChargeTask"
+instance = "MainInstance"
+
+[[devices.task.calls]]
+program = "@main"
+instance = "MainInstance"
+
+[devices.connection]
+name = "Charging"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices.traces]]
+name = "Charging"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.EV1_POWERKW"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.EV1_LIMITA"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.PRICENOW"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "MAININSTANCE.CHARGE"
+type = "BOOL"
+
+[devices.alarms]
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "NoPrices"
+message = "No electricity prices for this hour"
+severity = "medium"
+condition = "on"
+variable = "PricesMissing"
+delay_ms = 600000
+
+[devices.alarms.alarms.messages]
+nb = "Ingen strømpriser for denne timen"
+
+[[devices.alarms.alarms]]
+name = "ChargerOffline"
+message = "The charger is not connected to the PLC"
+severity = "medium"
+condition = "off"
+variable = "Ev1_Online"
+delay_ms = 120000
+
+[devices.alarms.alarms.messages]
+nb = "Laderen er ikke koblet til PLS-en"
+
+[[devices.alarms.alarms]]
+name = "PlanShort"
+message = "The cheap hours do not give the energy before the car must be ready"
+severity = "low"
+condition = "on"
+variable = "PlanShort"
+delay_ms = 60000
+
+[devices.alarms.alarms.messages]
+nb = "De billige timene gir ikke nok energi før bilen skal være klar"
+[[devices.data_sources.sources]]
+name = "Prices"
+url = "https://www.hvakosterstrommen.no/api/v1/prices/{date:YYYY/MM-DD}_{PriceArea}.json"
+interval_s = 3600
+timeout_ms = 10000
+max_bytes = 262144
+days = 2
+time_zone = "CET-1CEST,M3.5.0,M10.5.0/3"
+
+[[devices.data_sources.sources.values]]
+pointer = ""
+path = "MainInstance.Prices.StartTime"
+type = "LINT"
+count = 192
+first = 1
+field = "/time_start"
+length = "MainInstance.Prices.Count"
+
+[[devices.data_sources.sources.values]]
+pointer = ""
+path = "MainInstance.Prices.EndTime"
+type = "LINT"
+count = 192
+first = 1
+field = "/time_end"
+
+[[devices.data_sources.sources.values]]
+pointer = ""
+path = "MainInstance.Prices.Price"
+type = "REAL"
+count = 192
+first = 1
+field = "/NOK_per_kWh"
+
+[[devices.extensions]]
+id = "org.procerion.ocpp"
+summary = "1 charger: CP1"
+setup = "{\"aligned_s\":60,\"charge_points\":[{\"connector\":1,\"id\":\"CP1\",\"name\":\"Charger 1\",\"points\":{\"accepted\":{\"path\":\"Ev1_LimitAccepted\",\"type\":\"BOOL\"},\"charging\":{\"path\":\"Ev1_Charging\",\"type\":\"BOOL\"},\"current\":{\"path\":\"Ev1_CurrentA\",\"type\":\"REAL\"},\"energy\":{\"path\":\"Ev1_MeterKWh\",\"type\":\"LREAL\"},\"error\":{\"path\":\"Ev1_Error\",\"type\":\"STRING\"},\"limit\":{\"path\":\"Ev1_LimitA\",\"type\":\"REAL\"},\"online\":{\"path\":\"Ev1_Online\",\"type\":\"BOOL\"},\"plugged\":{\"path\":\"Ev1_CarConnected\",\"type\":\"BOOL\"},\"power\":{\"path\":\"Ev1_PowerKW\",\"type\":\"REAL\"},\"session\":{\"path\":\"Ev1_SessionKWh\",\"type\":\"REAL\"},\"start\":{\"path\":\"Ev1_Start\",\"type\":\"BOOL\"},\"status\":{\"path\":\"Ev1_Status\",\"type\":\"INT\"},\"stop\":{\"path\":\"Ev1_Stop\",\"type\":\"BOOL\"},\"tag\":{\"path\":\"Ev1_IdTag\",\"type\":\"STRING\"},\"transaction\":{\"path\":\"Ev1_Transaction\",\"type\":\"DINT\"},\"voltage\":{\"path\":\"Ev1_VoltageV\",\"type\":\"REAL\"}}}],\"format\":1,\"heartbeat_s\":300,\"interval_ms\":500,\"meter_interval_s\":10,\"port\":8887}"
+
+[[objects]]
+owner = 1
+name = "FB_PRICE_SERIES"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Procerion Energy Prices 0.1.0 / MIT\n   A price series of up to 192 periods [StartTime, EndTime) with one price each, for example\n   spot prices for two days in quarter hours, filled by a data source of the PLC (HTTP or MQTT).\n   Times are seconds since 1970-01-01 UTC (LINT): a data source turns a time such as\n   2026-12-09T13:00:00+01:00 into this for a LINT variable, and UTC_SECONDS() gives Now on the\n   Procerion runtime. Prices may be negative; one currency and energy unit for the whole series.\n\n   A new series is checked before it is used: periods in time order, each with EndTime after\n   StartTime, none overlapping. A series that passes becomes the approved one (PeriodStart,\n   PeriodEnd, PeriodPrice, Periods) and Revision counts up; one that fails is refused\n   (Rejected, ErrorId, ErrorIndex) and the last approved series stays. Count 0 (no answer yet)\n   keeps it too. Holes between periods are allowed and counted in Gaps.\n\n   Valid is TRUE while an approved period holds Now. Old prices never pass for new ones: when\n   the series runs out, Valid goes FALSE, whatever the connection says. *)\nFUNCTION_BLOCK FB_PRICE_SERIES\nVAR_INPUT\n    Now : LINT;\n    Count : DINT;\n    StartTime : ARRAY[1..192] OF LINT;\n    EndTime : ARRAY[1..192] OF LINT;\n    Price : ARRAY[1..192] OF REAL;\nEND_VAR\nVAR_OUTPUT\n    Valid : BOOL;\n    Periods : DINT;\n    Revision : DINT;\n    Current : DINT;\n    CurrentPrice : REAL;\n    NextPrice : REAL;\n    CoveredUntil : LINT;\n    HoursAhead : REAL;\n    MinPrice : REAL;\n    MaxPrice : REAL;\n    MeanPrice : REAL;\n    Gaps : DINT;\n    Rejected : BOOL;\n    ErrorId : INT;\n    ErrorIndex : DINT;\n    PeriodStart : ARRAY[1..192] OF LINT;\n    PeriodEnd : ARRAY[1..192] OF LINT;\n    PeriodPrice : ARRAY[1..192] OF REAL;\nEND_VAR\nVAR\n    Taken : DINT;\n    I : DINT;\n    Upcoming : DINT;\n    Changed : BOOL;\n    First : BOOL;\n    PeriodFrom : LINT;\n    Seconds : LREAL;\n    Weighted : LREAL;\n    Total : LREAL;\nEND_VAR\n\n(* 1. Check the series that came in. More than 192 periods: the first 192 are taken. *)\nErrorId := 0;\nErrorIndex := 0;\nTaken := Count;\nIF Taken > 192 THEN\n    Taken := 192;\nEND_IF;\nIF Count < 0 THEN\n    ErrorId := 1;\nELSE\n    FOR I := 1 TO Taken DO\n        IF EndTime[I] <= StartTime[I] THEN\n            ErrorId := 2;\n            ErrorIndex := I;\n            EXIT;\n        END_IF;\n        IF I > 1 THEN\n            IF StartTime[I] < EndTime[I - 1] THEN\n                ErrorId := 3;\n                ErrorIndex := I;\n                EXIT;\n            END_IF;\n        END_IF;\n    END_FOR;\nEND_IF;\nRejected := ErrorId <> 0;\n\n(* 2. Approve it when it passed and differs from the approved one. *)\nIF NOT Rejected AND Taken > 0 THEN\n    Changed := Taken <> Periods;\n    IF NOT Changed THEN\n        FOR I := 1 TO Taken DO\n            IF StartTime[I] <> PeriodStart[I] OR EndTime[I] <> PeriodEnd[I]\n                OR Price[I] <> PeriodPrice[I] THEN\n                Changed := TRUE;\n                EXIT;\n            END_IF;\n        END_FOR;\n    END_IF;\n    IF Changed THEN\n        FOR I := 1 TO 192 DO\n            IF I <= Taken THEN\n                PeriodStart[I] := StartTime[I];\n                PeriodEnd[I] := EndTime[I];\n                PeriodPrice[I] := Price[I];\n            ELSE\n                PeriodStart[I] := 0;\n                PeriodEnd[I] := 0;\n                PeriodPrice[I] := 0.0;\n            END_IF;\n        END_FOR;\n        Periods := Taken;\n        Revision := Revision + 1;\n    END_IF;\nEND_IF;\n\n(* 3. Where Now is in the approved series, and the prices from Now on. *)\nCurrent := 0;\nUpcoming := 0;\nGaps := 0;\nFirst := TRUE;\nWeighted := 0.0;\nTotal := 0.0;\nMinPrice := 0.0;\nMaxPrice := 0.0;\nFOR I := 1 TO Periods DO\n    IF I > 1 THEN\n        IF PeriodStart[I] > PeriodEnd[I - 1] THEN\n            Gaps := Gaps + 1;\n        END_IF;\n    END_IF;\n    IF PeriodEnd[I] > Now THEN\n        IF Upcoming = 0 THEN\n            Upcoming := I;\n        END_IF;\n        IF PeriodStart[I] <= Now THEN\n            Current := I;\n        END_IF;\n        PeriodFrom := PeriodStart[I];\n        IF PeriodFrom < Now THEN\n            PeriodFrom := Now;\n        END_IF;\n        Seconds := LINT_TO_LREAL(PeriodEnd[I] - PeriodFrom);\n        Weighted := Weighted + REAL_TO_LREAL(PeriodPrice[I]) * Seconds;\n        Total := Total + Seconds;\n        IF First OR PeriodPrice[I] < MinPrice THEN\n            MinPrice := PeriodPrice[I];\n        END_IF;\n        IF First OR PeriodPrice[I] > MaxPrice THEN\n            MaxPrice := PeriodPrice[I];\n        END_IF;\n        First := FALSE;\n    END_IF;\nEND_FOR;\nMeanPrice := 0.0;\nIF Total > 0.0 THEN\n    MeanPrice := LREAL_TO_REAL(Weighted / Total);\nEND_IF;\nValid := Current > 0;\nCurrentPrice := 0.0;\nNextPrice := 0.0;\nIF Current > 0 THEN\n    CurrentPrice := PeriodPrice[Current];\n    IF Current < Periods THEN\n        NextPrice := PeriodPrice[Current + 1];\n    END_IF;\nELSIF Upcoming > 0 THEN\n    NextPrice := PeriodPrice[Upcoming];\nEND_IF;\nCoveredUntil := 0;\nHoursAhead := 0.0;\nIF Periods > 0 THEN\n    CoveredUntil := PeriodEnd[Periods];\n    IF CoveredUntil > Now THEN\n        HoursAhead := LREAL_TO_REAL(LINT_TO_LREAL(CoveredUntil - Now) / 3600.0);\n    END_IF;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.library]
+id = "org.procerion.library.energy.prices"
+version = "0.1.0"
+namespace = "Energy.Prices"
+license = "MIT"
+package_sha256 = "7df726e71942b74d2494d5e2b5c035996a9e29ca0dcdd96eaa54bf971cf0d2d5"
+source_sha256 = "9ebb0a802753b9d6bed6b1f492e66e6be381ed23db437ab5f9a7a5b28a3ff474"
+
+[[objects]]
+owner = 1
+name = "FB_PRICE_OPTIMIZER"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Procerion Energy Prices 0.1.0 / MIT\n   Plans charging (a battery, a car, a water heater) in the cheapest periods of an approved price\n   series (FB_PRICE_SERIES) before a deadline. Charge is TRUE while Now is in a planned period.\n\n   The plan takes the periods between Now and Deadline (0: the end of the series), the period\n   Now is in only from Now: first every period at or below ChargeBelow (for example 0.0 to take\n   all negative prices), then the cheapest of the rest until Power x time gives EnergyNeeded; an\n   equal price goes to the earlier period. No period above MaxPrice is taken. Feasible is FALSE\n   when the periods do not give the energy. Lower EnergyNeeded as the charging goes on (from the\n   state of charge or a meter): the plan is made again each second, each time a new series is\n   approved and each time an input changes, so it always covers what is still missing.\n\n   Times are seconds since 1970-01-01 UTC (LINT), as in FB_PRICE_SERIES; energy in kWh, power\n   in kW, prices per kWh. PlannedCost counts only the energy that is needed (the last period may\n   give more). ErrorId: 0 none, 1 no approved period after Now, 2 Power not above 0,\n   3 Deadline has passed, 4 EnergyNeeded below 0. *)\nFUNCTION_BLOCK FB_PRICE_OPTIMIZER\nVAR_IN_OUT\n    Series : FB_PRICE_SERIES;\nEND_VAR\nVAR_INPUT\n    Enable : BOOL := TRUE;\n    Now : LINT;\n    Deadline : LINT := 0;\n    EnergyNeeded : REAL;\n    Power : REAL;\n    MaxPrice : REAL := 3.0E38;\n    ChargeBelow : REAL := -3.0E38;\nEND_VAR\nVAR_OUTPUT\n    Charge : BOOL;\n    Plan : ARRAY[1..192] OF BOOL;\n    PlannedPeriods : DINT;\n    PlannedEnergy : REAL;\n    PlannedCost : REAL;\n    Threshold : REAL;\n    Feasible : BOOL;\n    NextStart : LINT;\n    ErrorId : INT;\nEND_VAR\nVAR\n    Planned : BOOL;\n    LastNow : LINT;\n    LastRevision : DINT;\n    LastDeadline : LINT;\n    LastEnergy : REAL;\n    LastPower : REAL;\n    LastMaxPrice : REAL;\n    LastBelow : REAL;\n    LastEnable : BOOL;\n    Hours : ARRAY[1..192] OF LREAL;\n    Horizon : LINT;\n    PeriodFrom : LINT;\n    PeriodTo : LINT;\n    Remaining : LREAL;\n    Energy : LREAL;\n    Cost : LREAL;\n    Given : LREAL;\n    I : DINT;\n    K : DINT;\n    Best : DINT;\nEND_VAR\n\nIF NOT Planned OR Now <> LastNow OR Series.Revision <> LastRevision OR Deadline <> LastDeadline\n    OR EnergyNeeded <> LastEnergy OR Power <> LastPower OR MaxPrice <> LastMaxPrice\n    OR ChargeBelow <> LastBelow OR Enable <> LastEnable THEN\n    Planned := TRUE;\n    LastNow := Now;\n    LastRevision := Series.Revision;\n    LastDeadline := Deadline;\n    LastEnergy := EnergyNeeded;\n    LastPower := Power;\n    LastMaxPrice := MaxPrice;\n    LastBelow := ChargeBelow;\n    LastEnable := Enable;\n\n    FOR I := 1 TO 192 DO\n        Plan[I] := FALSE;\n        Hours[I] := 0.0;\n    END_FOR;\n    PlannedPeriods := 0;\n    PlannedEnergy := 0.0;\n    PlannedCost := 0.0;\n    Threshold := 0.0;\n    Feasible := FALSE;\n    NextStart := 0;\n    ErrorId := 0;\n    Energy := 0.0;\n    Cost := 0.0;\n\n    Horizon := Series.CoveredUntil;\n    IF Deadline <> 0 AND Deadline < Horizon THEN\n        Horizon := Deadline;\n    END_IF;\n    IF Series.Periods = 0 OR Series.CoveredUntil <= Now THEN\n        ErrorId := 1;\n    ELSIF Power <= 0.0 THEN\n        ErrorId := 2;\n    ELSIF Deadline <> 0 AND Deadline <= Now THEN\n        ErrorId := 3;\n    ELSIF EnergyNeeded < 0.0 THEN\n        ErrorId := 4;\n    END_IF;\n\n    IF Enable AND ErrorId = 0 THEN\n        (* The hours each period has between Now and the horizon. *)\n        FOR I := 1 TO Series.Periods DO\n            PeriodFrom := Series.PeriodStart[I];\n            IF PeriodFrom < Now THEN\n                PeriodFrom := Now;\n            END_IF;\n            PeriodTo := Series.PeriodEnd[I];\n            IF PeriodTo > Horizon THEN\n                PeriodTo := Horizon;\n            END_IF;\n            IF PeriodTo > PeriodFrom AND Series.PeriodPrice[I] <= MaxPrice THEN\n                Hours[I] := LINT_TO_LREAL(PeriodTo - PeriodFrom) / 3600.0;\n            END_IF;\n        END_FOR;\n\n        (* Every period at or below ChargeBelow. *)\n        Remaining := REAL_TO_LREAL(EnergyNeeded);\n        FOR I := 1 TO Series.Periods DO\n            IF Hours[I] > 0.0 AND Series.PeriodPrice[I] <= ChargeBelow THEN\n                Plan[I] := TRUE;\n                Given := REAL_TO_LREAL(Power) * Hours[I];\n                Energy := Energy + Given;\n                IF Remaining > 0.0 THEN\n                    IF Given > Remaining THEN\n                        Cost := Cost + REAL_TO_LREAL(Series.PeriodPrice[I]) * Remaining;\n                    ELSE\n                        Cost := Cost + REAL_TO_LREAL(Series.PeriodPrice[I]) * Given;\n                    END_IF;\n                END_IF;\n                Remaining := Remaining - Given;\n            END_IF;\n        END_FOR;\n\n        (* Then the cheapest of the rest until the energy is there. *)\n        FOR K := 1 TO Series.Periods DO\n            IF Remaining <= 0.000001 THEN\n                EXIT;\n            END_IF;\n            Best := 0;\n            FOR I := 1 TO Series.Periods DO\n                IF Hours[I] > 0.0 AND NOT Plan[I] THEN\n                    IF Best = 0 THEN\n                        Best := I;\n                    ELSIF Series.PeriodPrice[I] < Series.PeriodPrice[Best] THEN\n                        Best := I;\n                    END_IF;\n                END_IF;\n            END_FOR;\n            IF Best = 0 THEN\n                EXIT;\n            END_IF;\n            Plan[Best] := TRUE;\n            Given := REAL_TO_LREAL(Power) * Hours[Best];\n            Energy := Energy + Given;\n            IF Given > Remaining THEN\n                Cost := Cost + REAL_TO_LREAL(Series.PeriodPrice[Best]) * Remaining;\n            ELSE\n                Cost := Cost + REAL_TO_LREAL(Series.PeriodPrice[Best]) * Given;\n            END_IF;\n            Remaining := Remaining - Given;\n        END_FOR;\n\n        Feasible := Remaining <= 0.000001;\n        PlannedEnergy := LREAL_TO_REAL(Energy);\n        PlannedCost := LREAL_TO_REAL(Cost);\n        FOR I := 1 TO Series.Periods DO\n            IF Plan[I] THEN\n                IF PlannedPeriods = 0 OR Series.PeriodPrice[I] > Threshold THEN\n                    Threshold := Series.PeriodPrice[I];\n                END_IF;\n                PlannedPeriods := PlannedPeriods + 1;\n                IF NextStart = 0 THEN\n                    NextStart := Series.PeriodStart[I];\n                    IF NextStart < Now THEN\n                        NextStart := Now;\n                    END_IF;\n                END_IF;\n            END_IF;\n        END_FOR;\n    END_IF;\nEND_IF;\n\nCharge := FALSE;\nIF Enable AND ErrorId = 0 AND Series.Current > 0 THEN\n    Charge := Plan[Series.Current];\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.library]
+id = "org.procerion.library.energy.prices"
+version = "0.1.0"
+namespace = "Energy.Prices"
+license = "MIT"
+package_sha256 = "7df726e71942b74d2494d5e2b5c035996a9e29ca0dcdd96eaa54bf971cf0d2d5"
+source_sha256 = "c75874b8bc3ee4653ec7e7a85336edfce7170d5bb345833296126b2c8115aee6"

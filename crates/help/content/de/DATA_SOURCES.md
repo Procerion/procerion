@@ -1,7 +1,7 @@
 ---
 title: Datenquellen
 category: studio
-keys: UTC_SECONDS
+keys: UTC_SECONDS, FB_TIME_SERIES
 ---
 Mit Datenquellen holt die SPS Werte von Webdiensten: Strompreise, Wettervorhersagen, Sollwerte aus einem Gebäudesystem. Die SPS ruft jede Adresse mit HTTP GET ab, liest die Antwort als JSON und schreibt die gewählten Werte in Programmvariablen. Dafür ist die Procerion Runtime (v0.65.0 oder neuer) nötig.
 
@@ -12,6 +12,24 @@ Mit Datenquellen holt die SPS Werte von Webdiensten: Strompreise, Wettervorhersa
 - Unter Werte wählen Sie jeden Wert mit einem JSON-Zeiger: `/price` ist das Feld price, `/data/0/value` das Feld value des ersten Elements des Arrays data. Ein leerer Zeiger nimmt die ganze Antwort.
 - Wählen Sie die Zielvariable nach einem Erstellen mit «…» oder schreiben Sie ihren Namen. Ein Name ohne Punkt ist eine Variable des Programms; `GVL.Price` ist eine globale Variable.
 - Mit Elemente über 0 füllt ein Array der Antwort eine Array-Variable: Element i geht an Index Erstes + i, Feld wählt einen Wert in jedem Element, und Länge nach erhält die Anzahl der Elemente der Antwort. Fehlende Elemente werden 0.
+
+## Datum und Variablen in der Adresse
+
+Ab Runtime v0.93.0 füllt die SPS bei jedem Abruf Platzhalter in der Adresse aus, nur im Pfad und in der Abfrage:
+
+- `{date:YYYY-MM-DD}`: das heutige Datum. `YYYY`, `YY`, `MM`, `DD`, `hh`, `mm` und `ss` werden ersetzt, andere Zeichen bleiben. `{date+1:…}` ist morgen, `{date-1:…}` gestern.
+- `{Zone}`: der Wert einer Variablen des Programms (ein Name ohne Punkt gehört dem Programm), kurz vor dem Abruf gelesen.
+- `{secret:Key}`: ein Geheimnis auf der SPS, für einen Dienst, der seinen Schlüssel in der Abfrage will.
+- Zeitzone: die eigene Uhr der SPS oder eine für die Quelle gewählte Zone (die SPS läuft oft in UTC).
+- Tage: eine Quelle kann dieselbe Adresse für mehrere Tage nacheinander abrufen. Jedes `{date…}` rückt pro Tag einen Tag weiter, und die Arrays der Antworten werden zu einem zusammengefügt (Zusammenfügen bei wählt das Array; leer ist die ganze Antwort). Ein späterer Tag, den der Server noch nicht hat (HTTP 404), wird ausgelassen; Länge nach sagt, wie viele Elemente kamen.
+
+Strompreise für heute und morgen von hvakosterstrommen.no (Norwegen), ein Element pro Stunde:
+
+```
+https://www.hvakosterstrommen.no/api/v1/prices/{date:YYYY/MM-DD}_{PriceArea}.json
+```
+
+mit Tage 2, Zeitzone Mitteleuropa und `PriceArea : STRING := 'NO3';` im Programm. «Preisreihe hinzufügen …» mit leerem Array und den Feldern `/time_start`, `/time_end` und `/NOK_per_kWh` füllt einen `FB_PRICE_SERIES` (siehe Preisreihen).
 
 ## Im Programm
 
@@ -142,18 +160,40 @@ als ST zum Einfügen ins Programm.
   Die Aufteilung der Leistung zwischen mehreren Ladestationen und dem Haus geschieht im Programm,
   zum Beispiel mit `FB_EV_POWER_ALLOCATION` aus der Bibliothek Energy EV.
 
-## Preisreihen
+## Reihen: Vorhersagen, Messungen und Preise
 
-Ab Runtime v0.68.0 wird eine Zeit in der Antwort, etwa `2026-12-09T13:00:00+01:00` oder `2026-12-09T12:00:00Z`, zu Sekunden seit 1970-01-01 in UTC, wenn die Variable ein Ganzzahltyp ist (LINT oder DINT). `UTC_SECONDS()` liefert die Uhr der SPS in derselben Form als LINT. Eine Zeit ohne Versatz gilt als UTC.
+Mit Runtime v0.68.0 oder neuer wird eine Zeit in der Antwort, etwa `2026-12-09T13:00:00+01:00` oder `2026-12-09T12:00:00Z`, zu Sekunden seit 1970-01-01 in UTC, wenn die Variable ein Ganzzahltyp ist (LINT oder DINT); eine Unix-Zeit hat diese Form bereits. `UTC_SECONDS()` gibt die Uhr der SPS in derselben Form als LINT. Eine Zeit ohne Versatz gilt als UTC. Mit Runtime v0.94.0 oder neuer ist null in einem REAL oder LREAL, oder ein Feld, das in einem Array-Element für ein REAL oder LREAL fehlt, NaN: kein Wert. Bei anderen Typen bricht es den Abruf ab, wie bisher.
 
-Die Bibliothek Energy Prices enthält `FB_PRICE_SERIES` (bis zu 192 Perioden mit Beginn, Ende und Preis) und `FB_PRICE_OPTIMIZER` (Laden in den günstigsten Perioden vor einer Frist). Legen Sie einen `FB_PRICE_SERIES` im Programm an und verwenden Sie «Preisreihe hinzufügen …» unter den Werten einer Webquelle oder eines MQTT-Themas: Instanz, Array in der Antwort und die Felder für Beginn, Ende und Preis angeben, dann fügt Studio die Werte hinzu (192 Elemente ab Index 1 und Count aus der Anzahl der Elemente). Der Baustein prüft jede neue Reihe (Perioden in Reihenfolge, keine Überlappung) und behält die zuletzt genehmigte, wenn eine neue fehlerhaft ist. `Valid` ist nur TRUE, solange eine genehmigte Periode Now enthält, sodass alte Preise nie als neue gelten.
+«Reihe hinzufügen …» unter den Werten einer Webquelle oder eines MQTT-Themas füllt einen Baustein aus einem Array der Antwort:
+
+- **Zeitreihe**: `FB_TIME_SERIES` aus der Bibliothek Data Series, bis zu 192 Punkte mit Zeit und Wert, für Wetter, Pollen, Meeresspiegel und andere Vorhersagen oder Messungen. Zeiten und Werte kommen aus einem Array von Objekten (dasselbe Array zweimal mit je einem Feld, wie `/properties/timeseries` von MET Norwegen mit `/time` und `/data/instant/details/air_temperature`) oder aus zwei parallelen Arrays (`/hourly/time` und `/hourly/temperature_2m` von Open-Meteo, Felder leer). Der Baustein gibt `Value` jetzt und `ValueAhead` bei Now + Ahead (gehalten oder mit Interpolate linear), sowie `Minimum`, `Maximum`, `Mean` und `Sum` über Window ab jetzt. Punkte ohne Wert werden ausgelassen (`HasValue`, `Samples`).
+- **Preisperioden**: `FB_PRICE_SERIES` aus der Bibliothek Energy Prices, bis zu 192 Perioden mit Beginn, Ende und Preis, und `FB_PRICE_OPTIMIZER` zum Laden in den günstigsten Perioden vor einer Frist.
+
+Beide Bausteine prüfen jede neue Reihe und behalten die zuletzt genehmigte, wenn eine neue falsch ist; `Valid` ist nur TRUE, solange die Reihe Now abdeckt, sodass eine alte Vorhersage nie als neue gilt.
 
 ```
 Now := UTC_SECONDS();
+Temperature(Now := Now, Interpolate := TRUE, Window := T#12h);
+Frost := Temperature.Samples > 0 AND Temperature.Minimum < 0.0;
 Prices(Now := Now);
 Charging(Series := Prices, Now := Now, EnergyNeeded := 20.0, Power := 11.0, ChargeBelow := 0.0);
-ChargerOn := Charging.Charge;
 ```
+
+### Fertige Beispiele
+
+«Aus einem Beispiel …» neben «+ Source» legt die ganze Quelle an, fügt die Bibliothek hinzu und deklariert und ruft die Bausteine im oben gewählten Programm auf (mit eigenen Namen, wenn die Namen vergeben sind):
+
+| Beispiel | Bausteine | Dienst |
+| --- | --- | --- |
+| Wettervorhersage (MET Norwegen) | WeatherTemperature, WeatherWind, WeatherPressure, WeatherRain | api.met.no, neun Tage, für Latitude und Longitude |
+| Wettervorhersage (Open-Meteo) | dieselben | api.open-meteo.com, drei Tage |
+| Pollenvorhersage (Open-Meteo, Europa) | PollenBirch, PollenGrass, PollenAlder, PollenMugwort | air-quality-api.open-meteo.com |
+| Meeresspiegel und Gezeiten (Open-Meteo) | SeaLevel | marine-api.open-meteo.com; Modellwerte, nicht für die Navigation |
+| Strompreise (hvakosterstrommen.no) | Prices | zwei Tage, für PriceArea |
+
+Prüfen Sie die Bedingungen jedes Dienstes. MET Norwegen möchte wissen, wer fragt: die Runtime sendet den User-Agent procerion-runtime mit ihrer Version, und das Beispiel ruft alle 30 Minuten ab. Open-Meteo ist für nicht-kommerzielle Nutzung kostenlos. Die amtlichen norwegischen Gezeitentafeln (Kartverket) kommen als XML, das Datenquellen nicht lesen.
+
+Die Vorlage **E-Auto laden mit Strompreisen** verbindet Preise mit einem Ladeplan und einer OCPP-Wallbox (siehe `templates/15-ev-charging/README.md`).
 
 ## Geheimnisse
 

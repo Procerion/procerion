@@ -5,6 +5,7 @@
 //!
 //! The scan thread never waits for the network: reads are queued and answered between two
 //! scans ([`crate::scan::ReadQueue`]), so all values in one answer come from the same scan.
+use plc_runtime_client::debug::DebugState;
 use crate::program::{Program, Variable};
 use crate::run_switch::Position;
 use crate::scan::{Guard, Running, Scanner, Status};
@@ -318,6 +319,8 @@ struct RunningServices {
     page: Option<crate::status_page::Page>,
 }
 
+// One per controller, switched under its lock: the size of Running costs nothing worth a box.
+#[allow(clippy::large_enum_variant)]
 enum State {
     Running(Running),
     Stopped(Box<Scanner>),
@@ -352,6 +355,8 @@ struct ProgramInfo {
     variables: Vec<Variable>,
     /// The RETAIN/PERSISTENT variables (runtime v0.21.0).
     retained: Vec<Variable>,
+    /// The debugger, in a program built for it (runtime v0.91.0).
+    debugger: Option<crate::debug::Debugger>,
 }
 
 /// Owns the scan loop and starts, stops, reads and replaces its program for any number of
@@ -470,12 +475,21 @@ fn info_of(scanner: &Scanner) -> Arc<ProgramInfo> {
         tasks: scanner.tasks().into_iter().map(|t| (t.name, t.period_ns)).collect(),
         variables: scanner.program().variables().to_vec(),
         retained: scanner.program().retained().to_vec(),
+        debugger: scanner.program().debugger(),
     })
 }
 
 /// Why a start is refused while the switch is at STOP.
 pub const SWITCH_AT_STOP: &str =
     "The RUN/STOP switch on the controller is at STOP. Set it to RUN to start the program.";
+
+fn unsupported_debug(info: &ProgramInfo) -> RpcError {
+    invalid_state(if info.identity.is_empty() {
+        "No program is loaded"
+    } else {
+        "The program was not built for the debugger. Turn on debugging in Studio and upload it again."
+    })
+}
 
 fn invalid_state(message: &str) -> RpcError {
     RpcError::new(ErrorKind::InvalidState, message)
@@ -663,6 +677,44 @@ impl Controller {
     #[cfg(test)]
     fn use_services_for_test(&self, setup: plc_runtime_client::extensions::ServiceSetup) {
         *self.extension_setup.lock().unwrap_or_else(|e| e.into_inner()) = Some(setup);
+    }
+
+    /// A piece of the project copy that went with the running program (`runtime.project.get`,
+    /// v1.48). The copy is read from the program's folder each time; it belongs to the program
+    /// only while the installed program is the one that runs.
+    pub fn project_get(
+        &self,
+        request: &plc_runtime_client::project_copy::ProjectRequest,
+    ) -> Result<plc_runtime_client::project_copy::ProjectChunk, RpcError> {
+        use base64::Engine;
+        use plc_runtime_client::project_copy::{ProjectChunk, FILE, MAX_BYTES, MAX_CHUNK};
+        let program = self.identity();
+        let none = ProjectChunk { program: program.clone(), available: false, ..Default::default() };
+        let installed = self.deployer()?.current_installed();
+        let Some(installed) = installed.filter(|i| !program.is_empty() && i.program == program) else {
+            return Ok(none);
+        };
+        let path = installed.dir.join(FILE);
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(none),
+            Err(error) => return Err(RpcError::from(format!("{}: {error}", path.display()))),
+        };
+        if bytes.len() as u64 > MAX_BYTES {
+            return Err(invalid("The project copy is too large"));
+        }
+        let max = if request.max == 0 { MAX_CHUNK } else { request.max.min(MAX_CHUNK) } as usize;
+        let start = usize::try_from(request.offset).ok().filter(|s| *s <= bytes.len())
+            .ok_or_else(|| invalid("The offset is past the end of the project copy"))?;
+        let end = (start + max).min(bytes.len());
+        Ok(ProjectChunk {
+            program,
+            available: true,
+            size: bytes.len() as u64,
+            sha256: plc_runtime_client::project_copy::sha256_hex(&bytes),
+            offset: start as u64,
+            data: base64::engine::general_purpose::STANDARD.encode(&bytes[start..end]),
+        })
     }
 
     fn current_program_dir(&self) -> Option<std::path::PathBuf> {
@@ -1469,11 +1521,7 @@ impl Controller {
         let prepared = setup
             .http
             .iter()
-            .map(|source| {
-                let url = crate::datasources::parse_url(&source.url).map_err(|e| format!("data source {}: {e}", source.name))?;
-                let (control, planned) = crate::datasources::plan(source, &info.variables)?;
-                Ok(crate::datasources::Prepared { source: source.clone(), url, control, planned })
-            })
+            .map(|source| crate::datasources::prepare(source, &info.variables))
             .collect::<Result<Vec<_>, String>>()
             .and_then(|prepared| {
                 let brokers = setup
@@ -1836,25 +1884,27 @@ impl Controller {
     /// bus bindings), the old one goes on as before and nothing changes. Refused while a scan
     /// hangs. A deploy clears a watchdog fault.
     pub fn replace(&self, program: Box<dyn Program>) -> Result<(), RpcError> {
-        self.replace_using(program, None, |scanner, program| {
+        self.replace_using(program, None, crate::retain::Carry::Retained, |scanner, program| {
             scanner.swap_program(program)
         })
     }
 
     /// Like [`Self::replace`] or [`Self::replace_with_bus`] (`bus`: `Some` for a program with its
     /// own bus setup or none), and the couplers swapped with the program when `remotes` is
-    /// `Some` (runtime v0.6.0).
+    /// `Some` (runtime v0.6.0). `carry`: which values of the old program the new one takes
+    /// over (runtime v0.87.0).
     pub fn replace_with_io(
         &self,
         program: Box<dyn Program>,
         bus: Option<Option<(crate::bus_link::BusConfig, std::path::PathBuf)>>,
         remotes: Option<Vec<crate::remote_io::Remote>>,
+        carry: crate::retain::Carry,
     ) -> Result<(), RpcError> {
         match bus {
-            Some(bus) => self.replace_using(program, remotes, |scanner, program| {
+            Some(bus) => self.replace_using(program, remotes, carry, |scanner, program| {
                 scanner.swap_program_with_bus(program, bus)
             }),
-            None => self.replace_using(program, remotes, |scanner, program| {
+            None => self.replace_using(program, remotes, carry, |scanner, program| {
                 scanner.swap_program(program)
             }),
         }
@@ -1886,7 +1936,7 @@ impl Controller {
         program: Box<dyn Program>,
         bus: Option<(crate::bus_link::BusConfig, std::path::PathBuf)>,
     ) -> Result<(), RpcError> {
-        self.replace_using(program, None, |scanner, program| {
+        self.replace_using(program, None, crate::retain::Carry::Retained, |scanner, program| {
             scanner.swap_program_with_bus(program, bus)
         })
     }
@@ -1896,6 +1946,7 @@ impl Controller {
         &self,
         program: Box<dyn Program>,
         remotes: Option<Vec<crate::remote_io::Remote>>,
+        carry: crate::retain::Carry,
         swap: impl FnOnce(
             &mut Scanner,
             Box<dyn Program>,
@@ -1911,8 +1962,14 @@ impl Controller {
             State::Stopped(scanner) => (*scanner, false),
             State::Switching => unreachable!("a switch is always finished under the lock"),
         };
+        // Online change (runtime v0.87.0): every value of the program being replaced, by path and
+        // type, read while the scan loop stands.
+        let all = (carry == crate::retain::Carry::All && !scanner.is_empty())
+            .then(|| crate::retain::read(scanner.program(), scanner.program().variables()));
+        scanner.keep_clock(all.is_some());
         // The retained values of the program being replaced, or (no program yet) the saved ones.
         let carried = match &self.retain {
+            _ if all.is_some() => Vec::new(),
             None => Vec::new(),
             Some(_) if !scanner.is_empty() => {
                 crate::retain::read(scanner.program(), scanner.program().retained())
@@ -1924,7 +1981,9 @@ impl Controller {
         };
         let result = match swap(&mut scanner, program) {
             Ok(old) => {
-                if !carried.is_empty() {
+                if let Some(all) = &all {
+                    crate::retain::report_carried(&crate::retain::carry_all(scanner.program_mut(), all));
+                } else if !carried.is_empty() {
                     let (restored, skipped) = crate::retain::restore(scanner.program_mut(), &carried);
                     crate::retain::report("deploy", restored, &skipped);
                 }
@@ -1952,6 +2011,7 @@ impl Controller {
                 Ok(())
             }
             Err((error, _rejected)) => {
+                scanner.keep_clock(false);
                 *state = if was_running {
                     State::Running(Running::start_guarded(scanner, self.guard.clone()))
                 } else {
@@ -1983,6 +2043,14 @@ impl Controller {
 
     /// Raw values, all from the same scan.
     pub fn read(&self, variables: Vec<Variable>) -> Result<Vec<Vec<u8>>, RpcError> {
+        // A task waits in a breakpoint: the values where it stands, at once (the scan thread
+        // would not answer).
+        if let Some(debugger) = self.info().debugger.clone().filter(|d| d.paused()) {
+            let values: Option<Vec<Vec<u8>>> = variables.iter().map(|v| debugger.read(v)).collect();
+            if let Some(values) = values {
+                return Ok(values);
+            }
+        }
         for _ in 0..2 {
             let (answer, wait) = {
                 let state = self.settled();
@@ -2017,6 +2085,28 @@ impl Controller {
     /// Applies writes, forces and releases between two scans, or at once while stopped.
     pub fn write(&self, writes: Vec<crate::scan::WriteJob>) -> Result<(), RpcError> {
         let failed = |error: String| RpcError::new(ErrorKind::Failed, error);
+        // A task waits in a breakpoint: a plain write goes to the program at once; a force waits
+        // for the scan loop, which stands.
+        if let Some(debugger) = self.info().debugger.clone().filter(|d| d.paused()) {
+            if writes.iter().any(|w| w.kind != crate::scan::WriteKind::Write) {
+                return Err(invalid_state(
+                    "The program waits in a breakpoint: values can be written, but not forced or released. Continue first.",
+                ));
+            }
+            let mut done = 0;
+            for job in &writes {
+                match debugger.write(&job.variable, &job.bytes) {
+                    Some(result) => result.map_err(failed)?,
+                    // It went on meanwhile: the rest through the scan loop.
+                    None => break,
+                }
+                done += 1;
+            }
+            if done == writes.len() {
+                return Ok(());
+            }
+            return self.write(writes[done..].to_vec());
+        }
         for _ in 0..2 {
             let (answer, wait) = {
                 let mut state = self.settled();
@@ -2045,6 +2135,60 @@ impl Controller {
             ErrorKind::Failed,
             "The scan thread did not answer the write; check the values before trying again",
         ))
+    }
+
+    /// `runtime.debug.set` (plugin API v1.49): the breakpoints, on build lines.
+    pub fn debug_set(&self, request: &plc_runtime_client::debug::Breakpoints) -> Result<DebugState, RpcError> {
+        plc_runtime_client::debug::validate_breakpoints(request).map_err(invalid)?;
+        let info = self.info();
+        let Some(debugger) = &info.debugger else {
+            return Err(unsupported_debug(&info));
+        };
+        let mut rules = Vec::new();
+        for rule in &request.conditions {
+            let condition = match rule.when.trim() {
+                "" => None,
+                when => {
+                    let condition = plc_runtime_client::debug_expr::parse(when).map_err(invalid)?;
+                    let mut variables = Vec::new();
+                    for path in &condition.paths {
+                        let variable = info
+                            .variables
+                            .iter()
+                            .find(|v| v.path.eq_ignore_ascii_case(path))
+                            .ok_or_else(|| invalid(format!("line {}: {path} is not a variable of the program", rule.line)))?;
+                        if !crate::debug::is_number(&variable.kind) {
+                            return Err(invalid(format!("line {}: {path} is {}; a condition reads numbers, BOOL and TIME", rule.line, variable.kind)));
+                        }
+                        variables.push(variable.clone());
+                    }
+                    Some((condition, variables))
+                }
+            };
+            rules.push(crate::debug::WhenToStop { line: rule.line, condition, hits: rule.hits, count: Default::default() });
+        }
+        debugger.set_with(&request.lines, rules).map_err(|e| invalid_state(&e))?;
+        Ok(debugger.state(&info.identity))
+    }
+
+    /// `runtime.debug.state`: where the program stands; `available` false when it was not
+    /// built for the debugger.
+    pub fn debug_state(&self) -> DebugState {
+        let info = self.info();
+        match &info.debugger {
+            Some(debugger) => debugger.state(&info.identity),
+            None => DebugState { program: info.identity.clone(), ..DebugState::default() },
+        }
+    }
+
+    /// `runtime.debug.resume`: the waiting task goes on, or takes a step.
+    pub fn debug_resume(&self, mode: plc_runtime_client::debug::Resume) -> Result<DebugState, RpcError> {
+        let info = self.info();
+        let Some(debugger) = &info.debugger else {
+            return Err(unsupported_debug(&info));
+        };
+        debugger.resume(mode);
+        Ok(debugger.state(&info.identity))
     }
 
     /// `runtime.write` (plugin API v1.5): write, force or release, all against the loaded
@@ -2343,7 +2487,10 @@ pub fn capabilities(deploy: bool, drivers: &[procerion_driver::Installed]) -> Ca
         status: true,
         start_stop: true,
         deploy,
-        debug: false,
+        // Breakpoints and steps in a program built for them (runtime v0.91.0).
+        debug: true,
+        // Conditions and hit counts (runtime v0.92.0).
+        debug_conditions: true,
         variables: VariableAccess {
             read: true,
             write: true,
@@ -2386,6 +2533,7 @@ pub fn capabilities(deploy: bool, drivers: &[procerion_driver::Installed]) -> Ca
         data_sources: true,
         mqtt: true,
         mqtt_publish: true,
+        url_templates: true,
         // Roles and the runtime's own users (runtime v0.70.0, API v1.38).
         users: true,
         certificates: true,
@@ -2393,6 +2541,10 @@ pub fn capabilities(deploy: bool, drivers: &[procerion_driver::Installed]) -> Ca
         pins: true,
         // The last lines of each helper process (runtime v0.84.0, API v1.46).
         service_logs: true,
+        // An upload can carry every value over by path and type (runtime v0.87.0, API v1.47).
+        keep_values: true,
+        // The project copy with the program (runtime v0.88.0, API v1.48).
+        project_copy: deploy,
         // Set by the controller when the OPC UA server lies beside the runtime (API v1.40).
         opcua: false,
         extensions: false,
@@ -2589,6 +2741,8 @@ impl Session {
                     "protocol": PROTOCOL,
                     "target": crate::bundle::current_target(),
                     "deploy": self.controller.deployer().is_ok(),
+                    // `keep` on procerion.deploy.finish (runtime v0.87.0).
+                    "keep_values": true,
                     "program": self.controller.identity(),
                     "api": {"major": plc_runtime_client::API_MAJOR, "minor": plc_runtime_client::API_MINOR},
                 }))
@@ -2758,6 +2912,11 @@ impl Session {
                 let by = self.user.clone().unwrap_or_default();
                 return encode(serde_json::to_value(self.controller.alarm_erase(&by)));
             }
+            plc_runtime_client::project_copy::GET_METHOD => {
+                let request: plc_runtime_client::project_copy::ProjectRequest = serde_json::from_value(params)
+                    .map_err(|error| invalid(format!("Invalid project copy request: {error}")))?;
+                return encode(serde_json::to_value(self.controller.project_get(&request)?));
+            }
             plc_runtime_client::blackbox::BLACKBOX_LIST_METHOD => {
                 return encode(serde_json::to_value(self.controller.black_box_list()));
             }
@@ -2791,6 +2950,19 @@ impl Session {
                 let request: ScopeStop = serde_json::from_value(params)
                     .map_err(|error| invalid(format!("Invalid scope stop: {error}")))?;
                 self.controller.scope_stop(&request)?;
+            }
+            plc_runtime_client::debug::SET_METHOD => {
+                let request: plc_runtime_client::debug::Breakpoints = serde_json::from_value(params)
+                    .map_err(|error| invalid(format!("Invalid breakpoints: {error}")))?;
+                return encode(serde_json::to_value(self.controller.debug_set(&request)?));
+            }
+            plc_runtime_client::debug::STATE_METHOD => {
+                return encode(serde_json::to_value(self.controller.debug_state()));
+            }
+            plc_runtime_client::debug::RESUME_METHOD => {
+                let request: plc_runtime_client::debug::ResumeRequest = serde_json::from_value(params)
+                    .map_err(|error| invalid(format!("Invalid resume: {error}")))?;
+                return encode(serde_json::to_value(self.controller.debug_resume(request.mode)?));
             }
             SCOPE_NOTE_METHOD => {
                 let note: ScopeNote = serde_json::from_value(params)
@@ -4106,6 +4278,97 @@ mod tests {
         assert!(!controller.data_status().configured);
         controller.apply_data_sources(None).unwrap();
         assert_eq!(STATUS_WAITING, 1);
+    }
+
+    /// Runtime v0.93.0: an address with placeholders: the date in the source's time zone, a
+    /// variable of the program and a secret, filled in at each fetch; two days are
+    /// fetched and joined into one series, and a second day the server does not have yet
+    /// (404) is left out.
+    #[test]
+    fn an_address_takes_the_date_a_variable_and_a_secret_and_joins_the_days() {
+        use crate::program::fake::FakeProgram;
+        use crate::program::Task;
+        use plc_runtime_client::datasources::{FILE, STATUS_OK};
+        use plc_runtime_client::url_template::{date_text, parse_zone};
+        let program = FakeProgram::new(
+            vec![Task { name: "Main".into(), interval_ns: 10_000_000 }],
+            vec![
+                ("Main.Spot_Status", "INT", None),
+                ("Main.Spot_Age", "DINT", None),
+                ("Main.Spot_Fetch", "BOOL", None),
+                ("Main.Zone", "DINT", None),
+                ("Main.Price[1]", "REAL", None),
+                ("Main.Price[2]", "REAL", None),
+                ("Main.Price[3]", "REAL", None),
+                ("Main.Price[4]", "REAL", None),
+                ("Main.Count", "DINT", None),
+            ],
+            Box::new(|_, _| {}),
+        );
+        let state = tempfile::tempdir().unwrap();
+        let (io, _handle) = crate::io::SimulatedIo::new(8);
+        let scanner = crate::scan::Scanner::new(Box::new(program), Box::new(io), None, None).unwrap();
+        let controller = Arc::new(Controller::new(scanner, None, true).with_secrets_dir(state.path()));
+        controller.set_self();
+        controller.secret_set(&plc_runtime_client::datasources::SecretSet { name: "key".into(), value: "a b".into() }, "lab").unwrap();
+        let variable = |path: &str| controller.info().variables.iter().find(|v| v.path.eq_ignore_ascii_case(path)).cloned().unwrap();
+        controller
+            .write(vec![crate::scan::WriteJob { variable: variable("Main.Zone"), kind: crate::scan::WriteKind::Write, bytes: plc_runtime_client::IecValue::Dint(3).to_le_bytes() }])
+            .unwrap();
+        let day = |prices: &str| crate::datasources::tests::ok(&format!("[{prices}]"));
+        let server = crate::datasources::tests::server(vec![
+            day(r#"{"p":1.5},{"p":2.5}"#),
+            day(r#"{"p":3.5},{"p":4.5}"#),
+            day(r#"{"p":0.5},{"p":0.25},{"p":0.125}"#),
+            b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n".to_vec(),
+        ]);
+        let package = tempfile::tempdir().unwrap();
+        let zone = "CET-1CEST,M3.5.0,M10.5.0/3";
+        std::fs::write(
+            package.path().join(FILE),
+            format!(
+                r#"{{"format":1,"http":[{{"name":"Spot","url":"http://{}/prices/{{date:YYYY/MM-DD}}_NO{{Main.Zone}}.json?k={{secret:key}}","days":2,"time_zone":"{zone}","interval_s":3600,"timeout_ms":2000,"control":{{"status":"Main.Spot_Status","age":"Main.Spot_Age","fetch":"Main.Spot_Fetch"}},"values":[{{"path":"Main.Price","type":"REAL","count":4,"first":1,"field":"/p","length":"Main.Count"}}]}}]}}"#,
+                server.address
+            ),
+        )
+        .unwrap();
+        let get = |path: &str| {
+            let v = variable(path);
+            let bytes = controller.read(vec![v.clone()]).unwrap().remove(0);
+            plc_runtime_client::IecValue::from_le_bytes(&v.kind, &bytes).unwrap().to_json()
+        };
+        let wait = |what: &str, done: &dyn Fn() -> bool| {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while !done() {
+                assert!(Instant::now() < deadline, "{what}: {:?}", controller.data_status());
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        };
+        let Ok(plc_runtime_client::url_template::Zone::Rule(rule)) = parse_zone(zone) else { panic!() };
+        let local = |days: i64| {
+            let utc = (crate::datasources::now_ms() / 1000) as i64;
+            date_text(utc + rule.offset_at(utc) + days * 86_400, "YYYY/MM-DD")
+        };
+        let (today, tomorrow) = (local(0), local(1));
+        controller.apply_data_sources(Some(package.path())).unwrap();
+        wait("both days", &|| get("Main.Count") == json!(4));
+        assert_eq!(get("Main.Spot_Status"), json!(STATUS_OK));
+        assert_eq!([1, 2, 3, 4].map(|i| get(&format!("Main.Price[{i}]"))), [json!(1.5), json!(2.5), json!(3.5), json!(4.5)]);
+        let requests = server.requests.lock().unwrap().clone();
+        assert!(requests[0].starts_with(&format!("GET /prices/{today}_NO3.json?k=a%20b HTTP/1.1")), "{}", requests[0]);
+        assert!(requests[1].starts_with(&format!("GET /prices/{tomorrow}_NO3.json?k=a%20b HTTP/1.1")), "{}", requests[1]);
+        assert!(controller.data_status().sources[0].message.starts_with("2 of 2 days"));
+        // Tomorrow is not there yet: today alone, still OK.
+        let fetch = variable("Main.Spot_Fetch");
+        controller.write(vec![crate::scan::WriteJob { variable: fetch, kind: crate::scan::WriteKind::Write, bytes: vec![1] }]).unwrap();
+        wait("one day", &|| get("Main.Count") == json!(3));
+        assert_eq!(get("Main.Spot_Status"), json!(STATUS_OK));
+        assert_eq!(get("Main.Price[3]"), json!(0.125));
+        assert_eq!(get("Main.Price[4]"), json!(0.0));
+        let status = controller.data_status().sources[0].clone();
+        assert!(status.message.starts_with("1 of 2 days"), "{}", status.message);
+        assert!(!status.message.contains("a%20b") && !status.message.contains("a b"));
+        controller.apply_data_sources(None).unwrap();
     }
 
     /// Runtime v0.66.0: an MQTT broker among the data sources: the thread connects with the

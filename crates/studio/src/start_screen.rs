@@ -1475,7 +1475,7 @@ impl Studio {
 
 /// Where the library catalogue is read from: the resource folder Studio runs in, or the
 /// repository in tests.
-fn catalogue_base() -> std::path::PathBuf {
+pub(crate) fn catalogue_base() -> std::path::PathBuf {
     #[cfg(test)]
     {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

@@ -226,6 +226,11 @@ fn host(def: &str, value: &Value) -> Result<Value, String> {
         "secretSet" => parse::<plc_runtime_client::datasources::SecretSet>(value, |s| s.check()),
         "secretList" => parse::<plc_runtime_client::datasources::SecretList>(value, none),
         "serviceLogRequest" => parse::<plc_runtime_client::ServiceLogRequest>(value, none),
+        "projectRequest" => parse::<plc_runtime_client::project_copy::ProjectRequest>(value, none),
+        "debugBreakpoints" => parse::<plc_runtime_client::debug::Breakpoints>(value, plc_runtime_client::debug::validate_breakpoints),
+        "debugResume" => parse::<plc_runtime_client::debug::ResumeRequest>(value, none),
+        "debugState" => parse::<plc_runtime_client::debug::DebugState>(value, none),
+        "projectChunk" => parse::<plc_runtime_client::project_copy::ProjectChunk>(value, none),
         "serviceLog" => parse::<plc_runtime_client::ServiceLog>(value, none),
         "alarmEvent" => parse::<plc_runtime_client::alarms::AlarmEvent>(value, |e| {
             if [plc_runtime_client::alarms::EVENT_RAISED, plc_runtime_client::alarms::EVENT_CLEARED, plc_runtime_client::alarms::EVENT_ACKNOWLEDGED, plc_runtime_client::alarms::EVENT_SUPPRESSED, plc_runtime_client::alarms::EVENT_ERASED].contains(&e.event.as_str()) {

@@ -2804,6 +2804,7 @@ dependencies = [
 name = "plc-runtime-client"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "procerion-i18n",
  "serde",
  "serde_json",
@@ -2813,11 +2814,12 @@ dependencies = [
 
 [[package]]
 name = "plc-studio"
-version = "0.999.329"
+version = "0.999.341"
 dependencies = [
  "eframe",
  "egui",
  "egui_dock",
+ "flate2",
  "image",
  "keyring",
  "libc",

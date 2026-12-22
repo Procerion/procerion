@@ -57,6 +57,10 @@ fn parse<T: for<'de> Deserialize<'de>>(params: Value) -> Result<T, RpcError> {
 
 impl Deployer {
     /// The directory of the program that is loaded after a restart, if any.
+    pub fn current_installed(&self) -> Option<crate::store::Installed> {
+        self.store.current().ok().flatten()
+    }
+
     pub fn current_dir(&self) -> Option<std::path::PathBuf> {
         self.store.current().ok().flatten().map(|installed| installed.dir)
     }
@@ -228,6 +232,9 @@ impl Deployer {
         #[serde(deny_unknown_fields)]
         struct Finish {
             upload: String,
+            /// Online change (runtime v0.87.0): `all` carries every value over, by path and type.
+            #[serde(default)]
+            keep: crate::retain::Carry,
         }
         let finish: Finish = parse(params)?;
         let upload = {
@@ -239,13 +246,18 @@ impl Deployer {
         }
         .ok_or_else(|| invalid("Unknown upload"))?;
         let path = upload.path.clone();
-        let result = self.install(upload, controller);
+        let result = self.install(upload, controller, finish.keep);
         let _ = std::fs::remove_file(&path);
         result?;
         Ok(serde_json::to_value(controller.snapshot()).unwrap_or(Value::Null))
     }
 
-    fn install(&self, mut upload: Upload, controller: &Controller) -> Result<(), RpcError> {
+    fn install(
+        &self,
+        mut upload: Upload,
+        controller: &Controller,
+        keep: crate::retain::Carry,
+    ) -> Result<(), RpcError> {
         if upload.received != upload.size {
             return Err(invalid(format!(
                 "The upload is incomplete: {} of {} bytes",
@@ -394,7 +406,7 @@ impl Deployer {
         };
         let had_package_bus = controller.package_bus();
         if bus.is_none() && !had_package_bus {
-            if let Err(error) = controller.replace_with_io(Box::new(program), None, remotes) {
+            if let Err(error) = controller.replace_with_io(Box::new(program), None, remotes, keep) {
                 remove();
                 return Err(error);
             }
@@ -431,7 +443,7 @@ impl Deployer {
             let config = prepared
                 .as_ref()
                 .map(|p| (p.config.clone(), std::path::PathBuf::new()));
-            if let Err(error) = controller.replace_with_io(Box::new(program), Some(config), remotes)
+            if let Err(error) = controller.replace_with_io(Box::new(program), Some(config), remotes, keep)
             {
                 if let Err(again) = setup.services.set_knx(old_knx.as_deref()) {
                     eprintln!("deploy: the old KNX gateway did not start again: {again}");

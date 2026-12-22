@@ -13,11 +13,17 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
+#include <condition_variable>
+#include <mutex>
+#include <string>
+#include <thread>
 #include <stdexcept>
 #include <type_traits>
 
@@ -897,3 +903,280 @@ auto STRING_TO_USTRING(const S &value) { return USTRING_TO_STRING(value); }
         return ::strucpp::procerion_assert(static_cast<bool>(condition), #condition, __FILE__, \
                                            __LINE__, procerion_reported);                   \
     }())
+
+// The profiler (runtime v0.90.0): with `// procerion:profile` in the source, st-rewrite.mjs puts
+// `{external ::procerion_profile::Scope procerion_profile_scope(N);}` first in the body of every
+// PROGRAM, FUNCTION_BLOCK, FUNCTION and METHOD, N being its place in profile.json. The guard
+// measures each call until the body is left by any way (also RETURN and exceptions): the time
+// with the calls it makes (total) and without them (self). The glue publishes, after each run of
+// a task, what that run spent in each POU it called (`last`); the runtime reads it all as the
+// variables PROCERION_PROFILE.<POU>.* (src/native.rs).
+namespace procerion_profile {
+
+constexpr uint32_t MAX_SITES = 1024;
+
+struct Site {
+    std::atomic<uint64_t> calls{0};
+    std::atomic<uint64_t> total_ns{0};
+    std::atomic<uint64_t> self_ns{0};
+    std::atomic<uint64_t> max_ns{0};
+    std::atomic<uint64_t> last_ns{0};
+    std::atomic<uint64_t> last_self_ns{0};
+    std::atomic<uint64_t> last_calls{0};
+};
+
+inline Site sites[MAX_SITES];
+
+// What the calls on this thread spent since the last run of its task was published.
+struct Run {
+    uint64_t total_ns[MAX_SITES] = {};
+    uint64_t self_ns[MAX_SITES] = {};
+    uint32_t calls[MAX_SITES] = {};
+    bool touched[MAX_SITES] = {};
+    uint32_t list[MAX_SITES] = {};
+    uint32_t count = 0;
+};
+
+inline Run &run() {
+    static thread_local std::unique_ptr<Run> state;
+    if (!state) state.reset(new Run());
+    return *state;
+}
+
+inline bool &running() {
+    static thread_local bool seen = false;
+    return seen;
+}
+
+inline uint64_t now_ns() {
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                     std::chrono::steady_clock::now().time_since_epoch())
+                                     .count());
+}
+
+class Scope;
+inline Scope *&current() {
+    static thread_local Scope *scope = nullptr;
+    return scope;
+}
+
+class Scope {
+public:
+    explicit Scope(uint32_t site)
+        : site_(site < MAX_SITES ? site : MAX_SITES - 1), parent_(current()), start_(now_ns()) {
+        current() = this;
+    }
+    Scope(const Scope &) = delete;
+    Scope &operator=(const Scope &) = delete;
+    ~Scope() {
+        const uint64_t elapsed = now_ns() - start_;
+        current() = parent_;
+        if (parent_) parent_->children_ += elapsed;
+        const uint64_t own = elapsed > children_ ? elapsed - children_ : 0;
+        Site &site = sites[site_];
+        site.calls.fetch_add(1, std::memory_order_relaxed);
+        site.total_ns.fetch_add(elapsed, std::memory_order_relaxed);
+        site.self_ns.fetch_add(own, std::memory_order_relaxed);
+        uint64_t seen = site.max_ns.load(std::memory_order_relaxed);
+        while (elapsed > seen &&
+               !site.max_ns.compare_exchange_weak(seen, elapsed, std::memory_order_relaxed)) {
+        }
+        Run &state = run();
+        running() = true;
+        if (!state.touched[site_]) {
+            state.touched[site_] = true;
+            state.list[state.count++] = site_;
+        }
+        state.total_ns[site_] += elapsed;
+        state.self_ns[site_] += own;
+        state.calls[site_] += 1;
+    }
+
+private:
+    uint32_t site_;
+    Scope *parent_;
+    uint64_t start_;
+    uint64_t children_ = 0;
+};
+
+// After a run of a task, on its thread: what the run spent in each POU it called.
+inline void publish() {
+    if (!running()) return;
+    Run &state = run();
+    for (uint32_t i = 0; i < state.count; ++i) {
+        const uint32_t site = state.list[i];
+        sites[site].last_ns.store(state.total_ns[site], std::memory_order_relaxed);
+        sites[site].last_self_ns.store(state.self_ns[site], std::memory_order_relaxed);
+        sites[site].last_calls.store(state.calls[site], std::memory_order_relaxed);
+        state.total_ns[site] = 0;
+        state.self_ns[site] = 0;
+        state.calls[site] = 0;
+        state.touched[site] = false;
+    }
+    state.count = 0;
+}
+
+inline void reset() {
+    for (Site &site : sites) {
+        site.calls.store(0, std::memory_order_relaxed);
+        site.total_ns.store(0, std::memory_order_relaxed);
+        site.self_ns.store(0, std::memory_order_relaxed);
+        site.max_ns.store(0, std::memory_order_relaxed);
+    }
+}
+
+}  // namespace procerion_profile
+
+// The debugger (runtime v0.91.0): with `// procerion:debug` in the source, st-rewrite.mjs puts
+// `{external ::procerion_debug::Frame procerion_debug_frame(N);}` first in every PROGRAM,
+// FUNCTION_BLOCK, FUNCTION and METHOD (N its place in debug.json) and
+// `{external ::procerion_debug::line(L);}` before the first statement of each line L. A task
+// that reaches a breakpoint, or the next line of a step, waits in `line` until it is resumed;
+// meanwhile the runtime reads and writes the program's variables through the glue, under the
+// same lock. Only the task that waits stops; with tasks on threads of their own the others go on.
+namespace procerion_debug {
+
+constexpr uint32_t MAX_LINES = 1u << 18;
+constexpr uint32_t MAX_FRAMES = 64;
+
+// 0 none, 1 a breakpoint, 2 a breakpoint with a condition or a hit count (runtime v0.92.0).
+inline std::atomic<uint8_t> breaks[MAX_LINES];
+// Set while a breakpoint is set or a step is under way: without it a probe costs one load.
+inline std::atomic<bool> armed{false};
+// Set while a step is under way: the probes then look under the lock.
+inline std::atomic<bool> stepping{false};
+
+struct Place {
+    uint32_t site;
+    uint32_t line;
+};
+
+struct Stack {
+    Place frames[MAX_FRAMES];
+    uint32_t depth = 0;  // may pass MAX_FRAMES; only the first MAX_FRAMES are kept
+};
+
+inline Stack &stack() {
+    static thread_local Stack state;
+    return state;
+}
+
+inline const char *&task_name() {
+    static thread_local const char *name = nullptr;
+    return name;
+}
+
+enum Mode : uint32_t { CONTINUE = 0, INTO = 1, OVER = 2, OUT = 3, RELEASE = 4 };
+
+struct Shared {
+    std::mutex lock;
+    std::condition_variable wake;
+    bool paused = false;
+    uint32_t pauses = 0;
+    // The waiting task: where it is.
+    std::string task;
+    uint32_t line = 0;
+    Place frames[MAX_FRAMES];
+    uint32_t depth = 0;
+    // A step: which thread takes it, from what depth, how.
+    bool stepping = false;
+    Mode step = CONTINUE;
+    uint32_t step_depth = 0;
+    std::thread::id stepper;
+    uint32_t breakpoints = 0;
+    // Asked at a breakpoint with a condition: nonzero = stop. Called on the task's thread with
+    // the lock held; it reads the program's variables, nothing of the debugger.
+    uint32_t (*filter)(void *, uint32_t) = nullptr;
+    void *filter_context = nullptr;
+};
+
+inline Shared &shared() {
+    static Shared state;
+    return state;
+}
+
+inline void rearm(Shared &s) {
+    stepping.store(s.stepping, std::memory_order_relaxed);
+    armed.store(s.stepping || s.breakpoints > 0, std::memory_order_relaxed);
+}
+
+inline void wait_here(uint32_t line) {
+    Shared &s = shared();
+    std::unique_lock<std::mutex> guard(s.lock);
+    Stack &own = stack();
+    auto marked = [&] { return line < MAX_LINES ? breaks[line].load(std::memory_order_relaxed) : 0; };
+    auto stepped = [&] {
+        if (!s.stepping || s.stepper != std::this_thread::get_id()) return false;
+        return s.step == INTO || (s.step == OVER && own.depth <= s.step_depth) ||
+               (s.step == OUT && own.depth < s.step_depth);
+    };
+    // A condition is asked once per pass, so a hit count counts each pass once.
+    uint8_t mark = marked();
+    bool hit = mark == 1 || (mark == 2 && s.filter && s.filter(s.filter_context, line) != 0);
+    if (!hit && !stepped()) return;
+    // Another task waits already: this one waits its turn, then looks again (the breakpoint
+    // may be gone by then).
+    s.wake.wait(guard, [&] { return !s.paused; });
+    if (!(hit && marked() != 0) && !stepped()) return;
+    s.stepping = false;
+    s.paused = true;
+    s.pauses += 1;
+    s.task = task_name() ? task_name() : "";
+    s.line = line;
+    s.depth = own.depth < MAX_FRAMES ? own.depth : MAX_FRAMES;
+    for (uint32_t i = 0; i < s.depth; ++i) s.frames[i] = own.frames[i];
+    rearm(s);
+    s.wake.notify_all();
+    s.wake.wait(guard, [&] { return !s.paused; });
+    // A step that was asked for starts from here.
+    if (s.stepping && s.stepper == std::thread::id()) {
+        s.stepper = std::this_thread::get_id();
+        s.step_depth = own.depth;
+    }
+}
+
+inline void line(uint32_t number) {
+    Stack &own = stack();
+    if (own.depth > 0 && own.depth <= MAX_FRAMES) own.frames[own.depth - 1].line = number;
+    // Only a line with a breakpoint, or a step, takes the lock; the other tasks go on.
+    if (armed.load(std::memory_order_relaxed) &&
+        ((number < MAX_LINES && breaks[number].load(std::memory_order_relaxed) != 0) ||
+         stepping.load(std::memory_order_relaxed)))
+        wait_here(number);
+}
+
+class Frame {
+public:
+    explicit Frame(uint32_t site) {
+        Stack &own = stack();
+        if (own.depth < MAX_FRAMES) own.frames[own.depth] = Place{site, 0};
+        own.depth += 1;
+    }
+    Frame(const Frame &) = delete;
+    Frame &operator=(const Frame &) = delete;
+    ~Frame() { stack().depth -= 1; }
+};
+
+// Lets the waiting task go on (`mode`), or with RELEASE also takes every breakpoint away.
+inline void resume(uint32_t mode) {
+    Shared &s = shared();
+    std::lock_guard<std::mutex> guard(s.lock);
+    if (mode == RELEASE) {
+        for (auto &b : breaks) b.store(0, std::memory_order_relaxed);
+        s.breakpoints = 0;
+        s.stepping = false;
+        s.filter = nullptr;
+        s.filter_context = nullptr;
+    } else if (mode == INTO || mode == OVER || mode == OUT) {
+        if (!s.paused) return;
+        s.stepping = true;
+        s.step = static_cast<Mode>(mode);
+        // The waiting thread takes the step when it wakes (wait_here).
+        s.stepper = std::thread::id();
+    }
+    s.paused = false;
+    rearm(s);
+    s.wake.notify_all();
+}
+
+}  // namespace procerion_debug

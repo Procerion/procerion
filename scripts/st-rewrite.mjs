@@ -1647,6 +1647,150 @@ function divisions(text, shifts = []) {
   return text;
 }
 
+// The profiler (runtime v0.90.0), only with a line `// procerion:profile` in the source: first
+// in the body of every PROGRAM, FUNCTION_BLOCK (and CLASS, a FUNCTION_BLOCK by now), FUNCTION and
+// METHOD goes a C++ guard, `{external ::procerion_profile::Scope procerion_profile_scope(N);}`,
+// which measures each call until the body is left (procerion_std.hpp). N is the place of the
+// POU's name in `names` (`Block.Method` for a method), which compile-openplc.mjs writes to
+// profile.json. The body starts after the last END_VAR (in a block also after its last
+// END_METHOD or END_PROPERTY), else after the header's line. Interfaces, abstract methods,
+// properties and the configuration get none. `shifts` gets where lines grew, as in divisions().
+export const PROFILE_LINE = /^[ \t]*\/\/[ \t]*procerion:profile\b/m;
+// The bodies of the POUs in `text`, in source order: {name, start, end} with `start` where a
+// body begins (after the last END_VAR, in a block also after its last END_METHOD or
+// END_PROPERTY, else after the header's line) and `end` where its END_ keyword starts. A method
+// comes before its block and is named `Block.Method`. Interfaces, types, the configuration,
+// abstract methods and properties have none.
+function pouBodies(text, kinds) {
+  const list = words(text, kinds);
+  const bodies = [];
+  // After the last code character on the line where `from` is.
+  const lineEnd = (from) => {
+    let end = text.indexOf('\n', from);
+    if (end < 0) end = text.length;
+    let i = end - 1;
+    while (i >= from && (kinds[i] !== CODE || /\s/.test(text[i]))) i--;
+    return i + 1;
+  };
+  const ending = (from, word) => list.findIndex((w, j) => j > from && w.upper === word);
+  // The name after a keyword and its modifiers: its index, and whether ABSTRACT was among them.
+  const named = (k) => {
+    let n = k + 1, abstract = false;
+    while (n < list.length && POU_MODIFIERS.test(list[n].upper)) {
+      if (list[n].upper === 'ABSTRACT') abstract = true;
+      n++;
+    }
+    return { n, abstract };
+  };
+  for (let k = 0; k < list.length; k++) {
+    const w = list[k];
+    if (w.upper === 'CONFIGURATION' || w.upper === 'INTERFACE' || w.upper === 'TYPE') {
+      const close = ending(k, 'END_' + w.upper);
+      if (close < 0) break;
+      k = close;
+      continue;
+    }
+    if (!['PROGRAM', 'FUNCTION_BLOCK', 'FUNCTION'].includes(w.upper) || !declarationStart(text, kinds, list, k)) continue;
+    const { n } = named(k);
+    const close = ending(n, POU_ENDS.get(w.upper));
+    if (n >= list.length || close < 0) break;
+    const owner = list[n].text;
+    let body = -1;
+    for (let j = n + 1; j < close; j++) {
+      const u = list[j].upper;
+      if (u === 'END_VAR') body = j;
+      else if (u === 'PROPERTY') {
+        const shut = ending(j, 'END_PROPERTY');
+        if (shut < 0 || shut > close) break;
+        body = shut;
+        j = shut;
+      } else if (u === 'METHOD') {
+        const shut = ending(j, 'END_METHOD');
+        if (shut < 0 || shut > close) break;
+        const method = named(j);
+        if (!method.abstract && method.n < shut) {
+          let first = -1;
+          for (let m = method.n + 1; m < shut; m++) if (list[m].upper === 'END_VAR') first = m;
+          bodies.push({
+            name: `${owner}.${list[method.n].text}`,
+            start: first >= 0 ? list[first].end : lineEnd(list[method.n].end),
+            end: list[shut].start,
+          });
+        }
+        body = shut;
+        j = shut;
+      }
+    }
+    bodies.push({ name: owner, start: body >= 0 ? list[body].end : lineEnd(list[n].end), end: list[close].start });
+    k = close;
+  }
+  return bodies;
+}
+
+function profile(text, names, shifts = []) {
+  const { kinds } = scan(text);
+  const edits = pouBodies(text, kinds).map((body, n) => {
+    names.push(body.name);
+    return { from: body.start, to: body.start, text: `{external ::procerion_profile::Scope procerion_profile_scope(${n});}` };
+  });
+  return apply(text, edits, shifts);
+}
+
+// The debugger (runtime v0.91.0), only with a line `// procerion:debug` in the source: first in
+// every body (as the profiler's) a frame, `{external ::procerion_debug::Frame
+// procerion_debug_frame(N);}`, so the runtime knows the call stack, and before the first
+// statement of each line L a probe, `{external ::procerion_debug::line(L);}`, where a task can
+// stop. A statement starts after the body's start, `;`, THEN, ELSE, DO, REPEAT or a CASE label
+// (`1, 3..5:`); the words that close or continue a statement (END_IF, ELSIF, UNTIL …) do not
+// start one. `info` gets {names, lines (with a probe), starts and ends (the first and last line
+// of each body)}; lines
+// keep their numbers, `shifts` gets where they grew.
+export const DEBUG_LINE = /^[ \t]*\/\/[ \t]*procerion:debug\b/m;
+const CONTINUING = new Set(['END_IF', 'END_FOR', 'END_WHILE', 'END_CASE', 'END_REPEAT', 'ELSE', 'ELSIF', 'UNTIL', 'THEN', 'DO', 'OF']);
+const OPENING = new Set(['IF', 'CASE', 'FOR', 'WHILE', 'REPEAT']);
+function debug(text, info, shifts = []) {
+  const { kinds } = scan(text);
+  const all = tokens(text, kinds);
+  const lineOf = (at) => text.slice(0, at).split('\n').length;
+  const edits = [];
+  for (const [n, body] of pouBodies(text, kinds).entries()) {
+    info.names.push(body.name);
+    info.starts.push(lineOf(body.start));
+    info.ends.push(lineOf(body.end));
+    edits.push({ from: body.start, to: body.start, text: `{external ::procerion_debug::Frame procerion_debug_frame(${n});}` });
+    const inside = all.filter((tok) => tok.start >= body.start && tok.end <= body.end);
+    const blocks = [];
+    let starts = true;
+    let probed = 0;
+    for (let i = 0; i < inside.length; i++) {
+      const tok = inside[i];
+      const u = tok.kind === 'id' ? tok.upper : tok.text;
+      // A CASE label: values up to a ':' that is not ':='.
+      if (starts && blocks.at(-1) === 'CASE' && u !== 'ELSE' && u !== 'END_CASE') {
+        let j = i;
+        while (j < inside.length && inside[j].text !== ':' && (inside[j].kind === 'lit' || inside[j].kind === 'id' || [',', '..', '-', '+'].includes(inside[j].text))) j++;
+        if (j < inside.length && inside[j].text === ':' && j > i) {
+          i = j;
+          starts = true;
+          continue;
+        }
+      }
+      if (starts && !CONTINUING.has(u) && u !== ';') {
+        const line = lineOf(tok.start);
+        if (line !== probed) {
+          edits.push({ from: tok.start, to: tok.start, text: `{external ::procerion_debug::line(${line});}` });
+          info.lines.push(line);
+          probed = line;
+        }
+      }
+      if (tok.kind === 'id' && OPENING.has(u)) blocks.push(u);
+      else if (tok.kind === 'id' && /^END_(IF|CASE|FOR|WHILE|REPEAT)$/.test(u)) blocks.pop();
+      starts = u === ';' || (tok.kind === 'id' && ['THEN', 'ELSE', 'DO', 'REPEAT', 'OF'].includes(u));
+    }
+  }
+  return apply(text, edits, shifts);
+}
+
 // The column (1-based) in the source before divisions() (or concat()) of a column on `line` of
 // its result.
 function unshift(shifts, line, column) {
@@ -1666,7 +1810,9 @@ export function rewriteSource(source) {
 
 // The rewritten source, `column(line, column)`, which takes a column of it back past the
 // rewrites that add text before code on a line (both 1-based), and `errors` ({line, column,
-// message}) for what the rewrite found wrong (VAR_CONFIG).
+// message}) for what the rewrite found wrong (VAR_CONFIG), and `profile`: the names of the POUs
+// measured, in the order of their guards (empty without `// procerion:profile`), and `debug`: the
+// debugger's {names, lines, starts, ends} (null without `// procerion:debug`).
 export function rewriteSourceMapped(source) {
   let { text, kinds } = scan(source);
   const spaces = [];
@@ -1691,11 +1837,17 @@ export function rewriteSourceMapped(source) {
   const joins = [];
   text = concat(text, joins);
   text = edges(text);
+  const profiled = [];
+  const names = [];
+  if (PROFILE_LINE.test(source)) text = profile(text, names, profiled);
+  const debugged = [];
+  const debugInfo = { names: [], lines: [], starts: [], ends: [] };
+  if (DEBUG_LINE.test(source)) text = debug(text, debugInfo, debugged);
   const shifts = [];
   text = divisions(text, shifts);
   // A position of the result in the source: a moved SFC condition goes back to its own line.
   const position = (line, column) => {
-    const at = unshift(configured, line, unshift(related, line, unshift(unioned, line, unshift(joins, line, unshift(shifts, line, column)))));
+    const at = unshift(configured, line, unshift(related, line, unshift(unioned, line, unshift(joins, line, unshift(profiled, line, unshift(debugged, line, unshift(shifts, line, column)))))));
     const move = moves.find((m) => m.line === line && m.from <= at - 1 && at - 1 < m.to);
     if (move) {
       const origin = move.origins[at - 1 - move.from];
@@ -1703,5 +1855,5 @@ export function rewriteSourceMapped(source) {
     }
     return { line, column: unshift(spaces, line, unshift(charted, line, at)) };
   };
-  return { text, errors, position, column: (line, column) => position(line, column).column };
+  return { text, errors, position, column: (line, column) => position(line, column).column, profile: names, debug: debugInfo.names.length ? debugInfo : null };
 }

@@ -11,7 +11,7 @@ try {
     $binaryName = if ([System.Environment]::OSVersion.Platform -eq 'Win32NT') { 'procerion-runtime-adapter.exe' } else { 'procerion-runtime-adapter' }
     $packageBin = Join-Path $projectRoot 'packages/org.procerion.runtime/bin'
     New-Item -ItemType Directory -Path $packageBin -Force | Out-Null
-    $packageBinaryName = if ($binaryName.EndsWith('.exe')) { 'procerion-runtime-adapter-v0.11.5.exe' } else { $binaryName }
+    $packageBinaryName = if ($binaryName.EndsWith('.exe')) { 'procerion-runtime-adapter-v0.11.11.exe' } else { $binaryName }
     Copy-Item -LiteralPath (Join-Path $projectRoot "target/$buildProfile/$binaryName") -Destination (Join-Path $packageBin $packageBinaryName) -Force
     # Earlier adapter versions are not referenced by package.toml; a running one stays.
     Get-ChildItem -LiteralPath $packageBin -File -Filter 'procerion-runtime-adapter*' |

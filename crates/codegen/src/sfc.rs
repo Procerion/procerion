@@ -25,6 +25,10 @@ use serde::{Deserialize, Serialize};
 
 /// Generated names start with this; a declaration may not.
 pub const RESERVED: &str = "ProcerionSfc";
+/// The comment before the steps' own lines in the generated code.
+pub const STEPS: &str = "1b. Active steps";
+/// The comment after each step's line: `(* step <name> *)`.
+pub const STEP: &str = "step";
 /// The step timer's preset: the longest a step's time counts.
 const TIMER_PT: &str = "T#24d";
 
@@ -590,6 +594,9 @@ impl Chart {
         for (index, _) in chart.transitions.iter().enumerate() {
             state.push_str(&format!("    {RESERVED}Fire{} : BOOL;\n", index + 1));
         }
+        // The number of the last active step the scan passed (Studio 0.999.337): a line per step
+        // that runs only while it is active, where the debugger can stop.
+        state.push_str(&format!("    {RESERVED}Step : INT;\n"));
         // SD and SL: a run flag and a timer each, numbered over the whole chart.
         let timed: Vec<(usize, &Step, &Action)> = chart
             .steps
@@ -635,6 +642,14 @@ impl Chart {
             ));
         }
 
+        body.push_str(&format!("(* {STEPS} *)\n"));
+        for (index, step) in chart.steps.iter().enumerate() {
+            body.push_str(&format!(
+                "IF {0}_X THEN\n    {RESERVED}Step := {1}; (* {STEP} {0} *)\nEND_IF;\n",
+                step.name,
+                index + 1
+            ));
+        }
         body.push_str("(* 2. Actions *)\n");
         // Driven variables: one assignment each, TRUE while any of their actions holds.
         let mut driven: Vec<(String, Vec<String>)> = Vec::new();

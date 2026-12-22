@@ -122,6 +122,7 @@ const BUNDLED: &[&str] = &[
     "libraries/motion-cnc/0.8.0/library.toml",
     "libraries/energy-solar-pv/0.6.0/library.toml",
     "libraries/energy-prices/0.1.0/library.toml",
+    "libraries/data-series/0.1.0/library.toml",
     "libraries/energy-ev/0.1.0/library.toml",
     "libraries/wago-dali/0.2.0/library.toml",
     "libraries/wago-mpbus/0.4.0/library.toml",
@@ -923,7 +924,7 @@ mod tests {
             assert!(ids.insert(package.manifest.id));
             assert!(!package.manifest.exports.is_empty());
         }
-        assert_eq!(ids.len(), 17);
+        assert_eq!(ids.len(), 18);
     }
     #[test]
     fn a_library_left_out_by_the_installer_is_not_an_error() {

@@ -305,7 +305,7 @@ fn unit_header(source: &str) -> Option<String> {
         .map(|pair| source[pair[1].bytes.clone()].to_owned())
 }
 impl Studio {
-    fn online_scopes(&self, target: &str) -> Vec<String> {
+    pub(crate) fn online_scopes(&self, target: &str) -> Vec<String> {
         let calls = self.current_runtime().task.entries();
         let mut stack: Vec<_> = calls
             .iter()

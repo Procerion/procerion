@@ -62,4 +62,27 @@ La boîte noire est un enregistrement qui tourne toujours sur l’automate. La f
 - La configuration appartient à l’automate dans le projet et part avec le prochain téléversement.
 - La liste montre les enregistrements sur l’automate avec l’heure et la cause. Ouvrir en affiche un dans l’oscilloscope avec l’instant à t = 0, et × le supprime.
 
+## Profileur
+
+Debug → Profileur montre ce que coûte chaque POU sur l’automate (runtime Procerion v0.90.0 ou plus récent).
+
+- Activez Mesurer le temps de chaque POU du programme, puis compilez et téléversez. Chaque PROGRAM, FUNCTION_BLOCK, FUNCTION et METHOD est mesuré ; chaque appel coûte deux lectures de l’horloge, désactivez donc la mesure quand vous avez fini.
+- Le tableau montre, par POU, son temps propre dans la dernière exécution d’une tâche (sans les appels qu’elle fait), le temps avec ses appels, les appels de cette exécution, les moyennes, l’appel le plus long et tous les appels. Part est la part de la POU dans l’ensemble des temps propres.
+- Remettre les compteurs à zéro remet à 0 les appels, les moyennes et l’appel le plus long. Copier le tableau le donne en texte pour un tableur.
+- Oscilloscope enregistre le temps de chaque exécution d’une POU dans l’oscilloscope, à côté des signaux du programme. Watch peut aussi lire les valeurs : ce sont les variables PROCERION_PROFILE.<POU>.<CHAMP>.
+
+## Débogueur
+
+Débogage → Débogueur arrête le programme sur une ligne et vous permet de le parcourir ligne par ligne (runtime Procerion v0.91.0 ou plus récent).
+
+- Cochez Compiler avec le débogage, puis compilez et chargez. Chaque ligne reçoit un contrôle, le programme devient donc un peu plus lent ; désactivez-le avant la mise en service.
+- Cliquez dans la marge à gauche de l’éditeur ST, ou appuyez sur F9, pour poser ou retirer un point d’arrêt. Un point d’arrêt sur une ligne sans instruction (une déclaration, END_IF) prend la ligne suivante qui en a une dans la même POU.
+- Quand une tâche atteint un point d’arrêt, Studio ouvre la ligne et la marque. Seule cette tâche attend ; avec un fil par tâche, les autres continuent.
+- Continuer (F5) va jusqu’au point d’arrêt suivant. Pas à pas principal (F10) va à la ligne suivante, Pas à pas détaillé (F11) entre aussi dans un bloc, une fonction ou une méthode appelée, Pas à pas sortant (Maj+F11) va à la ligne après l’appel.
+- La pile d’appels montre les POU de la tâche jusqu’à la ligne ; un clic en ouvre une.
+- Tant que le programme est arrêté, Watch et l’éditeur montrent ses valeurs à cet endroit, et une valeur peut être écrite (pas forcée). Les sorties gardent leurs valeurs et les E/S ne sont pas échangées ; un coupleur de bus de terrain peut couper ses sorties avec son propre chien de garde. Le chien de garde du runtime laisse une tâche qui attend tranquille.
+- Un arrêt, un chargement ou Retirer tous les points d’arrêt laisse le programme continuer.
+- Dans un objet FBD, LD ou SFC, cochez dans la fenêtre du débogueur les réseaux ou les étapes où le programme doit s’arrêter : un réseau FBD ou LD s’arrête à sa première instruction, une étape SFC à chaque cycle où elle est active. Studio ouvre le réseau quand le programme s’y arrête.
+- Un point d’arrêt peut avoir une condition, comme Compteur > 10 AND NOT Fini, et un compteur de passages : il ne s’arrête que si la condition est vraie, et seulement une fois sur n (runtime v0.92.0 ou plus récent). Un nom sans chemin est une variable de l’instance de l’objet quand l’objet a une seule instance ; sinon, écrivez le chemin complet. Un point d’arrêt avec condition a un point creux dans la marge.
+
 Voir aussi [[WATCH]] et [[HMI]].

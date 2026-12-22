@@ -497,6 +497,42 @@ impl Panel {
             Err(error) => self.diff = Some(Err(format!("Could not start diff: {error}"))),
         }
     }
+    /// Compare with the PLC: the project copy that went with the running program (before) against
+    /// the project in Studio now, unsaved changes included (after), in the same comparison window
+    /// as the versions. Needs no Git; the text lines come from `git diff --no-index` when Git is
+    /// there.
+    pub(super) fn compare_with_plc(
+        &mut self,
+        path: Option<&Path>,
+        plc: String,
+        now: String,
+        program: String,
+    ) {
+        self.open(path);
+        self.highlight_receiver = None;
+        self.highlighted = None;
+        let (sender, receiver) = mpsc::channel();
+        match std::thread::Builder::new()
+            .name("plc-diff".into())
+            .spawn(move || {
+                let _ = sender.send(Ok(compare_texts(&plc, &now, &program)));
+            }) {
+            Ok(_) => self.diff_receiver = Some(receiver),
+            Err(error) => self.diff = Some(Err(format!("Could not start the comparison: {error}"))),
+        }
+    }
+    /// Waits for the comparison that was started: (versions, number of changed sources).
+    #[cfg(test)]
+    pub(super) fn wait_comparison_for_test(&mut self) -> Result<((String, String), usize), String> {
+        let receiver = self.diff_receiver.take().ok_or("no comparison started")?;
+        let diff = receiver.recv_timeout(Duration::from_secs(30)).map_err(|e| e.to_string())??;
+        let sources = match &diff.sources {
+            Some(Ok(changes)) => changes.len(),
+            Some(Err(error)) => return Err(error.clone()),
+            None => 0,
+        };
+        Ok((diff.versions.clone(), sources))
+    }
     fn begin_incoming_diff(
         &mut self,
         ctx: &egui::Context,
@@ -2430,6 +2466,61 @@ fn compare_cached_branch(
         .map(|local| branch_status::read(&info.root, local, &branch.id));
     diff.description = format!("Cached remote branch '{}' at {} versus the saved local project. Before = remote snapshot; After = local file. Unsaved editor changes are excluded; no checkout or merge is performed.", branch.name, &branch.id[..12]);
     Ok(diff)
+}
+/// Two project texts compared as the versions are: sources, diagrams and setup, and the text
+/// lines when Git can give them.
+fn compare_texts(plc: &str, now: &str, program: &str) -> Diff {
+    let patch = text_patch(plc, now).unwrap_or_default();
+    let short = &program[..program.len().min(12)];
+    Diff {
+        diagrams: Some(diagram_compare::compare(Some(plc), Some(now))),
+        sources: Some(source_compare::compare(Some(plc), Some(now))),
+        setup: Some(setup_compare::compare(Some(plc), Some(now))),
+        new_file: false,
+        versions: (format!("PLC · program {short}"), "Studio now".into()),
+        baseline_label: Some(format!("The project on the PLC (program {short}) → the project in Studio now")),
+        branch_status: None,
+        description: format!(
+            "Before = the project copy that went with the program running on the PLC (program {program}); After = the project in Studio now, unsaved changes included. Nothing on the PLC or in the project is changed."
+        ),
+        base: String::new(),
+        lines: diff_lines(&patch),
+        patch,
+    }
+}
+/// The lines that differ, from `git diff --no-index` on two temporary files; None without Git.
+fn text_patch(before: &str, after: &str) -> Option<String> {
+    let dir = std::env::temp_dir().join(format!(
+        "procerion-plc-compare-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or_default()
+    ));
+    std::fs::create_dir_all(&dir).ok()?;
+    let result = (|| {
+        std::fs::write(dir.join("plc.procerion"), before).ok()?;
+        std::fs::write(dir.join("studio.procerion"), after).ok()?;
+        let mut command = git(&dir);
+        command.args([
+            "diff",
+            "--no-index",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-color",
+            "--unified=3",
+            "plc.procerion",
+            "studio.procerion",
+        ]);
+        let output = run_limited(command, Instant::now() + Duration::from_secs(10), 4 * 1024 * 1024).ok()?;
+        // 1 = the files differ.
+        matches!(output.code, 0 | 1)
+            .then(|| String::from_utf8(output.stdout).ok())
+            .flatten()
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    result
 }
 fn compare_at(path: &Path, info: &Inspection, selected: Option<&str>) -> Result<Diff, String> {
     if selected.is_none() && (!info.tracked || info.head.is_none()) {

@@ -35,6 +35,9 @@ type TakeFault = unsafe extern "C" fn(*mut c_char, u32) -> u32;
 type LocatedInfo = unsafe extern "C" fn(u32, *mut RawLocated) -> u32;
 type VariableRead = unsafe extern "C" fn(u8, u16, *mut u8, u32) -> u32;
 type VariableWrite = unsafe extern "C" fn(u8, u16, *const u8, u32) -> u32;
+type ProfileNames = unsafe extern "C" fn() -> *const c_char;
+type ProfileValue = unsafe extern "C" fn(u32, u32, *mut u64) -> u32;
+type ProfileReset = unsafe extern "C" fn();
 
 /// The variable table STruC++ writes next to the program (`debug-map.json`).
 #[derive(Deserialize)]
@@ -113,11 +116,15 @@ pub struct NativeProgram {
     take_fault: Option<TakeFault>,
     read: VariableRead,
     write: VariableWrite,
+    /// The profiler's counters and reset (runtime v0.90.0), in a program built to be measured.
+    profile: Option<(ProfileValue, ProfileReset)>,
     /// `procerion_unload` (runtime v0.86.0 builds on Linux): runs the library's static
     /// destructors before it is unloaded, see [`Drop`].
     unload: Option<Unload>,
+    /// The debugger (runtime v0.91.0), in a program built with `// procerion:debug`.
+    debugger: Option<crate::debug::Debugger>,
     // Kept last so the function pointers above are dropped before the library.
-    _library: Library,
+    _library: std::sync::Arc<Library>,
 }
 
 impl Drop for NativeProgram {
@@ -125,6 +132,11 @@ impl Drop for NativeProgram {
         // A library linked by Zig leaves its static destructors registered with __cxa_atexit
         // after dlclose; exit() would then call into unmapped memory. The glue runs and removes
         // them here, while the library is still loaded.
+        // A task that waits in a breakpoint goes on first (it does not run here any more, but
+        // nothing may wait on the library's lock when its objects go).
+        if let Some(debugger) = &self.debugger {
+            debugger.release();
+        }
         if let Some(unload) = self.unload {
             // SAFETY: the program is no longer run (it is being dropped), and the function only
             // calls __cxa_finalize for this library's own handle.
@@ -241,6 +253,30 @@ impl NativeProgram {
                 _ => None,
             };
             let take_fault: Option<TakeFault> = symbol(&lib, "procerion_take_fault").ok();
+            // The profiler's POUs: their variables follow the program's own.
+            let mut variables = variables;
+            let profile = match symbol::<ProfileNames>(&lib, "procerion_profile_names") {
+                Ok(names) => {
+                    let text = names();
+                    let text = if text.is_null() {
+                        String::new()
+                    } else {
+                        CStr::from_ptr(text).to_string_lossy().into_owned()
+                    };
+                    let list: Vec<String> = text
+                        .split(';')
+                        .filter(|n| !n.is_empty())
+                        .map(str::to_owned)
+                        .collect();
+                    crate::profile::parse_names(&serde_json::to_string(&list).unwrap_or_default())?;
+                    variables.extend(crate::profile::variables(&list));
+                    Some((
+                        symbol(&lib, "procerion_profile_value")?,
+                        symbol(&lib, "procerion_profile_reset")?,
+                    ))
+                }
+                Err(_) => None,
+            };
             let parallel = parallel.map(|parallel| Parallel {
                 bus: bus_task(&lib, &tasks),
                 events: event_tasks(&lib, &tasks),
@@ -258,6 +294,8 @@ impl NativeProgram {
                 }),
                 ..parallel
             });
+            let lib = std::sync::Arc::new(lib);
+            let debugger = crate::debug::Debugger::of(&lib)?;
             Ok(Self {
                 identity,
                 tasks,
@@ -270,7 +308,9 @@ impl NativeProgram {
                 take_fault,
                 read: symbol(&lib, "procerion_variable_read")?,
                 write: symbol(&lib, "procerion_variable_write")?,
+                profile,
                 unload: symbol(&lib, "procerion_unload").ok(),
+                debugger,
                 _library: lib,
             })
         }
@@ -411,7 +451,21 @@ impl Program for NativeProgram {
     fn take_fault(&mut self) -> Option<String> {
         self.take_fault.and_then(fault_of)
     }
+    fn debugger(&self) -> Option<crate::debug::Debugger> {
+        self.debugger.clone()
+    }
     fn read(&self, variable: &Variable) -> Vec<u8> {
+        if let Some((value, _)) = self.profile {
+            if variable.array == crate::profile::ARRAY && crate::profile::is_profile(&variable.path)
+            {
+                return crate::profile::read(variable, |site, counter| {
+                    let mut out = 0u64;
+                    // SAFETY: plain C call; the glue checks the site and the field.
+                    unsafe { value(site as u32, counter as u32, &mut out) };
+                    out
+                });
+            }
+        }
         let mut buffer = [0u8; MAX_VARIABLE_BYTES];
         // SAFETY: the buffer is as large as the capacity passed.
         let n = unsafe {
@@ -425,6 +479,16 @@ impl Program for NativeProgram {
         buffer[..n.min(MAX_VARIABLE_BYTES)].to_vec()
     }
     fn write(&mut self, variable: &Variable, bytes: &[u8]) -> Result<(), String> {
+        if let Some((_, reset)) = self.profile {
+            if variable.array == crate::profile::ARRAY && crate::profile::is_profile(&variable.path)
+            {
+                if crate::profile::write(variable, bytes)? {
+                    // SAFETY: plain C call; the counters are atomics.
+                    unsafe { reset() };
+                }
+                return Ok(());
+            }
+        }
         if let Some(size) = type_size(&variable.kind) {
             if bytes.len() != size {
                 return Err(format!("{} needs {size} bytes", variable.kind));

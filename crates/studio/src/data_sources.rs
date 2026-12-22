@@ -16,6 +16,7 @@ use crate::icons::Icon;
 use crate::{Studio, Tab};
 use eframe::egui;
 use plc_runtime_client::datasources::{self as client, Header, SourceValue};
+use plc_runtime_client::url_template;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -32,6 +33,14 @@ fn default_max_bytes() -> u32 {
     256 * 1024
 }
 
+fn one_day() -> u8 {
+    1
+}
+
+fn is_one_day(days: &u8) -> bool {
+    *days == 1
+}
+
 /// One web source as the project keeps it; the control variables follow from its name.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Source {
@@ -43,6 +52,15 @@ pub struct Source {
     pub timeout_ms: u32,
     #[serde(default = "default_max_bytes")]
     pub max_bytes: u32,
+    /// Days fetched in a row and joined (Studio 0.999.338, runtime v0.93.0); 1: one fetch.
+    #[serde(default = "one_day", skip_serializing_if = "is_one_day")]
+    pub days: u8,
+    /// The array the days are joined at (JSON pointer); empty: the whole answer.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub join: String,
+    /// The time zone of `{date…}`: empty for the PLC's own, `UTC` or a POSIX TZ rule.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub time_zone: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub ca_pem: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -59,9 +77,29 @@ impl Source {
             interval_s: default_interval(),
             timeout_ms: default_timeout(),
             max_bytes: default_max_bytes(),
+            days: 1,
+            join: String::new(),
+            time_zone: String::new(),
             ca_pem: String::new(),
             headers: Vec::new(),
             values: vec![new_value()],
+        }
+    }
+
+    /// Whether the PLC must fill in the address or join days (runtime v0.93.0).
+    pub fn uses_templates(&self) -> bool {
+        self.days > 1
+            || !self.time_zone.trim().is_empty()
+            || url_template::parse(self.url.trim()).map_or(true, |t| !t.is_plain())
+    }
+
+    /// The address as the runtime gets it: a variable without a dot is the program's own.
+    pub fn address(&self, instance: &str) -> String {
+        match url_template::parse(self.url.trim()) {
+            Ok(template) if !template.is_plain() => {
+                template.with_paths(|path| full_path(instance, path))
+            }
+            _ => self.url.trim().to_owned(),
         }
     }
 
@@ -251,11 +289,14 @@ impl Settings {
                         .map(|name| format!("{instance}.{name}"));
                     client::HttpSource {
                         name: source.name.trim().to_owned(),
-                        url: source.url.trim().to_owned(),
+                        url: source.address(instance),
                         interval_s: source.interval_s,
                         timeout_ms: source.timeout_ms,
                         max_bytes: source.max_bytes,
                         ca_pem: source.ca_pem.trim().to_owned(),
+                        days: source.days,
+                        join: source.join.trim().to_owned(),
+                        time_zone: source.time_zone.trim().to_owned(),
                         control: client::SourceControl { status, age, fetch },
                         headers: source
                             .headers
@@ -490,6 +531,8 @@ pub struct Found {
 pub struct Tested {
     pub http_status: u16,
     pub bytes: usize,
+    /// With several days: how many the server had.
+    pub days: Option<usize>,
     pub values: Vec<Found>,
 }
 
@@ -516,6 +559,10 @@ pub fn describe(kind: &str, json: &serde_json::Value) -> Result<String, String> 
         };
     }
     let integer = kind != "REAL" && kind != "LREAL";
+    if !integer && json.is_null() {
+        // Runtime v0.94.0 and newer: no value, NaN in the program.
+        return Ok(tr("NaN (no value)").into());
+    }
     let number = match json {
         Value::Number(n) => n.as_f64(),
         Value::String(t) => t.trim().parse::<f64>().ok().or_else(|| {
@@ -594,10 +641,14 @@ pub fn evaluate(source: &Source, instance: &str, json: &serde_json::Value) -> Ve
                     let at = format!("{path}[{}]", value.first + i as i64);
                     found.push(Found {
                         path: at,
-                        value: element.map_or_else(
-                            || Err(tr("no field").to_owned()),
-                            |e| describe(&value.kind, e),
-                        ),
+                        value: match element {
+                            Some(element) => describe(&value.kind, element),
+                            // A REAL or LREAL element without the field: NaN, as for null.
+                            None if matches!(value.kind.as_str(), "REAL" | "LREAL") => {
+                                Ok(tr("NaN (no value)").into())
+                            }
+                            None => Err(tr("no field").to_owned()),
+                        },
                     });
                 }
                 if !value.length.trim().is_empty() {
@@ -621,12 +672,124 @@ pub fn evaluate(source: &Source, instance: &str, json: &serde_json::Value) -> Ve
     found
 }
 
-/// Fetches `source` from this PC, with the secrets typed for the test; never stored.
+/// The local time of `zone` as seconds since 1970, on this PC: the PLC's own zone is taken as
+/// the PC's.
+pub fn local_seconds(zone: &str, utc: i64) -> i64 {
+    match url_template::parse_zone(zone) {
+        Ok(url_template::Zone::Rule(rule)) => utc + rule.offset_at(utc),
+        Ok(url_template::Zone::Utc) => utc,
+        _ => utc + plc_studio::visu_alarms::local_offset(),
+    }
+}
+
+/// The addresses of `source` for each of its days at `utc`, with the values typed for the
+/// variables and secrets; a placeholder without a value stays as it is written.
+pub fn addresses(
+    source: &Source,
+    utc: i64,
+    values: &BTreeMap<String, String>,
+    secrets: &BTreeMap<String, String>,
+) -> Result<Vec<String>, String> {
+    let template = url_template::parse(source.url.trim())?;
+    let local = local_seconds(&source.time_zone, utc);
+    let typed = |map: &BTreeMap<String, String>, name: &str| {
+        map.get(name.trim()).filter(|v| !v.is_empty()).cloned()
+    };
+    (0..source.days.max(1))
+        .map(|day| {
+            template
+                .render(&url_template::Fill {
+                    local_seconds: local,
+                    day: day as i32,
+                    variable: &|path| typed(values, path),
+                    secret: &|name| typed(secrets, name),
+                })
+                .map_err(|missing| match missing {
+                    url_template::Missing::Variable(path) => crate::i18n::format(
+                        "Type a value for {} for the test.",
+                        &[&path],
+                    ),
+                    url_template::Missing::Secret(name) => crate::i18n::format(
+                        "Type the secret {} for the test (it is not kept).",
+                        &[&name],
+                    ),
+                })
+        })
+        .collect()
+}
+
+/// The address of the first day as it looks now: the date filled in, variables and secrets
+/// shown by name.
+pub fn preview(source: &Source) -> Option<String> {
+    let template = url_template::parse(source.url.trim()).ok()?;
+    if template.is_plain() {
+        return None;
+    }
+    let utc = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64);
+    let local = local_seconds(&source.time_zone, utc);
+    let shown = url_template::Template {
+        pieces: template
+            .pieces
+            .into_iter()
+            .map(|piece| match piece {
+                url_template::Piece::Date { offset, format } => url_template::Piece::Text(
+                    url_template::date_text(local + i64::from(offset) * 86_400, &format),
+                ),
+                other => other,
+            })
+            .collect(),
+    };
+    Some(shown.with_paths(str::to_owned))
+}
+
+/// Fetches `source` from this PC, with the values and secrets typed for the test; never stored.
 pub fn test_fetch(
     source: &Source,
     instance: &str,
+    values: &BTreeMap<String, String>,
     secrets: &BTreeMap<String, String>,
 ) -> Result<Tested, String> {
+    let utc = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64);
+    let urls = addresses(source, utc, values, secrets)?;
+    let mut answers = Vec::new();
+    let mut bytes = 0;
+    let mut http_status = 0;
+    for (day, url) in urls.iter().enumerate() {
+        match fetch_one(source, url, secrets, day > 0)? {
+            Some((status, size, json)) => {
+                http_status = status;
+                bytes += size;
+                answers.push(json);
+            }
+            None => break,
+        }
+    }
+    let days = answers.len();
+    let json = if source.days > 1 {
+        client::join_days(answers, source.join.trim())?
+    } else {
+        answers.pop().unwrap_or_default()
+    };
+    Ok(Tested {
+        http_status,
+        bytes,
+        days: (source.days > 1).then_some(days),
+        values: evaluate(source, instance, &json),
+    })
+}
+
+/// One GET from this PC: the status, the size and the JSON; none for a later day the server
+/// does not have yet (404).
+fn fetch_one(
+    source: &Source,
+    url: &str,
+    secrets: &BTreeMap<String, String>,
+    later_day: bool,
+) -> Result<Option<(u16, usize, serde_json::Value)>, String> {
     let format = crate::i18n::format;
     let mut builder = reqwest::blocking::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -640,9 +803,7 @@ pub fn test_fetch(
         builder = builder.add_root_certificate(certificate);
     }
     let client = builder.build().map_err(|e| e.to_string())?;
-    let mut request = client
-        .get(source.url.trim())
-        .header("Accept", "application/json");
+    let mut request = client.get(url).header("Accept", "application/json");
     for header in &source.headers {
         let value = match (&header.value, &header.secret) {
             (Some(value), _) => value.clone(),
@@ -662,10 +823,14 @@ pub fn test_fetch(
         };
         request = request.header(header.name.trim(), value);
     }
+    // Without the address in the words: it may hold a secret.
     let answer = request
         .send()
-        .map_err(|e| format("No answer: {}", &[&e.to_string()]))?;
+        .map_err(|e| format("No answer: {}", &[&e.without_url().to_string()]))?;
     let status = answer.status();
+    if later_day && status.as_u16() == 404 {
+        return Ok(None);
+    }
     if status.is_redirection() {
         let location = answer
             .headers()
@@ -683,7 +848,7 @@ pub fn test_fetch(
     answer
         .take(source.max_bytes as u64 + 1)
         .read_to_end(&mut body)
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| format("The answer broke off: {}", &[&e.kind().to_string()]))?;
     if body.len() > source.max_bytes as usize {
         return Err(format(
             "The answer is bigger than {} bytes.",
@@ -699,11 +864,7 @@ pub fn test_fetch(
     }
     let json: serde_json::Value = serde_json::from_slice(&body)
         .map_err(|e| format("The answer is not JSON: {}", &[&e.to_string()]))?;
-    Ok(Tested {
-        http_status: status.as_u16(),
-        bytes: body.len(),
-        values: evaluate(source, instance, &json),
-    })
+    Ok(Some((status.as_u16(), body.len(), json)))
 }
 
 type TestSlot = Arc<Mutex<Option<Result<Tested, String>>>>;
@@ -728,6 +889,10 @@ pub struct View {
     remove: Option<u64>,
     /// Secrets typed for a test fetch from Studio, by name; never saved.
     test_secrets: BTreeMap<String, String>,
+    /// Values typed for the variables in an address, for a test fetch.
+    test_values: BTreeMap<String, String>,
+    /// The custom POSIX TZ rule is being typed (the menu shows «Own rule»).
+    own_zone: bool,
     test: Option<(usize, TestSlot)>,
     tested: Option<(usize, Result<Tested, String>)>,
     secret_name: String,
@@ -737,6 +902,16 @@ pub struct View {
     page: Page,
     /// The declared variables of the build source, read again every 2 s.
     comments: Option<Declared>,
+    /// «From an example …»: the example to add once the page is drawn.
+    example: Option<&'static str>,
+}
+
+impl View {
+    /// Shows the last of `count` web sources (an example just added).
+    pub(crate) fn select_last_source(&mut self, count: usize) {
+        self.selected = count.saturating_sub(1);
+        self.page = Page::Web;
+    }
 }
 
 impl Studio {
@@ -1003,11 +1178,63 @@ impl Studio {
         if runtime.data_sources.as_ref() != Some(&settings) {
             runtime.data_sources = Some(settings);
         }
+        let example = view.example.take();
         self.data_view = view;
+        if let Some(key) = example {
+            self.project_message = self.apply_data_example(index, key);
+        }
     }
 }
 
 /// The page of web sources: each source, its headers and values, and a test fetch from Studio.
+/// The time zone of a source's dates: the PLC's own, UTC, a common one or a POSIX TZ rule.
+fn zone_choice(ui: &mut egui::Ui, zone: &mut String, own: &mut bool) {
+    let tr = crate::i18n::tr;
+    let known = url_template::ZONES
+        .iter()
+        .find(|(rule, _)| zone.trim() == *rule);
+    let shown = if zone.trim().is_empty() {
+        tr("The PLC's own").to_owned()
+    } else if let (Some((rule, places)), false) = (known, *own) {
+        format!("{} ({rule})", tr(places))
+    } else {
+        tr("Own rule (POSIX TZ)").to_owned()
+    };
+    egui::ComboBox::from_id_salt("data-time-zone")
+        .selected_text(shown)
+        .width(320.0)
+        .show_ui(ui, |ui| {
+            if ui.selectable_label(zone.trim().is_empty(), tr("The PLC's own")).clicked() {
+                zone.clear();
+                *own = false;
+            }
+            for (rule, places) in url_template::ZONES {
+                if ui
+                    .selectable_label(!*own && zone.trim() == rule, format!("{} ({rule})", tr(places)))
+                    .clicked()
+                {
+                    *zone = rule.to_owned();
+                    *own = false;
+                }
+            }
+            if ui.selectable_label(*own, tr("Own rule (POSIX TZ)")).clicked() {
+                *own = true;
+            }
+        });
+    if *own || (!zone.trim().is_empty() && known.is_none()) {
+        ui.add(
+            egui::TextEdit::singleline(zone)
+                .hint_text("CET-1CEST,M3.5.0,M10.5.0/3")
+                .desired_width(220.0),
+        );
+        if let Err(error) = url_template::parse_zone(zone) {
+            ui.colored_label(crate::theme::error(), error);
+        }
+    } else if zone.trim().is_empty() {
+        ui.weak(tr("as the PLC's clock is set; choose a zone when the PLC runs in UTC"));
+    }
+}
+
 fn web_page(
     ui: &mut egui::Ui,
     settings: &mut Settings,
@@ -1041,6 +1268,22 @@ fn web_page(
             settings.sources.push(Source::new(&format!("Source{n}")));
             view.selected = settings.sources.len() - 1;
         }
+        if settings.sources.len() < client::MAX_SOURCES {
+            ui.menu_button(tr("From an example …"), |ui| {
+                ui.set_max_width(460.0);
+                ui.weak(tr("Makes the whole source, adds the library whose block takes the series, and declares and calls the blocks in the program above."));
+                for example in crate::data_examples::EXAMPLES {
+                    if ui
+                        .button(tr(example.name))
+                        .on_hover_text(tr(example.description))
+                        .clicked()
+                    {
+                        view.example = Some(example.key);
+                        ui.close_menu();
+                    }
+                }
+            });
+        }
     });
     let mut remove_source = false;
     if let Some(source) = settings.sources.get_mut(view.selected) {
@@ -1054,8 +1297,55 @@ fn web_page(
             });
             ui.end_row();
             ui.label(tr("Address (URL)"));
-            ui.add(egui::TextEdit::singleline(&mut source.url).desired_width(f32::INFINITY));
+            ui.add(egui::TextEdit::singleline(&mut source.url).desired_width(f32::INFINITY))
+                .on_hover_text(tr("Placeholders the PLC fills in at each fetch: {date:YYYY-MM-DD} the date (also hh, mm, ss, YY), {date+1:…} tomorrow, {Variable} a variable of the program, {secret:Name} a secret on the PLC. Only in the path and the query."));
             ui.end_row();
+            let template = url_template::parse(source.url.trim());
+            ui.label("");
+            ui.vertical(|ui| {
+                match &template {
+                    Err(error) => {
+                        ui.colored_label(crate::theme::error(), error);
+                    }
+                    Ok(_) => match preview(source) {
+                        Some(shown) => {
+                            ui.weak(format("Now: {}", &[&shown]));
+                        }
+                        None => {
+                            ui.weak(tr("{date:YYYY/MM-DD}, {date+1:…}, {Variable} and {secret:Name} in the address are filled in by the PLC at each fetch."));
+                        }
+                    },
+                }
+            });
+            ui.end_row();
+            let dated = template.as_ref().is_ok_and(|t| t.has_dates());
+            if dated || source.days > 1 {
+                ui.label(tr("Days"));
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut source.days).range(1..=client::MAX_DAYS as u32));
+                    ui.weak(tr("in a row: each {date…} one day further for each, the answers joined into one array"));
+                });
+                ui.end_row();
+                if source.days > 1 {
+                    ui.label(tr("Join at"));
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut source.join)
+                                .hint_text(tr("empty: the whole answer"))
+                                .desired_width(160.0),
+                        );
+                        ui.weak(tr("A later day the server does not have yet (HTTP 404) is left out; the length variable says how many elements came."));
+                    });
+                    ui.end_row();
+                }
+            }
+            if dated || !source.time_zone.trim().is_empty() {
+                ui.label(tr("Time zone"));
+                ui.horizontal(|ui| {
+                    zone_choice(ui, &mut source.time_zone, &mut view.own_zone);
+                });
+                ui.end_row();
+            }
             ui.label(tr("Interval"));
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(&mut source.interval_s).range(10..=86_400).suffix(" s"));
@@ -1166,6 +1456,29 @@ fn web_page(
             .filter_map(|h| h.secret.clone())
             .filter(|s| !s.trim().is_empty())
             .collect();
+        let variable_names: Vec<String> = url_template::parse(source.url.trim())
+            .map(|t| t.variables().into_iter().map(str::to_owned).collect())
+            .unwrap_or_default();
+        for name in &variable_names {
+            ui.horizontal(|ui| {
+                ui.label(format("Value of {}", &[name]));
+                let typed = view.test_values.entry(name.trim().to_owned()).or_default();
+                ui.add(egui::TextEdit::singleline(typed).desired_width(240.0));
+            });
+        }
+        let secret_names: Vec<String> = secret_names
+            .into_iter()
+            .chain(
+                url_template::parse(source.url.trim())
+                    .map(|t| t.secrets().into_iter().map(str::to_owned).collect::<Vec<_>>())
+                    .unwrap_or_default(),
+            )
+            .fold(Vec::new(), |mut all, name| {
+                if !all.contains(&name) {
+                    all.push(name);
+                }
+                all
+            });
         for name in &secret_names {
             ui.horizontal(|ui| {
                 ui.label(format("Secret {}", &[name]));
@@ -1190,15 +1503,16 @@ fn web_page(
             .clicked()
         {
             let slot: TestSlot = Arc::new(Mutex::new(None));
-            let (source, instance, secrets, ctx) = (
+            let (source, instance, values, secrets, ctx) = (
                 source.clone(),
                 instance.to_owned(),
+                view.test_values.clone(),
                 view.test_secrets.clone(),
                 ui.ctx().clone(),
             );
             let out = slot.clone();
             std::thread::spawn(move || {
-                let result = test_fetch(&source, &instance, &secrets);
+                let result = test_fetch(&source, &instance, &values, &secrets);
                 *out.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
                 ctx.request_repaint();
             });
@@ -1213,10 +1527,16 @@ fn web_page(
         }
         match view.tested.as_ref().filter(|(at, _)| *at == view.selected) {
             Some((_, Ok(tested))) => {
-                ui.label(format(
-                    "HTTP {} · {} bytes",
-                    &[&tested.http_status.to_string(), &tested.bytes.to_string()],
-                ));
+                ui.label(match tested.days {
+                    Some(days) => format(
+                        "{} of {} days · {} bytes",
+                        &[&days.to_string(), &source.days.to_string(), &tested.bytes.to_string()],
+                    ),
+                    None => format(
+                        "HTTP {} · {} bytes",
+                        &[&tested.http_status.to_string(), &tested.bytes.to_string()],
+                    ),
+                });
                 egui::Grid::new("data-tested")
                     .num_columns(2)
                     .striped(true)
@@ -1738,29 +2058,40 @@ fn values_grid(
             values.push(new_value());
         }
         if values.len() + 3 <= client::MAX_VALUES {
-            price_series_menu(ui, id, values, variables);
+            series_menu(ui, id, values, variables);
         }
     });
 }
 
-/// What «Add price series …» asks for, kept between frames.
+/// What «Add series …» asks for, kept between frames.
 #[derive(Clone)]
 struct SeriesForm {
+    /// A time series (FB_TIME_SERIES) or price periods (FB_PRICE_SERIES).
+    time: bool,
     instance: String,
     array: String,
     start: String,
     end: String,
     price: String,
+    times: String,
+    time_field: String,
+    values: String,
+    value_field: String,
 }
 
 impl Default for SeriesForm {
     fn default() -> Self {
         SeriesForm {
+            time: true,
             instance: "Prices".into(),
             array: String::new(),
             start: "/time_start".into(),
             end: "/time_end".into(),
             price: "/NOK_per_kWh".into(),
+            times: "/hourly/time".into(),
+            time_field: String::new(),
+            values: "/hourly/temperature_2m".into(),
+            value_field: String::new(),
         }
     }
 }
@@ -1795,24 +2126,62 @@ pub fn price_series_values(
     ]
 }
 
+/// The points an FB_TIME_SERIES of the data series library holds.
+pub const SERIES_POINTS: u32 = 192;
+
+/// The three values that fill an FB_TIME_SERIES instance: the time of each point (seconds since
+/// 1970 in UTC in the LINT array, with the number of elements into `Count`) and its value (REAL;
+/// null or a missing field is NaN, no value). Times and values come from one array of objects
+/// (the same array, a field each) or from two parallel arrays (empty fields).
+pub fn time_series_values(
+    instance: &str,
+    times: &str,
+    time_field: &str,
+    values: &str,
+    value_field: &str,
+) -> Vec<SourceValue> {
+    let instance = instance.trim();
+    let value = |pointer: &str, member: &str, kind: &str, field: &str, length: String| SourceValue {
+        pointer: pointer.trim().to_owned(),
+        path: format!("{instance}.{member}"),
+        kind: kind.into(),
+        count: Some(SERIES_POINTS),
+        first: 1,
+        field: field.trim().to_owned(),
+        length,
+    };
+    vec![
+        value(times, "Times", "LINT", time_field, format!("{instance}.Count")),
+        value(values, "Values", "REAL", value_field, String::new()),
+    ]
+}
+
 /// The FB_PRICE_SERIES instances among the built variables (they have StartTime[1] as LINT).
 pub fn series_instances(variables: &[(String, String)]) -> Vec<String> {
-    const MEMBER: &str = ".STARTTIME[1]";
+    instances_with(variables, ".STARTTIME[1]")
+}
+
+/// The FB_TIME_SERIES instances among the built variables (they have Times[1] as LINT).
+pub fn time_series_instances(variables: &[(String, String)]) -> Vec<String> {
+    instances_with(variables, ".TIMES[1]")
+}
+
+fn instances_with(variables: &[(String, String)], member: &str) -> Vec<String> {
     let mut found: Vec<String> = variables
         .iter()
         .filter(|(path, kind)| {
             kind == "LINT"
-                && path.len() > MEMBER.len()
-                && path.is_char_boundary(path.len() - MEMBER.len())
-                && path[path.len() - MEMBER.len()..].eq_ignore_ascii_case(MEMBER)
+                && path.len() > member.len()
+                && path.is_char_boundary(path.len() - member.len())
+                && path[path.len() - member.len()..].eq_ignore_ascii_case(member)
         })
-        .map(|(path, _)| path[..path.len() - MEMBER.len()].to_owned())
+        .map(|(path, _)| path[..path.len() - member.len()].to_owned())
         .collect();
     found.dedup();
     found
 }
 
-fn price_series_menu(
+fn series_menu(
     ui: &mut egui::Ui,
     id: &str,
     values: &mut Vec<SourceValue>,
@@ -1820,9 +2189,67 @@ fn price_series_menu(
 ) {
     let tr = crate::i18n::tr;
     let key = egui::Id::new((id, "price-series"));
-    ui.menu_button(tr("Add price series …"), |ui| {
+    ui.menu_button(tr("Add series …"), |ui| {
         let mut form: SeriesForm = ui.data(|d| d.get_temp(key)).unwrap_or_default();
-        ui.set_max_width(420.0);
+        ui.set_max_width(440.0);
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut form.time, true, tr("Time series"));
+            ui.radio_value(&mut form.time, false, tr("Price periods"));
+        });
+        if form.time {
+            ui.weak(tr("Fills an FB_TIME_SERIES of the Data Series library: the time and value of each point (up to 192), and Count from the number of points. Weather, pollen, tide and other forecasts or measurements. A time such as 2026-12-22T11:00:00Z, or a Unix time, becomes seconds since 1970 in UTC; null or a missing field is no value."));
+            if form.instance == "Prices" {
+                form.instance = "Temperature".into();
+            }
+            egui::Grid::new((id, "time-series-grid"))
+                .num_columns(3)
+                .spacing([8.0, 4.0])
+                .show(ui, |ui| {
+                    ui.label(tr("Instance"));
+                    ui.horizontal(|ui| {
+                        ui.add(egui::TextEdit::singleline(&mut form.instance).desired_width(160.0));
+                        let found = time_series_instances(variables);
+                        if !found.is_empty() {
+                            ui.menu_button("…", |ui| {
+                                for name in found {
+                                    if ui.button(&name).clicked() {
+                                        form.instance = name;
+                                        ui.close_menu();
+                                    }
+                                }
+                            });
+                        }
+                    });
+                    ui.label("");
+                    ui.end_row();
+                    ui.label("");
+                    ui.weak(tr("Array (JSON pointer)"));
+                    ui.weak(tr("Field in each element"));
+                    ui.end_row();
+                    ui.label(tr("Times"));
+                    ui.add(egui::TextEdit::singleline(&mut form.times).hint_text(tr("empty: the whole answer")).desired_width(160.0));
+                    ui.add(egui::TextEdit::singleline(&mut form.time_field).hint_text("/time").desired_width(120.0));
+                    ui.end_row();
+                    ui.label(tr("Values"));
+                    ui.add(egui::TextEdit::singleline(&mut form.values).hint_text(tr("empty: the whole answer")).desired_width(160.0));
+                    ui.add(egui::TextEdit::singleline(&mut form.value_field).hint_text("/value").desired_width(120.0));
+                    ui.end_row();
+                });
+            ui.weak(tr("One array of objects: the same array twice, with a field each. Two parallel arrays: fields empty."));
+            let ready = !form.instance.trim().is_empty() && values.len() + 2 <= client::MAX_VALUES;
+            if ui.add_enabled(ready, egui::Button::new(tr("Add"))).clicked() {
+                values.extend(time_series_values(
+                    &form.instance,
+                    &form.times,
+                    &form.time_field,
+                    &form.values,
+                    &form.value_field,
+                ));
+                ui.close_menu();
+            }
+            ui.data_mut(|d| d.insert_temp(key, form));
+            return;
+        }
         ui.weak(tr("Fills an FB_PRICE_SERIES of the Energy Prices library: the start, end and price of each element of an array in the answer (up to 192), and Count from the number of elements. A time such as 2026-12-09T13:00:00+01:00 becomes seconds since 1970 in UTC."));
         egui::Grid::new((id, "price-series-grid"))
             .num_columns(2)
@@ -2136,7 +2563,8 @@ mod tests {
         );
         assert_eq!(found[1].value, Ok("1".into()));
         assert_eq!(found[2].value, Ok("2.5".into()));
-        assert!(found[3].value.is_err());
+        // A REAL element without the field is no value, NaN, as the runtime (v0.94.0) writes it.
+        assert!(found[3].value.as_ref().unwrap().contains("NaN"), "{:?}", found[3]);
         assert_eq!(
             found[4],
             Found {
@@ -2216,8 +2644,106 @@ mod tests {
         panel.snapshot = Some(newer);
         let (_, text) = panel.data_sources_file_for_test().unwrap().unwrap();
         assert!(text.contains("Mqtt_Home_Status"), "{text}");
+        // An address with placeholders needs a runtime that fills them in (v0.93.0).
+        let mut dated = sample();
+        dated.sources[0].url = "https://example.invalid/prices/{date:YYYY/MM-DD}_{Area}.json".into();
+        dated.sources[0].days = 2;
+        panel.data_sources = Some(dated);
+        assert!(panel
+            .data_sources_file_for_test()
+            .unwrap_err()
+            .contains("v0.93.0"));
+        let mut newest = snapshot(true);
+        newest.capabilities.url_templates = true;
+        panel.snapshot = Some(newest);
+        let (_, text) = panel.data_sources_file_for_test().unwrap().unwrap();
+        assert!(
+            text.contains(&format!("_{{{instance}.Area}}.json")) && text.contains("\"days\": 2"),
+            "{text}"
+        );
         panel.data_sources = Some(Settings::default());
         assert_eq!(panel.data_sources_file_for_test().unwrap(), None);
+    }
+
+    /// Studio 0.999.338: the address takes the date, a variable and a secret; the test from
+    /// Studio fetches two days, the second one missing (404), and joins them like the PLC.
+    #[test]
+    fn a_test_fetch_fills_in_the_address_and_joins_the_days() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let mut requests = Vec::new();
+            for answer in [
+                Some(r#"[{"p": 1.5}, {"p": 2.5}]"#),
+                Some(r#"[{"p": 3.5}]"#),
+                Some(r#"[{"p": 0.5}]"#),
+                None,
+            ] {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = Vec::new();
+                let mut buffer = [0u8; 2048];
+                while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                    let n = stream.read(&mut buffer).unwrap();
+                    request.extend_from_slice(&buffer[..n]);
+                }
+                match answer {
+                    Some(body) => write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap(),
+                    None => write!(stream, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap(),
+                }
+                requests.push(String::from_utf8_lossy(&request).lines().next().unwrap_or("").to_owned());
+            }
+            requests
+        });
+        let mut source = Source::new("Spot");
+        source.url = format!("http://127.0.0.1:{port}/p/{{date:YYYY/MM-DD}}_{{Area}}.json?k={{secret:key}}");
+        source.days = 2;
+        source.time_zone = "UTC".into();
+        source.values = vec![SourceValue {
+            pointer: String::new(),
+            path: "Price".into(),
+            kind: "REAL".into(),
+            count: Some(4),
+            first: 1,
+            field: "/p".into(),
+            length: "Count".into(),
+        }];
+        assert!(source.uses_templates());
+        assert_eq!(
+            source.address("Main_1"),
+            format!("http://127.0.0.1:{port}/p/{{date:YYYY/MM-DD}}_{{Main_1.Area}}.json?k={{secret:key}}")
+        );
+        let shown = preview(&source).unwrap();
+        assert!(shown.contains("_{Area}.json?k={secret:key}") && !shown.contains("{date"), "{shown}");
+        let mut values = BTreeMap::new();
+        let mut secrets = BTreeMap::new();
+        let error = test_fetch(&source, "Main", &values, &secrets).err().unwrap();
+        assert!(error.contains("Area"), "{error}");
+        values.insert("Area".to_owned(), "NO3".to_owned());
+        secrets.insert("key".to_owned(), "a b".to_owned());
+        let tested = test_fetch(&source, "Main", &values, &secrets).unwrap();
+        assert_eq!(tested.days, Some(2));
+        let shown: Vec<_> = tested.values.iter().map(|f| (f.path.clone(), f.value.clone())).collect();
+        assert_eq!(shown[0], ("Main.Price[1]".into(), Ok("1.5".into())));
+        assert_eq!(shown[2], ("Main.Price[3]".into(), Ok("3.5".into())));
+        assert_eq!(shown[3], ("Main.Count".into(), Ok("3".into())));
+        let tested = test_fetch(&source, "Main", &values, &secrets).unwrap();
+        assert_eq!(tested.days, Some(1), "tomorrow is not there yet");
+        let requests = server.join().unwrap();
+        let utc = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
+        let day = |n: i64| url_template::date_text(utc + n * 86_400, "YYYY/MM-DD");
+        assert_eq!(requests[0], format!("GET /p/{}_NO3.json?k=a%20b HTTP/1.1", day(0)));
+        assert_eq!(requests[1], format!("GET /p/{}_NO3.json?k=a%20b HTTP/1.1", day(1)));
+        // The project file keeps the days, the join and the time zone.
+        let mut settings = Settings::default();
+        source.join = "/data".into();
+        settings.sources.push(source);
+        #[derive(Serialize, Deserialize)]
+        struct Holder {
+            data_sources: Settings,
+        }
+        let text = toml::to_string(&Holder { data_sources: settings.clone() }).unwrap();
+        assert_eq!(toml::from_str::<Holder>(&text).unwrap().data_sources, settings);
     }
 
     #[test]
@@ -2242,11 +2768,11 @@ mod tests {
         source.url = format!("http://127.0.0.1:{port}/prices");
         let mut secrets = BTreeMap::new();
         assert!(
-            test_fetch(&source, "Main", &secrets).is_err(),
+            test_fetch(&source, "Main", &BTreeMap::new(), &secrets).is_err(),
             "a missing secret stops the test before it is sent"
         );
         secrets.insert("prices".to_owned(), "abc".to_owned());
-        let tested = test_fetch(&source, "Main", &secrets).unwrap();
+        let tested = test_fetch(&source, "Main", &BTreeMap::new(), &secrets).unwrap();
         assert_eq!(tested.http_status, 200);
         assert_eq!(tested.values[0].value, Ok("0.75".into()));
         let request = server.join().unwrap();

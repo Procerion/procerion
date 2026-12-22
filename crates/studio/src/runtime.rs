@@ -23,8 +23,11 @@ enum Action {
         /// Extra files for the program package (name, content), such as the KNX bus setup.
         Vec<(String, String)>,
     ),
-    Deploy(crate::build::Artifact),
+    /// The build, and whether the runtime keeps every value (online change).
+    Deploy(crate::build::Artifact, bool),
     Watch(crate::build::Artifact),
+    /// The project copy that went with the running program (compare with the PLC).
+    ProjectCopy,
     RunMilestone(String, String, String),
     Probe(PathBuf, ConnectOptions),
     Setup(PathBuf, ConnectOptions),
@@ -56,6 +59,8 @@ enum Action {
     Scope(&'static str, serde_json::Value),
     /// Reads a recipe's variables once (Studio 0.999.194).
     RecipeRead(crate::build::Artifact),
+    /// Reads the profiler's figures (Studio 0.999.335), in the background as Watch does.
+    ProfileRead(crate::build::Artifact),
 }
 /// A Watch value with the device's quality when it is not good (plugin API v1.12).
 fn reading_text(reading: &plc_runtime_client::Reading) -> String {
@@ -75,7 +80,7 @@ fn reading_text(reading: &plc_runtime_client::Reading) -> String {
 impl Action {
     /// Watch traffic that runs in the background without blocking user actions.
     fn is_watch(&self) -> bool {
-        matches!(self, Self::Watch(_) | Self::Subscribe(..) | Self::Unsubscribe | Self::Scope(..))
+        matches!(self, Self::Watch(_) | Self::Subscribe(..) | Self::Unsubscribe | Self::Scope(..) | Self::ProfileRead(_))
     }
 }
 enum Response {
@@ -97,6 +102,8 @@ enum Response {
     HmiToken(Result<String, String>),
     Scope(&'static str, Result<serde_json::Value, String>),
     RecipeRead(Result<std::collections::BTreeMap<String, String>, String>),
+    ProfileRead(Result<std::collections::BTreeMap<String, String>, String>),
+    ProjectCopy(Result<plc_runtime_client::project_copy::ProjectCopy, String>),
 }
 /// Connecting again after a runtime update restarted the runtime.
 #[derive(Clone, Copy, Debug)]
@@ -293,6 +300,13 @@ pub struct RuntimePanel {
     /// how it went.
     recipe_job: Option<RecipeJob>,
     recipe_result: Option<RecipeOutcome>,
+    /// Builds measure the time of each POU (Studio 0.999.335, runtime v0.90.0); saved with the
+    /// project.
+    pub profile: bool,
+    /// The debugger (Studio 0.999.336, runtime v0.91.0): the setting is saved with the project.
+    pub debug: crate::debugger::Session,
+    /// The profiler's latest figures, once (path → value).
+    profile_result: Option<Result<std::collections::BTreeMap<String, String>, String>>,
     /// The recipes as the PLC has them (`runtime.recipes.list`, runtime v0.60.0), once.
     recipe_list: Option<Result<plc_runtime_client::recipes::RecipeList, String>>,
     /// Sampling intervals the plugin missed in the current subscription.
@@ -305,6 +319,18 @@ pub struct RuntimePanel {
     reconnect: Option<Reconnect>,
     /// «Bygg og last opp»: the build that comes back goes to the PLC (Studio 0.999.323).
     deploy_after_build: bool,
+    /// The build that runs on the PLC as far as Studio knows (program id, variables), for the
+    /// online change preview; and the one on its way there.
+    running_build: Option<(String, Vec<plc_studio::watch_data::Variable>)>,
+    deploying: Option<(String, Vec<plc_studio::watch_data::Variable>)>,
+    /// An upload to a running program waiting for the user's answer.
+    online_change: Option<crate::online_change::Pending>,
+    /// The project text that goes into the next build's package (compare with the PLC), set by
+    /// Studio; and a build the panel's own button asked for, which Studio gives the text.
+    project_copy: Option<String>,
+    build_request: Option<String>,
+    project_copy_asked: bool,
+    project_copy_result: Option<Result<plc_runtime_client::project_copy::ProjectCopy, String>>,
     forces: crate::watch_force::Forces,
     message: String,
     /// The runtime on this PC while simulating (Studio 0.999.124).
@@ -378,27 +404,43 @@ impl Default for RuntimePanel {
                         .ok_or_else(|| RpcError::new(ErrorKind::NotConnected, crate::i18n::tr("Ingen runtime er tilkoblet")))
                         .and_then(|rpc| {
                             match other {
-                                Action::Deploy(artifact) => crate::plc_extensions::prepare(
+                                Action::Deploy(artifact, keep) => crate::plc_extensions::prepare(
                                     rpc,
                                     &artifact.services,
                                     &artifact.target.clone().unwrap_or_else(crate::plc_extensions::this_platform),
                                     |stage| {
                                         let _ = responses.try_send(Ok(Response::DeployProgress(stage.into())));
                                     },
-                                ).and_then(|()| rpc.deploy(
+                                ).and_then(|()| rpc.deploy_keeping(
                                     &plc_runtime_client::Artifact {
                                         path: artifact.zip.clone(),
                                         sha256: artifact.sha256.clone(),
                                         program: artifact.md5.clone(),
                                     },
+                                    keep,
                                     |stage| {
                                         let _ = responses.try_send(Ok(Response::DeployProgress(stage.into())));
                                     },
                                 )),
+                                Action::ProjectCopy => {
+                                    return Ok(Response::ProjectCopy(rpc.project_copy(|_, _| {}).map_err(|error| error.message)));
+                                }
                                 Action::RecipeRead(artifact) => {
                                     let symbols = plc_studio::watch_data::symbols(&artifact.variables);
                                     let values = rpc.read_readings(&artifact.md5, &symbols).map(|values| artifact.variables.iter().zip(values).map(|(variable, reading)| (variable.path.clone(), reading.value.display())).collect()).map_err(|error| error.message);
                                     return Ok(Response::RecipeRead(values));
+                                }
+                                Action::ProfileRead(artifact) => {
+                                    // In parts: the runtime reads at most 512 symbols a call.
+                                    let mut values = std::collections::BTreeMap::new();
+                                    for part in artifact.variables.chunks(500) {
+                                        let symbols = plc_studio::watch_data::symbols(part);
+                                        match rpc.read_readings(&artifact.md5, &symbols) {
+                                            Ok(readings) => values.extend(part.iter().zip(readings).map(|(variable, reading)| (variable.path.clone(), reading.value.display()))),
+                                            Err(error) => return Ok(Response::ProfileRead(Err(error.message))),
+                                        }
+                                    }
+                                    return Ok(Response::ProfileRead(Ok(values)));
                                 }
                                 Action::Watch(artifact) => {
                                     let symbols = plc_studio::watch_data::symbols(&artifact.variables);
@@ -584,12 +626,22 @@ impl Default for RuntimePanel {
             visu_resume_watch: false,
             recipe_job: None,
             recipe_result: None,
+            profile: false,
+            debug: Default::default(),
+            profile_result: None,
             recipe_list: None,
             watch_skipped: 0,
             watch_resubscribe: None,
             pending_action: None,
             reconnect: None,
             deploy_after_build: false,
+            running_build: None,
+            deploying: None,
+            online_change: None,
+            project_copy: None,
+            build_request: None,
+            project_copy_asked: false,
+            project_copy_result: None,
             simulation: None,
             last_build_ok: None,
             forces: Default::default(),
@@ -1160,6 +1212,129 @@ impl RuntimePanel {
         self.recipe_result.take()
     }
 
+    /// The profiler's variables in the latest build (none when it was built without the
+    /// profiler), without the reset.
+    pub fn profile_variables(&self) -> Vec<plc_studio::watch_data::Variable> {
+        self.artifact
+            .as_ref()
+            .map(|artifact| {
+                artifact
+                    .variables
+                    .iter()
+                    .filter(|v| crate::profiler::is_figure(&v.path))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Reads the profiler's figures in the background when the connection is free; they come
+    /// with [`Self::take_profile_result`]. False when nothing was asked.
+    pub fn profile_read(&mut self) -> bool {
+        let variables = self.profile_variables();
+        if variables.is_empty() || !self.connected() || self.busy {
+            return false;
+        }
+        let Some(artifact) = self.artifact.as_ref() else { return false };
+        let mut subset = artifact.clone();
+        subset.variables = variables;
+        self.send(Action::ProfileRead(subset));
+        true
+    }
+
+    /// The profiler's latest figures, once.
+    pub fn take_profile_result(&mut self) -> Option<Result<std::collections::BTreeMap<String, String>, String>> {
+        self.profile_result.take()
+    }
+
+    /// Sets the profiler's counts back to 0 on the PLC.
+    pub fn profile_reset(&mut self) -> Result<(), String> {
+        self.visu_write(crate::profiler::RESET, "TRUE", false)
+    }
+
+    /// Adds a variable of the latest build to the scope and shows the scope.
+    pub fn scope_add(&mut self, path: &str, kind: &str) {
+        if !self.scope.recording() {
+            self.scope.configure(self.artifact.as_ref());
+            self.scope.add(path, kind);
+        }
+        self.scope_requested = true;
+    }
+
+    /// A build with the profiler needs a Procerion runtime of v0.90.0 or newer.
+    /// The md5 of the latest build (the identity of its program).
+    pub fn built_md5(&self) -> Option<&str> {
+        self.artifact.as_ref().map(|artifact| artifact.md5.as_str())
+    }
+    /// The latest build's identity and the origins of its source lines, for the debugger.
+    pub fn debug_origins(&mut self) -> Option<(String, std::sync::Arc<Vec<Option<crate::debugger::Origin>>>)> {
+        let artifact = self.artifact.as_ref()?;
+        let origins = self.debug.origins_of(&artifact.source);
+        Some((artifact.md5.clone(), origins))
+    }
+    /// The connected runtime has the debugger (runtime v0.91.0).
+    pub fn debug_supported(&self) -> bool {
+        self.snapshot.as_ref().is_some_and(|s| {
+            s.capabilities.debug && crate::plc_services::version_at_least(&s.version, &crate::debugger::VERSION)
+        })
+    }
+    /// While debugging is on: breakpoints (`wanted`: the build and its lines), steps and the
+    /// state, one request at a time when the connection is free.
+    /// The connected runtime takes conditions and hit counts on breakpoints (runtime v0.92.0).
+    pub fn debug_conditions_supported(&self) -> bool {
+        self.snapshot.as_ref().is_some_and(|s| s.capabilities.debug_conditions)
+    }
+    pub fn debug_tick(&mut self, ctx: &egui::Context, mut wanted: Option<crate::debugger::Wanted>) {
+        if !self.connected() {
+            self.debug.forget();
+            return;
+        }
+        if !self.debug.on || !self.debug_supported() || self.busy {
+            return;
+        }
+        if !self.debug_conditions_supported() {
+            if let Some(wanted) = wanted.as_mut() {
+                wanted.conditions.clear();
+            }
+        }
+        if let Some((method, params)) = self.debug.request(std::time::Instant::now(), wanted) {
+            self.send(Action::Scope(method, params));
+        }
+        ctx.request_repaint_after(crate::debugger::EVERY);
+    }
+
+    fn debug_check(&self) -> Result<(), String> {
+        if !self.debug.on {
+            return Ok(());
+        }
+        if !self.has_plc_hmi() {
+            return Err(crate::i18n::tr("Feilsøking virker bare med Procerion-runtimen; slå den av under Debug → Feilsøker.").into());
+        }
+        if let Some(snapshot) = self.snapshot.as_ref().filter(|s| !crate::plc_services::version_at_least(&s.version, &crate::debugger::VERSION)) {
+            return Err(crate::i18n::format(
+                "Den tilkoblede runtimen ({}) kan ikke feilsøke programmet (runtime v0.91.0 eller nyere). Oppdater runtimen, eller slå av feilsøking under Debug → Feilsøker.",
+                &[&snapshot.version],
+            ));
+        }
+        Ok(())
+    }
+
+    fn profile_check(&self) -> Result<(), String> {
+        if !self.profile {
+            return Ok(());
+        }
+        if !self.has_plc_hmi() {
+            return Err(crate::i18n::tr("The profiler measures programs on the Procerion runtime only; turn it off under Debug → Profiler.").into());
+        }
+        if let Some(snapshot) = self.snapshot.as_ref().filter(|s| !crate::plc_services::version_at_least(&s.version, &[0, 90, 0])) {
+            return Err(crate::i18n::format(
+                "The connected runtime ({}) cannot measure the program (runtime v0.90.0 or newer). Update the runtime, or turn the profiler off under Debug → Profiler.",
+                &[&snapshot.version],
+            ));
+        }
+        Ok(())
+    }
+
     /// The outcome of the latest preview command, once.
     pub fn take_visu_write_result(&mut self) -> Option<Result<String, String>> {
         self.visu_write_result.take()
@@ -1379,7 +1554,7 @@ impl RuntimePanel {
         self.watch_values.clear();
         self.watch_trend.clear();
         self.watch_previous.clear();
-        self.send(Action::Deploy(self.artifact.clone().expect("build first")));
+        self.send(Action::Deploy(self.artifact.clone().expect("build first"), false));
     }
     /// The connected runtime's state, for the workflow test.
     #[cfg(test)]
@@ -1581,6 +1756,13 @@ impl RuntimePanel {
                 &[&version],
             ));
         }
+        if settings.sources.iter().any(|s| s.uses_templates()) && self.url_templates_supported() == Some(false) {
+            let version = self.snapshot.as_ref().map(|s| s.version.clone()).unwrap_or_default();
+            return Err(crate::i18n::format(
+                "The connected runtime ({}) cannot fill in {date…}, variables or secrets in an address, or fetch several days (runtime v0.93.0 or newer). Update the runtime.",
+                &[&version],
+            ));
+        }
         let calls = self.task.entries();
         let instance = if calls.is_empty() { Some(self.task.instance.clone()) } else { settings.instance(&calls) };
         let instance = instance.ok_or_else(|| {
@@ -1638,6 +1820,11 @@ impl RuntimePanel {
     /// Whether the connected runtime publishes to MQTT brokers (none: not connected).
     pub fn mqtt_publish_supported(&self) -> Option<bool> {
         self.snapshot.as_ref().map(|s| s.capabilities.mqtt_publish)
+    }
+    /// Whether the connected runtime fills in placeholders in an address and joins days
+    /// (plugin API v1.51, runtime v0.93.0; none: not connected).
+    pub fn url_templates_supported(&self) -> Option<bool> {
+        self.snapshot.as_ref().map(|s| s.capabilities.url_templates)
     }
     /// Whether the connected runtime subscribes to MQTT brokers (none: not connected).
     pub fn mqtt_supported(&self) -> Option<bool> {
@@ -2092,6 +2279,40 @@ impl RuntimePanel {
     pub fn can_build(&self) -> bool {
         cfg!(windows) && !self.busy() && self.buildable()
     }
+    /// Whether a build's package carries the project copy: the connected runtime keeps one.
+    pub fn takes_project_copy(&self) -> bool {
+        self.snapshot.as_ref().is_some_and(|s| s.capabilities.project_copy)
+    }
+    /// The text of the project for the next build's package (only kept when the runtime takes it).
+    pub fn set_project_copy(&mut self, project: Option<String>) {
+        self.project_copy = project.filter(|_| self.takes_project_copy());
+    }
+    /// A build the panel's own Build button asked for.
+    pub fn take_build_request(&mut self) -> Option<String> {
+        self.build_request.take()
+    }
+    /// Asks the PLC for the project copy of the running program; the answer comes to
+    /// [`Self::take_project_copy`].
+    pub fn request_project_copy(&mut self) -> Result<(), String> {
+        if !self.takes_project_copy() {
+            return Err(crate::i18n::tr("Den tilkoblede runtimen har ingen prosjektkopi (Sammenlign med PLS-en krever runtime v0.88.0).").into());
+        }
+        if !self.allows(plc_runtime_client::users::Level::Engineer) {
+            return Err(crate::i18n::tr("Brukeren din kan ikke hente prosjektkopien (krever rollen ingeniør).").into());
+        }
+        self.send(Action::ProjectCopy);
+        Ok(())
+    }
+    pub fn take_project_copy(&mut self) -> Option<Result<plc_runtime_client::project_copy::ProjectCopy, String>> {
+        self.project_copy_result.take()
+    }
+    /// The program id of the panel's last build.
+    pub fn last_build_program(&self) -> Option<String> {
+        self.artifact.as_ref().map(|artifact| artifact.md5.clone())
+    }
+    pub fn set_message(&mut self, message: String) {
+        self.message = message;
+    }
     /// Builds and, when the build succeeds, uploads it to the connected PLC.
     pub fn build_and_deploy_source(&mut self, source: String) {
         if let Some(refusal) = self.deploy_refusal() {
@@ -2149,6 +2370,9 @@ impl RuntimePanel {
                     Err(error) => return self.build_error(error),
                     Ok(None) => {}
                 }
+                if let Err(error) = self.profile_check().and_then(|_| self.debug_check()) {
+                    return self.build_error(error);
+                }
                 match self.plc_services_file() {
                     Ok(Some(file)) => package.push(file),
                     Err(error) => return self.build_error(error),
@@ -2184,6 +2408,10 @@ impl RuntimePanel {
                     Err(error) => return self.build_error(error),
                     Ok(None) => {}
                 }
+                // Last, as in the runtime's list of package files.
+                if let Some(project) = self.project_copy.take().filter(|_| self.takes_project_copy()) {
+                    package.push((plc_runtime_client::project_copy::FILE.into(), project));
+                }
                 self.send(Action::Build(source, self.task.clone(), self.runtime_io.clone(), compiler, toolchain, target, package))
             }
             Err(error) => self.message = error,
@@ -2215,6 +2443,7 @@ impl RuntimePanel {
         if let Some(file) = self.plc_opcua_file()? {
             files.push(file);
         }
+        self.profile_check()?;
         if let Some(file) = self.plc_services_file()? {
             files.push(file);
         }
@@ -2240,6 +2469,18 @@ impl RuntimePanel {
         Ok(move || {
             crate::build::compile_with_toolchain(source, task, runtime_io, &compiler, &toolchain, target, files, |_| {})
         })
+    }
+
+    /// What a test run needs (Studio 0.999.334): the compiler plugin and its toolchain, to build
+    /// for this PC, and the runtime that runs the test.
+    pub fn test_tools(&self) -> Result<(std::path::PathBuf, String, std::path::PathBuf), String> {
+        let package = self.package.as_ref().ok_or(crate::i18n::tr("Velg en runtime-pakke først.").to_string())?;
+        let runtime = crate::simulation::find_runtime(Some(&package.directory)).ok_or_else(|| {
+            crate::i18n::tr("Tester kjører på Procerion-runtimen, og den finnes ikke for denne PC-en i pakken.").to_owned()
+        })?;
+        let compiler = package.executable()?;
+        let toolchain = package.toolchain().unwrap_or_default().to_owned();
+        Ok((compiler, toolchain, runtime))
     }
 
     /// The platform to build for: the connected runtime's, else the controller's in the device
@@ -2279,6 +2520,23 @@ impl RuntimePanel {
         self.users.fill_for_test(users);
         self.certificates.fill_for_test(certificates);
         self.snapshot = Some(snapshot);
+    }
+    #[cfg(test)]
+    pub(crate) fn answer_project_copy_for_test(
+        &mut self,
+        snapshot: plc_runtime_client::Snapshot,
+        copy: Result<plc_runtime_client::project_copy::ProjectCopy, String>,
+    ) {
+        self.snapshot = Some(snapshot);
+        self.project_copy_result = Some(copy);
+    }
+    #[cfg(test)]
+    pub(crate) fn message_for_test(&self) -> &str {
+        &self.message
+    }
+    #[cfg(test)]
+    pub(crate) fn project_copy_for_test(&self) -> Option<&str> {
+        self.project_copy.as_deref()
     }
     #[cfg(test)]
     pub(crate) fn set_busy_for_test(&mut self, busy: bool) {
@@ -2416,7 +2674,8 @@ impl RuntimePanel {
                 )
                 .clicked()
             {
-                self.build_source(source.into());
+                // Through Studio, which puts the project copy in the package.
+                self.build_request = Some(source.into());
             }
             let ready = supported
                 && !self.busy()
@@ -2440,7 +2699,7 @@ impl RuntimePanel {
                 self.watch_values.clear();
                 self.watch_trend.clear();
                 self.watch_previous.clear();
-                self.send(Action::Deploy(self.artifact.clone().unwrap()));
+                self.upload(self.artifact.clone().unwrap());
             }
             let timing = match (program, bound.first()) {
                 (Some(_), Some(task)) => task_timing_text(task),
@@ -3184,6 +3443,9 @@ impl RuntimePanel {
         }
         self.watch_program = program;
         if let Some(artifact) = &self.artifact {
+            if self.running_build.as_ref().is_none_or(|(md5, _)| *md5 != artifact.md5) {
+                self.running_build = Some((artifact.md5.clone(), artifact.variables.clone()));
+            }
             self.watch_trend
                 .sample(std::time::Instant::now(), &values, &artifact.md5);
         }
@@ -3192,6 +3454,7 @@ impl RuntimePanel {
     }
     fn fail(&mut self, error: RpcError) {
         self.watch_enabled = false;
+        self.deploying = None;
         // A runtime whose certificate nobody trusts yet: show it, so the user can trust it.
         let untrusted = self.ca_pem.is_empty()
             && self.endpoint.trim().starts_with("tls://")
@@ -3307,26 +3570,69 @@ impl RuntimePanel {
             Err(error) => self.message = error,
         }
     }
+    /// Uploads a build the user asked for. To a runtime that can keep the values and runs a
+    /// program, the user is asked first what happens with the values (online change).
+    fn upload(&mut self, artifact: crate::build::Artifact) {
+        let asks = self.snapshot.as_ref().is_some_and(|s| {
+            s.capabilities.keep_values && matches!(s.state, RunState::Running | RunState::Stopped | RunState::Error)
+        });
+        if !asks {
+            self.send(Action::Deploy(artifact, false));
+            return;
+        }
+        let preview = self
+            .running_build
+            .as_ref()
+            .map(|(_, running)| crate::online_change::preview(running, &artifact.variables));
+        self.online_change = Some(crate::online_change::Pending { artifact, preview });
+    }
+    /// The question about the values of an upload; drawn every frame by the window owner.
+    pub fn online_change_window(&mut self, ctx: &egui::Context) {
+        let Some(pending) = &self.online_change else {
+            return;
+        };
+        if let Some(choice) = crate::online_change::window(ctx, pending) {
+            self.answer_online_change(choice);
+        }
+    }
+    fn answer_online_change(&mut self, choice: crate::online_change::Choice) {
+        let Some(pending) = self.online_change.take() else {
+            return;
+        };
+        let keep = match choice {
+            crate::online_change::Choice::Keep => true,
+            crate::online_change::Choice::Reset => false,
+            crate::online_change::Choice::Cancel => {
+                self.message = crate::i18n::tr("Opplastingen ble avbrutt.").into();
+                return;
+            }
+        };
+        self.watch_enabled = false;
+        self.watch_values.clear();
+        self.watch_trend.clear();
+        self.watch_previous.clear();
+        self.send(Action::Deploy(pending.artifact, keep));
+    }
     fn send(&mut self, action: Action) {
         if matches!(
             &action,
-            Action::Connect(..) | Action::Setup(..) | Action::Disconnect | Action::Deploy(_)
+            Action::Connect(..) | Action::Setup(..) | Action::Disconnect | Action::Deploy(..)
         ) && !self.leave_allowed()
         {
             return;
         }
         if matches!(
             &action,
-            Action::Connect(..) | Action::Setup(..) | Action::Disconnect | Action::Deploy(_)
+            Action::Connect(..) | Action::Setup(..) | Action::Disconnect | Action::Deploy(..)
         ) {
             // The worker ends its subscription with the old client or program; the ended
             // handle must not be mistaken for a failure of the new connection. A deploy
             // keeps the client, so its subscription is ended afterwards.
             let active = self.watch_subscription.take().is_some();
-            self.watch_unsubscribe = matches!(&action, Action::Deploy(_))
+            self.watch_unsubscribe = matches!(&action, Action::Deploy(..))
                 && (active || self.watch_unsubscribe);
         }
-        if let Action::Deploy(artifact) = &action {
+        if let Action::Deploy(artifact, _) = &action {
             if artifact.runtime_io != self.runtime_io {
                 self.message = "Runtime I/O configuration changed; rebuild before upload".into();
                 return;
@@ -3347,12 +3653,19 @@ impl RuntimePanel {
             return;
         }
         let watch_read = action.is_watch();
+        let deploying = match &action {
+            Action::Deploy(artifact, _) => Some((artifact.md5.clone(), artifact.variables.clone())),
+            _ => None,
+        };
         let build_input = match &action {
             Action::Build(source, ..) => Some(source.clone()),
             _ => None,
         };
         match self.sender.try_send(action) {
             Ok(()) => {
+                if deploying.is_some() {
+                    self.deploying = deploying;
+                }
                 if let Some(source) = build_input {
                     self.build_input = source;
                     self.build_log = "Building program...".into();
@@ -3440,7 +3753,7 @@ impl RuntimePanel {
                                     self.watch_values.clear();
                                     self.watch_trend.clear();
                                     self.watch_previous.clear();
-                                    self.send(Action::Deploy(self.artifact.clone().expect("just built")));
+                                    self.upload(self.artifact.clone().expect("just built"));
                                 }
                             }
                         }
@@ -3454,6 +3767,12 @@ impl RuntimePanel {
                     }
                 },
                 Ok(Response::Watch(program, values)) => self.show_watch(program, values),
+                Ok(Response::ProjectCopy(copy)) => {
+                    self.project_copy_result = Some(copy);
+                }
+                Ok(Response::ProfileRead(values)) => {
+                    self.profile_result = Some(values);
+                }
                 Ok(Response::RecipeRead(values)) => {
                     self.recipe_job = None;
                     self.recipe_result = Some(RecipeOutcome::Read(values));
@@ -3487,6 +3806,7 @@ impl RuntimePanel {
                     }));
                 }
                 Ok(Response::Scope(plc_runtime_client::SERVICE_LOG_METHOD, result)) => self.service_log.receive(result),
+                Ok(Response::Scope(method, result)) if crate::debugger::answers(method) => self.debug.receive(method, result),
                 Ok(Response::Scope(plc_runtime_client::RETAIN_RESET_METHOD, result)) => {
                     self.message = match result.and_then(|value| {
                         serde_json::from_value::<plc_runtime_client::RetainReset>(value).map_err(|e| e.to_string())
@@ -3622,6 +3942,14 @@ impl RuntimePanel {
                     }
                 }
                 Ok(Response::Snapshot(snapshot)) => {
+                    if let Some(sent) = self.deploying.take() {
+                        if snapshot.is_some() {
+                            self.running_build = Some(sent);
+                        }
+                    }
+                    if snapshot.as_ref().is_some_and(|s| s.state == RunState::Empty) {
+                        self.running_build = None;
+                    }
                     let reconnected = snapshot.is_some() && self.reconnect.is_some_and(|r| r.asking);
                     if reconnected || snapshot.is_none() {
                         self.reconnect = None;
@@ -3878,7 +4206,7 @@ impl RuntimePanel {
                 self.watch_values.clear();
                 self.watch_trend.clear();
                 self.watch_previous.clear();
-                self.send(Action::Deploy(artifact));
+                self.send(Action::Deploy(artifact, false));
             }
         }
     }
@@ -4263,6 +4591,16 @@ impl RuntimePanel {
                 if snapshot.state == RunState::Empty {
                     ui.label(crate::i18n::tr("Runtime er tom: ingen kompilert PLC-applikasjon er lastet. Dette er ikke en tilkoblingsfeil."));
                 }
+                if snapshot.capabilities.project_copy && snapshot.state != RunState::Empty {
+                    ui.add_space(4.);
+                    if ui
+                        .add_enabled(!self.busy && engineer, egui::Button::new(crate::i18n::tr("Sammenlign med PLS-en")))
+                        .on_hover_text(crate::i18n::tr("Viser forskjellene mellom prosjektet programmet på PLS-en ble bygget fra og prosjektet i Studio nå."))
+                        .clicked()
+                    {
+                        self.project_copy_asked = true;
+                    }
+                }
                 if snapshot.capabilities.retain_reset && snapshot.state != RunState::Empty {
                     ui.add_space(4.);
                     let stopped = snapshot.state == RunState::Stopped;
@@ -4278,6 +4616,11 @@ impl RuntimePanel {
             });
         }
         self.retain_reset_window(ui.ctx());
+        if std::mem::take(&mut self.project_copy_asked) {
+            if let Err(error) = self.request_project_copy() {
+                self.message = error;
+            }
+        }
         if let Some(snapshot) = self.snapshot.as_ref().filter(|s| s.capabilities.users) {
             let login = snapshot.login.clone();
             ui.add_space(8.);
@@ -4817,6 +5160,7 @@ impl RuntimePanel {
         self.scope_tick(ctx);
         self.service_log_tick(ctx);
         self.service_log.window(ctx);
+        self.online_change_window(ctx);
         if !self.watch_trend.active(){return;}
         if let Some(artifact)=&self.artifact {self.watch_trend.configure(&artifact.variables,&self.watch_selection.paths,&artifact.md5,self.watch_selection.limit());}
         else {self.watch_trend.configure(&[],&std::collections::BTreeSet::new(),"",self.watch_selection.limit());}
@@ -5109,7 +5453,7 @@ mod tests {
             retained: None,
             services: Vec::new(),
         };
-        panel.send(Action::Deploy(artifact));
+        panel.send(Action::Deploy(artifact, false));
         assert!(!panel.busy());
         assert!(panel.message.contains("rebuild before upload"));
     }
@@ -5721,6 +6065,73 @@ mod tests {
         assert!(panel.reconnect.is_none());
     }
 
+    /// Online change: an upload to a running program asks first, with what the new build does
+    /// with the values of the one Studio uploaded before; «Behold verdiene» asks the runtime to
+    /// keep them, «Start med startverdiene» does not, and a runtime without the capability is
+    /// never asked (Studio 0.999.330).
+    #[test]
+    fn an_upload_to_a_running_program_asks_what_happens_with_the_values() {
+        use crate::online_change::Choice;
+        let mut panel = RuntimePanel::default();
+        let (sender, commands) = std::sync::mpsc::sync_channel(4);
+        let (responses, receiver) = std::sync::mpsc::sync_channel(4);
+        panel.sender = sender;
+        panel.receiver = receiver;
+        let ctx = eframe::egui::Context::default();
+        let variable = |path: &str, kind: &str| plc_studio::watch_data::Variable {
+            array: 0,
+            element: 0,
+            path: path.into(),
+            kind: kind.into(),
+            size: 0,
+            address: None,
+        };
+        let build = |md5: &str, variables| crate::build::Artifact {
+            runtime_io: None,
+            task: panel.task.clone(),
+            source: String::new(),
+            zip: String::new(),
+            sha256: String::new(),
+            md5: md5.into(),
+            variables,
+            log: String::new(),
+            target: None,
+            retained: None,
+            services: Vec::new(),
+        };
+        let first = build("first", vec![variable("MAININSTANCE.COUNT", "DINT")]);
+        let second = build("second", vec![variable("MAININSTANCE.COUNT", "DINT"), variable("MAININSTANCE.EXTRA", "BOOL")]);
+        // Without the capability: straight up, nothing kept.
+        panel.snapshot = Some(connected_snapshot());
+        panel.upload(first.clone());
+        assert!(panel.online_change.is_none());
+        assert!(matches!(commands.try_recv().unwrap(), Action::Deploy(a, false) if a.md5 == "first"));
+        // The deploy came through: Studio knows what runs.
+        let mut snapshot = connected_snapshot();
+        snapshot.capabilities.keep_values = true;
+        responses.send(Ok(Response::Snapshot(Some(snapshot)))).unwrap();
+        panel.poll(&ctx);
+        assert_eq!(panel.running_build.as_ref().map(|(md5, _)| md5.as_str()), Some("first"));
+        // Now the runtime can keep them: the user is asked, with the preview.
+        panel.busy = false;
+        panel.upload(second.clone());
+        assert!(commands.try_recv().is_err());
+        let preview = panel.online_change.as_ref().unwrap().preview.clone().unwrap();
+        assert_eq!(preview.kept, 1);
+        assert_eq!(preview.new, ["MAININSTANCE.EXTRA"]);
+        panel.answer_online_change(Choice::Keep);
+        assert!(matches!(commands.try_recv().unwrap(), Action::Deploy(a, true) if a.md5 == "second"));
+        panel.busy = false;
+        panel.upload(second.clone());
+        panel.answer_online_change(Choice::Reset);
+        assert!(matches!(commands.try_recv().unwrap(), Action::Deploy(a, false) if a.md5 == "second"));
+        panel.busy = false;
+        panel.upload(second);
+        panel.answer_online_change(Choice::Cancel);
+        assert!(commands.try_recv().is_err());
+        assert!(panel.online_change.is_none());
+    }
+
     /// «Bygg og last opp»: the build that comes back goes to the PLC; without a PLC that
     /// takes it, nothing is sent and the message says why (Studio 0.999.323).
     #[test]
@@ -5750,7 +6161,7 @@ mod tests {
         panel.deploy_after_build = true;
         responses.send(Ok(Response::Built(Ok(artifact.clone())))).unwrap();
         panel.poll(&ctx);
-        assert!(matches!(commands.try_recv().unwrap(), Action::Deploy(a) if a.md5 == "built"));
+        assert!(matches!(commands.try_recv().unwrap(), Action::Deploy(a, false) if a.md5 == "built"));
         assert!(!panel.deploy_after_build);
         // An ordinary build stays here.
         panel.busy = false;

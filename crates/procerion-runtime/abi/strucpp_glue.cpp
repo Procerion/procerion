@@ -256,6 +256,7 @@ PROCERION_EXPORT uint32_t procerion_task_info(uint32_t index, const char **name,
 PROCERION_EXPORT void procerion_task_run(uint32_t index) {
     const strucpp::TaskInstance *task = task_at(index);
     if (!task) return;
+    ::procerion_debug::task_name() = task->name;
     try {
         for (size_t p = 0; p < task->program_count; ++p) {
             task->programs[p]->run();
@@ -265,7 +266,22 @@ PROCERION_EXPORT void procerion_task_run(uint32_t index) {
     } catch (...) {
         remember_fault(task, nullptr);
     }
+    ::procerion_profile::publish();
 }
+
+// The profiler (runtime v0.90.0): field 0 calls, 1 total ns, 2 self ns, 3 longest call ns,
+// 4 ns of the latest run of a task that called it, 5 its self ns, 6 its calls.
+PROCERION_EXPORT uint32_t procerion_profile_value(uint32_t site, uint32_t field, uint64_t *out) {
+    if (site >= ::procerion_profile::MAX_SITES || !out) return PROCERION_OUT_OF_RANGE;
+    const ::procerion_profile::Site &s = ::procerion_profile::sites[site];
+    const std::atomic<uint64_t> *values[] = {&s.calls, &s.total_ns, &s.self_ns, &s.max_ns,
+                                             &s.last_ns, &s.last_self_ns, &s.last_calls};
+    if (field >= sizeof(values) / sizeof(values[0])) return PROCERION_OUT_OF_RANGE;
+    *out = values[field]->load(std::memory_order_relaxed);
+    return PROCERION_OK;
+}
+
+PROCERION_EXPORT void procerion_profile_reset(void) { ::procerion_profile::reset(); }
 
 PROCERION_EXPORT uint32_t procerion_take_fault(char *out, uint32_t size) {
     std::lock_guard<std::mutex> lock(g_fault_guard);
@@ -308,6 +324,7 @@ PROCERION_EXPORT int32_t procerion_task_priority(uint32_t index) {
 PROCERION_EXPORT void procerion_task_run_at(uint32_t index, int64_t time_ns) {
     const strucpp::TaskInstance *task = task_at(index);
     if (!task) return;
+    ::procerion_debug::task_name() = task->name;
     // TIME() in the task: per thread in a threaded build, so each task keeps the time it was
     // released at while the others run.
     strucpp::__current_time_ns_slot() = time_ns;
@@ -322,6 +339,7 @@ PROCERION_EXPORT void procerion_task_run_at(uint32_t index, int64_t time_ns) {
     } catch (...) {
         remember_fault(task, nullptr);
     }
+    ::procerion_profile::publish();
 }
 
 PROCERION_EXPORT uint32_t procerion_task_located(uint32_t index, uint32_t program,
@@ -368,6 +386,100 @@ PROCERION_EXPORT uint32_t procerion_variable_write(uint8_t array, uint16_t eleme
         case strucpp::debug::STATUS_OUT_OF_BOUNDS: return PROCERION_OUT_OF_RANGE;
         default: return PROCERION_BAD_VALUE;
     }
+}
+
+// The debugger (runtime v0.91.0). Breakpoints: the lines given, all others cleared.
+PROCERION_EXPORT void procerion_debug_set(const uint32_t *lines, uint32_t count) {
+    ::procerion_debug::Shared &s = ::procerion_debug::shared();
+    std::lock_guard<std::mutex> guard(s.lock);
+    for (auto &b : ::procerion_debug::breaks) b.store(0, std::memory_order_relaxed);
+    s.breakpoints = 0;
+    for (uint32_t i = 0; lines && i < count; ++i) {
+        if (lines[i] < ::procerion_debug::MAX_LINES) {
+            if (!::procerion_debug::breaks[lines[i]].exchange(1, std::memory_order_relaxed)) {
+                s.breakpoints += 1;
+            }
+        }
+    }
+    ::procerion_debug::rearm(s);
+}
+
+// Breakpoints with conditions (runtime v0.92.0): `kinds` 1 = always, 2 = ask `filter` with
+// `context` and the line; all other breakpoints cleared. The old filter is not called after this.
+PROCERION_EXPORT void procerion_debug_rules(const uint32_t *lines, const uint8_t *kinds, uint32_t count,
+                                            uint32_t (*filter)(void *, uint32_t), void *context) {
+    ::procerion_debug::Shared &s = ::procerion_debug::shared();
+    std::lock_guard<std::mutex> guard(s.lock);
+    for (auto &b : ::procerion_debug::breaks) b.store(0, std::memory_order_relaxed);
+    s.breakpoints = 0;
+    s.filter = filter;
+    s.filter_context = context;
+    for (uint32_t i = 0; lines && kinds && i < count; ++i) {
+        if (lines[i] < ::procerion_debug::MAX_LINES && (kinds[i] == 1 || kinds[i] == 2)) {
+            if (::procerion_debug::breaks[lines[i]].exchange(kinds[i], std::memory_order_relaxed) == 0) {
+                s.breakpoints += 1;
+            }
+        }
+    }
+    ::procerion_debug::rearm(s);
+}
+
+// The number of pauses so far times 2, plus 1 while a task waits: cheap enough for every scan.
+PROCERION_EXPORT uint32_t procerion_debug_count(void) {
+    ::procerion_debug::Shared &s = ::procerion_debug::shared();
+    std::lock_guard<std::mutex> guard(s.lock);
+    return (s.pauses << 1) | (s.paused ? 1u : 0u);
+}
+
+// 0 continue, 1 into, 2 over, 3 out, 4 every breakpoint away and on.
+PROCERION_EXPORT void procerion_debug_resume(uint32_t mode) { ::procerion_debug::resume(mode); }
+
+// Where a task waits, as JSON: {"paused":true,"task":"T","line":12,"pauses":3,"stack":[[site,line],…]}.
+// The length written (without the 0), or what it needs when `size` is too small.
+PROCERION_EXPORT uint32_t procerion_debug_state(char *out, uint32_t size) {
+    ::procerion_debug::Shared &s = ::procerion_debug::shared();
+    std::string text;
+    {
+        std::lock_guard<std::mutex> guard(s.lock);
+        text = std::string("{\"paused\":") + (s.paused ? "true" : "false") +
+               ",\"pauses\":" + std::to_string(s.pauses);
+        if (s.paused) {
+            std::string task;
+            for (char c : s.task) {
+                if (c == '"' || c == '\\' || static_cast<unsigned char>(c) < 0x20) continue;
+                task += c;
+            }
+            text += ",\"task\":\"" + task + "\",\"line\":" + std::to_string(s.line) + ",\"stack\":[";
+            for (uint32_t i = 0; i < s.depth; ++i) {
+                if (i) text += ",";
+                text += "[" + std::to_string(s.frames[i].site) + "," + std::to_string(s.frames[i].line) + "]";
+            }
+            text += "]";
+        }
+        text += "}";
+    }
+    if (!out || size <= text.size()) return static_cast<uint32_t>(text.size());
+    std::memcpy(out, text.c_str(), text.size() + 1);
+    return static_cast<uint32_t>(text.size());
+}
+
+// Reads and writes while a task waits, under the debugger's lock so it cannot go on meanwhile.
+// PROCERION_NOT_PAUSED when no task waits.
+#define PROCERION_NOT_PAUSED 0xFFFFFFFFu
+PROCERION_EXPORT uint32_t procerion_debug_read(uint8_t array, uint16_t element, uint8_t *dest,
+                                               uint32_t capacity) {
+    ::procerion_debug::Shared &s = ::procerion_debug::shared();
+    std::lock_guard<std::mutex> guard(s.lock);
+    if (!s.paused) return PROCERION_NOT_PAUSED;
+    return procerion_variable_read(array, element, dest, capacity);
+}
+
+PROCERION_EXPORT uint32_t procerion_debug_write(uint8_t array, uint16_t element,
+                                                const uint8_t *bytes, uint32_t length) {
+    ::procerion_debug::Shared &s = ::procerion_debug::shared();
+    std::lock_guard<std::mutex> guard(s.lock);
+    if (!s.paused) return PROCERION_NOT_PAUSED;
+    return procerion_variable_write(array, element, bytes, length);
 }
 
 #if defined(__ELF__) && !defined(__APPLE__)
