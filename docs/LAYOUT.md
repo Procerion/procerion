@@ -5,8 +5,12 @@ dockable panes) is [LAYOUT.nb.md](LAYOUT.nb.md); the visual style is in [DESIGN.
 
 ## Panes
 
-The structure follows CODESYS, with a menu bar and a compact toolbar at the top, and the
-rest made of dockable panes (egui_dock):
+At the top is the ribbon (0.999.342, `crates/studio/src/ribbon.rs`): the commands in tabs with
+named groups, with Build, upload, Simulate, Start, Stop and Connect always at the right of the
+tabs. Ctrl+F1 folds it, Ctrl+Shift+P finds a command by its name, and the former menus are under
+File → All menus. While an FBD, Ladder or SFC program or a visualization is the active document the ribbon has a tab more
+with that editor's tools (0.999.344–345, `diagram_tools.rs`): the editor says each time it is drawn which
+tools it offers, and the ribbon asks it for one. The rest is made of dockable panes (egui_dock):
 
 | Pane | Content |
 | --- | --- |
@@ -17,12 +21,12 @@ rest made of dockable panes (egui_dock):
 | Watch | values, trace and variable selection; can be opened in its own window |
 
 Panes can be dragged to another place, split, stacked as tabs and resized. A document can be
-opened beside or below the others (**Window → Open beside/below**, or drag its tab out of the
+opened beside or below the others (**View → Open beside/below**, or drag its tab out of the
 tab strip). The device view and the I/O configuration can live in their own panes.
 
 ## Workspaces
 
-**View → Layout** has built-in workspaces and your own:
+**View → Workspaces** has built-in workspaces and your own:
 
 - **Programming**: tree left, documents in the middle, Symbols/Properties right, Messages and
   Watch as tabs below (the default).

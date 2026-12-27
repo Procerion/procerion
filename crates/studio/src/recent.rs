@@ -35,6 +35,28 @@ pub fn remember(path: &Path) -> Result<(), String> {
     projects.truncate(12);
     save(projects)
 }
+/// Takes projects out of the list; their files are not touched.
+pub fn forget(gone: &[PathBuf]) -> Result<(), String> {
+    save(without(load(), gone))
+}
+fn without(mut projects: Vec<PathBuf>, gone: &[PathBuf]) -> Vec<PathBuf> {
+    projects.retain(|path| !gone.contains(path));
+    projects
+}
 pub fn clear() -> Result<(), String> {
     save(Vec::new())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_missing_projects_leave_the_list() {
+        let list: Vec<PathBuf> = ["a", "b", "c"].iter().map(PathBuf::from).collect();
+        assert_eq!(
+            without(list, &[PathBuf::from("b")]),
+            [PathBuf::from("a"), PathBuf::from("c")]
+        );
+    }
 }

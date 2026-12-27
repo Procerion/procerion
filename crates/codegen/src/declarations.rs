@@ -23,25 +23,31 @@ pub fn variables(source: &str) -> Result<BTreeMap<String, String>, String> {
     while offset < tokens.len() {
         let external = tokens[offset].eq_ignore_ascii_case("VAR_EXTERNAL");
         if !external && !tokens[offset].eq_ignore_ascii_case("VAR") {
-            return Err("FBD bindings require VAR or VAR_EXTERNAL declaration sections.".into());
+            return Err(procerion_i18n::tr(
+                "FBD bindings require VAR or VAR_EXTERNAL declaration sections.",
+            )
+            .into());
         }
         let end = tokens[offset + 1..]
             .iter()
             .position(|token| token.eq_ignore_ascii_case("END_VAR"))
             .map(|index| offset + 1 + index)
-            .ok_or("Missing END_VAR in FBD declarations.")?;
+            .ok_or(procerion_i18n::tr("Missing END_VAR in FBD declarations."))?;
         let inner = &tokens[offset + 1..end];
         if !inner.is_empty() && inner.last() != Some(&";") {
-            return Err("Missing semicolon in declarations.".into());
+            return Err(procerion_i18n::tr("Missing semicolon in declarations.").into());
         }
         for declaration in inner.split(|t| *t == ";").filter(|c| !c.is_empty()) {
             if external && declaration.windows(2).any(|tokens| tokens == [":", "="]) {
-                return Err("VAR_EXTERNAL declarations cannot have initial values.".into());
+                return Err(procerion_i18n::tr(
+                    "VAR_EXTERNAL declarations cannot have initial values.",
+                )
+                .into());
             }
             let colon = declaration
                 .iter()
                 .position(|t| *t == ":")
-                .ok_or("Missing ':' in declaration.")?;
+                .ok_or(procerion_i18n::tr("Missing ':' in declaration."))?;
             // The whole type up to an initial value (`ARRAY [ 0 .. 7 ] OF BYTE`); one token
             // for the elementary types.
             let type_end = declaration
@@ -50,7 +56,7 @@ pub fn variables(source: &str) -> Result<BTreeMap<String, String>, String> {
                 .unwrap_or(declaration.len());
             let kind = declaration[colon + 1..type_end.max(colon + 1)].join(" ");
             if kind.is_empty() {
-                return Err("Missing declaration type.".into());
+                return Err(procerion_i18n::tr("Missing declaration type.").into());
             }
             for name in declaration[..colon].split(|t| *t == ",") {
                 // A located variable (`Sensor AT %IW0 : INT`) is bound by its name (0.999.209).
@@ -63,16 +69,19 @@ pub fn variables(source: &str) -> Result<BTreeMap<String, String>, String> {
                     {
                         [*single]
                     }
-                    _ => return Err("Expected a variable name.".into()),
+                    _ => return Err(procerion_i18n::tr("Expected a variable name.").into()),
                 };
                 crate::check_name(name[0])?;
                 if name[0].to_uppercase().starts_with('N')
                     && (name[0].contains("_B") || name[0].contains("_Feedback"))
                 {
-                    return Err("Names beginning with N and containing '_' are reserved for generated FBD variables.".into());
+                    return Err(procerion_i18n::tr("Names beginning with N and containing '_' are reserved for generated FBD variables.").into());
                 }
                 if !used.insert(name[0].to_uppercase()) {
-                    return Err(format!("Duplicate variable: {}", name[0]));
+                    return Err(procerion_i18n::format(
+                        "Duplicate variable: {}",
+                        &[(name[0])],
+                    ));
                 }
                 result.insert(name[0].to_owned(), kind.to_uppercase());
             }

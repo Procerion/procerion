@@ -50,7 +50,7 @@ impl Zoom {
             |ui| {
                 ui.label(crate::i18n::tr("Zoom"));
                 let response = ui.add(
-                    egui::TextEdit::singleline(&mut self.text)
+                    crate::theme::field(&mut self.text)
                         .id_salt("application-zoom-value")
                         .desired_width(46.),
                 );

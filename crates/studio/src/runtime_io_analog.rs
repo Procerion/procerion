@@ -183,7 +183,7 @@ pub(super) fn show(ui: &mut egui::Ui, owner: u64, current: &mut Option<Config>) 
         });
         if old!=editor.target {if let Some(target)=editor.target {if let Err(error)=editor.select(target){editor.error=error;}}else{editor=Editor::new(current);}}
         egui::Grid::new(key.with("fields")).num_columns(2).spacing([14.,8.]).show(ui,|ui|{
-            ui.label(crate::i18n::tr("Host IP"));ui.add_enabled(editor.target.is_none(),egui::TextEdit::singleline(&mut editor.host));ui.end_row();
+            ui.label(crate::i18n::tr("Host IP"));ui.add_enabled(editor.target.is_none(),crate::theme::field(&mut editor.host));ui.end_row();
             ui.label(crate::i18n::tr("Port / Unit ID"));ui.horizontal(|ui|{ui.add_enabled(editor.target.is_none(),egui::DragValue::new(&mut editor.port).range(1..=65535));ui.add_enabled(editor.target.is_none(),egui::DragValue::new(&mut editor.unit).range(0..=255));});ui.end_row();
             ui.label(crate::i18n::tr("Register area"));egui::ComboBox::from_id_salt(key.with("fc")).selected_text(if editor.fc==4{crate::i18n::tr("FC04 · Input registers")}else{crate::i18n::tr("FC03 · Holding registers")}).show_ui(ui,|ui|{ui.selectable_value(&mut editor.fc,4,crate::i18n::tr("FC04 · Input registers"));ui.selectable_value(&mut editor.fc,3,crate::i18n::tr("FC03 · Holding registers"));});ui.end_row();
             ui.label(crate::i18n::tr("First register (zero-based)"));ui.add(egui::DragValue::new(&mut editor.offset).range(0..=65535));ui.end_row();

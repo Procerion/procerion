@@ -7,7 +7,7 @@ Eine Visualisierung ist ein Bedienpanel mit eigenem Design. Ein Projekt kann meh
 
 ## Erstellen und zeichnen
 
-- Projekt → Neue Visualisierung … legt eine an. Sie erscheint unter Visualisierungen im Projektbaum, mit einer HMI-ID, die sich beim Umbenennen nicht ändert.
+- Einfügen → Neue Visualisierung … legt eine an. Sie erscheint unter Visualisierungen im Projektbaum, mit einer HMI-ID, die sich beim Umbenennen nicht ändert.
 - Klicken Sie auf die Visualisierung, um den Visu Designer zu öffnen. Wählen Sie Komponenten aus der Palette, platzieren Sie sie auf der Fläche und stellen Sie die Eigenschaften der gewählten Komponente ein.
 - Binden Sie Komponenten mit SPS-Variablen durchsuchen an Variablen. Die Liste stammt aus dem letzten Build; vor dem Build zeigt Studio die Pfade aus den Deklarationen.
 - Alarm hinzufügen bindet einen Alarm an ein BOOL-Signal. Er wird angezeigt, solange das Signal an ist.
@@ -16,7 +16,7 @@ Eine Visualisierung ist ein Bedienpanel mit eigenem Design. Ein Projekt kann meh
 - Eine Numeric-Komponente kann den Bediener ihre Variable setzen lassen (Bindings → Bedienereingabe), wahlweise zwischen einem Minimum und Maximum. Im HMI markiert ein Stift das; ein Klick auf den Wert fragt nach einem neuen, und das Gateway schreibt ihn nur als Zahl innerhalb der Grenzen.
 - Eine Numeric-Komponente kann eine Einheit hinter dem Wert zeigen (Bindings → Einheit) und ihn nach Grenzen färben (Bindings → Grenzen): jenseits einer Warngrenze gelb, jenseits einer Alarmgrenze rot.
 - Die Bedienereingabe kann einen Ziffernblock für Touch-Panels zeigen, ein Passwort oder eine PIN sein (Eingabe als ●●●●, nie angezeigt, veröffentlicht oder protokolliert) und nur bestimmte Zeichen erlauben, zum Beispiel 0123456789. Eine PIN wird in eine Ganzzahlvariable geschrieben, die das Programm prüft; führende Nullen gehen verloren. Das Feld Einheit hat eine Liste gängiger Einheiten wie °C.
-- Jedes Design wählt, wie Zahlen angezeigt werden, 17.9 oder 17,9 (die Auswahl neben der Bildschirmgröße); Bediener können Punkt oder Komma eingeben, und der Ziffernblock zeigt das Trennzeichen des Designs.
+- Jedes Design wählt, wie Zahlen angezeigt werden, 17.9 oder 17,9 (Dezimalzeichen im Register Visu); Bediener können Punkt oder Komma eingeben, und der Ziffernblock zeigt das Trennzeichen des Designs.
 - Die Bedienereingabe kann benannte Optionen anbieten (Bindings → Bedienereingabe → Auswahl), etwa Auto = 0, Hand = 1, Aus = 2: die Komponente zeigt den Namen des aktuellen Werts, ein Klick zeigt eine Schaltfläche je Option, und nur deren Werte werden geschrieben.
 - Jede Komponente kann nur angezeigt werden, solange ein Signal an ist (Bindings → Sichtbarkeit → Sichtbar wenn, ein BOOL), etwa ein Alarmsymbol; im Editor und mit Beispieldaten wird sie immer angezeigt. Gauge, Bar, Progress und Tank nehmen Grenzen wie Numeric: die Füllung wird bei einer Warnung gelb und bei einem Alarm rot.
 - Ein an eine Zahl 0–100 gebundenes Ventil zeigt seine Stellung als Balken und Prozent. Ein Rohr mit Volle Geschwindigkeit bei (Bindings) bewegt sich je nach Wert schneller oder langsamer, bei diesem Wert mit voller Geschwindigkeit.
@@ -62,7 +62,7 @@ Objekt hinzufügen → Alarm Configuration … unter einer SPS ergibt die Alarme
 
 ## Bedieneranmeldung
 
-Kreuzen Sie Bediener melden sich zum Schreiben an unter dem Schloss in der Werkzeugleiste des Visu Designers an, damit nur angemeldete Bediener an den Panels schreiben und quittieren. Sie melden sich mit Log in am Panel (Webseite und procerion-visu) als Benutzer der Runtime an (Benutzer und Rollen) und erhalten dessen Rolle.
+Kreuzen Sie Bediener melden sich zum Schreiben an unter Bedieneranmeldung im Register Visu des Menübands (das Schloss) an, damit nur angemeldete Bediener an den Panels schreiben und quittieren. Sie melden sich mit Log in am Panel (Webseite und procerion-visu) als Benutzer der Runtime an (Benutzer und Rollen) und erhalten dessen Rolle.
 
 - Die dort gewählte Rolle gilt für jedes Schreiben; eine Schaltfläche, ein Wert oder eine Zeile einer Parameterliste kann unter Rolle eine eigene haben, zum Beispiel Ingenieur für ein Rücksetzen.
 - Abmelden nach: der Bediener wird nach dieser Zeit ohne Schreiben oder Quittieren abgemeldet (0: bis Log out).

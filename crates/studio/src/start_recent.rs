@@ -64,101 +64,43 @@ fn line(ui: &egui::Ui, text: &str, pos: egui::Pos2, width: f32, size: f32, color
 }
 
 fn project_row(ui: &mut egui::Ui, path: &Path, index: usize) -> bool {
-    let exists = path.is_file();
     let (rect, response) = ui.allocate_exact_size(
-        egui::vec2(ui.available_width(), if exists { 64.0 } else { 80.0 }),
-        if exists {
-            egui::Sense::click()
-        } else {
-            egui::Sense::hover()
-        },
+        egui::vec2(ui.available_width(), 54.0),
+        egui::Sense::click(),
     );
-    let hovered = exists && response.hovered();
-    let focused = exists && response.has_focus();
+    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name));
+    let hot = response.hovered() || response.has_focus();
     let p = ui.painter();
-    if hovered || focused {
+    if index > 0 {
+        p.hline(
+            (rect.left() + 41.0)..=(rect.right() - 8.0),
+            rect.top(),
+            Stroke::new(1.0_f32, theme::border().gamma_multiply(0.6)),
+        );
+    }
+    if hot {
         p.rect_filled(rect.shrink(1.0), 5, theme::selection());
     }
-    if focused {
-        p.rect_stroke(
-            rect.shrink(1.0),
-            5,
-            Stroke::new(1.5_f32, theme::accent()),
-            egui::StrokeKind::Inside,
-        );
-    }
-    let icon_rect =
-        egui::Rect::from_min_size(rect.min + egui::vec2(11.0, 19.0), egui::vec2(19.0, 23.0));
-    p.rect_filled(icon_rect.expand(5.0), 5, theme::toolbar());
-    icons::paint(ui, icon_rect.shrink(1.0), Icon::Program);
-    let x = rect.left() + 45.0;
-    let width = rect.right() - x - 26.0;
-    let name = path.file_stem().unwrap_or_default().to_string_lossy();
-    line(
-        ui,
-        &name,
-        egui::pos2(x, rect.top() + 11.0),
-        width,
-        15.0,
-        if exists {
-            theme::text()
-        } else {
-            theme::muted()
-        },
+    let icon = egui::Rect::from_center_size(
+        egui::pos2(rect.left() + 21.0, rect.center().y),
+        egui::vec2(18.0, 18.0),
     );
-    line(
-        ui,
-        &folder_label(path),
-        egui::pos2(x, rect.top() + 34.0),
-        width,
-        12.0,
-        theme::muted(),
-    );
-    if !exists {
-        line(
-            ui,
-            crate::i18n::tr("File unavailable"),
-            egui::pos2(x, rect.top() + 54.0),
-            width,
-            11.0,
-            theme::error(),
-        );
-    }
-    if hovered || focused {
-        let c = egui::pos2(rect.right() - 14.0, rect.center().y);
-        p.line_segment(
-            [c + egui::vec2(-3.0, -4.0), c + egui::vec2(1.0, 0.0)],
-            Stroke::new(1.2_f32, theme::muted()),
-        );
-        p.line_segment(
-            [c + egui::vec2(1.0, 0.0), c + egui::vec2(-3.0, 4.0)],
-            Stroke::new(1.2_f32, theme::muted()),
-        );
-    }
-    if index > 0 {
-        p.line_segment(
-            [
-                egui::pos2(x, rect.top()),
-                egui::pos2(rect.right() - 10.0, rect.top()),
-            ],
-            Stroke::new(1.0_f32, theme::border()),
-        );
-    }
-    let tooltip = format!("{}\n{}", name, readable_path(path));
-    if exists {
-        response
-            .on_hover_cursor(egui::CursorIcon::PointingHand)
-            .on_hover_text(tooltip)
-            .clicked()
-    } else {
-        response.on_hover_text(crate::i18n::format("{}\nThe file cannot currently be found.", &[&tooltip.to_string()]));
-        false
-    }
+    icons::paint(ui, icon, Icon::Project);
+    let x = rect.left() + 41.0;
+    let width = rect.right() - x - 8.0;
+    line(ui, &name, egui::pos2(x, rect.top() + 8.0), width, 14.5, theme::text());
+    line(ui, &folder_label(path), egui::pos2(x, rect.top() + 30.0), width, 12.0, theme::muted());
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(format!("{name}\n{}", readable_path(path)))
+        .clicked()
 }
 
 pub fn show(ui: &mut egui::Ui) -> Option<Request> {
     let mut request = None;
-    let recent = crate::recent::load();
+    let (recent, missing): (Vec<_>, Vec<_>) =
+        crate::recent::load().into_iter().partition(|path| path.is_file());
     ui.add_space(20.0);
     ui.horizontal(|ui| {
         icons::icon(ui, Icon::Task);
@@ -176,7 +118,7 @@ pub fn show(ui: &mut egui::Ui) -> Option<Request> {
             .color(theme::muted()),
     );
     ui.add_space(12.0);
-    let max_height = (ui.available_height() - 92.0).max(100.0);
+    let max_height = (ui.available_height() - if missing.is_empty() { 64.0 } else { 94.0 }).max(100.0);
     egui::Frame::new()
         .fill(theme::editor())
         .stroke(Stroke::new(1.0_f32, theme::border()))
@@ -213,21 +155,31 @@ pub fn show(ui: &mut egui::Ui) -> Option<Request> {
                     }
                 });
         });
+    if !missing.is_empty() {
+        ui.add_space(6.0);
+        // One line for files that were moved or deleted, or whose drive is not connected now.
+        let places: Vec<_> = missing.iter().map(|path| readable_path(path)).collect();
+        ui.horizontal_wrapped(|ui| {
+            theme::note(ui, crate::i18n::format("{} not found", &[&missing.len().to_string()]))
+                .on_hover_text(places.join("\n"));
+            if ui
+                .small_button(crate::i18n::tr("Remove from the list"))
+                .on_hover_text(places.join("\n"))
+                .clicked()
+            {
+                let _ = crate::recent::forget(&missing);
+            }
+        });
+    }
     ui.add_space(12.0);
     if ui
         .add_sized(
             [ui.available_width(), 34.0],
-            egui::Button::new(crate::i18n::tr("Open project …")),
+            egui::Button::new(crate::i18n::tr("Open project…")),
         )
         .clicked()
     {
         request = Some(Request::Open);
     }
-    ui.add_space(5.0);
-    ui.label(
-        RichText::new(crate::i18n::tr("Full location is shown on hover."))
-            .small()
-            .color(theme::muted()),
-    );
     request
 }

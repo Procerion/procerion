@@ -104,14 +104,14 @@ impl DevicePanel {
         ui.heading(crate::i18n::tr("Enhetsbeskrivelser"));
         ui.weak(crate::i18n::tr("Passivt repository: enhetsmetadata og original XML. Ingen drivere eller kodebiblioteker aktiveres."));
         ui.weak(crate::i18n::tr("Enhetsbeskrivelser importert fra produsentfiler. Procerions egen modulkatalog med tegninger hentes og vises i enhetsvisningen."));
-        ui.small(self.root.display().to_string());
+        crate::theme::note(ui, self.root.display().to_string());
         let busy = self.pending.is_some();
         ui.add_enabled_ui(!busy, |ui| {
             ui.horizontal(|ui| {
                 if ui
                     .add(
-                        egui::TextEdit::singleline(&mut self.path)
-                            .hint_text(".package / .zip / .devdesc.xml")
+                        crate::theme::field(&mut self.path)
+                            .hint_text(crate::theme::hint(".package / .zip / .devdesc.xml"))
                             .desired_width((ui.available_width() - 250.).max(100.)),
                     )
                     .changed()
@@ -178,10 +178,10 @@ impl DevicePanel {
         ui.separator();
         ui.horizontal(|ui| {
             ui.add(
-                egui::TextEdit::singleline(&mut self.search)
-                    .hint_text(crate::i18n::tr(
+                crate::theme::field(&mut self.search)
+                    .hint_text(crate::theme::hint(crate::i18n::tr(
                         "Søk etter navn, leverandør, ID, versjon eller pakke …",
-                    ))
+                    )))
                     .desired_width((ui.available_width() - 100.).max(100.)),
             );
             if ui
@@ -210,7 +210,7 @@ impl DevicePanel {
             .enumerate()
             .filter(|(_, entry)| entry.matches(&self.search))
             .collect();
-        ui.small(format!("{} / {}", matches.len(), repository.entries.len()));
+        crate::theme::note(ui, format!("{} / {}", matches.len(), repository.entries.len()));
         egui::Frame::new()
             .stroke(egui::Stroke::new(
                 1.0_f32,
@@ -281,7 +281,7 @@ impl DevicePanel {
                     for origin in &entry.origins {
                         ui.label(origin);
                     }
-                    ui.small(
+                    crate::theme::note(ui, 
                         repository
                             .root
                             .join("sources")

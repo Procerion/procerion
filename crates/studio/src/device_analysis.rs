@@ -58,13 +58,20 @@ impl Studio {
     }
     pub(super) fn live_analysis_controls(&mut self, ui: &mut egui::Ui) {
         ui.checkbox(&mut self.auto_check.enabled,"Live ST").on_hover_text(crate::i18n::tr("Analyze all programs and ST dependencies on the selected device after 750 ms without edits. No build or upload. Incomplete graphical programs fall back to the active entry program."));
+        if self.auto_check.enabled && (self.device_semantic.busy || self.semantic.busy) {
+            ui.spinner();
+        }
+        if let Some((_, text)) = self.live_analysis_state() {
+            ui.weak(text);
+        }
+    }
+    /// How far Live ST is with the program as it stands, with a colour for it; None while off.
+    pub(super) fn live_analysis_state(&self) -> Option<(egui::Color32, &'static str)> {
         if !self.auto_check.enabled {
-            return;
+            return None;
         }
         if self.device_semantic.busy || self.semantic.busy {
-            ui.spinner();
-            ui.weak(crate::i18n::tr("Checking…"));
-            return;
+            return Some((crate::theme::warning(), crate::i18n::tr("Checking…")));
         }
         let (current, client) = if let Ok(source) = self.device_analysis_source() {
             (
@@ -78,13 +85,13 @@ impl Studio {
                 &self.semantic,
             )
         };
-        ui.weak(if !current {
-            crate::i18n::tr("Pending")
+        Some(if !current {
+            (crate::theme::warning(), crate::i18n::tr("Pending"))
         } else if client.result.as_ref().is_some_and(|result| result.is_err()) {
-            crate::i18n::tr("Unavailable")
+            (crate::theme::error(), crate::i18n::tr("Unavailable"))
         } else {
-            crate::i18n::tr("Checked")
-        });
+            (crate::theme::success(), crate::i18n::tr("Checked"))
+        })
     }
     pub(super) fn request_device_analysis(&mut self, ctx: &egui::Context) {
         if self.device_semantic.busy {

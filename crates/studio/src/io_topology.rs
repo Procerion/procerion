@@ -875,7 +875,6 @@ impl crate::Studio {
             ui.ctx()
                 .request_repaint_after(std::time::Duration::from_millis(100));
         }
-        ui.heading(crate::i18n::tr("Remote I/O"));
         let Some(index) = self
             .active_device
             .and_then(|owner| self.instances.iter().position(|device| device.id == owner))
@@ -885,10 +884,19 @@ impl crate::Studio {
             ));
             return;
         };
-        ui.label(format!(
-            "{} · Modbus TCP / K-bus / I/O",
-            self.instances[index].name
-        ));
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Io,
+            crate::i18n::tr("I/O configuration"),
+            &format!("{} · Modbus TCP", self.instances[index].name),
+            &[
+                crate::i18n::tr("The couplers and Modbus devices this PLC reads and writes, and which variable each channel belongs to."),
+                crate::i18n::tr("Project channel mappings remain drafts; this explicit configuration defines the runtime exchange."),
+                crate::i18n::tr("DINT reads use low-word-first order. Keep-last-value requires a heartbeat watchdog in the PLC program. DINT points are imported; the channel editor edits BOOL points only."),
+            ]
+            .join("\n\n"),
+            |_| (),
+        );
         let current = self.device_analysis_current();
         let candidates = if current {
             self.device_semantic
@@ -914,13 +922,19 @@ impl crate::Studio {
         } else {
             Vec::new()
         };
-        let (analyze,add,declare,declare_dint)=ui.horizontal_wrapped(|ui| {
-            let analyze=ui.add_enabled(!self.device_semantic.busy,egui::Button::new(crate::i18n::tr("Analyze variables"))).on_hover_text(crate::i18n::tr("Refresh ST, GVL and task-bound FB mapping targets.")).clicked();
-            let add=ui.add_enabled(self.instances[index].remote_io.len()<64,egui::Button::new(crate::i18n::tr("Add coupler…"))).clicked();
-            if !current {ui.weak(crate::i18n::tr("Variable analysis needed")).on_hover_text(crate::i18n::tr("Analyze this device for current mapping targets. ST/FB targets require configured program instances."));}
+        let (analyze,mut add,declare,declare_dint)=ui.horizontal_wrapped(|ui| {
             {let runtime=&mut self.instances[index].runtime;runtime.runtime_io_history.controls(ui,&mut runtime.runtime_io);}
-            let declare=ui.button(crate::i18n::tr("Declare BOOL…")).on_hover_text(crate::i18n::tr("Create an AT-located BOOL in Main or a GVL for I/O binding.")).clicked();
-            let declare_dint=ui.button(crate::i18n::tr("Declare DINT…")).on_hover_text(crate::i18n::tr("Add missing DINT AT declarations for a Modbus data source in Main or a GVL.")).clicked();
+            ui.separator();
+            let add=ui.add_enabled(self.instances[index].remote_io.len()<64,egui::Button::new(crate::i18n::tr("Add coupler"))).clicked();
+            let (mut declare,mut declare_dint)=(false,false);
+            ui.menu_button(crate::i18n::tr("Declare variable"),|ui| {
+                declare=ui.button(crate::i18n::tr("Declare BOOL…")).on_hover_text(crate::i18n::tr("Create an AT-located BOOL in Main or a GVL for I/O binding.")).clicked();
+                declare_dint=ui.button(crate::i18n::tr("Declare DINT…")).on_hover_text(crate::i18n::tr("Add missing DINT AT declarations for a Modbus data source in Main or a GVL.")).clicked();
+                if declare || declare_dint {ui.close_menu();}
+            });
+            let analyze=ui.add_enabled(!self.device_semantic.busy,egui::Button::new(crate::i18n::tr("Analyze variables"))).on_hover_text(crate::i18n::tr("Refresh ST, GVL and task-bound FB mapping targets.")).clicked();
+            if self.device_semantic.busy {ui.spinner();}
+            if !current {crate::theme::note(ui,crate::i18n::tr("Variable analysis needed")).on_hover_text(crate::i18n::tr("Analyze this device for current mapping targets. ST/FB targets require configured program instances."));}
             (analyze,add,declare,declare_dint)
         }).inner;
         let declaration_request = self.io_declaration_dialog(ui, declare);
@@ -949,6 +963,15 @@ impl crate::Studio {
             )
         };
         let runtime_before = runtime_io.clone();
+        if io.is_empty() && runtime_io.is_none() {
+            add |= crate::page::empty(
+                ui,
+                crate::icons::Icon::Io,
+                crate::i18n::tr("No couplers yet"),
+                crate::i18n::tr("Add a WAGO 750-362 to map its channels to variables, or read registers from any Modbus TCP device below."),
+                Some(crate::i18n::tr("Add coupler")),
+            );
+        }
         if add {
             let id = io
                 .iter()
@@ -961,14 +984,19 @@ impl crate::Studio {
         let mut remove = None;
         let mut source_request = None;
         let mut dint_request = None;
-        egui::CollapsingHeader::new(crate::i18n::tr("Runtime connections")).id_salt(("runtime-wide-connections",owner)).default_open(io.is_empty()).show(ui,|ui| {
-            ui.weak(crate::i18n::tr("All configured Modbus peers, including software data sources without a physical coupler."));
-            if let Some(message)=crate::runtime_io::show(ui,runtime_io) {self.project_message=message;}
-            match crate::runtime_io::show_datasource(ui,owner,runtime_io,&binding_source) {
-                Some(crate::runtime_io::probe::Action::Source(request))=>source_request=Some(request),
-                Some(crate::runtime_io::probe::Action::Declare(request))=>dint_request=Some(request),
-                None=>{}
-            }
+        ui.add_space(4.);
+        crate::runtime::card(ui,"Runtime connections",|ui| {
+            ui.spacing_mut().item_spacing.y=6.;
+            crate::theme::note(ui,crate::i18n::tr("All configured Modbus peers, including software data sources without a physical coupler."));
+            ui.horizontal_wrapped(|ui| {
+                match crate::runtime_io::show_datasource(ui,owner,runtime_io,&binding_source) {
+                    Some(crate::runtime_io::probe::Action::Source(request))=>source_request=Some(request),
+                    Some(crate::runtime_io::probe::Action::Declare(request))=>dint_request=Some(request),
+                    None=>{}
+                }
+                if let Some(message)=crate::runtime_io::import_button(ui,runtime_io) {self.project_message=message;}
+            });
+            crate::runtime_io::show(ui,runtime_io);
             if let Some(config)=runtime_io.as_ref() {
                 match config.show_overview(ui,&binding_source) {
                     Some(crate::runtime_io::OverviewAction::Source(request))=>source_request=Some(request),
@@ -981,25 +1009,29 @@ impl crate::Studio {
             }
         });
         for coupler in io.iter_mut() {
+            ui.add_space(8.);
             if !coupler.is_wago_750_362() {
                 // The scanner and channel reads below are the 750-362's registers.
-                ui.label(format!("{} · {} · {}", coupler.name, coupler.product(), crate::i18n::tr("vises i enhetsvisningen")));
+                crate::runtime::card(ui,"",|ui| ui.horizontal_wrapped(|ui| {
+                    ui.strong(&coupler.name);
+                    crate::theme::note(ui,format!("{} · {}",coupler.product(),crate::i18n::tr("vises i enhetsvisningen")));
+                }));
                 continue;
             }
-            egui::CollapsingHeader::new(&coupler.name).id_salt(("remote-io-config",coupler.id)).default_open(true).show(ui,|ui| {
+            crate::runtime::card(ui,"",|ui| egui::CollapsingHeader::new(egui::RichText::new(&coupler.name).strong().size(15.)).id_salt(("remote-io-config",coupler.id)).default_open(true).show_unindented(ui,|ui| {
                 let mut runtime_channel=None;
                 let scanner=self.wago_scanners.entry((owner,coupler.id)).or_default();
                 let slot=selections.entry((owner,coupler.id)).or_insert(0);
                 if *slot==0 {*slot=coupler.modules.first().map_or(0,|module|module.slot);}
                 ui.horizontal_wrapped(|ui| {
                     ui.label(if coupler.endpoint.is_empty() {crate::i18n::tr("Set address in Device setup")} else {coupler.endpoint.as_str()});
-                    ui.small(crate::i18n::format("Unit {}", &[&coupler.unit.to_string()]));
+                    crate::theme::note(ui, crate::i18n::format("Unit {}", &[&coupler.unit.to_string()]));
                     scanner.show_toolbar(ui,&coupler.endpoint,coupler.unit);
                 });
-                crate::theme::view_tabs(ui, &mut scanner.view, &["Channels / Mapping", "Values", "Device setup"], "These tabs show different views of the same coupler. Project mappings remain drafts until physically verified and integrated with the runtime. Scan and value reads are historical observations.");
+                crate::theme::view_tabs(ui, &mut scanner.view, &["Channels / Mapping", "Values", "Device setup"], crate::i18n::tr("These tabs show different views of the same coupler. Project mappings remain drafts until physically verified and integrated with the runtime. Scan and value reads are historical observations."));
                 ui.add_space(4.);
                 if scanner.view!=2 {ui.horizontal_wrapped(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut scanner.rack_search).hint_text(crate::i18n::tr("Search I/O modules, channels, variables or PLC addresses…")).desired_width(ui.available_width().min(470.))).on_hover_text(crate::i18n::tr("Filters connections and modules together. All search words must match. Use slot 3, #3 or 3 for an exact slot."));
+                    ui.add(crate::theme::field(&mut scanner.rack_search).hint_text(crate::theme::hint(crate::i18n::tr("Search I/O modules, channels, variables or PLC addresses…"))).desired_width(ui.available_width().min(470.))).on_hover_text(crate::i18n::tr("Filters connections and modules together. All search words must match. Use slot 3, #3 or 3 for an exact slot."));
                     if !scanner.rack_search.is_empty() && ui.button(crate::i18n::tr("Clear")).clicked() {scanner.rack_search.clear();}
                 });}
 
@@ -1017,31 +1049,29 @@ impl crate::Studio {
                 }
                 let runtime_labels=runtime_io.as_ref().and_then(|config|config.channel_labels(coupler,&binding_source).ok());
                 if scanner.view==2 {
-                ui.weak(crate::i18n::tr("Import and build inclusion settings are in Runtime connections above."));
-                crate::runtime_io::peer_settings(ui,runtime_io,coupler);
-                ui.separator();
-                ui.horizontal(|ui| { ui.label(crate::i18n::tr("Navn")); ui.text_edit_singleline(&mut coupler.name); });
-                ui.label(crate::i18n::tr("Modbus TCP fieldbus coupler · K-bus"));
-                ui.monospace(format!("{} / {}", coupler.definition, coupler.version));
                 let (mut ip, mut port) = address_parts(&coupler.endpoint);
-                ui.horizontal(|ui| {
+                egui::Grid::new(("coupler-setup",coupler.id)).num_columns(2).spacing([18.,8.]).show(ui,|ui| {
+                    ui.label(crate::i18n::tr("Navn")); ui.add(crate::theme::field(&mut coupler.name).desired_width(240.)); ui.end_row();
                     ui.label(crate::i18n::tr("IP-adresse"));
-                    let ip_changed = ui.add(egui::TextEdit::singleline(&mut ip).hint_text("192.168.1.10").desired_width(180.)).changed();
+                    let ip_changed = ui.add(crate::theme::field(&mut ip).hint_text(crate::theme::hint("192.168.1.10")).desired_width(240.)).changed();
+                    ui.end_row();
                     ui.label(crate::i18n::tr("Port"));
                     let port_changed = ui.add_enabled(!ip.trim().is_empty(), egui::DragValue::new(&mut port).range(1..=65535)).changed();
                     if ip_changed || port_changed { coupler.endpoint = endpoint(&ip, port); }
-                    ui.label("Unit ID"); ui.add(egui::DragValue::new(&mut coupler.unit).range(0..=255));
+                    ui.end_row();
+                    ui.label("Unit ID"); ui.add(egui::DragValue::new(&mut coupler.unit).range(0..=255)); ui.end_row();
                 });
+                crate::theme::note(ui,crate::i18n::tr("Modbus TCP fieldbus coupler · K-bus")).on_hover_text(format!("{} / {}", coupler.definition, coupler.version));
+                crate::runtime_io::peer_settings(ui,runtime_io,coupler);
                 if let Err(error) = coupler.validate() { ui.colored_label(crate::theme::warning(), error); }
-                if let Some(entry) = &selected { ui.small(format!("{}: {} · {}", crate::i18n::tr("Enhetsbeskrivelser"), entry.device.name, entry.device.version)); }
+                if let Some(entry) = &selected { crate::theme::note(ui, format!("{}: {} · {}", crate::i18n::tr("Enhetsbeskrivelser"), entry.device.name, entry.device.version)); }
                 if ui.add_enabled(selected.is_some() && coupler.modules.len() < 250, egui::Button::new(crate::i18n::tr("Legg valgt bibliotekenhet til K-bus"))).clicked() {
                     if let Some(entry) = &selected { let slot = coupler.modules.iter().map(|module| module.slot).max().unwrap_or(0) + 1; if slot <= 250 { coupler.modules.push(Module { submodule: String::new(), parameters: Vec::new(), slot, model: entry.device.name.clone(), version: entry.device.version.clone(), source_hash: entry.source_hash.clone(), channels: self.devices.channel_definitions(&entry.source_hash).map(|definitions| definitions.iter().enumerate().map(|(index, definition)| { crate::io_mapping::Channel::from_description(index as u16 + 1, definition) }).collect()).unwrap_or_default() }); } }
                 }
-                ui.weak(crate::i18n::tr("Velg modul i enhetsbeskrivelsene først. Kompatibilitet må bekreftes før fysisk mapping."));
-                if ui.button(crate::i18n::tr("Fjern kobler fra prosjektet")).clicked() { remove = Some(coupler.id); }
+                crate::theme::note(ui,crate::i18n::tr("Velg modul i enhetsbeskrivelsene først. Kompatibilitet må bekreftes før fysisk mapping."));
+                if crate::page::danger(ui,true,crate::i18n::tr("Fjern kobler fra prosjektet")).clicked() { remove = Some(coupler.id); }
                     if let Some(module)=coupler.modules.iter().find(|module|module.slot==*slot) {
-                        ui.separator();ui.strong(crate::i18n::format("Selected slot {} · {}", &[&module.slot.to_string(), &module.model.to_string()]));
-                        ui.label(crate::i18n::format("Metadata version: {}", &[&module.version.to_string()]));ui.monospace(&module.source_hash);
+                        ui.separator();ui.strong(crate::i18n::format("Selected slot {} · {}", &[&module.slot.to_string(), &module.model.to_string()])).on_hover_text(crate::i18n::format("Metadata {} · {}", &[&module.version.to_string(), &module.source_hash.to_string()]));
                     }
                 } else {
                     let wide=ui.available_width()>=1050. && scanner.rack.list && !scanner.rack.hidden;
@@ -1053,7 +1083,7 @@ impl crate::Studio {
                     if *slot==0 {*slot=slots.first().copied().unwrap_or(0);}
                     let visible:Vec<_>=slots.iter().copied().filter(|number|rack_matches_in(*number,coupler.modules.iter().find(|module|module.slot==*number),reported.as_ref().and_then(|values|values.get(usize::from(number.saturating_sub(1)))).copied(),&scanner.rack_search,&runtime_labels.as_ref().map_or_else(String::new,|labels|labels.search_text(*number)))).collect();
                     if !scanner.rack_search.trim().is_empty() {
-                        ui.small(crate::i18n::format("{} / {} modules shown", &[&(visible.len()).to_string(), &(slots.len()).to_string()]));
+                        crate::theme::note(ui, crate::i18n::format("{} / {} modules shown", &[&(visible.len()).to_string(), &(slots.len()).to_string()]));
                         if *slot!=0 && !visible.contains(slot) {ui.weak(crate::i18n::format("Selected slot {} is outside the filter; its workspace is kept.", &[&(*slot).to_string()]));}
                     }
                     if visible.is_empty() {ui.weak(if slots.is_empty() {crate::i18n::tr("No modules configured or reported yet.")} else {crate::i18n::tr("No modules match this search.")});}
@@ -1062,13 +1092,13 @@ impl crate::Studio {
                     ui.scope(|ui| {
                         ui.spacing_mut().item_spacing.y=0.;
                         let columns=[0.07,0.20,0.36,0.09,0.28];
-                        crate::theme::table_row(ui,&["Slot","Module","Reported by scan","Channels","Mapping / checked addresses"],&columns,0,false,true);
+                        crate::theme::table_row(ui,&[crate::i18n::tr("Slot"),crate::i18n::tr("Module"),crate::i18n::tr("Reported by scan"),crate::i18n::tr("Channels"),crate::i18n::tr("Mapping / checked addresses")],&columns,0,false,true);
                         egui::ScrollArea::vertical().id_salt((owner,coupler.id,"rack")).max_height(if wide {500.} else {140.}).show(ui,|ui| {
                             for (row,number) in visible.iter().copied().enumerate() {
                                 let module=coupler.modules.iter().find(|module|module.slot==number);
-                                let reported=reported.as_ref().map_or_else(||crate::i18n::tr("Not scanned").into(),|values|values.get(usize::from(number.saturating_sub(1))).map_or_else(||"Not reported".into(),|raw|procerion_modbus::wago::module_label(*raw)));
-                                let status=module.map_or_else(||"Not configured".into(),|module|format!("{}/{} mapped · {} checked",module.channels.iter().filter(|channel|channel.target.is_some()).count(),module.channels.len(),module.channels.iter().filter(|channel|channel.address_confirmed).count()));
-                                let response=crate::theme::table_row(ui,&[&number.to_string(),module.map_or("Not configured",|module|module.model.as_str()),&reported,&module.map_or(0,|module|module.channels.len()).to_string(),&status],&columns,row,*slot==number,false);
+                                let reported=reported.as_ref().map_or_else(||crate::i18n::tr("Not scanned").into(),|values|values.get(usize::from(number.saturating_sub(1))).map_or_else(||crate::i18n::tr("Not reported").into(),|raw|procerion_modbus::wago::module_label(*raw)));
+                                let status=module.map_or_else(||crate::i18n::tr("Not configured").into(),|module|crate::i18n::format("{}/{} mapped · {} checked",&[&module.channels.iter().filter(|channel|channel.target.is_some()).count().to_string(),&module.channels.len().to_string(),&module.channels.iter().filter(|channel|channel.address_confirmed).count().to_string()]));
+                                let response=crate::theme::table_row(ui,&[&number.to_string(),module.map_or(crate::i18n::tr("Not configured"),|module|module.model.as_str()),&reported,&module.map_or(0,|module|module.channels.len()).to_string(),&status],&columns,row,*slot==number,false);
                                 if response.clicked() {*slot=number;}
                             }
                         });
@@ -1085,8 +1115,7 @@ impl crate::Studio {
                         scanner.show_values(ui,&coupler.endpoint,coupler.unit,slot);
                     } else {
                 if let Some(module) = coupler.modules.iter_mut().find(|module| module.slot == *slot) {
-                    egui::Frame::group(ui.style()).show(ui, |ui| {
-                        ui.set_min_width(ui.available_width());
+                    ui.scope(|ui| {
                         ui.strong(crate::i18n::format("Slot {} · {}", &[&module.slot.to_string(), &module.model.to_string()])).on_hover_text(crate::i18n::format("Metadata {} · {}", &[&module.version.to_string(), &module.source_hash.to_string()]));
                         if module.channels.is_empty() && ui.button(crate::i18n::tr("Load channels from device description")).clicked() {
                             match self.devices.channel_definitions(&module.source_hash) {
@@ -1100,7 +1129,7 @@ impl crate::Studio {
                         let history=self.io_address_history.entry((owner,coupler.id,module.slot)).or_default();
                         if let Some(message)=history.show_controls(ui,&mut module.channels) {self.project_message=message;}
                         let can_propose=scanner.proposal_scan(&coupler.endpoint,coupler.unit).is_some();
-                        if ui.add_enabled(can_propose,egui::Button::new(crate::i18n::tr("Address suggestions…"))).on_disabled_hover_text(crate::i18n::tr("Run Remote Scan to review address drafts.")).clicked() {scanner.proposals_open=true;}
+                        if ui.horizontal(|ui| ui.add_enabled(can_propose,egui::Button::new(crate::i18n::tr("Address suggestions…"))).on_disabled_hover_text(crate::i18n::tr("Run Remote Scan to review address drafts.")).clicked()).inner {scanner.proposals_open=true;}
                         let mut open=scanner.proposals_open;
                         if open {
                             egui::Window::new(crate::i18n::format("Address suggestions · Slot {} · {}", &[&module.slot.to_string(), &module.model.to_string()])).id(egui::Id::new((owner,coupler.id,"address-proposals-window"))).open(&mut open).resizable(true).default_width(760.).vscroll(true).show(ui.ctx(),|ui| {
@@ -1138,7 +1167,7 @@ impl crate::Studio {
                 if let Some((slot,channel))=runtime_channel {
                     if let Err(error)=crate::runtime_io::open_channel(ui,runtime_io,coupler,&binding_source,slot,&channel) {self.project_message=error;}
                 }
-            });
+            }));
         }
         if let Some(id) = remove {
             io.retain(|coupler| coupler.id != id);

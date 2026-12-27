@@ -49,8 +49,8 @@ impl History {
     }
     pub fn controls(&mut self, ui: &mut eframe::egui::Ui, current: &mut Option<Config>) {
         self.sync(current);
-        if ui.add_enabled(!self.undo.is_empty(),eframe::egui::Button::new(crate::i18n::tr("Undo runtime I/O"))).on_hover_text(crate::i18n::tr("Undo the last project runtime I/O configuration edit. The running PLC is unchanged. History is kept for this PLC during this session.")).clicked() {self.undo(current);}
-        if ui.add_enabled(!self.redo.is_empty(),eframe::egui::Button::new(crate::i18n::tr("Redo runtime I/O"))).on_hover_text(crate::i18n::tr("Redo a project runtime I/O configuration edit. Requires a matching build before upload.")).clicked() {self.redo(current);}
+        if crate::icons::tool(ui,!self.undo.is_empty(),"undo","Undo runtime I/O").on_hover_text(crate::i18n::tr("Undo the last project runtime I/O configuration edit. The running PLC is unchanged. History is kept for this PLC during this session.")).clicked() {self.undo(current);}
+        if crate::icons::tool(ui,!self.redo.is_empty(),"redo","Redo runtime I/O").on_hover_text(crate::i18n::tr("Redo a project runtime I/O configuration edit. Requires a matching build before upload.")).clicked() {self.redo(current);}
     }
 }
 #[cfg(test)]

@@ -441,7 +441,7 @@ impl crate::Studio {
                             tr("Ut"),
                             tr("Katalogen"),
                         ] {
-                            ui.strong(heading);
+                            crate::theme::column(ui, heading);
                         }
                         ui.end_row();
                         for d in &esi.devices {

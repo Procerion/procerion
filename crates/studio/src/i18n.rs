@@ -1,6 +1,6 @@
 //! Studio's UI catalog on top of the shared `procerion-i18n` crate.
 //! Untranslated technical diagnostics retain their source text.
-pub use procerion_i18n::{code, menu};
+pub use procerion_i18n::{code, index, menu};
 const CATALOG: &str = include_str!("translations.tsv");
 /// Installs Studio's catalog and the language stored by the last session, or the one given
 /// with `--language <code>` for this run only (the stored choice is not changed).
@@ -41,7 +41,7 @@ mod tests {
             }
         }
         let call =
-            regex::Regex::new(r#"\b(?:tr|i18n::format|i18n::tr)\(\s*"((?:[^"\\]|\\.)*)""#).unwrap();
+            regex::Regex::new(r#"\b(?:tr|(?:procerion_)?i18n::format|i18n::tr)\(\s*"((?:[^"\\]|\\.)*)""#).unwrap();
         let escape = regex::Regex::new(r"\\u\{([0-9a-fA-F]+)\}").unwrap();
         let mut missing = Vec::new();
         let mut files = vec![std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/src"))];

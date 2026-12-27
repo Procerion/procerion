@@ -11,29 +11,27 @@ struct DeclarationUndo {
 fn create_local(source: &str, name: &str, datatype: &str) -> Result<String, String> {
     let name = name.trim();
     if name.is_empty() {
-        return Err("Enter a variable name.".into());
+        return Err(crate::i18n::tr("Enter a variable name.").into());
     }
     crate::add_device::valid_name(name, &[]).map_err(|_| {
-        "Use letters, digits and underscores; start with a letter or underscore.".to_owned()
+        crate::i18n::tr("Use letters, digits and underscores; start with a letter or underscore.").to_owned()
     })?;
     let tokens = st_language::lex(name, st_language::Dialect::Portable);
     if tokens.len() != 1 || tokens[0].kind != st_language::Kind::Identifier {
-        return Err("Choose a variable name, not a reserved keyword or datatype.".into());
+        return Err(crate::i18n::tr("Choose a variable name, not a reserved keyword or datatype.").into());
     }
     if name.to_ascii_lowercase().starts_with("procerionldstate_") {
-        return Err("This prefix is reserved for generated Ladder state.".into());
+        return Err(crate::i18n::tr("This prefix is reserved for generated Ladder state.").into());
     }
     if !declarable(datatype) {
-        return Err(format!("{datatype} cannot be declared here: an elementary type or a function block of the project."));
+        return Err(crate::i18n::format("{} cannot be declared here: an elementary type or a function block of the project.", &[datatype]));
     }
     let vars = crate::bindings::variables(source)?;
     if vars.keys().any(|old| old.eq_ignore_ascii_case(name)) {
-        return Err(format!(
-            "'{name}' is already declared. Choose its existing binding instead."
-        ));
+        return Err(crate::i18n::format("'{}' is already declared. Choose its existing binding instead.", &[name]));
     }
     if !crate::build_diagnostics::preflight(source).is_empty() {
-        return Err("Fix the existing declaration syntax before adding a variable.".into());
+        return Err(crate::i18n::tr("Fix the existing declaration syntax before adding a variable.").into());
     }
     // Append a separate local section so external declarations/comments stay untouched.
     let result = format!("{source}\nVAR\n    {name} : {datatype};\nEND_VAR\n");
@@ -88,7 +86,7 @@ fn missing_declarations(rung: &Rung, source: &str) -> Result<(Vec<String>, Strin
         let vars = crate::bindings::variables(&after)?;
         if let Some((_, kind)) = vars.iter().find(|(old, _)| old.eq_ignore_ascii_case(name)) {
             if !kind.eq_ignore_ascii_case(datatype) {
-                return Err(format!("'{name}' is used as {datatype}, but is declared or also used as {kind}. Fix the binding first."));
+                return Err(crate::i18n::format("'{}' is used as {}, but is declared or also used as {}. Fix the binding first.", &[name, datatype, kind]));
             }
         } else {
             after = create_local(&after, name, datatype)?;
@@ -158,7 +156,7 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
     for (branch, contacts) in rung.branches.iter_mut().enumerate() {
         for (contact, item) in contacts.iter_mut().enumerate() {
             for (place, value) in item.variables_mut() {
-                let label = format!("Branch {} · Contact {}", branch + 1, contact + 1);
+                let label = crate::i18n::format("Branch {} · Contact {}", &[&(branch + 1).to_string(), &(contact + 1).to_string()]);
                 fields.push(SetupField {
                     group: "Contacts",
                     label: if place.is_empty() { label } else { format!("{label} · {place}") },
@@ -173,7 +171,7 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
     if rung.coil.writes() {
         fields.push(SetupField {
             group: "Output coil",
-            label: "Coil variable".into(),
+            label: crate::i18n::tr("Coil variable").to_owned(),
             value: &mut rung.output,
             datatype: "BOOL".into(),
             literals: false,
@@ -183,7 +181,7 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
     for (number, coil) in rung.coils.iter_mut().enumerate() {
         fields.push(SetupField {
             group: "Output coil",
-            label: format!("Coil {} variable", number + 2),
+            label: crate::i18n::format("Coil {} variable", &[&(number + 2).to_string()]),
             value: &mut coil.output,
             datatype: "BOOL".into(),
             literals: false,
@@ -193,7 +191,7 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
     if let Some(comparison) = &mut rung.comparison {
         fields.push(SetupField {
             group: "INT comparison",
-            label: "Comparison IN1".into(),
+            label: crate::i18n::tr("Comparison IN1").to_owned(),
             value: &mut comparison.left,
             datatype: "INT".into(),
             literals: true,
@@ -201,7 +199,7 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
         });
         fields.push(SetupField {
             group: "INT comparison",
-            label: "Comparison IN2".into(),
+            label: crate::i18n::tr("Comparison IN2").to_owned(),
             value: &mut comparison.right,
             datatype: "INT".into(),
             literals: true,
@@ -250,7 +248,7 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
         if !block.instance.trim().is_empty() {
             fields.push(SetupField {
                 group: "Function blocks",
-                label: format!("{name} · instance"),
+                label: crate::i18n::format("{} · instance", &[&name.to_string()]),
                 value: &mut block.instance,
                 datatype: interface.name.clone(),
                 literals: false,
@@ -337,9 +335,9 @@ fn existing_picker(
                 (0, false, false)
             };
             let input = ui.add(
-                egui::TextEdit::singleline(&mut query)
+                crate::theme::field(&mut query)
                     .id(query_id)
-                    .hint_text(crate::i18n::tr("Search variables …"))
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Search variables…")))
                     .desired_width(230.),
             );
             if !navigation.was_open {
@@ -379,7 +377,7 @@ fn existing_picker(
                         }
                     });
                 });
-            ui.small(crate::i18n::tr("Up/Down: select · Enter: use · Esc: cancel"));
+            crate::theme::note(ui, crate::i18n::tr("Up/Down: select · Enter: use · Esc: cancel"));
             if enter && editable && !escape {
                 chosen = choices.get(navigation.selected).cloned();
             }
@@ -440,7 +438,7 @@ fn binding_row(
         let undo_id=ui.id().with("last-declaration");
         let variables=crate::bindings::variables(declarations);
         ui.horizontal(|ui| {
-            let input=ui.add_enabled(editable,egui::TextEdit::singleline(value).desired_width(220.).hint_text(crate::i18n::tr("Choose or enter a variable...")));
+            let input=ui.add_enabled(editable,crate::theme::field(value).desired_width(220.).hint_text(crate::theme::hint(crate::i18n::tr("Choose or enter a variable…"))));
             if focus && editable {input.request_focus();}
             existing_picker(ui,value,declarations,datatype,editable,literals);
             let literal=literals && constant(value.trim(),datatype);
@@ -560,7 +558,7 @@ pub(crate) fn show(
             }
         }
         ui.horizontal(|ui| {
-            if ui.button(crate::i18n::tr("Edit declarations as ST...")).clicked() {ui.ctx().data_mut(|data|data.insert_temp(editor.with("ladder-declaration-dialog"),true));close=true;}
+            if ui.button(crate::i18n::tr("Edit declarations as ST…")).clicked() {ui.ctx().data_mut(|data|data.insert_temp(editor.with("ladder-declaration-dialog"),true));close=true;}
             if ui.button(crate::i18n::tr("Done")).clicked() {close=true;}
         });
     });

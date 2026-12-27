@@ -976,6 +976,8 @@ impl StEditor {
         let mut outline_range = None;
         let mut diagnostic_range = None;
         ui.horizontal_wrapped(|ui| {
+            crate::theme::flat(ui);
+            ui.spacing_mut().item_spacing.x = 2.0;
             ui.menu_button(crate::i18n::tr("Rediger ST"), |ui| {
                 if ui.button(crate::i18n::tr("Command Palette…")).on_hover_text("Ctrl/Cmd+Shift+P").clicked() {
                     self.command_origin = Some((source.clone(), selection.clone()));
@@ -1235,8 +1237,8 @@ impl StEditor {
                 });
                 ui.separator();
                 ui.add(
-                    egui::TextEdit::singleline(&mut self.snippet_filter)
-                        .hint_text(crate::i18n::tr("Search snippets…"))
+                    crate::theme::field(&mut self.snippet_filter)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Search snippets…")))
                         .char_limit(64),
                 );
                 ui.weak(crate::i18n::tr("Insert a block · Tab moves between fields"));
@@ -1267,11 +1269,12 @@ impl StEditor {
                     ui.weak(crate::i18n::tr("No matching snippets."));
                 }
             });
-            if ui.button(crate::i18n::tr("Søk i ST …")).clicked() {
+            ui.separator();
+            if crate::icons::tool(ui, true, "find", crate::i18n::tr("Søk i ST …")).clicked() {
                 self.search.prefill_selection(source, selection.clone());
                 self.search.open();
             }
-            if ui.button(crate::i18n::tr("Åpne ST-fil …")).clicked() {
+            if crate::icons::tool(ui, true, "open", crate::i18n::tr("Åpne ST-fil …")).clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("Structured Text", &["st"])
                     .pick_file()
@@ -1289,7 +1292,7 @@ impl StEditor {
                     }
                 }
             }
-            if ui.button(crate::i18n::tr("Lagre ST-fil …")).clicked() {
+            if crate::icons::tool(ui, true, "save", crate::i18n::tr("Lagre ST-fil …")).clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("Structured Text", &["st"])
                     .set_file_name("Main.st")
@@ -1301,6 +1304,7 @@ impl StEditor {
                     };
                 }
             }
+            ui.separator();
             let outline_was_open = self.outline.open;
             outline_range = self.outline.show(ui, source, dialect, self.caret);
             if outline_was_open && !self.outline.open {
@@ -1405,10 +1409,10 @@ impl StEditor {
             }
         }
         if self.pending_import.is_some() {
-            egui::Window::new(crate::i18n::tr("Erstatt editorinnhold?")).id(id.with("import-confirm")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
+            egui::Window::new(crate::i18n::tr("Erstatt editorinnhold?")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(id.with("import-confirm")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
                 ui.label(crate::i18n::tr("ST-filen erstatter dette editorfeltet. Endringen kan angres. Prosjektet må lagres separat."));
-                ui.horizontal(|ui| {
-                    if ui.button(crate::i18n::tr("Erstatt innhold")).clicked() { imported = self.pending_import.take(); }
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, true, crate::i18n::tr("Erstatt innhold")).clicked() { imported = self.pending_import.take(); }
                     if ui.button(crate::i18n::tr("Avbryt")).clicked() { self.pending_import = None; }
                 });
             });
@@ -1417,7 +1421,7 @@ impl StEditor {
             self.replace_source(ui.ctx(), id, source, text);
         }
         if !self.file_message.is_empty() {
-            ui.small(&self.file_message);
+            crate::theme::note(ui, &self.file_message);
         }
         if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F)) {
             self.search.prefill_selection(source, selection.clone());
@@ -2033,7 +2037,7 @@ impl StEditor {
                         .show(ui.ctx(), |ui| {
                             egui::Frame::popup(ui.style()).show(ui, |ui| {
                                 ui.set_width(420.0);
-                                ui.small(
+                                crate::theme::note(ui, 
                                     crate::i18n::tr("ST-forslag · Tab/Enter for å sette inn · Esc for å lukke"),
                                 );
                                 ui.separator();
@@ -2062,7 +2066,7 @@ impl StEditor {
                                         procerion_help::find(&hint.label, crate::i18n::code())
                                     {
                                         ui.weak(&page.summary);
-                                        ui.small(crate::i18n::tr(
+                                        crate::theme::note(ui, crate::i18n::tr(
                                             "F1: hjelp med syntaks og eksempler",
                                         ));
                                     }
@@ -2119,7 +2123,7 @@ impl StEditor {
                                         if let Some(parameter) = &help.parameter {
                                             ui.strong(parameter);
                                         }
-                                        ui.small(crate::i18n::tr("Analysert kallsignatur"));
+                                        crate::theme::note(ui, crate::i18n::tr("Analysert kallsignatur"));
                                         // "[call · ]Name(parameters)": help for standard blocks
                                         // and functions such as TON or LIMIT.
                                         let called = help.signature.split('(').next().unwrap_or("");
@@ -2127,7 +2131,7 @@ impl StEditor {
                                         if let Some(page) = procerion_help::find(called, crate::i18n::code()) {
                                             called_help = Some(called.to_string());
                                             ui.weak(&page.summary);
-                                            ui.small(crate::i18n::tr("F1: hjelp med syntaks og eksempler"));
+                                            crate::theme::note(ui, crate::i18n::tr("F1: hjelp med syntaks og eksempler"));
                                         }
                                     });
                                 });
@@ -2497,7 +2501,7 @@ impl StEditor {
             {
                 self.goto.open();
             }
-            ui.small(format!("{}: {selected}", crate::i18n::tr("Markerte tegn")));
+            crate::theme::note(ui, format!("{}: {selected}", crate::i18n::tr("Markerte tegn")));
             if self.snippet_session.active() {
                 ui.weak("Snippet · Tab / Shift+Tab · Esc");
             }
@@ -2598,7 +2602,7 @@ impl StEditor {
                     crate::i18n::tr("Linje"),
                     info.line
                 ));
-                ui.small(crate::i18n::tr(
+                crate::theme::note(ui, crate::i18n::tr(
                     "Deklarert i kildekoden; type og bibliotek er ikke verifisert",
                 ));
                 if ui.button(crate::i18n::tr("Gå til deklarasjon")).clicked() {

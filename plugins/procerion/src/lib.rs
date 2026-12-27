@@ -255,6 +255,57 @@ pub(crate) struct Remote {
     pub(crate) keep_values: bool,
 }
 
+/// How long a network that is gone for a moment (Wi-Fi changing access point, a PLC that
+/// has not been heard yet) is tried again. Well inside the host's 20 s for an answer.
+const REACH_FOR: Duration = Duration::from_secs(8);
+
+/// Whether the network, not the runtime, is what does not answer.
+fn no_contact(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::HostUnreachable | io::ErrorKind::NetworkUnreachable | io::ErrorKind::NetworkDown | io::ErrorKind::TimedOut
+    )
+}
+
+/// A TCP connection to the runtime; tries again for [`REACH_FOR`] without contact.
+pub(crate) fn reach(host: &str, port: u16) -> Result<TcpStream, RpcError> {
+    let addresses: Vec<_> = (host, port)
+        .to_socket_addrs()
+        .map_err(|e| unavailable(procerion_i18n::format("Could not find {}: {}", &[host, &e.to_string()])))?
+        .collect();
+    reach_with(host, port, REACH_FOR, || {
+        let mut last = io::Error::from(io::ErrorKind::AddrNotAvailable);
+        for address in &addresses {
+            match TcpStream::connect_timeout(address, Duration::from_secs(3)) {
+                Ok(stream) => return Ok(stream),
+                Err(error) => last = error,
+            }
+        }
+        Err(last)
+    })
+}
+
+fn reach_with<T>(host: &str, port: u16, time: Duration, mut connect: impl FnMut() -> io::Result<T>) -> Result<T, RpcError> {
+    let until = Instant::now() + time;
+    loop {
+        let error = match connect() {
+            Ok(stream) => return Ok(stream),
+            Err(error) => error,
+        };
+        let port = port.to_string();
+        if !no_contact(&error) {
+            return Err(unavailable(procerion_i18n::format("The runtime does not answer on {}:{}: {}", &[host, &port, &error.to_string()])));
+        }
+        if Instant::now() >= until {
+            return Err(unavailable(procerion_i18n::format(
+                "No contact with {}:{}. Check that this PC is on the PLC's network (cable or Wi-Fi) and that the PLC is on. {}",
+                &[host, &port, &error.to_string()],
+            )));
+        }
+        std::thread::sleep(Duration::from_millis(300).min(time));
+    }
+}
+
 impl Link {
     fn open(options: &ConnectOptions) -> Result<Self, RpcError> {
         let endpoint = endpoint(&options.endpoint, options.allow_loopback_http)?;
@@ -263,24 +314,8 @@ impl Link {
         } else {
             None
         };
-        let addresses = (endpoint.host.as_str(), endpoint.port)
-            .to_socket_addrs()
-            .map_err(|e| unavailable(procerion_i18n::format("Could not find {}: {}", &[&(endpoint.host).to_string(), &e.to_string()])))?;
-        let mut last = None;
-        let mut tcp = None;
-        for address in addresses {
-            match TcpStream::connect_timeout(&address, Duration::from_secs(3)) {
-                Ok(stream) => {
-                    tcp = Some(stream);
-                    break;
-                }
-                Err(error) => last = Some(error),
-            }
-        }
-        let tcp = tcp.ok_or_else(|| {
-            unavailable(procerion_i18n::format("The runtime does not answer on {}:{}: {}", &[&(endpoint.host).to_string(), &(endpoint.port).to_string(), &(last.map(|e| e.to_string()).unwrap_or_default()).to_string()]))
-        })?;
-        let io_error = |e: io::Error| unavailable(format!("Nettverksfeil: {e}"));
+        let tcp = reach(&endpoint.host, endpoint.port)?;
+        let io_error = |e: io::Error| unavailable(procerion_i18n::format("Network error: {}", &[&e.to_string()]));
         tcp.set_nodelay(true).map_err(io_error)?;
         tcp.set_write_timeout(Some(Duration::from_secs(5)))
             .map_err(io_error)?;
@@ -300,7 +335,13 @@ impl Link {
                     stream
                         .conn
                         .complete_io(&mut stream.sock)
-                        .map_err(|e| unavailable(procerion_i18n::format("TLS error: {}", &[&e.to_string()])))?;
+                        .map_err(|e| match e.kind() {
+                            // The runtime takes no more connections (or restarts).
+                            io::ErrorKind::ConnectionReset | io::ErrorKind::ConnectionAborted | io::ErrorKind::UnexpectedEof => unavailable(
+                                procerion_i18n::tr("The runtime closed the connection at once: all its connections may be taken. Close other Studio windows that are connected, or try again in a minute."),
+                            ),
+                            _ => unavailable(procerion_i18n::format("TLS error: {}", &[&e.to_string()])),
+                        })?;
                 }
                 Stream::Tls(Box::new(stream))
             }
@@ -521,7 +562,7 @@ impl Adapter {
             }
             "runtime.probe" => {
                 let options: ConnectOptions = serde_json::from_value(params)
-                    .map_err(|_| invalid("Ugyldige tilkoblingsvalg"))?;
+                    .map_err(|_| invalid(procerion_i18n::tr("Invalid connection options")))?;
                 let mut link = Link::open(&options)?;
                 let runtime = hello(&mut link)?;
                 return serde_json::to_value(Probe {
@@ -537,7 +578,7 @@ impl Adapter {
                 self.link = None;
                 self.open.clear();
                 let options: ConnectOptions = serde_json::from_value(params)
-                    .map_err(|_| invalid("Ugyldige tilkoblingsvalg"))?;
+                    .map_err(|_| invalid(procerion_i18n::tr("Invalid connection options")))?;
                 if options.username.is_empty() || options.password.is_empty() {
                     return Err(invalid(procerion_i18n::tr("Enter user name and password")));
                 }
@@ -757,6 +798,29 @@ fn hello(link: &mut Link) -> Result<String, RpcError> {
 mod tests {
     use super::*;
     const CATALOG_UNDER_TEST: &str = CATALOG;
+
+    #[test]
+    fn a_network_that_is_gone_for_a_moment_is_tried_again() {
+        let mut tries = 0;
+        let reached = reach_with("192.168.10.90", 7400, Duration::from_secs(5), || {
+            tries += 1;
+            if tries < 3 { Err(io::ErrorKind::HostUnreachable.into()) } else { Ok(tries) }
+        });
+        assert_eq!(reached.unwrap(), 3);
+
+        // Gone for good: what to check, with the address.
+        let error = reach_with::<()>("192.168.10.90", 7400, Duration::from_millis(20), || Err(io::ErrorKind::HostUnreachable.into())).unwrap_err();
+        assert!(error.message.contains("192.168.10.90:7400") && error.message.contains("Wi-Fi"), "{}", error.message);
+
+        // A PLC that answers without a runtime on the port is said at once.
+        let mut tries = 0;
+        let error = reach_with::<()>("192.168.10.90", 7400, Duration::from_secs(60), || {
+            tries += 1;
+            Err(io::ErrorKind::ConnectionRefused.into())
+        })
+        .unwrap_err();
+        assert!(tries == 1 && !error.message.contains("Wi-Fi"), "{}", error.message);
+    }
 
     /// Every text the crate translates has a row in its catalog, and the catalog is valid.
     #[test]

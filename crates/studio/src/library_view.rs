@@ -89,7 +89,7 @@ fn show_source(ui: &mut egui::Ui, package: &Package, index: usize, dialect: Dial
     let mut copied = false;
     ui.horizontal_wrapped(|ui| {
         ui.strong(&export.file);
-        ui.small(crate::i18n::format("{} bytes · read-only", &[&(source.len()).to_string()]));
+        crate::theme::note(ui, crate::i18n::format("{} bytes · read-only", &[&(source.len()).to_string()]));
         if ui.button(crate::i18n::tr("Copy ST source")).clicked() { ui.ctx().copy_text(source.clone()); copied = true; }
     });
     let mut text = preview_text(source);
@@ -514,12 +514,21 @@ impl Studio {
             .ctx()
             .data_mut(|data| data.get_temp::<View>(id))
             .unwrap_or_default();
-        ui.heading(crate::i18n::tr("Libraries"));
-        ui.label(crate::i18n::tr("Local Library Repository · verified ST source snapshots"));
-        ui.small(
-            crate::i18n::tr("Packages are passive. Adding a library does not build, upload or contact devices."),
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Library,
+            crate::i18n::tr("Libraries"),
+            "",
+            &format!(
+                "{}\n{}\n{}",
+                crate::i18n::tr("Local Library Repository · verified ST source snapshots"),
+                crate::i18n::tr("Packages are passive. Adding a library does not build, upload or contact devices."),
+                crate::i18n::tr("Latest available versions are selected initially. «Upgrade to» replaces the version this target uses."),
+            ),
+            |_| (),
         );
         ui.horizontal_wrapped(|ui| {
+            ui.add(crate::theme::field(&mut view.query).hint_text(crate::theme::hint(crate::i18n::tr("Search libraries, versions or function blocks…"))).desired_width(320.0));
             if ui.button(crate::i18n::tr("Browse library.toml…")).clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("ST library manifest", &["toml"])
@@ -541,7 +550,6 @@ impl Studio {
                 view.loaded = false;
             }
         });
-        ui.add(egui::TextEdit::singleline(&mut view.query).hint_text(crate::i18n::tr("Search libraries, versions or function blocks…")).desired_width(420.0));
         if !view.loaded {
             view.discovery_errors.clear();
             match repository::installed(&root()) {
@@ -624,7 +632,7 @@ impl Studio {
                         open_source = Some((package.clone(), view.selected_export));
                     }
                     if project_source.is_none() {
-                        ui.small(if reference_label(&package, &self.objects, self.active_device).is_some() {
+                        crate::theme::note(ui, if reference_label(&package, &self.objects, self.active_device).is_some() {
                             crate::i18n::tr("The selected export does not match this package snapshot in the active target.")
                         } else { "Add this package version to the target to navigate to its source." });
                     }
@@ -640,7 +648,7 @@ impl Studio {
                             else { ui.label(crate::i18n::tr("FBD interface is not available yet")).on_hover_text(&message); }
                             if ui.add_enabled(!self.project_fbs.client.busy, egui::Button::new(crate::i18n::tr("Refresh FBD blocks"))).clicked() { refresh_blocks = true; }
                         });
-                    } else { ui.small(crate::i18n::tr("This target profile does not support FBD programs.")); }
+                    } else { crate::theme::note(ui, crate::i18n::tr("This target profile does not support FBD programs.")); }
                 }
                 egui::CollapsingHeader::new(crate::i18n::tr("Compiler interface")).id_salt(("library-interface", &package.sha256)).default_open(true).show(ui, |ui| {
                     let inspection = view.inspection_source.as_ref().cloned().unwrap_or_else(|| inspection_source(&package));
@@ -658,7 +666,7 @@ impl Studio {
                                         if parameters.is_empty() { ui.label(crate::i18n::tr("This block has no declared interface parameters.")); }
                                         egui::ScrollArea::vertical().id_salt(("library-ports", &package.sha256, view.selected_export)).max_height(180.0).show(ui, |ui| {
                                             egui::Grid::new(("library-interface-table", &package.sha256, view.selected_export)).striped(true).show(ui, |ui| {
-                                                ui.strong(crate::i18n::tr("Direction"));ui.strong(crate::i18n::tr("Name"));ui.strong(crate::i18n::tr("Type"));ui.end_row();
+                                                crate::theme::column(ui, crate::i18n::tr("Direction"));crate::theme::column(ui, crate::i18n::tr("Name"));crate::theme::column(ui, crate::i18n::tr("Type"));ui.end_row();
                                                 for parameter in parameters {
                                                     ui.label(match parameter.direction.as_str() { "VAR_INPUT" => "Input", "VAR_OUTPUT" => "Output", "VAR_IN_OUT" => "In/out", other => other });
                                                     ui.label(&parameter.name);ui.monospace(&parameter.datatype);ui.end_row();
@@ -666,11 +674,11 @@ impl Studio {
                                             });
                                         });
                                         if package.export_kind(view.selected_export) == objects::Kind::Function {
-                                            ui.small(crate::i18n::tr("A function has no instance: call it in ST with its inputs."));
+                                            crate::theme::note(ui, crate::i18n::tr("A function has no instance: call it in ST with its inputs."));
                                         } else {
                                             ui.horizontal_wrapped(|ui| {
                                                 ui.label(crate::i18n::tr("Instance name"));
-                                                if ui.add(egui::TextEdit::singleline(&mut view.instance_name).desired_width(240.0)).changed() { view.remember_instance(); }
+                                                if ui.add(crate::theme::field(&mut view.instance_name).desired_width(240.0)).changed() { view.remember_instance(); }
                                                 let suggested = crate::library_scaffold::suggested_instance(&export.name);
                                                 if ui.add_enabled(view.instance_name != suggested, egui::Button::new(crate::i18n::tr("Reset name")))
                                                     .on_hover_text(crate::i18n::tr("Restore the suggested instance name for this block. Copied code is unchanged.")).clicked() { view.reset_instance(); }
@@ -692,7 +700,7 @@ impl Studio {
                                                     });
                                             }
                                             if let Err(error) = declaration.as_ref().map(|_| ()).and_then(|_| scaffold.as_ref().map(|_| ())) { ui.label(error); }
-                                            ui.small(crate::i18n::tr("Scaffold retains FB input defaults. Bind optional inputs as needed; initialize in/out variables. No code is inserted automatically."));
+                                            crate::theme::note(ui, crate::i18n::tr("Scaffold retains FB input defaults. Bind optional inputs as needed; initialize in/out variables. No code is inserted automatically."));
                                         }
                                     }
                                     Err(message) => { ui.label(message); }
@@ -707,9 +715,9 @@ impl Studio {
                     }
                 });
                 ui.collapsing("Package verification", |ui| {
-                    ui.small(crate::i18n::format("{} · {} · namespace {}", &[&package.manifest.id.to_string(), &package.manifest.compiler.to_string(), &package.manifest.namespace.to_string()]));
-                    ui.small(format!("SHA-256 {}", package.sha256));
-                    ui.small(crate::i18n::tr("Namespace is descriptive; ST type names are global. Dependencies and automatic updates are not supported."));
+                    crate::theme::note(ui, crate::i18n::format("{} · {} · namespace {}", &[&package.manifest.id.to_string(), &package.manifest.compiler.to_string(), &package.manifest.namespace.to_string()]));
+                    crate::theme::note(ui, format!("SHA-256 {}", package.sha256));
+                    crate::theme::note(ui, crate::i18n::tr("Namespace is descriptive; ST type names are global. Dependencies and automatic updates are not supported."));
                 });
                 if let Some(label) = reference_label(&package, &self.objects, self.active_device) { ui.strong(label); }
                 ui.horizontal_wrapped(|ui| {
@@ -742,28 +750,28 @@ impl Studio {
         }
         let mut remove = None;
         if view.preview.is_none() {
-            ui.separator();
             let mut referenced = std::collections::BTreeMap::new();
             for object in self.objects.iter().filter(|object| object.owner == self.active_device) {
                 if let Some(lock) = &object.library { referenced.entry(lock.id.clone()).or_insert(lock.clone()); }
             }
-            ui.separator();ui.heading(crate::i18n::tr("Library catalogue"));
-            ui.small(crate::i18n::tr("Latest available versions are selected initially. «Upgrade to» replaces the version this target uses."));
+            ui.separator();
             let all_groups = catalogue(&view.bundled, &view.packages);
             let known_ids:std::collections::BTreeSet<_>=all_groups.iter().map(|v|v[0].manifest.id.clone()).collect();
             let groups: Vec<_> = all_groups.into_iter()
                 .filter(|versions| versions.iter().any(|package| matches_package(package, &view.query))).collect();
-            if groups.is_empty() { ui.weak(crate::i18n::tr("No libraries match your search.")); }
-            egui::ScrollArea::horizontal().id_salt("library-table-scroll").show(ui, |ui| {
+            if groups.is_empty() {
+                crate::page::empty(ui, crate::icons::Icon::Library, crate::i18n::tr("No libraries match your search."), "", None);
+            } else {
+            crate::wide_table::scroll(ui, "library-table-scroll", f32::INFINITY, |ui| {
                 egui::Grid::new("library-catalogue-table").striped(true).min_col_width(100.0).spacing([18.0, 12.0]).show(ui, |ui| {
-                    ui.strong(crate::i18n::tr("Library"));ui.strong(crate::i18n::tr("Version"));ui.strong(crate::i18n::tr("Blocks"));ui.strong(crate::i18n::tr("Actions"));ui.end_row();
+                    crate::theme::column(ui, crate::i18n::tr("Library"));crate::theme::column(ui, crate::i18n::tr("Version"));crate::theme::column(ui, crate::i18n::tr("Blocks"));crate::theme::column(ui, crate::i18n::tr("Actions"));ui.end_row();
                     for versions in groups {
                         let id = versions[0].manifest.id.clone();
                         let selected = view.versions.entry(id.clone()).or_insert_with(|| versions[0].sha256.clone());
                         if !versions.iter().any(|package| package.sha256 == *selected && matches_package(package,&view.query)) { *selected = versions.iter().find(|package|matches_package(package,&view.query)).unwrap().sha256.clone(); }
                         let selected_package=versions.iter().find(|package|package.sha256==*selected).unwrap();
                         let status=if let Some(lock)=referenced.get(&id){crate::i18n::format("In project: {}",&[&lock.version])}else if installation(selected_package,&view.packages)==Installation::Exact{crate::i18n::tr("Installed").to_string()}else{crate::i18n::tr("Included").to_string()};
-                        ui.allocate_ui_with_layout(egui::vec2(240.,40.),egui::Layout::top_down(egui::Align::Min),|ui|{ui.add(egui::Label::new(&versions[0].manifest.name).truncate()).on_hover_text(&versions[0].manifest.description);ui.small(status);});
+                        ui.allocate_ui_with_layout(egui::vec2(240.,40.),egui::Layout::top_down(egui::Align::Min),|ui|{ui.add(egui::Label::new(&versions[0].manifest.name).truncate()).on_hover_text(&versions[0].manifest.description);crate::theme::note(ui, status);});
                         egui::ComboBox::from_id_salt(("library-version", &id)).width(110.0)
                             .selected_text(&versions.iter().find(|package| package.sha256 == *selected).unwrap().manifest.version).show_ui(ui, |ui| {
                                 for package in &versions {
@@ -806,11 +814,12 @@ impl Studio {
                     for (id,lock) in referenced.iter().filter(|(id,_)|!known_ids.contains(*id)) {
                         let text=format!("{id} {}",lock.version).to_lowercase();
                         if !view.query.split_whitespace().all(|w|text.contains(&w.to_lowercase())){continue;}
-                        ui.vertical(|ui|{ui.label(id);ui.small(crate::i18n::tr("In project · package unavailable"));});ui.label(&lock.version);ui.label("—");
+                        ui.vertical(|ui|{ui.label(id);crate::theme::note(ui, crate::i18n::tr("In project · package unavailable"));});ui.label(&lock.version);ui.label("—");
                         if ui.button(crate::i18n::tr("Remove…")).on_hover_text(crate::i18n::tr("Review usages before removing embedded sources. The local package is unavailable.")).clicked(){remove=Some(id.clone());}ui.end_row();
                     }
                 });
             });
+            }
         }
         if let Some(id) = remove {
             match self.library_removal_review(&id).and_then(|(_, labels)| self.library_removal_snapshot().map(|snapshot| (id, snapshot, labels))) {
@@ -819,7 +828,7 @@ impl Studio {
         }
         if let Some((id, snapshot, references)) = view.removal.clone() {
             let mut close = false;
-            egui::Window::new(crate::i18n::tr("Remove project library")).id(egui::Id::new("remove-project-library")).collapsible(false).resizable(true).show(ui.ctx(), |ui| {
+            egui::Window::new(crate::i18n::tr("Remove project library")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(egui::Id::new("remove-project-library")).collapsible(false).resizable(true).show(ui.ctx(), |ui| {
                 ui.label(&id);
                 ui.label(crate::i18n::tr("Removes the embedded library sources from this target. The local repository is kept."));
                 if references.is_empty() { ui.label(crate::i18n::tr("No external references found. Remove this library from the project?")); }
@@ -827,8 +836,8 @@ impl Studio {
                     ui.colored_label(crate::theme::warning(), crate::i18n::tr("Library is in use. Resolve these references before removal."));
                     egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| { for reference in &references { ui.label(reference); } });
                 }
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(references.is_empty(), egui::Button::new(crate::i18n::tr("Remove library"))).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, references.is_empty(), crate::i18n::tr("Remove library")).clicked() {
                         match self.remove_project_library(&id, &snapshot) { Ok(count) => view.message = format!("Library removed from target ({count} sources). Save the project to keep this change."), Err(error) => view.message = error }
                         close = true;
                     }

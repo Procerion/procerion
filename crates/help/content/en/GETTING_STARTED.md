@@ -11,7 +11,7 @@ From an empty project to a program running on the controller: write the program,
 - Open `Main (PRG)` in the project tree and write the program in Structured Text. More programs, function blocks, FBD and Ladder are added with Add object.
 - Check ST checks syntax and types without building. Errors and warnings are listed under Messages and marked in the editor.
 - Connect to the controller on the device's runtime page (address, user and password). The password is not saved in the project file.
-- Build compiles the program for the controller. Upload build and start sends it and starts it. The small arrow beside Build gives Build and upload to the PLC (Ctrl+F7), which does both in one go when a PLC is connected.
+- Build compiles the program for the controller. Upload build and start sends it and starts it. Build and upload (Ctrl+F7) does both in one go when a PLC is connected.
 - Open Watch to see the values: Read live values (read only) or Read once.
 
 ## Notes

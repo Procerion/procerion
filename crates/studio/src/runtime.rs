@@ -190,7 +190,7 @@ pub struct RuntimePanel {
     pub plc_hmi_hmis: Result<Vec<plc_studio::visu_project::Hmi>, String>,
     /// The panels' access token while it is shown, or why it could not be read.
     plc_hmi_token: Option<Result<String, String>>,
-    /// "Reset RETAIN …" waits for the user's yes (runtime v0.59.0).
+    /// "Reset RETAIN…" waits for the user's yes (runtime v0.59.0).
     retain_reset_asked: bool,
     /// The log of a helper process, open in its own window (Studio 0.999.319).
     pub service_log: crate::service_log::LogView,
@@ -658,22 +658,12 @@ pub struct DeviceHeader {
     pub development: bool,
 }
 
+/// The width of the fields on the Runtime connection page.
+const FIELD: f32 = 330.;
+
 /// A titled card on the Runtime connection page.
-fn card<R>(ui: &mut egui::Ui, title: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    egui::Frame::new()
-        .fill(crate::theme::panel())
-        .stroke(egui::Stroke::new(1.0_f32, crate::theme::border()))
-        .corner_radius(6)
-        .inner_margin(egui::Margin::same(12))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            if !title.is_empty() {
-                ui.label(egui::RichText::new(crate::i18n::tr(title)).strong().size(15.));
-                ui.add_space(4.);
-            }
-            add(ui)
-        })
-        .inner
+pub(crate) fn card<R>(ui: &mut egui::Ui, title: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    procerion_ui::card(ui, crate::i18n::tr(title), add)
 }
 
 /// Below this width the Watch panel shows its three parts as tabs.
@@ -799,7 +789,7 @@ impl RuntimePanel {
                     caption(ui, "Task-navn");
                     ui.horizontal(|ui| {
                         crate::icons::icon(ui, crate::icons::Icon::Task);
-                        ui.add_enabled(editable, egui::TextEdit::singleline(&mut task.name).desired_width(200.))
+                        ui.add_enabled(editable, crate::theme::field(&mut task.name).desired_width(200.))
                             .on_hover_text(crate::i18n::tr("Navnet brukes i generert CONFIGURATION. Krever nytt bygg."));
                     });
                     ui.end_row();
@@ -845,7 +835,7 @@ impl RuntimePanel {
                             ui.horizontal(|ui| {
                                 ui.add_enabled(
                                     editable,
-                                    egui::TextEdit::singleline(&mut task.event).hint_text("Main_1.Start").desired_width(200.),
+                                    crate::theme::field(&mut task.event).hint_text(crate::theme::hint("Main_1.Start")).desired_width(200.),
                                 )
                                 .on_hover_text(crate::i18n::tr(
                                     "A BOOL variable: a global variable, or a program instance's variable as Instance.Variable. The build checks it.",
@@ -990,7 +980,7 @@ impl RuntimePanel {
                                     }
                                 });
                                 if ui
-                                    .add_enabled(editable, egui::TextEdit::singleline(&mut call.instance).desired_width(180.))
+                                    .add_enabled(editable, crate::theme::field(&mut call.instance).desired_width(180.))
                                     .on_hover_text(crate::i18n::tr("Instansnavnet brukes i bygget og som prefiks i Watch."))
                                     .has_focus()
                                 {
@@ -1001,7 +991,7 @@ impl RuntimePanel {
                         });
                     if calls.is_empty() {
                         ui.weak(crate::i18n::tr("Ingen lagret programbinding."));
-                        ui.small(crate::i18n::tr("Bygg bruker valgt program til du legger til et kall."));
+                        crate::theme::note(ui, crate::i18n::tr("Bygg bruker valgt program til du legger til et kall."));
                     }
                 });
             ui.add_space(4.);
@@ -1354,7 +1344,7 @@ impl RuntimePanel {
             plc_history: None,
         };
         if !self.connected() {
-            live.status = crate::i18n::tr("Not connected: Online → Runtime connection …").into();
+            live.status = crate::i18n::tr("Not connected: Online → Runtime connection…").into();
             live.message = self.message.clone();
             return live;
         }
@@ -2021,7 +2011,7 @@ impl RuntimePanel {
                 };
                 ui.label(crate::i18n::format("HMI gateway: {} · restarts: {}", &[state, &service.restarts.to_string()]));
                 if !service.message.is_empty() {
-                    ui.small(&service.message);
+                    crate::theme::note(ui, &service.message);
                 }
             }
             let connected = self.snapshot.as_ref().is_some_and(|snapshot| crate::plc_hmi::supported(&snapshot.version));
@@ -2065,7 +2055,7 @@ impl RuntimePanel {
                 self.plc_hmi_token = None;
             }
             if !connected {
-                ui.small(crate::i18n::tr("Connect to a runtime v0.17.0 or newer to see the panels' access token."));
+                crate::theme::note(ui, crate::i18n::tr("Connect to a runtime v0.17.0 or newer to see the panels' access token."));
             }
         }
         self.plc_hmi = settings;
@@ -2569,7 +2559,7 @@ impl RuntimePanel {
         let mut selected = None;
         ui.horizontal_wrapped(|ui| {
             ui.label(crate::i18n::tr("S\u{00f8}k i byggelogg"));
-            ui.add(egui::TextEdit::singleline(&mut self.build_filter).desired_width(210.));
+            ui.add(crate::theme::field(&mut self.build_filter).desired_width(210.));
             if ui
                 .add_enabled(
                     !self.build_log.is_empty(),
@@ -2581,7 +2571,7 @@ impl RuntimePanel {
             }
         });
         let rows = crate::build_output::rows(&self.build_log, &self.build_filter);
-        ui.small(crate::i18n::format(
+        crate::theme::note(ui, crate::i18n::format(
             "Synlige logglinjer: {} / {}",
             &[
                 &rows.len().to_string(),
@@ -2627,10 +2617,17 @@ impl RuntimePanel {
             .collect()
     }
     /// `program` is the open program object, `None` on the Main page.
-    pub fn editor_build_ui(&mut self, ui: &mut egui::Ui, source: &str, program: Option<&str>) {
+    /// `extra` stands after the task, such as the number of messages.
+    pub fn editor_build_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        source: &str,
+        program: Option<&str>,
+        extra: impl FnOnce(&mut egui::Ui),
+    ) {
         let supported = cfg!(windows) && self.buildable();
         let bound = self.bound_tasks(program);
-        if self.task.has_calls() {
+        let binding = self.task.has_calls().then(|| {
             let calls = self
                 .task
                 .tasks()
@@ -2654,78 +2651,75 @@ impl RuntimePanel {
                     .collect::<Vec<_>>()
                     .join(", ")
             };
-            ui.weak(format!(
-                "{}: {} · {} {}",
-                crate::i18n::tr("Task-binding"),
-                label,
-                self.task.entries().len(),
-                crate::i18n::tr("programkall")
-            ))
-            .on_hover_text(calls);
-        }
+            let calls = format!("{} {}\n{calls}", self.task.entries().len(), crate::i18n::tr("programkall"));
+            (label, calls)
+        });
+        let mut about = match &binding {
+            Some((_, calls)) => calls.clone(),
+            None => crate::i18n::tr("Single-program lab task. Configure in Task configuration. Explicit CONFIGURATION in ST takes precedence. Upload replaces the application. OpenPLC v4.3.1 must be stopped first and also gets the protocol settings; the Procerion runtime swaps the program while running.").to_owned(),
+        };
         if let Some(config) = self.runtime_io.as_ref().filter(|config| config.enabled) {
-            ui.small(crate::i18n::format("Runtime I/O included: {}", &[&(config.summary()).to_string()]));
+            about.push('\n');
+            about.push_str(&crate::i18n::format("Runtime I/O included: {}", &[&(config.summary()).to_string()]));
         }
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .add_enabled(
-                    supported && !self.busy(),
-                    crate::icons::ToolButton::new("build", crate::i18n::tr(if self.task.has_calls() { "Bygg task" } else { "Bygg dette programmet" })),
-                )
-                .clicked()
-            {
-                // Through Studio, which puts the project copy in the package.
-                self.build_request = Some(source.into());
-            }
-            let ready = supported
-                && !self.busy()
-                && self.allows(plc_runtime_client::users::Level::Engineer)
-                && self.artifact.as_ref().is_some_and(|a| a.source == source && a.task == self.task && a.runtime_io == self.runtime_io)
-                // Whether a running program may be replaced is the plugin's decision
-                // (OpenPLC refuses with "stop the runtime first").
-                && self.snapshot.as_ref().is_some_and(|s| {
-                    // Also after a fault: the Procerion runtime starts a deployed program again
-                    // after its watchdog stopped one.
-                    s.capabilities.deploy && matches!(s.state, RunState::Empty | RunState::Stopped | RunState::Running | RunState::Error)
-                });
-            if ui
-                .add_enabled(
-                    ready,
-                    crate::icons::ToolButton::new("upload", crate::i18n::tr("Last opp bygg og start")),
-                )
-                .clicked()
-            {
-                self.watch_enabled = false;
-                self.watch_values.clear();
-                self.watch_trend.clear();
-                self.watch_previous.clear();
-                self.upload(self.artifact.clone().unwrap());
-            }
+        let ready = supported
+            && !self.busy()
+            && self.allows(plc_runtime_client::users::Level::Engineer)
+            && self.artifact.as_ref().is_some_and(|a| a.source == source && a.task == self.task && a.runtime_io == self.runtime_io)
+            // Whether a running program may be replaced is the plugin's decision
+            // (OpenPLC refuses with "stop the runtime first").
+            && self.snapshot.as_ref().is_some_and(|s| {
+                // Also after a fault: the Procerion runtime starts a deployed program again
+                // after its watchdog stopped one.
+                s.capabilities.deploy && matches!(s.state, RunState::Empty | RunState::Stopped | RunState::Running | RunState::Error)
+            });
+        let changed = self.artifact.as_ref().is_some_and(|a| a.source != source || a.task != self.task);
+        let task = binding.map(|(label, _)| label).unwrap_or_else(|| {
             let timing = match (program, bound.first()) {
                 (Some(_), Some(task)) => task_timing_text(task),
                 _ => format!("{} ms", self.task.base_cycle_ms()),
             };
-            ui.label(crate::i18n::format("Task: {}", &[&timing])).on_hover_text(crate::i18n::tr("Single-program lab task. Configure in Task configuration. Explicit CONFIGURATION in ST takes precedence. Upload replaces the application. OpenPLC v4.3.1 must be stopped first and also gets the protocol settings; the Procerion runtime swaps the program while running."));
-        if !self.message.is_empty() {
-            ui.label(crate::i18n::tr(&self.message));
-        }
-            ui.menu_button("ST", |ui| { egui::ScrollArea::both().max_height(300.).show(ui, |ui| { ui.monospace(source); }); });
-            if self.busy() {
-                ui.spinner();
-            }
+            crate::i18n::format("Task: {}", &[&timing])
         });
-
-        if self
-            .artifact
-            .as_ref()
-            .is_some_and(|a| a.source != source || a.task != self.task)
-        {
-            ui.colored_label(
-                crate::theme::warning(),
-                crate::i18n::tr("Programmet er endret etter bygging. Bygg på nytt før opplasting."),
-            );
-        }
-        ui.separator();
+        // One low line: build and upload stand in the ribbon, the name on the tab.
+        ui.horizontal(|ui| {
+            crate::theme::flat(ui);
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(14., 18.), egui::Sense::hover());
+            crate::icons::paint(ui, egui::Rect::from_center_size(rect.center(), egui::vec2(13., 13.)), crate::icons::Icon::Task);
+            ui.label(egui::RichText::new(task).small().color(crate::theme::muted())).on_hover_text(about);
+            extra(ui);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.menu_button(egui::RichText::new("ST").small(), |ui| {
+                    egui::ScrollArea::both().max_height(300.).show(ui, |ui| { ui.monospace(source); });
+                })
+                .response
+                .on_hover_text(crate::i18n::tr("The ST the build is made of"));
+                // Built, and not on the PLC yet.
+                if ready
+                    && ui
+                        .add(egui::Button::new(egui::RichText::new(crate::i18n::tr("Last opp bygg og start")).small().color(crate::theme::accent())))
+                        .clicked()
+                {
+                    self.watch_enabled = false;
+                    self.watch_values.clear();
+                    self.watch_trend.clear();
+                    self.watch_previous.clear();
+                    self.upload(self.artifact.clone().unwrap());
+                }
+                if changed {
+                    crate::theme::pill(ui, crate::i18n::tr("Changed since the build"), crate::theme::warning())
+                        .on_hover_text(crate::i18n::tr("Programmet er endret etter bygging. Bygg på nytt før opplasting."));
+                }
+                if self.busy() {
+                    ui.add(egui::Spinner::new().size(12.));
+                }
+                if !self.message.is_empty() {
+                    let message = crate::i18n::tr(&self.message).to_owned();
+                    ui.add(egui::Label::new(egui::RichText::new(&message).small().color(crate::theme::muted())).truncate())
+                        .on_hover_text(message);
+                }
+            });
+        });
     }
     /// The Watch panel. `pop_out`: offer the button that opens Watch in a window of its own;
     /// returns true when it was pressed.
@@ -2844,7 +2838,7 @@ impl RuntimePanel {
                 ui,
                 symbols.is_some() && runtime_id.is_some(),
                 "symbols",
-                "Export symbol table …",
+                "Export symbol table…",
             )
             .on_hover_text(crate::i18n::tr(
                 "Symbols of this build for procerion-hmi-gateway --symbols. \
@@ -3031,9 +3025,9 @@ impl RuntimePanel {
                     .collect();
                 ui.horizontal_wrapped(|ui| {
                     ui.add(
-                        egui::TextEdit::singleline(&mut self.watch_filter)
+                        crate::theme::field(&mut self.watch_filter)
                             .id_salt("watch-table-filter")
-                            .hint_text(crate::i18n::tr("Filtrer Watch-tabellen …")),
+                            .hint_text(crate::theme::hint(crate::i18n::tr("Filtrer Watch-tabellen …"))),
                     );
                     if ui.small_button(crate::i18n::tr("Tøm filter")).clicked() {
                         self.watch_filter.clear();
@@ -3185,7 +3179,7 @@ impl RuntimePanel {
                     });
             } else {
                 ui.label(crate::i18n::tr("Ingen bygg lastet"));
-                ui.small(crate::i18n::tr(
+                crate::theme::note(ui, crate::i18n::tr(
                     "Bygg et ST-, FBD-, Ladder- eller SFC-program for å finne variablene.",
                 ));
             }
@@ -3210,7 +3204,7 @@ impl RuntimePanel {
                         });
                 });
             } else {
-                ui.small(crate::i18n::tr(
+                crate::theme::note(ui, crate::i18n::tr(
                     "Signaler blir tilgjengelige etter vellykket bygging.",
                 ));
             }
@@ -3219,6 +3213,17 @@ impl RuntimePanel {
     }
     pub fn set_profile_name(&mut self, name: &str) {
         self.profile_name = name.into();
+    }
+    /// The colour and words of the PLC's state, for the tree's dot and the status bar.
+    pub fn connection_mark(&self) -> (egui::Color32, &'static str) {
+        match self.snapshot.as_ref().map(|s| &s.state) {
+            Some(RunState::Running) => (crate::theme::success(), "▶ Tilkoblet · kjører"),
+            Some(RunState::Error) => (crate::theme::error(), "● Tilkoblet · runtime-feil"),
+            Some(RunState::Stopped) => (crate::theme::warning(), "■ Tilkoblet · stoppet"),
+            Some(RunState::Empty) => (crate::theme::info(), "● Tilkoblet · tom runtime"),
+            Some(_) => (crate::theme::info(), "● Tilkoblet · skifter tilstand"),
+            None => (crate::theme::muted().gamma_multiply(0.6), "● Frakoblet"),
+        }
     }
     pub fn status_badge(&self, ui: &mut egui::Ui) {
         // The connected runtime's version, so a lab test shows which build it runs.
@@ -3264,7 +3269,7 @@ impl RuntimePanel {
             return;
         };
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.profile_name).desired_width(200.));
+            ui.add(crate::theme::field(&mut self.profile_name).desired_width(FIELD));
             egui::ComboBox::from_id_salt("saved-plc-profiles").selected_text(crate::i18n::tr("Hent lagret PLS …")).show_ui(ui, |ui| {
                 match crate::profiles::load() {
                     Ok(profiles) => for profile in profiles.into_iter().filter(|p| p.adapter == adapter) {
@@ -3299,26 +3304,23 @@ impl RuntimePanel {
         });
     }
 
-    /// Remember the password, and save the settings as a PLC profile.
+    /// Saves the settings as a PLC profile.
     fn profile_save(&mut self, ui: &mut egui::Ui) {
         let Some(adapter) = self.package.as_ref().map(|p| p.id.clone()) else {
             return;
         };
-        ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut self.remember_password, crate::i18n::tr("Husk passord i operativsystemets passordlager"));
-            if ui.button(crate::i18n::tr("Lagre PLS-innstillinger")).clicked() {
-                let profile = crate::profiles::Profile {
-                    name: self.profile_name.trim().into(), adapter,
-                    endpoint: self.endpoint.clone(), username: self.username.clone(),
-                    ca_path: self.ca_path.clone(), ca_pem: self.ca_pem.clone(), loopback_http: self.loopback_http,
-                    remember_password: self.remember_password,
-                };
-                self.message = match profile.save(&self.password) {
-                    Ok(()) => "PLS-innstillinger lagret. Passord lagres bare i sikkert passordlager når valgt.".into(),
-                    Err(error) => format!("Lagring feilet: {error}"),
-                };
-            }
-        });
+        if ui.button(crate::i18n::tr("Lagre PLS-innstillinger")).clicked() {
+            let profile = crate::profiles::Profile {
+                name: self.profile_name.trim().into(), adapter,
+                endpoint: self.endpoint.clone(), username: self.username.clone(),
+                ca_path: self.ca_path.clone(), ca_pem: self.ca_pem.clone(), loopback_http: self.loopback_http,
+                remember_password: self.remember_password,
+            };
+            self.message = match profile.save(&self.password) {
+                Ok(()) => "PLS-innstillinger lagret. Passord lagres bare i sikkert passordlager når valgt.".into(),
+                Err(error) => format!("Lagring feilet: {error}"),
+            };
+        }
     }
     /// Whether the selected package builds with a toolchain whose source Studio checks.
     fn buildable(&self) -> bool {
@@ -4039,14 +4041,13 @@ impl RuntimePanel {
             }
         }
     }
-    pub fn controls(&mut self, ui: &mut egui::Ui) {
-        let (can_start, can_stop) = self.start_stop();
-        if crate::icons::command(ui, can_start, "start", crate::i18n::tr("Start"), false).clicked() {
-            self.send(Action::Start);
-        }
-        if crate::icons::command(ui, can_stop, "stop", crate::i18n::tr("Stopp"), false).clicked() {
-            self.send(Action::Stop);
-        }
+    /// Starts the program on the connected runtime.
+    pub fn start(&mut self) {
+        self.send(Action::Start);
+    }
+    /// Stops the program on the connected runtime.
+    pub fn stop(&mut self) {
+        self.send(Action::Stop);
     }
     /// Whether the selected runtime can be simulated on this PC (the Procerion runtime).
     pub fn has_simulation_support(&self) -> bool {
@@ -4082,7 +4083,7 @@ impl RuntimePanel {
                     self.send(Action::Disconnect);
                     simulation.phase = crate::simulation::Phase::Disconnecting;
                 }
-                self.message = crate::i18n::tr("Starting the simulation on this PC …").into();
+                self.message = crate::i18n::tr("Starting the simulation on this PC…").into();
                 self.simulation = Some(simulation);
             }
             Err(error) => self.message = format!("{} {error}", crate::i18n::tr("The simulation could not start:")),
@@ -4281,7 +4282,7 @@ impl RuntimePanel {
         if self.update_confirm {
             let mut open = true;
             let mut go = false;
-            egui::Window::new(crate::i18n::tr("Oppdater runtimen"))
+            egui::Window::new(crate::i18n::tr("Oppdater runtimen")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center())
                 .id(egui::Id::new("runtime-update-confirm"))
                 .open(&mut open)
                 .collapsible(false)
@@ -4293,8 +4294,8 @@ impl RuntimePanel {
                         ui.label(crate::i18n::format("Bussdriverne ved runtimen på {} oppdateres: {}.", &[self.endpoint.trim(), &offer.driver_text()]));
                     }
                     ui.colored_label(crate::theme::warning(), crate::i18n::tr("PLS-programmet stopper i noen sekunder, med utgangene av. Runtimen starter på nytt og laster programmet igjen. De gamle filene beholdes som .old."));
-                    ui.horizontal(|ui| {
-                        if ui.button(crate::i18n::tr("Oppdater og start på nytt")).clicked() {
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::primary(ui, true, crate::i18n::tr("Oppdater og start på nytt")).clicked() {
                             go = true;
                         }
                         if ui.button(crate::i18n::tr("Avbryt")).clicked() {
@@ -4334,81 +4335,49 @@ impl RuntimePanel {
         let executable = package.executable();
         let connected = self.snapshot.is_some();
         let locked = self.busy() || connected;
+        let title = device
+            .as_ref()
+            .map(|d| d.title.clone())
+            .unwrap_or_else(|| package.name_in(crate::i18n::code()).to_string());
+        let mut help = crate::i18n::tr("HTTPS verifiserer sertifikat og vertsnavn. Passord kan huskes i OS-passordlageret; sesjonstoken lagres ikke.").to_owned();
+        if let Some(device) = &device {
+            help = format!("{}\n{help}", device.details);
+        }
+        crate::page::header(ui, crate::icons::Icon::Link, crate::i18n::tr("Runtime-tilkobling"), &title, &help, |ui| {
+            if device.as_ref().is_some_and(|d| d.development) {
+                crate::theme::pill(ui, crate::i18n::tr("Development profile"), crate::theme::warning());
+            }
+        });
         card(ui, "", |ui| {
-            // The title beside the buttons when there is room for both (Studio 0.999.275: in a
-            // narrow pane the buttons were drawn over the title), else the buttons on a row below.
-            let title = |ui: &mut egui::Ui| {
-                let title = device
-                    .as_ref()
-                    .map(|d| d.title.clone())
-                    .unwrap_or_else(|| package.name_in(crate::i18n::code()).to_string());
-                ui.label(egui::RichText::new(title).heading());
-                if let Some(device) = &device {
-                    ui.label(egui::RichText::new(&device.details).small().color(crate::theme::muted()));
-                    if device.development {
-                        ui.colored_label(crate::theme::warning(), crate::i18n::tr("Development profile"));
-                    }
-                }
-            };
-            let mut buttons = |ui: &mut egui::Ui| {
-                if self.simulation.is_some() {
-                    if ui.button(crate::i18n::tr("Stop simulation")).clicked() {
-                        self.stop_simulation();
-                    }
-                } else if connected {
-                    if ui
-                        .add_enabled(!self.busy(), egui::Button::new(crate::i18n::tr("Koble fra")).min_size(egui::vec2(96., 29.)))
-                        .clicked()
-                        && self.leave_allowed()
-                    {
-                        self.snapshot = None;
-                        self.send(Action::Disconnect);
-                    }
-                } else if ui
-                    .add_enabled(
-                        !locked && executable.is_ok(),
-                        egui::Button::new(
-                            egui::RichText::new(crate::i18n::tr("Koble til")).strong().color(crate::theme::on_accent()),
-                        )
-                        .fill(crate::theme::accent())
-                        .min_size(egui::vec2(96., 29.)),
-                    )
-                    .clicked()
-                {
-                    self.connect();
-                }
-                let (can_start, can_stop) = self.start_stop();
-                let hint = crate::i18n::tr("Start/stopp gjelder programmet som allerede finnes på den valgte runtime-instansen.");
-                if crate::icons::command(ui, can_stop, "stop", crate::i18n::tr("Stopp"), false).on_hover_text(hint).clicked() {
-                    self.send(Action::Stop);
-                }
-                if crate::icons::command(ui, can_start, "start", crate::i18n::tr("Start"), false).on_hover_text(hint).clicked() {
-                    self.send(Action::Start);
+            // Status at the left, what can be done with it after; both wrap in a narrow pane.
+            ui.horizontal_wrapped(|ui| {
+                self.status_badge(ui);
+                if self.busy() {
+                    ui.spinner();
                 }
                 let can_refresh = !self.busy() && self.snapshot.as_ref().is_some_and(|s| s.capabilities.status);
                 if crate::icons::tool(ui, can_refresh, "refresh", "Oppdater status").clicked() {
                     self.send(Action::Status);
                 }
-            };
-            const BUTTONS: f32 = 340.;
-            if ui.available_width() >= BUTTONS + 260. {
-                ui.horizontal_top(|ui| {
-                    let width = ui.available_width() - BUTTONS;
-                    ui.allocate_ui_with_layout(egui::vec2(width, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
-                        ui.set_max_width(width);
-                        title(ui);
-                    });
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| buttons(ui));
-                });
-            } else {
-                title(ui);
-                ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| buttons(ui)));
-            }
-            ui.add_space(6.);
-            ui.horizontal_wrapped(|ui| {
-                self.status_badge(ui);
-                if self.busy() {
-                    ui.spinner();
+                ui.separator();
+                let (can_start, can_stop) = self.start_stop();
+                let hint = crate::i18n::tr("Start/stopp gjelder programmet som allerede finnes på den valgte runtime-instansen.");
+                if crate::icons::command(ui, can_start, "play", crate::i18n::tr("Start")).on_hover_text(hint).clicked() {
+                    self.send(Action::Start);
+                }
+                if crate::icons::command(ui, can_stop, "stop", crate::i18n::tr("Stopp")).on_hover_text(hint).clicked() {
+                    self.send(Action::Stop);
+                }
+                if self.simulation.is_some() {
+                    if ui.button(crate::i18n::tr("Stop simulation")).clicked() {
+                        self.stop_simulation();
+                    }
+                } else if connected
+                    && ui.add_enabled(!self.busy(), egui::Button::new(crate::i18n::tr("Koble fra"))).clicked()
+                    && self.leave_allowed()
+                {
+                    self.snapshot = None;
+                    self.send(Action::Disconnect);
                 }
             });
             if !self.message.is_empty() {
@@ -4445,11 +4414,11 @@ impl RuntimePanel {
                 return;
             }
             ui.add_enabled_ui(!locked, |ui| self.connection_fields(ui));
-            ui.add_space(4.);
-            ui.add_enabled_ui(!locked, |ui| self.profile_save(ui));
-            ui.small(crate::i18n::tr("HTTPS verifiserer sertifikat og vertsnavn. Passord kan huskes i OS-passordlageret; sesjonstoken lagres ikke."));
-            ui.add_space(4.);
+            ui.add_space(6.);
             ui.horizontal_wrapped(|ui| {
+                if crate::page::primary(ui, !locked && executable.is_ok(), crate::i18n::tr("Koble til")).clicked() {
+                    self.connect();
+                }
                 if ui
                     .add_enabled(
                         !locked && executable.is_ok(),
@@ -4488,9 +4457,10 @@ impl RuntimePanel {
                         Err(error) => self.message = error,
                     }
                 }
+                ui.add_enabled_ui(!locked, |ui| self.profile_save(ui));
             });
             if let Some(probe) = &self.probe {
-                ui.small(crate::i18n::format("Kontrollert API-versjon: {} · {}", &[&probe.version.to_string(), (if probe.test_server {
+                crate::theme::note(ui, crate::i18n::format("Kontrollert API-versjon: {} · {}", &[&probe.version.to_string(), (if probe.test_server {
                         "API-fixture"
                     } else {
                         "runtime"
@@ -4697,9 +4667,8 @@ impl RuntimePanel {
                     ));
                 }
                 ui.add_space(8.);
-                ui.horizontal(|ui| {
-                    if ui
-                        .button(egui::RichText::new(crate::i18n::tr("Nullstill")).color(crate::theme::error()))
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, true, crate::i18n::tr("Nullstill"))
                         .clicked()
                     {
                         answer = Some(true);
@@ -4732,18 +4701,21 @@ impl RuntimePanel {
                 self.profile_picker(ui);
                 ui.end_row();
                 caption(ui, "Adresse");
-                ui.add(egui::TextEdit::singleline(&mut self.endpoint).desired_width(360.0).hint_text("tls://192.168.1.10:7400"));
+                ui.add(crate::theme::field(&mut self.endpoint).desired_width(FIELD).hint_text(crate::theme::hint("tls://192.168.1.10:7400")));
                 ui.end_row();
                 caption(ui, "Brukernavn");
-                ui.add(egui::TextEdit::singleline(&mut self.username).desired_width(200.));
+                ui.add(crate::theme::field(&mut self.username).desired_width(FIELD));
                 ui.end_row();
                 caption(ui, "Passord");
-                let password = ui.add(egui::TextEdit::singleline(&mut self.password).password(true).desired_width(200.));
+                let password = ui.add(crate::theme::field(&mut self.password).password(true).desired_width(FIELD));
                 enter = password.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                ui.end_row();
+                ui.label("");
+                ui.checkbox(&mut self.remember_password, crate::i18n::tr("Husk passord i operativsystemets passordlager"));
                 ui.end_row();
                 if needs_setup {
                     caption(ui, "Gjenta passord (ny bruker)");
-                    ui.add(egui::TextEdit::singleline(&mut self.password_confirm).password(true).desired_width(200.));
+                    ui.add(crate::theme::field(&mut self.password_confirm).password(true).desired_width(FIELD));
                     ui.end_row();
                 }
                 caption(ui, "CA-sertifikat");
@@ -4766,7 +4738,7 @@ impl RuntimePanel {
     }
 
     /// Whether the program can be started and stopped now.
-    fn start_stop(&self) -> (bool, bool) {
+    pub fn start_stop(&self) -> (bool, bool) {
         let engineer = self.allows(plc_runtime_client::users::Level::Engineer);
         let can_start = engineer && !self.busy()
             && self.snapshot.as_ref().is_some_and(|s| {
@@ -4809,7 +4781,7 @@ impl RuntimePanel {
     /// OpenPLC's first program test: upload the prebuilt test program, run it and read it.
     fn milestone_ui(&mut self, ui: &mut egui::Ui) {
         ui.label(crate::i18n::tr("Laster opp det ferdigbygde interne testprogrammet, bygger på runtime, starter det og leser verdier to ganger. Ingen fysiske I/O-adresser er brukt."));
-        ui.small(crate::i18n::tr("Testen krever ekte v4.3.1 på localhost og tom/stoppet runtime. Opplasting erstatter applikasjonen og runtime-ens protokollkonfigurasjon med testoppsettet. Kan ta opptil fem minutter."));
+        crate::theme::note(ui, crate::i18n::tr("Testen krever ekte v4.3.1 på localhost og tom/stoppet runtime. Opplasting erstatter applikasjonen og runtime-ens protokollkonfigurasjon med testoppsettet. Kan ta opptil fem minutter."));
         let available = !self.busy()
             && self.openplc_toolchain()
             && self.snapshot.as_ref().is_some_and(|s| {
@@ -5047,7 +5019,7 @@ impl RuntimePanel {
         self.watch_selection.include_online(&artifact.variables,&prefix,extra);
         let read=self.watch_updated?;let max_age=Duration::from_millis((self.watch_interval_ms*3).max(2000));
         if self.watch_program!=artifact.md5||read.elapsed()>max_age {
-            ui.small(crate::i18n::tr("Waiting for fresh Watch samples. No values are inferred."));return None;
+            crate::theme::note(ui, crate::i18n::tr("Waiting for fresh Watch samples. No values are inferred."));return None;
         }
         let mut values:std::collections::BTreeMap<_,_>=artifact.variables.iter().filter_map(|variable|{
             let relative=variable.path.to_ascii_uppercase().strip_prefix(&prefix)?.to_owned();
@@ -5062,7 +5034,7 @@ impl RuntimePanel {
             }
         }
         let data=crate::online_values::Data{source:String::new(),instance,unit:String::new(),values,read,max_age};
-        ui.small(crate::i18n::format("{} · sampled {} s ago · {} values", &[&data.instance.to_string(), &format!("{:.1}", read.elapsed().as_secs_f64()), &(data.values.len()).to_string()]));
+        crate::theme::note(ui, crate::i18n::format("{} · sampled {} s ago · {} values", &[&data.instance.to_string(), &format!("{:.1}", read.elapsed().as_secs_f64()), &(data.values.len()).to_string()]));
         Some(data)
     }
 }

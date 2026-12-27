@@ -1,6 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
-use eframe::egui::{self, vec2, Rect};
+use eframe::egui::{self, vec2, Rect, RichText};
 use plc_studio::{
     hmi_gateway::{login_refusal, needed_role},
     hmi_link::{gateway_has_history, gateway_has_login, gateway_has_pin, CommandAction, GatewayLink, LinkEvent},
@@ -17,12 +17,14 @@ use plc_studio::{
     },
     visu_signals::{read_signals, Signal, Signals},
 };
+use procerion_i18n::{self as i18n, tr};
+use procerion_ui as ui;
 use std::path::{Path, PathBuf};
 
 fn read_design(path: &Path) -> Result<Design, String> {
     let design = Design::read_json(path)?;
     if design.target != Target::NativeRust {
-        return Err("Export the design using Native Rust in Logic Studio.".into());
+        return Err(tr("Export the design using Native Rust in Logic Studio.").into());
     }
     Ok(design)
 }
@@ -60,7 +62,7 @@ impl SnapshotRefresh {
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     self.pending = None;
                     ctx.request_repaint();
-                    return Some(Err("Signal snapshot reader stopped.".into()));
+                    return Some(Err(tr("Signal snapshot reader stopped.").into()));
                 }
             }
         }
@@ -174,7 +176,7 @@ impl Player {
                     self.track_alarms(&local_clock());
                 }
             }
-            Err(error) => self.error = Some(format!("Could not open design: {error}")),
+            Err(error) => self.error = Some(i18n::format("Could not open design: {}", &[&error])),
         }
     }
 
@@ -200,7 +202,7 @@ impl Player {
         self.held = None;
         self.confirm = None;
         self.plc_history = None;
-        self.life = LifeWatch::without(NO_GATEWAY_LIFE);
+        self.life = LifeWatch::without(tr(NO_GATEWAY_LIFE));
         self.login_capable = false;
         self.pin_capable = false;
         self.session = None;
@@ -244,7 +246,7 @@ impl Player {
     fn ask_login(&mut self, message: String) {
         if !self.login_capable {
             self.command_status = Some((
-                format!("{message} This gateway cannot log operators in (procerion-hmi-gateway 0.999.273 or later can)."),
+                format!("{message} {}", tr("This gateway cannot log operators in (procerion-hmi-gateway 0.999.273 or later can).")),
                 true,
             ));
             return;
@@ -257,7 +259,7 @@ impl Player {
     /// Sends a command button's write through the gateway, or says why it cannot.
     fn send_command(&mut self, command: &Command, action: CommandAction) {
         if !command.complete() {
-            self.command_status = Some(("This button has no variable to write.".into(), true));
+            self.command_status = Some((tr("This button has no variable to write.").into(), true));
             return;
         }
         self.send(&command.path, action, &command.value);
@@ -266,21 +268,21 @@ impl Player {
     fn send(&mut self, path: &str, action: CommandAction, value: &str) {
         if self.gateway.is_none() {
             self.command_status = Some((
-                "Commands are sent only through an HMI gateway; sample data and snapshots are read-only.".into(),
+                tr("Commands are sent only through an HMI gateway; sample data and snapshots are read-only.").into(),
                 true,
             ));
             return;
         }
         if !self.writes {
             self.command_status = Some((
-                "This gateway is read-only. Start it with --allow-writes to use command buttons.".into(),
+                tr("This gateway is read-only. Start it with --allow-writes to use command buttons.").into(),
                 true,
             ));
             return;
         }
         let needed = self.screen.as_ref().and_then(|(_, design)| needed_role(design, path, action));
         let session = self.session.as_ref().map(|(user, role)| (user.as_str(), *role));
-        if let Some(refusal) = login_refusal(needed, session, &format!("write {}", path.trim())) {
+        if let Some(refusal) = login_refusal(needed, session, &i18n::format("write {}", &[path.trim()])) {
             self.ask_login(refusal);
             return;
         }
@@ -307,14 +309,14 @@ impl Player {
                 Ok(text) => Some(text),
                 Err(error) => {
                     self.gateway = None;
-                    self.gateway_status = format!("Could not read the CA certificate {ca_file}: {error}");
+                    self.gateway_status = i18n::format("Could not read the CA certificate {}: {}", &[ca_file, &error.to_string()]);
                     return;
                 }
             },
         };
         self.gateway = Some(GatewayLink::connect_with(url, token, &client, design, ca_pem, notify));
         self.signals = Some(Signals::new());
-        self.gateway_status = "Connecting…".into();
+        self.gateway_status = tr("Connecting…").into();
         self.life = LifeWatch::default();
     }
 
@@ -324,7 +326,7 @@ impl Player {
         for event in link.poll() {
             match event {
                 LinkEvent::Connected { server, source, writes } => {
-                    self.gateway_status = format!("Gateway · {source}");
+                    self.gateway_status = i18n::format("Gateway · {}", &[&source]);
                     self.login_capable = gateway_has_login(&server);
                     self.pin_capable = gateway_has_pin(&server);
                     self.noted_activity = None;
@@ -339,7 +341,7 @@ impl Player {
                         }
                     } else {
                         self.life = LifeWatch::without(
-                            "The gateway sends no signs of life (gateway 0.999.248 or later).",
+                            tr("The gateway sends no signs of life (gateway 0.999.248 or later)."),
                         );
                     }
                 }
@@ -394,7 +396,7 @@ impl Player {
                 LinkEvent::Alarms(entries, _) => self.alarms.replace(entries),
                 LinkEvent::Status { online, message } => {
                     self.signal_error =
-                        (!online).then(|| format!("Gateway cannot read the PLC: {message}"));
+                        (!online).then(|| i18n::format("The gateway cannot read the PLC: {}", &[&message]));
                 }
                 LinkEvent::Disconnected(error) => {
                     let url = gateway_url.clone();
@@ -422,7 +424,7 @@ impl Player {
         if self.gateway.is_some() {
             let needed = self.screen.as_ref().and_then(|(_, design)| design.acknowledge_level());
             let session = self.session.as_ref().map(|(user, role)| (user.as_str(), *role));
-            if let Some(refusal) = login_refusal(needed, session, "acknowledge alarms") {
+            if let Some(refusal) = login_refusal(needed, session, tr("acknowledge alarms")) {
                 self.ask_login(refusal);
                 return;
             }
@@ -437,53 +439,48 @@ impl Player {
     fn login_ui(&mut self, ctx: &egui::Context) {
         let takes_pin = self.takes_pin();
         let Some(dialog) = &mut self.login else { return };
-        let mut open = true;
         let mut send = false;
-        egui::Window::new("Operator login")
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(false)
-            .anchor(egui::Align2::CENTER_CENTER, vec2(0., 0.))
-            .show(ctx, |ui| {
-                if !dialog.message.is_empty() {
-                    ui.label(&dialog.message);
-                }
-                if takes_pin {
-                    ui.horizontal(|ui| {
-                        ui.selectable_value(&mut dialog.pin, true, "PIN");
-                        ui.selectable_value(&mut dialog.pin, false, "Name and password");
-                    });
-                }
-                if dialog.pin && takes_pin {
-                    let shown: String = "*".repeat(dialog.password.chars().count());
-                    ui.label(egui::RichText::new(if shown.is_empty() { " ".to_owned() } else { shown }).size(22.).monospace());
-                    plc_studio::visu_native::keypad(ui, &mut dialog.password, &plc_studio::visu_native::pin_input());
-                    dialog.password.retain(|c| c.is_ascii_digit());
-                    dialog.password.truncate(plc_runtime_client::users::MAX_PIN);
-                    let entered = ui.input(|i| i.key_pressed(egui::Key::Enter));
-                    ui.add_enabled_ui(!dialog.waiting && dialog.password.len() >= plc_runtime_client::users::MIN_PIN, |ui| {
-                        send = ui.button("Log in").clicked() || entered;
-                    });
-                    if dialog.waiting {
-                        ui.weak("Checking …");
-                    }
-                    return;
-                }
-                ui.label("User name");
-                let name = ui.add(egui::TextEdit::singleline(&mut dialog.name).desired_width(240.));
+        let mut cancel = false;
+        let closed = ui::dialog(ctx, tr("Operator login"), 320., |ui| {
+            if !dialog.message.is_empty() {
+                ui.label(&dialog.message);
+            }
+            if takes_pin {
+                ui.horizontal(|ui| {
+                    ui.selectable_value(&mut dialog.pin, true, "PIN");
+                    ui.selectable_value(&mut dialog.pin, false, tr("Name and password"));
+                });
+                ui.add_space(4.);
+            }
+            let mut entered = false;
+            let ready = if dialog.pin && takes_pin {
+                let shown: String = "*".repeat(dialog.password.chars().count());
+                ui.label(RichText::new(if shown.is_empty() { " ".to_owned() } else { shown }).size(22.).monospace());
+                plc_studio::visu_native::keypad(ui, &mut dialog.password, &plc_studio::visu_native::pin_input());
+                dialog.password.retain(|c| c.is_ascii_digit());
+                dialog.password.truncate(plc_runtime_client::users::MAX_PIN);
+                entered |= ui.input(|i| i.key_pressed(egui::Key::Enter));
+                dialog.password.len() >= plc_runtime_client::users::MIN_PIN
+            } else {
+                ui::column(ui, tr("Username"));
+                let name = ui.add(ui::field(&mut dialog.name).desired_width(f32::INFINITY));
                 if dialog.name.is_empty() && !name.has_focus() {
                     name.request_focus();
                 }
-                ui.label("Password");
-                let password = ui.add(egui::TextEdit::singleline(&mut dialog.password).password(true).desired_width(240.));
-                let entered = password.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                ui.add_enabled_ui(!dialog.waiting && !dialog.name.trim().is_empty(), |ui| {
-                    send = ui.button("Log in").clicked() || entered;
-                });
+                ui::column(ui, tr("Password"));
+                let password = ui.add(ui::field(&mut dialog.password).password(true).desired_width(f32::INFINITY));
+                entered |= password.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                !dialog.name.trim().is_empty()
+            };
+            ui::dialog_buttons(ui, |ui| {
+                let pressed = ui::primary(ui, ready && !dialog.waiting, tr("Log in")).clicked();
+                send = ready && (pressed || entered);
+                cancel = ui.button(tr("Cancel")).clicked();
                 if dialog.waiting {
-                    ui.weak("Checking …");
+                    ui::note(ui, tr("Checking…"));
                 }
             });
+        });
         let pin = dialog.pin && takes_pin;
         if send && !dialog.waiting && (pin || !dialog.name.trim().is_empty()) {
             if let Some(link) = &self.gateway {
@@ -496,7 +493,7 @@ impl Player {
                 dialog.message.clear();
             }
         }
-        if !open {
+        if closed || cancel {
             self.login = None;
         }
     }
@@ -521,7 +518,7 @@ impl Player {
             }
             Err(error) => {
                 self.signals = None;
-                self.signal_error = Some(format!("Could not read signal snapshot: {error}"));
+                self.signal_error = Some(i18n::format("Could not read signal snapshot: {}", &[&error]));
             }
         }
     }
@@ -573,6 +570,12 @@ impl SignalSource for Player {
 
 impl eframe::App for Player {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.frame(ctx);
+    }
+}
+
+impl Player {
+    fn frame(&mut self, ctx: &egui::Context) {
         if let Some(path) = &self.signal_path {
             if let Some(result) = self.refresh.update(path, ctx) {
                 self.apply_signals(result);
@@ -580,6 +583,11 @@ impl eframe::App for Player {
         }
         self.poll_gateway();
         self.note_activity(ctx);
+        // Esc closes a dialog first, and leaves the full screen when none is open.
+        let dialog = self.gateway_dialog || self.login.is_some() || self.entry.is_some() || self.confirm.is_some();
+        if !dialog && fullscreen(ctx) && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
+        }
         self.confirm_ui(ctx);
         self.entry_ui(ctx);
         self.login_ui(ctx);
@@ -590,183 +598,13 @@ impl eframe::App for Player {
             }
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
-        if self.gateway_dialog {
-            let mut open = true;
-            let mut connect = false;
-            egui::Window::new("Connect to HMI gateway")
-                .open(&mut open)
-                .collapsible(false)
-                .resizable(false)
-                .show(ctx, |ui| {
-                    ui.label("Gateway address");
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.gateway_url)
-                            .hint_text("ws://127.0.0.1:8790"),
-                    );
-                    ui.weak("Add the HMI id when the gateway serves several: ws://plc:8790/sone-2");
-                    ui.weak("A gateway on a Procerion runtime from v0.72.0 uses wss://.");
-                    ui.label("CA certificate for wss:// (the runtime's ca.pem; empty: public CAs)");
-                    ui.add(egui::TextEdit::singleline(&mut self.gateway_ca_file).hint_text("ca.pem"));
-                    ui.label("Access token (if the gateway requires one)");
-                    ui.add(egui::TextEdit::singleline(&mut self.gateway_token).password(true));
-                    ui.checkbox(&mut self.gateway_design, "Load the design from the gateway")
-                        .on_hover_text("Needs procerion-hmi-gateway 0.975.0 or later.");
-                    connect = ui.button("Connect").clicked();
-                });
-            if connect {
-                let url = if self.gateway_url.trim().is_empty() {
-                    "ws://127.0.0.1:8790".to_owned()
-                } else {
-                    self.gateway_url.clone()
-                };
-                let token = std::mem::take(&mut self.gateway_token);
-                let design = self.gateway_design;
-                self.connect_gateway(
-                    &url,
-                    (!token.trim().is_empty()).then_some(token),
-                    design,
-                    ctx,
-                );
-                self.gateway_url = url;
-                open = false;
-            }
-            self.gateway_dialog = open;
-        }
-        egui::TopBottomPanel::top("visu-player-toolbar").show(ctx, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                if ui.button("Open design…").clicked() {
-                    if let Some(path) = rfd::FileDialog::new()
-                        .add_filter("Visu design", &["json"])
-                        .pick_file()
-                    {
-                        self.open(path);
-                    }
-                }
-                let fullscreen = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
-                if ui
-                    .button(if fullscreen {
-                        "Exit fullscreen"
-                    } else {
-                        "Fullscreen"
-                    })
-                    .clicked()
-                    || (fullscreen && ctx.input(|i| i.key_pressed(egui::Key::Escape)))
-                {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!fullscreen));
-                }
-                if let Some((path, _)) = &self.screen {
-                    ui.label(
-                        path.file_name()
-                            .unwrap_or(path.as_os_str())
-                            .to_string_lossy(),
-                    );
-                }
-                if ui.button("Open signal snapshot…").clicked() {
-                    if let Some(path) = rfd::FileDialog::new()
-                        .add_filter("Signal snapshot", &["json"])
-                        .pick_file()
-                    {
-                        self.open_signals(path);
-                    }
-                }
-                if ui.button("Connect to gateway…").clicked() {
-                    self.gateway_dialog = true;
-                    self.gateway_design = self.screen.is_none();
-                }
-                if self.gateway.is_some() {
-                    if ui.button("Disconnect").clicked() {
-                        self.use_sample_data();
-                    } else {
-                        ui.weak(&self.gateway_status);
-                        match self.life.state(std::time::Instant::now()) {
-                            LifeState::Breathe { .. } => {
-                                ui.colored_label(visu_life::ALIVE, "● Program runs");
-                            }
-                            LifeState::Still { reason } => {
-                                ui.weak(format!("○ {reason}"));
-                            }
-                        }
-                    }
-                } else if let Some(path) = self.signal_path.clone() {
-                    if ui
-                        .checkbox(&mut self.refresh.enabled, "Auto reload")
-                        .changed()
-                    {
-                        self.refresh.reset();
-                        ctx.request_repaint();
-                    }
-                    if ui.button("Reload snapshot").clicked() {
-                        self.open_signals(path.clone());
-                    }
-                    if ui.button("Use sample data").clicked() {
-                        self.use_sample_data();
-                    } else {
-                        ui.weak(if self.signals.is_some() {
-                            format!(
-                                "Snapshot · {}",
-                                path.file_name()
-                                    .unwrap_or(path.as_os_str())
-                                    .to_string_lossy()
-                            )
-                        } else {
-                            "Snapshot unavailable".into()
-                        });
-                    }
-                } else {
-                    ui.weak("Sample data");
-                }
-                if self.gateway.is_some() && self.has_login() {
-                    match self.session.clone() {
-                        Some((user, role)) => {
-                            ui.label(format!("{user} · {}", role_label(role)));
-                            if ui.button("Log out").clicked() {
-                                if let Some(link) = &self.gateway {
-                                    link.logout();
-                                }
-                            }
-                        }
-                        None => {
-                            if ui.button("Log in …").clicked() {
-                                self.ask_login(String::new());
-                            }
-                        }
-                    }
-                }
-                let pending = self.alarms.unacknowledged();
-                if pending > 0
-                    && ui
-                        .button(format!("Acknowledge alarms ({pending})"))
-                        .clicked()
-                {
-                    self.acknowledge();
-                }
-                match &self.command_status {
-                    Some((message, true)) => {
-                        ui.colored_label(ui.visuals().error_fg_color, message);
-                    }
-                    Some((message, false)) => {
-                        ui.weak(message);
-                    }
-                    None if self.writes => {
-                        ui.weak("Command buttons write to the PLC");
-                    }
-                    None => {
-                        ui.weak("Command buttons inactive");
-                    }
-                }
-            });
-            if let Some(error) = &self.error {
-                ui.colored_label(ui.visuals().error_fg_color, error);
-            }
-            if let Some(error) = &self.signal_error {
-                ui.colored_label(ui.visuals().error_fg_color, error);
-            }
-        });
-        egui::CentralPanel::default().show(ctx, |ui| {
+        self.gateway_ui(ctx);
+        self.toolbar_ui(ctx);
+        self.status_ui(ctx);
+        let page = egui::Frame::new().fill(ui::editor()).inner_margin(8.);
+        egui::CentralPanel::default().frame(page).show(ctx, |ui| {
             let Some((_, design)) = &self.screen else {
-                ui.centered_and_justified(|ui| {
-                    ui.label("Open a Native Rust design exported from Logic Studio.")
-                });
+                self.empty_ui(ui);
                 return;
             };
             let available = ui.available_rect_before_wrap();
@@ -781,7 +619,7 @@ impl eframe::App for Player {
             );
             plc_studio::visu_native::set_decimal_comma(design.decimal_comma);
             let painter = ui.painter_at(board);
-            let colors = Colors::from(ui.visuals());
+            let colors = Colors::HMI;
             painter.rect_filled(board, 6., colors.editor);
             let panels = design.panel_keys();
             let mut next_panel = None;
@@ -946,60 +784,284 @@ impl eframe::App for Player {
 }
 
 impl Player {
+    /// What the window shows until a design is open.
+    fn empty_ui(&mut self, ui: &mut egui::Ui) {
+        if self.gateway.is_some() {
+            let text = tr("The gateway sends the screen when it has answered.");
+            ui::empty(ui, ui::pictures::screen, tr("Waiting for the screen …"), text, None);
+            return;
+        }
+        let connect = ui::empty(
+            ui,
+            ui::pictures::screen,
+            tr("No screen is open"),
+            tr("Connect to the HMI gateway on the PLC, or open a design exported from Logic Studio as Native Rust."),
+            Some(tr("Connect to gateway …")),
+        );
+        if connect {
+            self.ask_gateway();
+        }
+        ui.vertical_centered(|ui| {
+            if ui.button(tr("Open design …")).clicked() {
+                self.pick_design();
+            }
+        });
+    }
+
+    fn pick_design(&mut self) {
+        if let Some(path) = rfd::FileDialog::new().add_filter("Visu design", &["json"]).pick_file() {
+            self.open(path);
+        }
+    }
+
+    fn pick_signals(&mut self) {
+        if let Some(path) = rfd::FileDialog::new().add_filter("Signal snapshot", &["json"]).pick_file() {
+            self.open_signals(path);
+        }
+    }
+
+    fn ask_gateway(&mut self) {
+        self.gateway_dialog = true;
+        self.gateway_design = self.screen.is_none();
+    }
+
+    /// The dialog that asks for the gateway's address, token and CA.
+    fn gateway_ui(&mut self, ctx: &egui::Context) {
+        if !self.gateway_dialog {
+            return;
+        }
+        let mut connect = false;
+        let mut cancel = false;
+        let closed = ui::dialog(ctx, tr("Connect to HMI gateway"), 460., |ui| {
+            let wide = f32::INFINITY;
+            ui::column(ui, tr("Gateway address"));
+            let hint = ui::hint("ws://127.0.0.1:8790");
+            let address = ui.add(ui::field(&mut self.gateway_url).hint_text(hint).desired_width(wide));
+            ui::note(ui, tr("Add the HMI id when the gateway serves several: ws://plc:8790/sone-2"));
+            ui::note(ui, tr("A gateway on a Procerion runtime from v0.72.0 uses wss://."));
+            ui.add_space(4.);
+            ui::column(ui, tr("Access token (if the gateway requires one)"));
+            let token = ui.add(ui::field(&mut self.gateway_token).password(true).desired_width(wide));
+            ui.add_space(4.);
+            ui::column(ui, tr("CA certificate for wss:// (the runtime's ca.pem; empty: public CAs)"));
+            ui.add(ui::field(&mut self.gateway_ca_file).hint_text(ui::hint("ca.pem")).desired_width(wide));
+            ui.add_space(4.);
+            ui.checkbox(&mut self.gateway_design, tr("Load the design from the gateway"))
+                .on_hover_text(tr("Needs procerion-hmi-gateway 0.975.0 or later."));
+            let entered = (address.lost_focus() || token.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            ui::dialog_buttons(ui, |ui| {
+                connect = ui::primary(ui, true, tr("Connect")).clicked() || entered;
+                cancel = ui.button(tr("Cancel")).clicked();
+            });
+        });
+        if connect {
+            let url = match self.gateway_url.trim() {
+                "" => "ws://127.0.0.1:8790".to_owned(),
+                url => url.to_owned(),
+            };
+            let token = std::mem::take(&mut self.gateway_token);
+            let design = self.gateway_design;
+            self.connect_gateway(&url, (!token.trim().is_empty()).then_some(token), design, ctx);
+            self.gateway_url = url;
+        }
+        self.gateway_dialog = !(connect || cancel || closed);
+    }
+
+    /// The commands at the top: what is open to the left, the operator to the right.
+    fn toolbar_ui(&mut self, ctx: &egui::Context) {
+        let bar = egui::Frame::new().fill(ui::panel()).inner_margin(egui::Margin::symmetric(10, 5));
+        egui::TopBottomPanel::top("visu-player-toolbar").frame(bar).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.menu_button(tr("Open"), |ui| self.open_menu(ui));
+                if self.gateway.is_some() {
+                    if ui.button(tr("Disconnect")).clicked() {
+                        self.use_sample_data();
+                    }
+                } else if ui.button(tr("Connect to gateway …")).clicked() {
+                    self.ask_gateway();
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let full = fullscreen(ctx);
+                    if ui.button(if full { tr("Exit fullscreen") } else { tr("Fullscreen") }).clicked() {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
+                    }
+                    if self.gateway.is_some() && self.has_login() {
+                        self.session_ui(ui);
+                    }
+                    let pending = self.alarms.unacknowledged();
+                    if pending > 0 {
+                        let label = i18n::format("Acknowledge alarms ({})", &[&pending.to_string()]);
+                        let button = egui::Button::new(RichText::new(label).color(ui::error()))
+                            .stroke(egui::Stroke::new(1_f32, ui::error()));
+                        if ui.add(button).clicked() {
+                            self.acknowledge();
+                        }
+                    }
+                    // The name takes what the buttons leave.
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        if let Some((path, _)) = &self.screen {
+                            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                            ui.add_space(6.);
+                            ui.add(egui::Label::new(RichText::new(name).strong()).truncate())
+                                .on_hover_text(path.display().to_string());
+                        }
+                    });
+                });
+            });
+            let messages = [self.error.clone(), self.signal_error.clone()];
+            for (at, text) in messages.iter().enumerate() {
+                let Some(text) = text else { continue };
+                if ui::message(ui, ui::error(), text, Some(tr("Close"))) {
+                    match at {
+                        0 => self.error = None,
+                        _ => self.signal_error = None,
+                    }
+                }
+            }
+        });
+    }
+
+    fn open_menu(&mut self, ui: &mut egui::Ui) {
+        if ui.button(tr("Open design …")).clicked() {
+            ui.close_menu();
+            self.pick_design();
+        }
+        if ui.button(tr("Open signal snapshot …")).clicked() {
+            ui.close_menu();
+            self.pick_signals();
+        }
+        let Some(path) = self.signal_path.clone() else { return };
+        ui.separator();
+        if ui.checkbox(&mut self.refresh.enabled, tr("Reload the snapshot by itself")).changed() {
+            self.refresh.reset();
+            ui.ctx().request_repaint();
+        }
+        if ui.button(tr("Reload snapshot")).clicked() {
+            ui.close_menu();
+            self.open_signals(path);
+        }
+        if ui.button(tr("Use sample data")).clicked() {
+            ui.close_menu();
+            self.use_sample_data();
+        }
+    }
+
+    /// Who is logged in, from the right end of the toolbar.
+    fn session_ui(&mut self, ui: &mut egui::Ui) {
+        match self.session.clone() {
+            Some((user, role)) => {
+                if ui.button(tr("Log out")).clicked() {
+                    if let Some(link) = &self.gateway {
+                        link.logout();
+                    }
+                }
+                ui.label(format!("{user} · {}", tr(role_label(role))));
+            }
+            None => {
+                if ui.button(tr("Log in …")).clicked() {
+                    self.ask_login(String::new());
+                }
+            }
+        }
+    }
+
+    /// Where the values come from and whether the program runs, and what the last command did.
+    fn status_ui(&self, ctx: &egui::Context) {
+        let bar = egui::Frame::new().fill(ui::panel()).inner_margin(egui::Margin::symmetric(10, 2));
+        egui::TopBottomPanel::bottom("visu-player-status").frame(bar).show(ctx, |ui| {
+            let mut color = ui::muted();
+            let source = if self.gateway.is_some() {
+                let program = match self.life.state(std::time::Instant::now()) {
+                    LifeState::Breathe { .. } => {
+                        color = visu_life::ALIVE;
+                        tr("Program runs").to_owned()
+                    }
+                    LifeState::Still { reason } => tr(&reason).to_owned(),
+                };
+                format!("{} · {program}", self.gateway_status)
+            } else if let Some(path) = &self.signal_path {
+                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                match self.signals {
+                    Some(_) => i18n::format("Snapshot · {}", &[&name]),
+                    None => tr("Snapshot unavailable").to_owned(),
+                }
+            } else if self.gateway_status.is_empty() {
+                tr("Sample data").to_owned()
+            } else {
+                self.gateway_status.clone()
+            };
+            let (command, failed) = match &self.command_status {
+                Some((message, failed)) => (message.as_str(), *failed),
+                None if self.writes => (tr("Command buttons write to the PLC"), false),
+                None => (tr("Command buttons inactive"), false),
+            };
+            let line = |ui: &mut egui::Ui, text: &str, color| {
+                let label = egui::Label::new(RichText::new(text).size(12.5).color(color)).truncate();
+                ui.add(label).on_hover_text(text);
+            };
+            ui.horizontal(|ui| {
+                let half = vec2(ui.available_width() / 2., ui.spacing().interact_size.y);
+                ui.allocate_ui_with_layout(half, egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.set_width(half.x);
+                    ui::dot(ui, color);
+                    line(ui, &source, ui::muted());
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    line(ui, command, if failed { ui::error() } else { ui::muted() });
+                });
+            });
+        });
+    }
+
     /// Lets the operator type a new value for a widget with operator input.
     fn entry_ui(&mut self, ctx: &egui::Context) {
         let Some((path, title, input, mut text)) = self.entry.take() else { return };
         let mut decision = None;
         let checked = input.check(&text);
-        egui::Window::new("Set value")
-            .collapsible(false)
-            .resizable(false)
-            .anchor(egui::Align2::CENTER_CENTER, vec2(0., 0.))
-            .show(ctx, |ui| {
-                ui.label(if title.trim().is_empty() { path.clone() } else { format!("{title} · {path}") });
-                let range = input.range_text();
-                if !range.is_empty() {
-                    ui.weak(format!("Allowed: {range}"));
+        let closed = ui::dialog(ctx, tr("Set value"), 300., |ui| {
+            if !title.trim().is_empty() {
+                ui.label(&title);
+            }
+            ui::note(ui, &path);
+            let range = input.range_text();
+            if !range.is_empty() {
+                ui::note(ui, i18n::format("Allowed: {}", &[&range]));
+            }
+            ui.add_space(4.);
+            if input.options.is_empty() {
+                let field = ui.add(ui::field(&mut text).password(input.password).desired_width(f32::INFINITY));
+                field.request_focus();
+                if input.keypad {
+                    plc_studio::visu_native::keypad(ui, &mut text, &input);
                 }
-                if !input.options.is_empty() {
-                    // Choices: one click writes the value.
-                    if let Some(value) = plc_studio::visu_native::option_buttons(ui, &input, &text) {
-                        text = value;
-                        decision = Some(true);
+                plc_studio::visu_native::input_slider(ui, &mut text, &input);
+                if let Err(error) = &checked {
+                    if !text.trim().is_empty() {
+                        ui.colored_label(ui::error(), error);
                     }
-                    if ui.button("Cancel").clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
-                        decision = Some(false);
-                    }
-                } else {
-                    let field = ui.add(
-                        egui::TextEdit::singleline(&mut text)
-                            .password(input.password)
-                            .desired_width(160.),
-                    );
-                    field.request_focus();
-                    if input.keypad {
-                        plc_studio::visu_native::keypad(ui, &mut text, &input);
-                    }
-                    plc_studio::visu_native::input_slider(ui, &mut text, &input);
-                    if let Err(error) = &checked {
-                        if !text.trim().is_empty() {
-                            ui.colored_label(ui.visuals().error_fg_color, error);
-                        }
-                    }
-                    let enter = field.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
-                    ui.horizontal(|ui| {
-                        if ui.add_enabled(checked.is_ok(), egui::Button::new("Write")).clicked()
-                            || (enter && checked.is_ok())
-                        {
-                            decision = Some(true);
-                        }
-                        if ui.button("Cancel").clicked() || ui.input(|input| input.key_pressed(egui::Key::Escape)) {
-                            decision = Some(false);
-                        }
-                    });
                 }
-                ui.weak("This changes the running plant.");
+                if checked.is_ok() && field.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
+                    decision = Some(true);
+                }
+            } else if let Some(value) = plc_studio::visu_native::option_buttons(ui, &input, &text) {
+                // Choices: one click writes the value.
+                text = value;
+                decision = Some(true);
+            }
+            ui.add_space(4.);
+            ui::note(ui, tr("This changes the running plant."));
+            ui::dialog_buttons(ui, |ui| {
+                if input.options.is_empty() && ui::primary(ui, checked.is_ok(), tr("Skriv")).clicked() {
+                    decision = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() {
+                    decision = Some(false);
+                }
             });
+        });
+        if closed && decision.is_none() {
+            decision = Some(false);
+        }
         match (decision, input.check(&text)) {
             (Some(true), Ok(value)) => self.send(&path, CommandAction::Input, &value),
             (Some(_), _) => {}
@@ -1013,27 +1075,26 @@ impl Player {
         let what = match command.kind {
             CommandKind::Set => "TRUE".to_owned(),
             CommandKind::Reset => "FALSE".to_owned(),
-            CommandKind::Toggle => "the opposite value".to_owned(),
+            CommandKind::Toggle => tr("the opposite value").to_owned(),
             CommandKind::Momentary => "TRUE".to_owned(),
             CommandKind::Value => command.value.clone(),
         };
         let mut decision = None;
-        egui::Window::new("Confirm command")
-            .collapsible(false)
-            .resizable(false)
-            .anchor(egui::Align2::CENTER_CENTER, vec2(0., 0.))
-            .show(ctx, |ui| {
-                ui.label(format!("Write {what} to {}?", command.path));
-                ui.weak("This changes the running plant.");
-                ui.horizontal(|ui| {
-                    if ui.button("Write").clicked() {
-                        decision = Some(true);
-                    }
-                    if ui.button("Cancel").clicked() {
-                        decision = Some(false);
-                    }
-                });
+        let closed = ui::dialog(ctx, tr("Confirm command"), 340., |ui| {
+            ui.label(i18n::format("Write {} to {}?", &[&what, &command.path]));
+            ui::note(ui, tr("This changes the running plant."));
+            ui::dialog_buttons(ui, |ui| {
+                if ui::primary(ui, true, tr("Skriv")).clicked() {
+                    decision = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() {
+                    decision = Some(false);
+                }
             });
+        });
+        if closed && decision.is_none() {
+            decision = Some(false);
+        }
         match decision {
             Some(true) => {
                 self.confirm = None;
@@ -1042,6 +1103,26 @@ impl Player {
             Some(false) => self.confirm = None,
             None => {}
         }
+    }
+}
+
+fn fullscreen(ctx: &egui::Context) -> bool {
+    ctx.input(|i| i.viewport().fullscreen.unwrap_or(false))
+}
+
+/// Studio's dark look in the HMI's own colours, so the frame and the screen are one.
+fn palette() -> ui::Palette {
+    let hmi = Colors::HMI;
+    ui::Palette {
+        toolbar: hmi.toolbar,
+        panel: hmi.toolbar,
+        editor: hmi.editor,
+        accent: hmi.accent,
+        muted: hmi.muted,
+        text: hmi.text,
+        border: hmi.border,
+        on_accent: hmi.editor,
+        ..ui::Palette::DARK
     }
 }
 
@@ -1078,10 +1159,15 @@ fn language_argument(args: Vec<std::ffi::OsString>) -> (String, Vec<std::ffi::Os
 }
 
 fn main() -> eframe::Result<()> {
-    let mut player = Player { life: LifeWatch::without(NO_GATEWAY_LIFE), ..Player::default() };
     let (language, args) = language_argument(std::env::args_os().skip(1).collect());
+    i18n::install(&[include_str!("../translations.tsv")]);
+    // Without a language of its own, the one chosen in the Studio of the same folder.
+    if language.is_empty() || !i18n::set_code(&language) {
+        i18n::load_language_file();
+    }
     plc_studio::visu_native::set_language(&language);
     let (ca, args) = ca_argument(args);
+    let mut player = Player { life: LifeWatch::without(tr(NO_GATEWAY_LIFE)), ..Player::default() };
     player.gateway_ca_file = ca;
     let mut args = args.into_iter().peekable();
     let mut gateway = None;
@@ -1107,10 +1193,13 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Procerion Visu Player",
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default().with_inner_size([1024., 680.]),
+            viewport: egui::ViewportBuilder::default().with_inner_size([1024., 720.]).with_min_inner_size([560., 360.]),
             ..Default::default()
         },
         Box::new(move |creation| {
+            // The HMI is dark whatever Windows is set to, as its web page.
+            ui::font(&creation.egui_ctx);
+            ui::fix(&creation.egui_ctx, palette());
             if let Some(url) = gateway {
                 let token = std::env::var("PROCERION_HMI_TOKEN").ok();
                 let design = player.gateway_design;
@@ -1259,5 +1348,78 @@ mod tests {
         player.open_signals(path.clone());
         std::fs::remove_file(path).unwrap();
         assert!(player.alarm(&row).is_none());
+    }
+
+    /// The empty window offers the gateway; Esc closes the dialog again.
+    #[test]
+    fn the_empty_window_asks_for_the_gateway() {
+        let ctx = egui::Context::default();
+        ui::fix(&ctx, palette());
+        let mut player = Player::default();
+        let mut frame = |events: Vec<egui::Event>| {
+            let screen_rect = Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(900., 600.)));
+            let output = ctx.run(egui::RawInput { screen_rect, events, ..Default::default() }, |ctx| player.frame(ctx));
+            // The one in the toolbar comes first, or last, by the order of the panels.
+            let button = output.shapes.iter().filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(text) if text.galley.text() == "Connect to gateway …" => Some(text.pos + text.galley.size() / 2.),
+                _ => None,
+            });
+            (button.max_by(|a, b| a.y.total_cmp(&b.y)), player.gateway_dialog)
+        };
+        frame(vec![]);
+        let pos = frame(vec![]).0.expect("the button of the empty page");
+        assert!(pos.y > 150., "{pos:?}");
+        let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        frame(vec![egui::Event::PointerMoved(pos), button(true)]);
+        assert!(frame(vec![button(false)]).1);
+        assert!(frame(vec![]).1);
+        let key = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+        assert!(!frame(vec![key]).1);
+    }
+
+    /// The window with and without a screen, and its dialogs:
+    /// `PROCERION_UI_PREVIEW=folder cargo test --bin procerion-visu previews -- --ignored`.
+    #[test]
+    #[ignore = "writes previews to PROCERION_UI_PREVIEW"]
+    fn write_previews_of_the_window() {
+        use procerion_ui::preview;
+        let out = preview::folder().expect("PROCERION_UI_PREVIEW");
+        i18n::install(&[include_str!("../translations.tsv")]);
+        i18n::set_code(&std::env::var("PROCERION_LANGUAGE").unwrap_or_default());
+        let kinds = [Kind::Gauge, Kind::Trend, Kind::Tank, Kind::Pump, Kind::AlarmList, Kind::Numeric];
+        let widgets = kinds.into_iter().enumerate().map(|(at, kind)| {
+            let mut widget = Widget::new(Preset::builtin(kind), at, Canvas::Standard);
+            (widget.x, widget.y) = (40 + (at % 3) as u32 * 310, 40 + (at / 3) as u32 * 280);
+            widget
+        });
+        let mut design = Design { target: Target::NativeRust, widgets: widgets.collect(), ..Default::default() };
+        design.login = Some(plc_studio::visu_design::LoginPolicy { pin: true, ..Default::default() });
+        let input = Input { min: "0".into(), max: "100".into(), keypad: true, ..Default::default() };
+        let command = Command { path: "Main.Start".into(), confirm: true, ..Default::default() };
+        for name in ["empty", "screen", "connect", "login", "value", "confirm", "narrow"] {
+            let mut player = Player { life: LifeWatch::without(tr(NO_GATEWAY_LIFE)), ..Player::default() };
+            if name != "empty" {
+                player.screen = Some((PathBuf::from("C:/HMI/pump-station.json"), design.clone()));
+            }
+            match name {
+                "connect" => player.ask_gateway(),
+                "login" => {
+                    player.pin_capable = true;
+                    player.login = Some(LoginDialog { name: "kari".into(), ..Default::default() });
+                }
+                "value" => player.entry = Some(("Main.Setpoint".into(), "Setpoint".into(), input.clone(), "120".into())),
+                "confirm" => player.confirm = Some(command.clone()),
+                "narrow" => {
+                    player.signal_error = Some(i18n::format("Could not reach the gateway: {}", &["os error 10060"]));
+                    player.command_status = Some((tr("This button has no variable to write.").into(), true));
+                }
+                _ => {}
+            }
+            let ctx = egui::Context::default();
+            ui::fix(&ctx, palette());
+            let size = if name == "narrow" { vec2(600., 460.) } else { vec2(1024., 720.) };
+            let svg = preview::render(&ctx, size, |ctx| player.frame(ctx));
+            std::fs::write(out.join(format!("visu-{name}.svg")), svg).unwrap();
+        }
     }
 }

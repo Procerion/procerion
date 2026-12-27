@@ -507,10 +507,10 @@ fn host_name(address: &str) -> &str {
 }
 
 fn address(url: &str) -> Result<String, String> {
-    let (_, rest) = scheme(url).ok_or("Use a ws://host:port or wss://host:port gateway address.")?;
+    let (_, rest) = scheme(url).ok_or(procerion_i18n::tr("Use a ws://host:port or wss://host:port gateway address."))?;
     let host = rest.split('/').next().unwrap_or_default();
     if host.is_empty() || host.contains('@') {
-        return Err("Invalid gateway address.".into());
+        return Err(procerion_i18n::tr("Invalid gateway address.").into());
     }
     Ok(
         if host
@@ -565,11 +565,11 @@ fn run(
     let mut parts = DesignParts::default();
     let target = host
         .to_socket_addrs()
-        .map_err(|error| format!("Could not resolve gateway: {error}"))?
+        .map_err(|error| procerion_i18n::format("Could not find the gateway: {}", &[&error.to_string()]))?
         .next()
-        .ok_or("Could not resolve gateway.")?;
+        .ok_or(procerion_i18n::tr("Could not find the gateway."))?;
     let stream = TcpStream::connect_timeout(&target, Duration::from_secs(5))
-        .map_err(|error| format!("Could not reach gateway: {error}"))?;
+        .map_err(|error| procerion_i18n::format("Could not reach the gateway: {}", &[&error.to_string()]))?;
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .and_then(|()| stream.set_write_timeout(Some(Duration::from_secs(5))))
@@ -582,7 +582,7 @@ fn run(
     // The request is the same over TLS; the stream is already encrypted.
     let request = format!("ws://{host}/{}", hmi.as_deref().unwrap_or_default());
     let (mut socket, _) = tungstenite::client::client_with_config(request, stream, Some(config()))
-        .map_err(|error| format!("Gateway handshake failed: {error}"))?;
+        .map_err(|error| procerion_i18n::format("The gateway did not accept the connection: {}", &[&error.to_string()]))?;
     socket
         .send(Message::text(encode(&ClientMessage::Hello {
             protocol: PROTOCOL,
@@ -614,10 +614,10 @@ fn run(
         }
         let text = match socket.read() {
             Ok(Message::Text(text)) => text,
-            Ok(Message::Close(_)) => return Err("The gateway closed the connection.".into()),
+            Ok(Message::Close(_)) => return Err(procerion_i18n::tr("The gateway closed the connection.").into()),
             Ok(_) => continue,
             Err(error) if timed_out(&error) => continue,
-            Err(error) => return Err(format!("Gateway connection lost: {error}")),
+            Err(error) => return Err(procerion_i18n::format("The connection to the gateway was lost: {}", &[&error.to_string()])),
         };
         let message: ServerMessage = serde_json::from_str(text.as_str())
             .map_err(|_| "The gateway sent an invalid message.")?;

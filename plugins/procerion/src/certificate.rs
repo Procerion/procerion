@@ -1,13 +1,12 @@
 //! `runtime.certificate` (plugin API v1.15): the certificates a runtime presents, fetched
 //! without trusting them. The handshake is completed so the server proves it holds the key of
 //! the certificate it shows; nothing is sent after it, and the connection is closed.
-use crate::{endpoint, invalid, unavailable};
+use crate::{endpoint, invalid, reach, unavailable};
 use plc_runtime_client::certificate::{describe, CertificateChain, PresentedCertificate};
 use plc_runtime_client::RpcError;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{DigitallySignedStruct, SignatureScheme};
-use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -94,13 +93,7 @@ pub(crate) fn fetch(address: &str) -> Result<CertificateChain, RpcError> {
         .with_custom_certificate_verifier(recorder.clone())
         .with_no_client_auth();
     let name = ServerName::try_from(target.host.clone()).map_err(|_| invalid(procerion_i18n::tr("Invalid host name for TLS")))?;
-    let address = (target.host.as_str(), target.port)
-        .to_socket_addrs()
-        .map_err(|e| unavailable(procerion_i18n::format("Could not find {}: {}", &[&(target.host).to_string(), &e.to_string()])))?
-        .next()
-        .ok_or_else(|| unavailable(procerion_i18n::format("Could not find {}", &[&(target.host).to_string()])))?;
-    let mut tcp = TcpStream::connect_timeout(&address, Duration::from_secs(3))
-        .map_err(|e| unavailable(procerion_i18n::format("The runtime does not answer on {}:{}: {}", &[&(target.host).to_string(), &(target.port).to_string(), &e.to_string()])))?;
+    let mut tcp = reach(&target.host, target.port)?;
     tcp.set_read_timeout(Some(Duration::from_secs(5))).ok();
     tcp.set_write_timeout(Some(Duration::from_secs(5))).ok();
     let mut connection = rustls::ClientConnection::new(Arc::new(config), name)

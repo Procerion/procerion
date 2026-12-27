@@ -7,7 +7,7 @@ A visualization is an operator panel with its own design. A project can have sev
 
 ## Creating and drawing
 
-- Project → New visualization … creates one. It appears under Visualizations in the project tree with an HMI id that does not change when you rename it.
+- Insert → New visualization … creates one. It appears under Visualizations in the project tree with an HMI id that does not change when you rename it.
 - Click the visualization to open the Visu Designer. Choose components from the palette, place them on the canvas and set the properties of the selected component.
 - Bind components to variables with Browse PLC variables. The list comes from the last build; before building, Studio shows the paths from the declarations.
 - Add alarm binds an alarm to a BOOL signal. It is listed while the signal is on.
@@ -16,7 +16,7 @@ A visualization is an operator panel with its own design. A project can have sev
 - A Numeric component can let the operator set its variable (Bindings → Operator input), optionally within a minimum and maximum. In the HMI a pencil marks it; clicking the value asks for a new one, and the gateway writes it only as a number within the limits.
 - A Numeric component can show a unit after the value (Bindings → Unit) and colour it against limits (Bindings → Limits): beyond a warning limit yellow, beyond an alarm limit red.
 - Operator input can show a numeric keypad for touch panels, be a password or PIN (typed as ●●●●, never shown, published or logged) and allow only certain characters, such as 0123456789. A PIN is written to an integer variable that the program checks; leading zeros are lost. The Unit field has a list of common units such as °C.
-- Each design chooses how numbers are shown, 17.9 or 17,9 (the selector beside the screen size); operators may type either a point or a comma, and the keypad shows the design’s separator.
+- Each design chooses how numbers are shown, 17.9 or 17,9 (Decimal sign in the Visu tab); operators may type either a point or a comma, and the keypad shows the design’s separator.
 - Operator input can offer named choices (Bindings → Operator input → Choices), such as Auto = 0, Manual = 1, Off = 2: the component shows the name of the current value, a click shows a button per choice, and only their values are written.
 - Any component can be shown only while a signal is on (Bindings → Visibility → Visible when, a BOOL), for example an alarm symbol; in the editor and with sample data it is always shown. Gauge, Bar, Progress and Tank take limits like Numeric: the fill turns yellow at a warning and red at an alarm.
 - A valve bound to a number 0–100 shows its position as a bar and a percentage. A pipe with Full flow at (Bindings) moves faster or slower with the value, at full speed at that value.
@@ -62,7 +62,7 @@ Add object → Alarm Configuration … under a PLC gives the PLC's alarms. They 
 
 ## Operator login
 
-Tick Operators log in to write under the lock in Visu Designer's toolbar to let only logged-in operators write and acknowledge on the panels. They log in with Log in on the panel (web page and procerion-visu) as a user of the runtime (Users and roles) and get that user's role.
+Tick Operators log in to write under Operator login in the ribbon's Visu tab (the lock) to let only logged-in operators write and acknowledge on the panels. They log in with Log in on the panel (web page and procerion-visu) as a user of the runtime (Users and roles) and get that user's role.
 
 - The role chosen there applies to every write; a button, value or row of a parameter list may name its own under Role, for example engineer for a reset.
 - Log out after: the operator is logged out after this long without a write or an acknowledgement (0: until Log out).

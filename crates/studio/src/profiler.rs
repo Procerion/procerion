@@ -321,34 +321,71 @@ impl crate::Studio {
         }
         let shares = shares(&rows);
         let mut scope: Option<String> = None;
-        egui::ScrollArea::both().auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("profiler-table").striped(true).num_columns(10).show(ui, |ui| {
-                for head in ["POU", "Share", "Own time (µs)", "Time (µs)", "Calls in the run", "Mean (µs)", "Mean own (µs)", "Longest (µs)", "Calls"] {
-                    ui.strong(tr(head));
-                }
-                ui.label("");
-                ui.end_row();
-                for (row, share) in rows.iter().zip(&shares) {
-                    ui.label(&row.name);
-                    let bar = egui::ProgressBar::new(*share as f32)
-                        .desired_width(90.0)
-                        .text(format!("{:.0} %", share * 100.0));
-                    ui.add(bar);
-                    ui.label(micros(row.last_self_us));
-                    ui.label(micros(row.last_us));
-                    ui.label(row.last_calls.to_string());
-                    ui.label(micros(row.avg_us));
-                    ui.label(micros(row.avg_self_us));
-                    ui.label(micros(row.max_us));
-                    ui.label(row.calls.to_string());
-                    if ui
-                        .small_button(tr("Skop"))
-                        .on_hover_text(tr("Records the time of each run of this POU in the scope."))
-                        .clicked()
-                    {
-                        scope = Some(row.path(SCOPE_FIELD));
+        let height = ui.available_height();
+        crate::wide_table::scroll(ui, "profiler-scroll", height, |ui| {
+            let body = egui::TextStyle::Body.resolve(ui.style());
+            let width = rows
+                .iter()
+                .map(|r| {
+                    ui.painter()
+                        .layout_no_wrap(r.name.clone(), body.clone(), egui::Color32::PLACEHOLDER)
+                        .size()
+                        .x
+                })
+                .fold(60_f32, f32::max)
+                .min(260.)
+                .ceil();
+            let mut names = crate::wide_table::Pinned::new(width);
+            egui::Grid::new("profiler-table")
+                .striped(true)
+                .num_columns(10)
+                .show(ui, |ui| {
+                    names.cell(ui);
+                    for head in [
+                        "Share",
+                        "Own time (µs)",
+                        "Time (µs)",
+                        "Calls in the run",
+                        "Mean (µs)",
+                        "Mean own (µs)",
+                        "Longest (µs)",
+                        "Calls",
+                    ] {
+                        crate::theme::column(ui, tr(head));
                     }
+                    ui.label("");
                     ui.end_row();
+                    for (row, share) in rows.iter().zip(&shares) {
+                        names.cell(ui);
+                        let bar = egui::ProgressBar::new(*share as f32)
+                            .desired_width(90.0)
+                            .text(format!("{:.0} %", share * 100.0));
+                        ui.add(bar);
+                        ui.label(micros(row.last_self_us));
+                        ui.label(micros(row.last_us));
+                        ui.label(row.last_calls.to_string());
+                        ui.label(micros(row.avg_us));
+                        ui.label(micros(row.avg_self_us));
+                        ui.label(micros(row.max_us));
+                        ui.label(row.calls.to_string());
+                        if ui
+                            .small_button(tr("Skop"))
+                            .on_hover_text(tr(
+                                "Records the time of each run of this POU in the scope.",
+                            ))
+                            .clicked()
+                        {
+                            scope = Some(row.path(SCOPE_FIELD));
+                        }
+                        ui.end_row();
+                    }
+                });
+            names.show(ui, |ui, row| match row.checked_sub(1) {
+                Some(at) => {
+                    ui.add(egui::Label::new(&rows[at].name).truncate());
+                }
+                None => {
+                    crate::theme::column(ui, "POU");
                 }
             });
             ui.add_space(6.0);

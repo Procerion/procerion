@@ -220,8 +220,8 @@ impl Studio {
                     if let Some(issue) = target { self.reveal_device_diagnostic(issue); }
                 }
                 let old = (search.query.clone(), search.category);
-                let input = ui.add(egui::TextEdit::singleline(&mut search.query).desired_width(f32::INFINITY)
-                    .hint_text(crate::i18n::tr("S\u{00f8}k etter navn, datatype eller scope")));
+                let input = ui.add(crate::theme::field(&mut search.query).desired_width(f32::INFINITY)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("S\u{00f8}k etter navn, datatype eller scope"))));
                 if search.focus { input.request_focus(); search.focus = false; }
                 egui::ComboBox::from_id_salt("symbol-category").selected_text(crate::i18n::tr(
                     ["Alle symboler", "Variables", "Funksjoner og funksjonsblokker", "Datatyper", "Programmer"][search.category]))
@@ -229,11 +229,11 @@ impl Studio {
                         ui.selectable_value(&mut search.category, index, crate::i18n::tr(label));
                     }});
                 if old != (search.query.clone(), search.category) { search.selected = 0; }
-                ui.small(crate::i18n::tr("S\u{00f8}ket gjelder innlastede symboler fra fersk analyse, ikke hele prosjektet."));
+                crate::theme::note(ui, crate::i18n::tr("S\u{00f8}ket gjelder innlastede symboler fra fersk analyse, ikke hele prosjektet."));
                 let Some((origin, symbols)) = &candidates else {
                     ui.colored_label(theme::accent(), crate::i18n::tr("Kj\u{00f8}r enhetsanalyse, Check ST eller Check task uten feil f\u{00f8}rst.")); return;
                 };
-                ui.small(match origin { Origin::Device => crate::i18n::tr("Enhetsanalyse"), Origin::Task => crate::i18n::tr("Check task"), Origin::Program => crate::i18n::tr("Check ST") });
+                crate::theme::note(ui, match origin { Origin::Device => crate::i18n::tr("Enhetsanalyse"), Origin::Task => crate::i18n::tr("Check task"), Origin::Program => crate::i18n::tr("Check ST") });
                 let visible: Vec<_> = symbols.iter().filter(|symbol| matching(symbol, &search.query, search.category)).collect();
                 search.selected = search.selected.min(visible.len().saturating_sub(1));
                 let previous = ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp));

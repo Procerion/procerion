@@ -62,7 +62,7 @@ pub fn local_structure(source: &str, dialect: st_language::Dialect) -> Vec<Diagn
         .map(|issue| {
             use st_language::structure::IssueKind;
             let message = match issue.kind {
-                IssueKind::Declaration(message) => message.to_owned(),
+                IssueKind::Declaration(message) => crate::i18n::tr(message).to_owned(),
                 IssueKind::MissingEnd(end) => crate::i18n::format("Mangler avslutning: {}", &[end]),
                 IssueKind::UnexpectedEnd(end) => {
                     crate::i18n::format("Uventet avslutning: {}", &[end])
@@ -91,7 +91,7 @@ pub fn preflight(source: &str) -> Vec<Diagnostic> {
         .into_iter()
         .map(|issue| {
             let message = match issue.kind {
-                st_language::structure::IssueKind::Declaration(message) => message,
+                st_language::structure::IssueKind::Declaration(message) => crate::i18n::tr(message),
                 _ => unreachable!(),
             };
             let column = source

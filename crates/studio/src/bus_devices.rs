@@ -280,7 +280,7 @@ impl BusDevices {
                 let busy = self.waiting.is_some() || runtime.busy();
                 ui.horizontal(|ui| {
                     ui.label(tr("Nettverkskort på PLS-en"));
-                    ui.add(egui::TextEdit::singleline(&mut self.interface).desired_width(90.))
+                    ui.add(crate::theme::field(&mut self.interface).desired_width(90.))
                         .on_hover_text(tr("På WAGO PFC200 er X1 og X2 i broen br0."));
                     if ui.add_enabled(!busy && !self.interface.trim().is_empty(), egui::Button::new(tr("Skann"))).clicked() {
                         self.scan(runtime);
@@ -298,7 +298,7 @@ impl BusDevices {
                 egui::ScrollArea::vertical().max_height(260.).id_salt("bus-devices-list").show(ui, |ui| {
                     egui::Grid::new("bus-devices-grid").striped(true).num_columns(5).spacing([14., 4.]).show(ui, |ui| {
                         for heading in [tr("Navn"), tr("IP-adresse"), tr("Enhet"), tr("Leverandør / enhets-ID"), tr("MAC-adresse")] {
-                            ui.strong(heading);
+                            crate::theme::column(ui, heading);
                         }
                         ui.end_row();
                         for device in &self.devices {
@@ -348,7 +348,7 @@ impl BusDevices {
                 egui::Grid::new("bus-devices-setting").num_columns(3).spacing([10., 6.]).show(ui, |ui| {
                     ui.label(tr("Stasjonsnavn"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(220.).hint_text("ahu-1"));
+                        ui.add(crate::theme::field(&mut self.name).desired_width(220.).hint_text(crate::theme::hint("ahu-1")));
                         if !self.stations.is_empty() {
                             ui.menu_button(tr("Fra prosjektet"), |ui| {
                                 for (station, coupler) in &self.stations {
@@ -375,11 +375,11 @@ impl BusDevices {
                     ui.end_row();
                     ui.label(tr("IP-adresse"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.ip).desired_width(110.).hint_text("192.168.10.61"));
+                        ui.add(crate::theme::field(&mut self.ip).desired_width(110.).hint_text(crate::theme::hint("192.168.10.61")));
                         ui.label(tr("maske"));
-                        ui.add(egui::TextEdit::singleline(&mut self.mask).desired_width(110.));
+                        ui.add(crate::theme::field(&mut self.mask).desired_width(110.));
                         ui.label(tr("gateway"));
-                        ui.add(egui::TextEdit::singleline(&mut self.gateway).desired_width(110.).hint_text(tr("ingen")));
+                        ui.add(crate::theme::field(&mut self.gateway).desired_width(110.).hint_text(crate::theme::hint(tr("ingen"))));
                     });
                     let taken = address_taken_by(&self.devices, &mac, &self.ip).map(|d| text(d, "mac").to_owned());
                     ui.horizontal(|ui| {

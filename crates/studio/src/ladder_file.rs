@@ -33,11 +33,11 @@ pub(crate) struct ProgramFile {
 impl ProgramFile {
     pub fn validate(&self) -> Result<(), String> {
         if self.format_version != 1 {
-            return Err("Unsupported Ladder program file version.".into());
+            return Err(crate::i18n::tr("Unsupported Ladder program file version.").into());
         }
         crate::add_device::valid_name(&self.name, &[]).map_err(str::to_owned)?;
         if self.declarations.len() > 256 * 1024 {
-            return Err("Declarations exceed 256 KiB.".into());
+            return Err(crate::i18n::tr("Declarations exceed 256 KiB.").into());
         }
         self.diagram.validate()
     }
@@ -45,7 +45,7 @@ impl ProgramFile {
         self.validate()?;
         let text = toml::to_string_pretty(self).map_err(|e| e.to_string())?;
         if text.len() > MAX_BYTES {
-            return Err("Ladder program file exceeds 2 MiB.".into());
+            return Err(crate::i18n::tr("Ladder program file exceeds 2 MiB.").into());
         }
         Ok(text)
     }
@@ -56,7 +56,7 @@ impl ProgramFile {
             .read_to_string(&mut text)
             .map_err(|e| e.to_string())?;
         if text.len() > MAX_BYTES {
-            return Err("Ladder program file exceeds 2 MiB.".into());
+            return Err(crate::i18n::tr("Ladder program file exceeds 2 MiB.").into());
         }
         let program: Self = toml::from_str(&text).map_err(|e| e.to_string())?;
         program.validate()?;
@@ -90,7 +90,7 @@ pub(crate) fn finish(ctx: &egui::Context, editor: egui::Id, result: Result<Strin
             data.remove::<Preview>(editor.with("ladder-import-preview"));
             data.insert_temp(
                 editor.with("ladder-file-status"),
-                format!("Imported Ladder program: {name}"),
+                crate::i18n::format("Imported Ladder program: {}", &[&name.to_string()]),
             );
         }
         Err(error) => {
@@ -103,10 +103,10 @@ pub(crate) fn finish(ctx: &egui::Context, editor: egui::Id, result: Result<Strin
         }
     });
 }
-pub(crate) fn show(
+/// What the ribbon's File / examples menu holds.
+pub(crate) fn menu(
     ui: &mut egui::Ui,
     editor: egui::Id,
-    owner: Option<u64>,
     name: &str,
     declarations: &str,
     diagram: &Document,
@@ -115,12 +115,12 @@ pub(crate) fn show(
     let preview_id = editor.with("ladder-import-preview");
     let status_id = editor.with("ladder-file-status");
     let mut status = ui.ctx().data_mut(|data| data.get_temp::<String>(status_id));
-    ui.menu_button(crate::i18n::tr("File / examples"), |ui| {
+    {
         if ui
-            .small_button(crate::i18n::tr("Export Ladder..."))
-            .on_hover_text(
-                crate::i18n::tr("Export diagram and declarations; no devices, task calls or runtime state."),
-            )
+            .small_button(crate::i18n::tr("Export Ladder…"))
+            .on_hover_text(crate::i18n::tr(
+                "Export diagram and declarations; no devices, task calls or runtime state.",
+            ))
             .clicked()
         {
             let program = ProgramFile {
@@ -139,18 +139,28 @@ pub(crate) fn show(
                     {
                         status = Some(
                             std::fs::write(&path, text)
-                                .map(|_| format!("Exported: {}", path.display()))
-                                .unwrap_or_else(|e| format!("Export failed: {e}")),
+                                .map(|_| {
+                                    crate::i18n::format(
+                                        "Exported: {}",
+                                        &[&path.display().to_string()],
+                                    )
+                                })
+                                .unwrap_or_else(|e| {
+                                    crate::i18n::format("Export failed: {}", &[&e.to_string()])
+                                }),
                         );
                     }
                 }
             }
         }
         if ui
-            .add_enabled(editable, egui::Button::new(crate::i18n::tr("Import Ladder...")).small())
-            .on_hover_text(
-                crate::i18n::tr("Import as a new Ladder program on the same device or offline application."),
+            .add_enabled(
+                editable,
+                egui::Button::new(crate::i18n::tr("Import Ladder…")).small(),
             )
+            .on_hover_text(crate::i18n::tr(
+                "Import as a new Ladder program on the same device or offline application.",
+            ))
             .clicked()
         {
             if let Some(path) = rfd::FileDialog::new()
@@ -170,7 +180,12 @@ pub(crate) fn show(
                             },
                         )
                     }),
-                    Err(error) => status = Some(format!("Import failed: {error}")),
+                    Err(error) => {
+                        status = Some(crate::i18n::format(
+                            "Import failed: {}",
+                            &[&error.to_string()],
+                        ))
+                    }
                 }
             }
         }
@@ -188,13 +203,17 @@ pub(crate) fn show(
             }).response.on_hover_text(crate::i18n::tr("Preview a local example and import it as a new program. No runtime connection is made."));
         });
         if let Some(message) = &status {
-            ui.small(message);
+            crate::theme::note(ui, message);
         }
-    });
+    }
     if let Some(status) = status {
         ui.ctx()
             .data_mut(|data| data.insert_temp(status_id, status));
     }
+}
+/// The window that shows a chosen file or example before it becomes a new program.
+pub(crate) fn show(ui: &mut egui::Ui, editor: egui::Id, owner: Option<u64>, editable: bool) {
+    let preview_id = editor.with("ladder-import-preview");
     let Some(mut preview) = ui
         .ctx()
         .data_mut(|data| data.get_temp::<Preview>(preview_id))
@@ -203,19 +222,21 @@ pub(crate) fn show(
     };
     let mut open = true;
     let mut cancel = false;
-    egui::Window::new(crate::i18n::tr("Import Ladder program")).id(preview_id).open(&mut open).default_width(520.).show(ui.ctx(),|ui| {
+    egui::Window::new(crate::i18n::tr("Import Ladder program")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(preview_id).open(&mut open).default_width(520.).show(ui.ctx(),|ui| {
         ui.label(crate::i18n::tr("Creates a new Ladder program. Existing objects are kept."));
-        ui.label(crate::i18n::tr("New program name"));if ui.text_edit_singleline(&mut preview.program.name).changed() {preview.error=None;}
+        ui.label(crate::i18n::tr("New program name"));if ui.add(crate::theme::field(&mut preview.program.name)).changed() {preview.error=None;}
         ui.label(crate::i18n::format("{} network(s); {} declaration bytes", &[&(preview.program.diagram.rungs.len()).to_string(), &(preview.program.declarations.len()).to_string()]));
         ui.collapsing(crate::i18n::tr("Declarations"),|ui| {egui::ScrollArea::vertical().max_height(180.).show(ui,|ui| {ui.monospace(&preview.program.declarations);});});
-        ui.small(crate::i18n::tr("Task calls, devices and external libraries are not imported. Check bindings and configure a task call before running."));
+        crate::theme::note(ui, crate::i18n::tr("Task calls, devices and external libraries are not imported. Check bindings and configure a task call before running."));
         let valid=preview.program.validate();
         if let Err(error)=&valid {ui.colored_label(crate::theme::error(),error);}
         if let Some(error)=&preview.error {ui.colored_label(crate::theme::error(),error);}
-        if ui.add_enabled(editable&&valid.is_ok(),egui::Button::new(crate::i18n::tr("Import as new program"))).clicked() {
-            ui.ctx().data_mut(|data|data.insert_temp(request_id(),ImportRequest {owner,program:preview.program.clone(),editor}));
-        }
-        if ui.button(crate::i18n::tr("Cancel")).clicked() {cancel=true;}
+        crate::page::dialog_buttons(ui,|ui| {
+            if crate::page::primary(ui,editable&&valid.is_ok(),crate::i18n::tr("Import as new program")).clicked() {
+                ui.ctx().data_mut(|data|data.insert_temp(request_id(),ImportRequest {owner,program:preview.program.clone(),editor}));
+            }
+            if ui.button(crate::i18n::tr("Cancel")).clicked() {cancel=true;}
+        });
     });
     open &= !cancel;
     ui.ctx().data_mut(|data| {
@@ -287,15 +308,17 @@ mod tests {
         let render = |input| {
             ctx.run(input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
-                    show(
-                        ui,
-                        editor,
-                        None,
-                        "Existing",
-                        &program.declarations,
-                        &program.diagram,
-                        true,
-                    );
+                    ui.menu_button("File / examples", |ui| {
+                        menu(
+                            ui,
+                            editor,
+                            "Existing",
+                            &program.declarations,
+                            &program.diagram,
+                            true,
+                        );
+                    });
+                    show(ui, editor, None, true);
                 });
             })
         };
@@ -366,15 +389,7 @@ mod tests {
             let render = |input| {
                 ctx.run(input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
-                        show(
-                            ui,
-                            editor,
-                            Some(42),
-                            "Existing",
-                            &program.declarations,
-                            &program.diagram,
-                            editable,
-                        );
+                        show(ui, editor, Some(42), editable);
                     });
                 })
             };

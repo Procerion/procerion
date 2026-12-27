@@ -187,12 +187,7 @@ fn member_source(kind: Kind, name: &str, return_type: &str, in_interface: bool) 
     }
 }
 fn declaration_message(message: &str) -> &str {
-    crate::i18n::tr(match message {
-        "Missing datatype after ':'" => "Mangler datatype etter ':'",
-        "Missing initializer after ':='" => "Mangler startverdi etter ':='",
-        "Missing ';' before END_VAR" => "Mangler ';' før END_VAR",
-        _ => message,
-    })
+    crate::i18n::tr(message)
 }
 pub struct Object {
     pub owner: Option<u64>,
@@ -401,14 +396,25 @@ impl Object {
             permitted(caps, self.kind, self.language),
         );
     }
+    /// The File / examples menu of a Ladder program, in the ribbon.
+    pub(crate) fn ladder_file_menu(&self, ui: &mut egui::Ui, caps: &EditorCapabilities) {
+        crate::ladder_file::menu(
+            ui,
+            self.ladder_editor_id(),
+            &self.name,
+            &self.declarations,
+            &self.ladder,
+            permitted(caps, self.kind, self.language) && self.library.is_none(),
+        );
+    }
     pub fn show(&mut self, ui: &mut egui::Ui, caps: &EditorCapabilities) {
-        self.show_with_header(ui, caps, |_| {});
+        self.show_with_header(ui, caps, Some(|_: &mut egui::Ui| {}));
     }
     pub(crate) fn show_with_header(
         &mut self,
         ui: &mut egui::Ui,
         caps: &EditorCapabilities,
-        header: impl FnOnce(&mut egui::Ui),
+        header: Option<impl FnOnce(&mut egui::Ui)>,
     ) {
         let editable = permitted(caps, self.kind, self.language) && self.library.is_none();
         if let Some(lock) = &self.library {
@@ -422,30 +428,24 @@ impl Object {
         if self.language == Language::Ld {
             declarations_open |= std::mem::take(&mut self.reveal_declarations);
         }
+        // A diagram has its name on its tab and its tools in the ribbon.
+        let diagram = matches!(self.language, Language::Ld | Language::Fbd | Language::Sfc);
+        if (!diagram && header.is_some()) || caps.development_only {
         ui.horizontal_wrapped(|ui| {
-            ui.strong(format!("{} · {} · {}",self.name,self.kind.label(),self.language.label()));
-            header(ui);
+            crate::theme::flat(ui);
+            ui.label(egui::RichText::new(format!("{} · {}",crate::i18n::tr(self.kind.label()),crate::i18n::tr(self.language.label()))).small().color(crate::theme::muted()));
+            if let Some(header) = header { header(ui); }
             if caps.development_only {
                 ui.label("i").on_hover_text(crate::i18n::tr("Utviklingsprofil · redigering er tilgjengelig uten at runtime-støtte er bekreftet."));
             }
-            if self.language==Language::Ld {
-                // Folded toolbar: the file menu waits until the tools are shown again.
-                if !crate::toolbar_fold::folded(ui, "ladder") {
-                    crate::ladder_file::show(ui,self.ladder_editor_id(),self.owner,&self.name,&self.declarations,&self.ladder,editable);
-                }
-                if ui.button(crate::i18n::tr("Declarations")).on_hover_text(crate::i18n::tr("Edit BOOL / INT / TIME declarations")).clicked() {declarations_open=true;}
-                if ui.button(crate::i18n::tr("Toolbox")).on_hover_text(crate::i18n::tr("Show Ladder instructions in the right panel")).clicked() {
-                    ui.ctx().data_mut(|data| data.insert_temp(self.ladder_editor_id().with("ladder-open-toolbox"),true));
-                }
-            }
         });
+        }
         if !editable && self.library.is_none() {
             ui.colored_label(
                 crate::theme::warning(),
                 crate::i18n::tr("Målprofilen støtter ikke dette objektet/språket. Visningen er skrivebeskyttet."),
             );
         }
-        ui.separator();
         ui.push_id((self.name.clone(), self.owner), |ui| {
             if self.language == Language::Ld {
                 if declarations_open {
@@ -462,12 +462,13 @@ impl Object {
                 }
                 self.ladder.show_with_id(ui, editable, &self.declarations, &self.name, &mut self.ladder_history,id);
                 self.ladder.show_network_variables(ui,editable,&mut self.declarations,&mut self.ladder_history,id);
+                crate::ladder_file::show(ui,id,self.owner,editable);
             } else if self.language == Language::Sfc {
                 egui::CollapsingHeader::new(crate::i18n::tr("Variable declarations"))
                     .id_salt(("sfc-declarations", &self.name))
                     .open(std::mem::take(&mut self.reveal_declarations).then_some(true))
                     .show(ui, |ui| {
-                        ui.small(crate::i18n::tr(if self.kind == Kind::FunctionBlock { "VAR_INPUT and VAR_OUTPUT for the block's interface, VAR for local variables. Each instance runs its own chart; the chart declares Step_X, Step_Xp and Step_T for each step itself." } else { "VAR for local variables, VAR_EXTERNAL for global ones. The chart declares Step_X, Step_Xp and Step_T for each step itself." }));
+                        crate::theme::note(ui, crate::i18n::tr(if self.kind == Kind::FunctionBlock { "VAR_INPUT and VAR_OUTPUT for the block's interface, VAR for local variables. Each instance runs its own chart; the chart declares Step_X, Step_Xp and Step_T for each step itself." } else { "VAR for local variables, VAR_EXTERNAL for global ones. The chart declares Step_X, Step_Xp and Step_T for each step itself." }));
                         egui::ScrollArea::vertical().id_salt(("sfc-declarations-scroll", &self.name)).max_height(220.).show(ui, |ui| {
                             ui.add_enabled_ui(editable, |ui| self.editor.show(ui, &mut self.declarations, st_language::Dialect::Portable));
                         });
@@ -481,7 +482,7 @@ impl Object {
                 ))
                 .open(std::mem::take(&mut self.reveal_declarations).then_some(true))
                 .show(ui, |ui| {
-                    ui.small(crate::i18n::tr("VAR brukes for lokale variabler. VAR_EXTERNAL binder globale BOOL-variabler fra samme enhet."));
+                    crate::theme::note(ui, crate::i18n::tr("VAR brukes for lokale variabler. VAR_EXTERNAL binder globale BOOL-variabler fra samme enhet."));
                     let panel_id=self.ladder_editor_id().with("fbd-declarations-height");
                     let maximum=declarations_maximum;
                     let mut height=ui.ctx().data_mut(|data|data.get_temp::<f32>(panel_id)).unwrap_or(180.).clamp(80.,maximum);
@@ -503,6 +504,7 @@ impl Object {
                 self.fbd.binding_variables = self.fbd.binding_types.iter().filter(|(_, kind)| matches!(kind.as_str(), "BOOL" | "INT" | "DINT" | "REAL")).map(|(name, _)| name.clone()).collect();
                 let clip=ui.clip_rect();
                 ui.set_clip_rect(clip.intersect(ui.available_rect_before_wrap()));
+                self.fbd.tools_id = Some(self.ladder_editor_id());
                 self.fbd.show(ui, editable, &caps.fbd_blocks, &caps.fbd_dynamic_timer_pt);
                 ui.set_clip_rect(clip);
             } else {
@@ -815,19 +817,19 @@ fn datatype_input(
 ) {
     ui.horizontal(|ui| {
         ui.add(
-            egui::TextEdit::singleline(value)
+            crate::theme::field(value)
                 .id(ui.make_persistent_id((&id, "text")))
                 .desired_width(110.)
-                .hint_text(crate::i18n::tr("Datatype")),
+                .hint_text(crate::theme::hint(crate::i18n::tr("Datatype"))),
         );
         egui::ComboBox::from_id_salt((&id, "choices"))
             .selected_text(crate::i18n::tr("Choose…"))
             .width(70.)
             .show_ui(ui, |ui| {
                 ui.add(
-                    egui::TextEdit::singleline(query)
+                    crate::theme::field(query)
                         .desired_width(270.)
-                        .hint_text(crate::i18n::tr("Search datatype…")),
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Search datatype…"))),
                 );
                 let words: Vec<_> = query.split_whitespace().map(str::to_lowercase).collect();
                 let mut found = false;
@@ -1024,16 +1026,16 @@ impl Picker {
                 egui::Grid::new("dut-field-grid")
                     .striped(true)
                     .show(ui, |ui| {
-                        ui.strong(crate::i18n::tr("Name"));
-                        ui.strong(crate::i18n::tr("Datatype"));
+                        crate::theme::column(ui, crate::i18n::tr("Name"));
+                        crate::theme::column(ui, crate::i18n::tr("Datatype"));
                         ui.label("");
                         ui.end_row();
                         for (index, field) in self.dut_fields.iter_mut().enumerate() {
                             ui.add(
-                                egui::TextEdit::singleline(&mut field.name)
+                                crate::theme::field(&mut field.name)
                                     .id(ui.make_persistent_id(("dut-field-name", index)))
                                     .desired_width(170.)
-                                    .hint_text(crate::i18n::tr("Field name")),
+                                    .hint_text(crate::theme::hint(crate::i18n::tr("Field name"))),
                             );
                             datatype_input(
                                 ui,
@@ -1103,21 +1105,21 @@ impl Picker {
                 egui::Grid::new("dut-enum-grid")
                     .striped(true)
                     .show(ui, |ui| {
-                        ui.strong(crate::i18n::tr("Member name"));
-                        ui.strong(crate::i18n::tr("Value (optional)"));
+                        crate::theme::column(ui, crate::i18n::tr("Member name"));
+                        crate::theme::column(ui, crate::i18n::tr("Value (optional)"));
                         ui.label("");
                         ui.end_row();
                         for (index, value) in self.enum_values.iter_mut().enumerate() {
                             ui.add(
-                                egui::TextEdit::singleline(&mut value.name)
+                                crate::theme::field(&mut value.name)
                                     .id(ui.make_persistent_id(("enum-name", index)))
                                     .desired_width(200.),
                             );
                             ui.add(
-                                egui::TextEdit::singleline(&mut value.value)
+                                crate::theme::field(&mut value.value)
                                     .id(ui.make_persistent_id(("enum-value", index)))
                                     .desired_width(120.)
-                                    .hint_text(crate::i18n::tr("Automatic")),
+                                    .hint_text(crate::theme::hint(crate::i18n::tr("Automatic"))),
                             );
                             ui.horizontal(|ui| {
                                 if ui
@@ -1196,16 +1198,23 @@ impl Picker {
             Kind::Gvl if self.persistent => crate::i18n::tr("Add Persistent Variables"),
             _ => crate::i18n::tr("Legg til POU"),
         };
-        egui::Window::new(title).open(&mut open).collapsible(false).resizable(true).vscroll(true).default_width(560.).show(ctx, |ui| {
-            ui.label(crate::i18n::tr("Navn")); ui.text_edit_singleline(&mut self.name);
-            ui.separator();
+        egui::Window::new(title).open(&mut open).collapsible(false).resizable(self.kind == Kind::Dut).vscroll(self.kind == Kind::Dut).default_width(460.)
+            .default_height(if self.kind == Kind::Dut { 520. } else { 210. })
+            .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).show(ctx, |ui| {
+            let mut entered = false;
+            ui.horizontal(|ui| {
+                field(ui, crate::i18n::tr("Navn"));
+                let name = ui.add(crate::theme::field(&mut self.name).id_salt("new-object-name").desired_width(f32::INFINITY));
+                entered = name.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            });
+            ui.add_space(4.);
             if self.kind.is_member() {
                 if let Some((parent, parent_kind)) = &self.parent {
                     ui.label(crate::i18n::format(match parent_kind { Kind::Interface => "In the interface {}", Kind::Class => "In the class {}", _ => "In the function block {}" }, &[parent]));
                 }
                 ui.horizontal(|ui| {
                     ui.label(crate::i18n::tr(if self.kind == Kind::Property { "Type" } else { "Return type" }));
-                    ui.add(egui::TextEdit::singleline(&mut self.return_type).id_salt("member-return-type").desired_width(160.));
+                    ui.add(crate::theme::field(&mut self.return_type).id_salt("member-return-type").desired_width(160.));
                     egui::ComboBox::from_id_salt("member-type-choice").selected_text("…").width(40.).show_ui(ui, |ui| {
                         for ty in ["BOOL", "INT", "DINT", "REAL", "LREAL", "TIME", "STRING"] { ui.selectable_value(&mut self.return_type, ty.into(), ty); }
                     });
@@ -1218,19 +1227,30 @@ impl Picker {
             } else if self.kind == Kind::Interface {
                 ui.weak(crate::i18n::tr("Add methods to the interface from its menu in the tree. A function block promises them with IMPLEMENTS; a variable of the interface type can hold any such block (Procerion runtime)."));
             } else if self.kind.capability() == "pou" {
-                ui.label(crate::i18n::tr("Type"));
-                for kind in [Kind::Program, Kind::FunctionBlock, Kind::Function] { ui.radio_value(&mut self.kind, kind, kind.label()); }
+                ui.horizontal(|ui| {
+                    field(ui, crate::i18n::tr("Type"));
+                    for kind in [Kind::Program, Kind::FunctionBlock, Kind::Function] {
+                        let label = egui::RichText::new(crate::i18n::tr(kind.label()));
+                        if ui.add(egui::Button::new(label).selected(self.kind == kind)).clicked() { self.kind = kind; }
+                    }
+                });
+                ui.add_space(4.);
                 if self.kind == Kind::Function {
+                    ui.horizontal(|ui| {
+                    field(ui, crate::i18n::tr("Return type"));
                     egui::ComboBox::from_id_salt("return-type").selected_text(&self.return_type).show_ui(ui, |ui| { for ty in ["BOOL", "INT", "DINT", "REAL", "STRING"] { ui.selectable_value(&mut self.return_type, ty.into(), ty); } });
+                    });
                 }
-                ui.label(crate::i18n::tr("Implementasjonsspråk"));
+                ui.horizontal(|ui| {
+                field(ui, crate::i18n::tr("Språk"));
                 egui::ComboBox::from_id_salt("pou-language").selected_text(self.language.label()).width(330.).show_ui(ui, |ui| {
                     for lang in [Language::St, Language::Fbd, Language::Ld, Language::Sfc, Language::Cfc] {
                         let enabled = permitted(caps, self.kind, lang);
                         if ui.add_enabled(enabled, egui::SelectableLabel::new(self.language == lang, lang.label())).on_hover_text(if !lang.implemented() { crate::i18n::tr("Editor er planlagt, men ikke implementert") } else if !enabled { crate::i18n::tr("Ikke støttet av målprofilen eller POU-typen. Første FBD-versjon støtter Program.") } else { crate::i18n::tr("Tilgjengelig for redigering") }).clicked() { self.language = lang; ui.close_menu(); }
                     }
                 });
-            } else { ui.label(self.kind.label()); }
+                });
+            } else { ui.label(crate::i18n::tr(self.kind.label())); }
             if self.kind == Kind::Dut {
                 ui.horizontal(|ui| {
                     ui.label(crate::i18n::tr("Data type kind"));
@@ -1249,9 +1269,9 @@ impl Picker {
                 if self.dut_template == DutTemplate::Array {
                     ui.horizontal(|ui| {
                         ui.label(crate::i18n::tr("Lower bound"));
-                        ui.add(egui::TextEdit::singleline(&mut self.array_lower).id_salt("dut-array-lower").desired_width(90.));
+                        ui.add(crate::theme::field(&mut self.array_lower).id_salt("dut-array-lower").desired_width(90.));
                         ui.label(crate::i18n::tr("Upper bound"));
-                        ui.add(egui::TextEdit::singleline(&mut self.array_upper).id_salt("dut-array-upper").desired_width(90.));
+                        ui.add(crate::theme::field(&mut self.array_upper).id_salt("dut-array-upper").desired_width(90.));
                     });
                     ui.horizontal(|ui| { ui.label(crate::i18n::tr("Element type")); datatype_input(ui, "dut-array-element", &mut self.array_element, &self.type_choices, &mut self.type_query, &self.name); });
                     if let (Ok(lower), Ok(upper)) = (self.array_lower.trim().parse::<i32>(), self.array_upper.trim().parse::<i32>()) {
@@ -1267,7 +1287,7 @@ impl Picker {
                     });
                     ui.horizontal(|ui| {
                         ui.label(crate::i18n::tr("Maximum length"));
-                        ui.add(egui::TextEdit::singleline(&mut self.string_length).id_salt("dut-string-length").desired_width(110.));
+                        ui.add(crate::theme::field(&mut self.string_length).id_salt("dut-string-length").desired_width(110.));
                     });
                     ui.weak(crate::i18n::tr("Generates STRING(length) or WSTRING(length). Check ST verifies compiler and target limits."));
                 }
@@ -1279,14 +1299,14 @@ impl Picker {
             if let Err(error) = &dut_validation { ui.colored_label(crate::theme::error(), error); }
             let valid_dut = dut_validation.is_ok();
             if self.language == Language::Ld { ui.colored_label(crate::theme::warning(), crate::i18n::tr("Ladder is generated as Structured Text. Verify the program before runtime upload.")); }
-            if caps.development_only { ui.small(crate::i18n::tr("Utviklingsprofil. Språkvalg gir ikke compiler- eller runtime-støtte.")); }
+            if caps.development_only { crate::theme::note(ui, crate::i18n::tr("Utviklingsprofil. Språkvalg gir ikke compiler- eller runtime-støtte.")); }
             let valid = crate::add_device::valid_name(&self.name, names);
             if let Err(e) = &valid { ui.colored_label(crate::theme::error(), *e); }
             let allowed = permitted(caps, self.kind, self.language);
             if !allowed { ui.colored_label(crate::theme::warning(), crate::i18n::tr("Valgt kombinasjon støttes ikke. Velg et tilgjengelig språk.")); }
-            ui.separator();
-            ui.horizontal(|ui| {
-                if ui.add_enabled(valid.is_ok() && allowed && valid_dut, egui::Button::new(crate::i18n::tr("Legg til objekt"))).clicked() {
+            let ready = valid.is_ok() && allowed && valid_dut;
+            crate::page::dialog_buttons(ui, |ui| {
+                if crate::page::primary(ui, ready, crate::i18n::tr("Legg til objekt")).clicked() || (entered && ready) {
                     result = Some(Request { owner: self.owner, name: self.name.trim().into(), kind: self.kind, language: self.language, return_type: self.return_type.clone() }); close = true;
                 }
                 if ui.button(crate::i18n::tr("Avbryt")).clicked() { close = true; }
@@ -1295,6 +1315,18 @@ impl Picker {
         self.open = open && !close;
         result
     }
+}
+
+/// The name of a field in the dialog, as wide as the others.
+fn field(ui: &mut egui::Ui, label: &str) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(96., 24.), egui::Sense::hover());
+    ui.painter().text(
+        rect.left_center(),
+        egui::Align2::LEFT_CENTER,
+        label,
+        egui::TextStyle::Body.resolve(ui.style()),
+        crate::theme::muted(),
+    );
 }
 
 /// The source of a new list of persistent variables.
@@ -1319,14 +1351,23 @@ pub enum MenuChoice {
 }
 
 pub fn menu(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice> {
+    ui.menu_button(crate::i18n::tr("Legg til objekt"), |ui| menu_items(ui, caps)).inner.flatten()
+}
+
+/// The same menu from the dimmed row at the end of a program's objects in the tree.
+pub fn tree_menu(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice> {
+    crate::tree_view::action_menu(ui, crate::i18n::tr("Legg til objekt"), |ui| menu_items(ui, caps)).flatten()
+}
+
+fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice> {
     let mut chosen = None;
-    ui.menu_button(crate::i18n::tr("Legg til objekt"), |ui| {
+    {
         for (kind, label) in [
             (Kind::Program, "POU …"),
             (Kind::Gvl, "Global Variable List …"),
             (Kind::Dut, "Data Type (DUT) …"),
-            (Kind::Interface, "Interface …"),
-            (Kind::Class, "Class …"),
+            (Kind::Interface, "Interface…"),
+            (Kind::Class, "Class…"),
         ] {
             let enabled = caps.object(kind.capability()) && caps.language("st");
             if ui
@@ -1405,14 +1446,14 @@ pub fn menu(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice> 
             ui.close_menu();
         }
         if ui
-            .button(crate::i18n::tr("Extension on the PLC …"))
+            .button(crate::i18n::tr("Extension on the PLC…"))
             .on_hover_text(crate::i18n::tr("A program of an extension that runs on the PLC beside the runtime, such as Home Assistant, set up in the extension's own window (Procerion runtime)"))
             .clicked()
         {
             chosen = Some(MenuChoice::PlcExtension);
             ui.close_menu();
         }
-    });
+    }
     chosen
 }
 

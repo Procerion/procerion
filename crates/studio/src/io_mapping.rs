@@ -22,6 +22,14 @@ pub enum Direction {
     Input,
     Output,
 }
+impl Direction {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Input => crate::i18n::tr("Input channel"),
+            Self::Output => crate::i18n::tr("Output channel"),
+        }
+    }
+}
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Target {
@@ -258,7 +266,7 @@ fn target_picker(
         .width(ui.available_width().clamp(120., 360.))
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show_ui(ui, |ui| {
-            ui.text_edit_singleline(search);
+            ui.add(crate::theme::field(search));
             if ui
                 .selectable_label(channel.target.is_none(), "—")
                 .on_hover_text(crate::i18n::tr("Ingen kobling"))
@@ -314,21 +322,22 @@ pub fn show(
     let mut read = None;
     let mut remove = None;
     for channel in channels.iter_mut() {
-        egui::Frame::group(ui.style()).show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
+        // Lines between the channels, not a box in a box.
+        ui.separator();
+        ui.scope(|ui| {
             let details_id=ui.id().with(("io-channel-details",channel.id));
             let mut details_open=ui.ctx().data_mut(|data|data.get_persisted::<bool>(details_id).unwrap_or(false));
             ui.push_id(("quick-mapping", channel.id), |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.strong(format!(
-                        "{} · {:?} · {}",
-                        channel.name, channel.direction, match channel.datatype {DataType::Bool=>"BOOL",DataType::Int=>"INT",DataType::Word=>"WORD"}
+                        "{} · {} · {}",
+                        channel.name, channel.direction.label(), match channel.datatype {DataType::Bool=>"BOOL",DataType::Int=>"INT",DataType::Word=>"WORD"}
                     ));
                     target_picker(ui, channel, candidates, current, search);
                 });
             });
             ui.horizontal_wrapped(|ui| {
-                ui.small(crate::i18n::format("FC{} · address {} · {}", &[&format!("{:02}", channel.function), &channel.address.to_string(), (if channel.address_confirmed {"checked"} else {"unconfirmed"})]));
+                crate::theme::note(ui, crate::i18n::format("FC{} · address {} · {}", &[&format!("{:02}", channel.function), &channel.address.to_string(), (if channel.address_confirmed {crate::i18n::tr("address checked")} else {crate::i18n::tr("address not checked")})]));
                 let mut definition=channel.clone();definition.target=None;
                 if ui.add_enabled(can_read && definition.validate().is_ok(),egui::Button::new(crate::i18n::tr("Les")))
                     .on_hover_text(crate::i18n::tr("One read at the configured address. Registers are shown as whole raw words. Does not confirm addresses or change mapping.")).clicked() {read=Some(ChannelAction::Read(channel.clone()));}
@@ -342,7 +351,7 @@ pub fn show(
                 }
             });
             if let Some(binding)=channel_display(channel).runtime {
-                ui.small(binding).on_hover_text(crate::i18n::tr("Project runtime connections for the next build/upload. This does not confirm the running PLC configuration or physical terminal identity. Change connections with Edit connections… above. The variable picker on this card is a separate draft mapping."));
+                crate::theme::note(ui, binding).on_hover_text(crate::i18n::tr("Project runtime connections for the next build/upload. This does not confirm the running PLC configuration or physical terminal identity. Change connections with Edit connections… above. The variable picker on this card is a separate draft mapping."));
             }
             if let Some(target) = &channel.target {
                 if !current || !candidates.contains(target) {
@@ -358,14 +367,14 @@ pub fn show(
             if details_open {
                 egui::Window::new(crate::i18n::format("Channel details · {}", &[&channel.name.to_string()])).id(details_id).open(&mut details_open).default_width(600.).resizable(true).vscroll(true).show(ui.ctx(),|ui| {
 
-                    ui.text_edit_singleline(&mut channel.name);
+                    ui.add(crate::theme::field(&mut channel.name));
                     ui.horizontal(|ui| {
                         for direction in [Direction::Input, Direction::Output] {
                             if ui
                                 .selectable_value(
                                     &mut channel.direction,
                                     direction,
-                                    format!("{direction:?}"),
+                                    direction.label(),
                                 )
                                 .changed()
                             {
@@ -378,7 +387,7 @@ pub fn show(
                                 .selectable_value(
                                     &mut channel.datatype,
                                     datatype,
-                                    format!("{datatype:?}"),
+                                    format!("{datatype:?}").to_uppercase(),
                                 )
                                 .changed()
                             {
@@ -434,13 +443,17 @@ pub fn show(
     if let Some(id) = remove {
         channels.retain(|channel| channel.id != id);
     }
-    if ui
-        .add_enabled(
-            channels.len() < 128,
-            egui::Button::new(crate::i18n::tr("Legg til kanalutkast")),
-        )
-        .clicked()
-    {
+    // In a row of its own: a column would stretch the button over the whole width.
+    let add = ui
+        .horizontal(|ui| {
+            ui.add_enabled(
+                channels.len() < 128,
+                egui::Button::new(crate::i18n::tr("Legg til kanalutkast")),
+            )
+            .clicked()
+        })
+        .inner;
+    if add {
         let id = channels
             .iter()
             .map(|channel| channel.id)

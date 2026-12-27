@@ -198,8 +198,8 @@ impl HelpWindow {
                     ui.vertical(|ui| {
                         ui.set_width(230.0);
                         ui.add(
-                            egui::TextEdit::singleline(&mut self.query)
-                                .hint_text(crate::i18n::tr("Søk i hjelpen"))
+                            crate::theme::field(&mut self.query)
+                                .hint_text(crate::theme::hint(crate::i18n::tr("Søk i hjelpen")))
                                 .desired_width(f32::INFINITY),
                         );
                         ui.add_space(4.0);

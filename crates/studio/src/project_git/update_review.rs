@@ -169,8 +169,8 @@ fn show_incoming_files(
     ui.weak(crate::i18n::tr("Committed file differences. Compare opens ST/FBD/LD for project files and raw diff for other files. Renames appear as deletion/addition."));
     ui.horizontal_wrapped(|ui| {
         ui.add(
-            egui::TextEdit::singleline(query)
-                .hint_text(crate::i18n::tr("Search incoming file paths…"))
+            crate::theme::field(query)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Search incoming file paths…")))
                 .desired_width(ui.available_width().min(260.))
                 .char_limit(256),
         );

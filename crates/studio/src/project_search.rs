@@ -874,7 +874,7 @@ impl Studio {
                 if ui.input_mut(|input|input.consume_key(egui::Modifiers::NONE,egui::Key::ArrowDown)) {search.selected=(search.selected+1)%search.hits.len();search.reveal=true;}
                 if ui.input_mut(|input|input.consume_key(egui::Modifiers::NONE,egui::Key::ArrowUp)) {search.selected=(search.selected+search.hits.len()-1)%search.hits.len();search.reveal=true;}
             }
-            let response=ui.add(egui::TextEdit::singleline(&mut search.query).hint_text(crate::i18n::tr("Search project sources…")).char_limit(256).desired_width(f32::INFINITY));
+            let response=ui.add(crate::theme::field(&mut search.query).hint_text(crate::theme::hint(crate::i18n::tr("Search project sources…"))).char_limit(256).desired_width(f32::INFINITY));
             if std::mem::take(&mut search.focus) {response.request_focus();}
             let mut changed=response.changed();
             if !search.history.is_empty() {
@@ -893,7 +893,7 @@ impl Studio {
                         changed|=ui.selectable_value(&mut search.source_filter,kind,kind.label()).changed();
                     }
                 });
-                ui.label(crate::i18n::tr("Source / device filter"));changed|=ui.add(egui::TextEdit::singleline(&mut search.file_filter).desired_width(200.).char_limit(128)).changed();
+                ui.label(crate::i18n::tr("Source / device filter"));changed|=ui.add(crate::theme::field(&mut search.file_filter).desired_width(200.).char_limit(128)).changed();
                 if ui.add_enabled(search.has_filters(),egui::Button::new(crate::i18n::tr("Clear filters"))).on_hover_text(crate::i18n::tr("Search all source types and devices, including comments and strings. Keeps the query, Regex, Match case and Whole word options.")).clicked() {
                     search.clear_filters(); changed=false;
                 }

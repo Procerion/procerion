@@ -32,7 +32,7 @@ impl crate::Studio {
             .entry(id)
             .or_insert_with(|| coupler.endpoint.clone());
         let response = ui
-            .add(egui::TextEdit::singleline(text).hint_text("192.168.1.30").desired_width(150.0))
+            .add(crate::theme::field(text).hint_text(crate::theme::hint("192.168.1.30")).desired_width(150.0))
             .on_hover_text(tr("Enhetens IP-adresse, med :port når den ikke bruker 47808. For en enhet bak en BACnet-ruter (MS/TP): ruterens adresse, og nettverk og MAC under BACnet-enhet."));
         let value = text.trim().to_owned();
         let valid = value.is_empty() || crate::io_topology::valid_bacnet_address(&value);
@@ -242,7 +242,7 @@ impl crate::Studio {
                 ui.label(tr("nettverk"));
                 ui.add_enabled(routed, egui::DragValue::new(&mut network).range(1..=65534));
                 ui.label("MAC");
-                ui.add_enabled(routed, egui::TextEdit::singleline(&mut edited.mac).hint_text("05").desired_width(70.0));
+                ui.add_enabled(routed, crate::theme::field(&mut edited.mac).hint_text(crate::theme::hint("05")).desired_width(70.0));
                 edited.network = routed.then_some(network);
                 if !routed {
                     edited.mac.clear();
@@ -308,7 +308,7 @@ impl crate::Studio {
                     tr("Enhetskatalogen"),
                     "",
                 ] {
-                    ui.strong(heading);
+                    crate::theme::column(ui, heading);
                 }
                 ui.end_row();
                 for found in &found {

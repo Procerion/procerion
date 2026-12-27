@@ -275,8 +275,8 @@ pub(super) fn show(ui: &mut egui::Ui, owner: u64, config: &mut Option<Config>, s
         }
         let draft=&mut editor.draft;
         egui::Grid::new("runtime-data-source-fields").num_columns(2).spacing([14.,7.]).show(ui,|ui| {
-            ui.label(crate::i18n::tr("Name"));ui.text_edit_singleline(&mut draft.name);ui.end_row();
-            ui.label(crate::i18n::tr("Host (numeric IP)"));ui.text_edit_singleline(&mut draft.host);ui.end_row();
+            ui.label(crate::i18n::tr("Name"));ui.add(crate::theme::field(&mut draft.name));ui.end_row();
+            ui.label(crate::i18n::tr("Host (numeric IP)"));ui.add(crate::theme::field(&mut draft.host));ui.end_row();
             ui.label(crate::i18n::tr("Port"));ui.add(egui::DragValue::new(&mut draft.port).range(1..=65535));ui.end_row();
             ui.label("Unit ID");ui.add(egui::DragValue::new(&mut draft.unit).range(0..=255));ui.end_row();
             ui.label(crate::i18n::tr("Timeout (ms)"));ui.add(egui::DragValue::new(&mut draft.timeout).range(100..=5000));ui.end_row();
@@ -301,7 +301,7 @@ pub(super) fn show(ui: &mut egui::Ui, owner: u64, config: &mut Option<Config>, s
                 let issues=candidate.source_findings(source);
                 if !issues.is_empty() {
                     ui.colored_label(crate::theme::warning(),crate::i18n::format("{} source binding issue(s). {}", &[&(issues.len()).to_string(), (if editor.original.as_ref().is_some_and(|config|config.enabled) {"Resolve before adding to enabled configuration."} else {"Saved as an excluded draft; resolve before enabling build inclusion."})]));
-                    egui::CollapsingHeader::new(crate::i18n::tr("Binding issues")).show(ui,|ui| {for issue in issues.iter().take(5) {ui.label(issue);} if issues.len()>5 {ui.small(crate::i18n::tr("Further issues are reported in Messages after enabling inclusion."));}});
+                    egui::CollapsingHeader::new(crate::i18n::tr("Binding issues")).show(ui,|ui| {for issue in issues.iter().take(5) {ui.label(issue);} if issues.len()>5 {crate::theme::note(ui, crate::i18n::tr("Further issues are reported in Messages after enabling inclusion."));}});
                 }
             }
         }

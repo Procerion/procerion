@@ -1327,14 +1327,7 @@ mod tests {
                     .frame(egui::Frame::new())
                     .show(ctx, |ui| {
                         let painter = ui.painter();
-                        let colors = plc_studio::visu_native::Colors {
-                            toolbar: crate::theme::toolbar(),
-                            accent: crate::theme::accent(),
-                            border: crate::theme::border(),
-                            text: crate::theme::text(),
-                            editor: crate::theme::editor(),
-                            muted: crate::theme::muted(),
-                        };
+                        let colors = plc_studio::visu_native::Colors::HMI;
                         painter.rect_filled(
                             egui::Rect::from_min_size(egui::Pos2::ZERO, size),
                             0.,

@@ -1,10 +1,14 @@
 use crate::{
+    diagram_tools::{Tool, Tools},
     fbd::{Block, BlockKind, Wire},
     networks::{Document, Network},
     theme,
 };
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use std::collections::BTreeMap;
+
+/// Under this width the pane has the toolbox folded (Studio 0.999.354).
+const NARROW_PANE: f32 = 560.;
 
 #[derive(Clone)]
 struct NetworkDrag {
@@ -144,8 +148,46 @@ fn move_selection(network: &mut Network, state: &CanvasState, mut delta: Vec2, s
         block.y += delta.y;
     }
 }
+/// The keyboard shortcuts of the FBD editor, for the ribbon's menu.
+pub(crate) fn shortcuts(ui: &mut egui::Ui) {
+    ui.strong(crate::i18n::tr("FBD-hurtigtaster"));
+    crate::theme::note(ui, crate::i18n::tr("Gjelder når diagrammet har fokus"));
+    ui.separator();
+    let command = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+    egui::Grid::new("fbd-shortcuts").spacing([18., 5.]).show(ui, |ui| {
+        for (key, label) in [
+            (format!("{command}+F"), "Finn blokk …"),
+            (format!("{command}+A"), "Select all blocks in active network"),
+            (format!("{command}/Shift+click"), "Toggle block selection"),
+            ("Drag empty space".into(), "Select blocks inside rectangle"),
+            ("Shift+drag empty space".into(), "Add blocks inside rectangle"),
+            ("F2".into(), "Endre navn …"),
+            ("Home".into(), "Vis valgt blokk"),
+            (format!("{command}+C"), "Kopier blokk"),
+            (format!("{command}+X"), "Klipp ut blokk"),
+            (format!("{command}+V"), "Lim inn blokk"),
+            (format!("{command}+D"), "Duplicate selected blocks"),
+            ("Delete".into(), "Slett blokk"),
+            (format!("{command}+Z"), "Angre diagram"),
+            (format!("{command}+Shift+Z / {command}+Y"), "Gjør om diagram"),
+            ("F8 / Shift+F8".into(), "Neste/forrige ukoblede blokk"),
+            (format!("{command}+Home / End"), "Første/siste network"),
+            ("Alt+Page Up / Page Down".into(), "Forrige/neste network"),
+            ("Esc".into(), "Avbryt verktøy / kobling"),
+        ] {
+            ui.monospace(key);
+            ui.label(crate::i18n::tr(label));
+            ui.end_row();
+        }
+    });
+    ui.separator();
+    crate::theme::note(ui, crate::i18n::tr("Piltaster flytter valgt blokk. Shift gir større trinn."));
+    crate::theme::note(ui, crate::i18n::tr("24 px. Hold Alt når du slipper blokken for fri plassering."));
+}
 #[derive(Default)]
 pub struct FbdEditor {
+    /// What the ribbon calls this editor (`diagram_tools`).
+    pub(crate) tools_id: Option<egui::Id>,
     interface_update: Option<crate::fb_interface::Plan>,
     interface_update_all: Option<crate::fb_interface::BulkPlan>,
     execute_expanded: Option<(u64, u64)>,
@@ -374,6 +416,65 @@ impl FbdEditor {
             self.restore_view_after_history();
         }
     }
+    /// Deletes the selected connection, else the selected blocks.
+    fn delete_selection(&mut self) {
+        if let Some((owner, to, pin)) = self.state.selected_wire.take() {
+            if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == owner) {
+                network.graph.wires.retain(|w| (w.to, w.pin) != (to, pin));
+            }
+        } else if let Some((owner, _)) = self.state.selected {
+            if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == owner) {
+                let ids: Vec<_> = network.graph.blocks.iter()
+                    .filter(|b| self.state.contains(owner, b.id)).map(|b| b.id).collect();
+                for id in ids { network.graph.remove(id); }
+            }
+            self.state.select_one(None);
+            self.state.pending = None;
+        }
+    }
+    fn network_chooser(&mut self, ui: &mut egui::Ui) {
+        let current = self
+            .document
+            .networks
+            .iter()
+            .enumerate()
+            .find(|(_, n)| n.id == self.state.active)
+            .map(|(i, n)| format!("{} · {}", i + 1, n.name))
+            .unwrap_or_default();
+        const NAVIGATION_WIDTH: f32 = 180.0;
+        egui::ComboBox::from_id_salt("network-navigation")
+            .width(NAVIGATION_WIDTH)
+            .truncate()
+            .selected_text(current)
+            .show_ui(ui, |ui| {
+                for (index, network) in self.document.networks.iter().enumerate() {
+                    let label = format!(
+                        "{} · {} · {} {}{}",
+                        index + 1,
+                        network.name,
+                        network.graph.blocks.len(),
+                        crate::i18n::tr("blokker"),
+                        if network.enabled {
+                            String::new()
+                        } else {
+                            format!(" · {}", crate::i18n::tr("Utelatt fra bygg"))
+                        }
+                    );
+                    let response = ui.selectable_label(self.state.active == network.id, label);
+                    self.targets
+                        .insert(format!("network-nav-{}", network.id), response.rect);
+                    if response.clicked() {
+                        self.state.active = network.id;
+                        self.state.select_one(None);
+                        self.state.pending = None;
+                        self.state.wire_drag = false;
+                        self.state.reveal_network = Some(network.id);
+                        self.state.inspector = true;
+                        ui.close_menu();
+                    }
+                }
+            });
+    }
     pub fn show(&mut self, ui: &mut egui::Ui, editable: bool, supported: &[String], dynamic_timer_pt: &[String]) {
         let mut capabilities=supported.to_vec();
         // Jumps and returns become plain ST (IF guards), so every FBD target takes them.
@@ -578,22 +679,8 @@ impl FbdEditor {
                 }
             }
         }
-        if editable && delete && self.state.selected_wire.is_some() {
-            if let Some((owner, to, pin)) = self.state.selected_wire.take() {
-                if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == owner) {
-                    network.graph.wires.retain(|w| (w.to, w.pin) != (to, pin));
-                }
-            }
-        } else if editable && delete {
-            if let Some((owner, _)) = self.state.selected {
-                if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == owner) {
-                    let ids: Vec<_> = network.graph.blocks.iter()
-                        .filter(|b| self.state.contains(owner, b.id)).map(|b| b.id).collect();
-                    for id in ids { network.graph.remove(id); }
-                }
-                self.state.select_one(None);
-                self.state.pending = None;
-            }
+        if editable && delete {
+            self.delete_selection();
         }
         self.targets.clear();
         // After a library upgrade (or an edited project FB) the blocks keep their old interface
@@ -612,41 +699,39 @@ impl FbdEditor {
                 }
             });
         }
-        let folded = crate::toolbar_fold::folded(ui, "fbd");
-        ui.horizontal_wrapped(|ui| {
-            let toggle = crate::toolbar_fold::toggle(ui, "fbd", folded);
-            self.targets.insert("toolbar-fold".into(), toggle.rect);
-            if ui
-                .add(crate::icons::ToolButton::new(
-                    "find",
-                    crate::i18n::tr("Finn blokk …"),
-                ))
-                .clicked()
-            {
+        // The other tools are in the ribbon's FBD tab, which asks for them by this name.
+        let tools_id = self.tools_id.unwrap_or(scope);
+        let mut tools = Tools::begin(ui.ctx(), tools_id);
+        let selected = self.state.selected.is_some();
+        ui.horizontal(|ui| {
+            theme::flat(ui);
+            let undo = ui.add_enabled(
+                editable && !self.undo.is_empty(),
+                crate::icons::ToolButton::new("undo", crate::i18n::tr("Angre diagram")),
+            );
+            if undo.clicked() | tools.offer(Tool::Undo, editable && !self.undo.is_empty()) {
+                self.undo_document();
+                before = self.document.clone();
+            }
+            let redo = ui.add_enabled(
+                editable && !self.redo.is_empty(),
+                crate::icons::ToolButton::new("redo", crate::i18n::tr("Gjør om diagram")),
+            );
+            if redo.clicked() | tools.offer(Tool::Redo, editable && !self.redo.is_empty()) {
+                self.redo_document();
+                before = self.document.clone();
+            }
+            let find = ui.add(crate::icons::ToolButton::new("find", crate::i18n::tr("Finn blokk …")));
+            if find.clicked() | tools.offer(Tool::Find, true) {
                 self.find_open = true;
                 self.find_focus = true;
             }
-            if ui
-                .add_enabled(
-                    editable && !self.undo.is_empty(),
-                    crate::icons::ToolButton::new("undo", crate::i18n::tr("Angre diagram")),
-                )
-                .clicked()
-            {
-                self.undo_document(); before = self.document.clone();
-            }
-            if ui
-                .add_enabled(
-                    editable && !self.redo.is_empty(),
-                    crate::icons::ToolButton::new("redo", crate::i18n::tr("Gjør om diagram")),
-                )
-                .clicked()
-            {
-                self.redo_document(); before = self.document.clone();
-            }
+            ui.separator();
+            self.network_chooser(ui);
             let zoom = self.state.zoom();
             let picker = egui::ComboBox::from_id_salt(scope.with("canvas-zoom"))
-                .selected_text(format!("FBD {:.0}%", zoom * 100.))
+                .width(64.)
+                .selected_text(format!("{:.0}%", zoom * 100.))
                 .show_ui(ui, |ui| {
                     for percent in [25, 50, 75, 100, 125, 150, 200] {
                         let response = ui.selectable_label((zoom * 100. - percent as f32).abs() < 0.1, format!("{percent}%"));
@@ -660,234 +745,145 @@ impl FbdEditor {
                 });
             self.targets.insert("canvas-zoom-picker".into(), picker.response.rect);
             picker.response.on_hover_text(crate::i18n::tr("Diagram zoom only. Toolbar, network headers and properties keep their size. 100% resets the view."));
-            let fit = ui.button(crate::i18n::tr("Fit network"))
-                .on_hover_text(crate::i18n::tr("Fit and reveal all blocks in the active network within the 25–200% zoom range. Does not change block positions."));
+            let fit = crate::icons::tool(ui, true, "focus", "Fit network");
             self.targets.insert("fit-network".into(), fit.rect);
-            if fit.clicked() { self.state.fit_request = true; }
-            // Folded, the rest of the tools are hidden; their shortcuts still work below.
-            if !folded {
-            ui.checkbox(&mut self.state.snap, crate::i18n::tr("Fest til rutenett"))
-                .on_hover_text(crate::i18n::tr(
-                    "24 px. Hold Alt når du slipper blokken for fri plassering.",
-                ));
-            if ui
-                .add_enabled(
-                    editable && self.state.selected.is_some(),
-                    crate::icons::ToolButton::new("snap", crate::i18n::tr("Fest valgt blokk")),
-                )
-                .clicked()
-            {
-                if let Some((network, _)) = self.state.selected {
-                    if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == network) {
-                        move_selection(network, &self.state, Vec2::ZERO, true);
-                    }
-                }
+            if fit.clicked() | tools.offer(Tool::Fit, true) {
+                self.state.fit_request = true;
             }
-            }
-            cut |= !folded && ui.add_enabled(editable && self.state.selected.is_some(),
-                crate::icons::ToolButton::new("cut", crate::i18n::tr(if self.state.group.len() > 1 { "Cut selection" } else { "Klipp ut blokk" }))).clicked();
-            if (!folded && ui
-                .add_enabled(
-                    self.state.selected.is_some(),
-                    crate::icons::ToolButton::new("copy", crate::i18n::tr(if self.state.group.len() > 1 { "Copy selection" } else { "Kopier blokk" })),
-                )
-                .clicked())
-                || copy || cut
-            {
-                if let Some((network, block)) = self.state.selected {
-                    let ids: std::collections::BTreeSet<_> = self.document.networks.iter()
-                        .find(|n| n.id == network).into_iter().flat_map(|n| n.graph.blocks.iter())
-                        .filter(|b| self.state.contains(network, b.id)).map(|b| b.id).collect();
-                    if let Some(source) = self.document.networks.iter().find(|n| n.id == network) {
-                        self.clipboard = source.graph.blocks.iter().find(|b| b.id == block).cloned();
-                        self.clipboard_group = crate::fbd_fragment::Fragment::capture(source, &ids);
-                    }
-                    self.clipboard_cut = cut && editable;
-                    if self.clipboard.is_some() {
-                        ui.ctx().copy_text(format!("Procerion FBD selection · {} blocks", ids.len()));
-                    }
-                    if self.clipboard_cut {
-                        if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == network) {
-                            for id in ids { network.graph.remove(id); }
-                        }
-                        self.state.select_one(None);
-                        self.state.pending = None;
-                        self.state.wire_drag = false;
-                    }
-                }
-            }
-            let paste = paste
-                && editable
-                && self.clipboard_supported(supported);
-            if (!folded && ui
-                .add_enabled(
-                    editable
-                        && self.clipboard_supported(supported),
-                    crate::icons::ToolButton::new("paste", crate::i18n::tr(if self.clipboard_group.is_some() { "Paste selection" } else { "Lim inn blokk" })),
-                )
-                .clicked())
-                || paste
-            {
-                self.paste_clipboard(self.state.active);
-            }
-            if !folded {
-            if ui
-                .add_enabled(
-                    editable,
-                    crate::icons::ToolButton::new("duplicate", crate::i18n::tr("Dupliser network")),
-                )
-                .clicked()
-            {
-                match self.document.duplicate_network(self.state.active) {
-                    Ok(id) => {
-                        self.state.active = id;
-                        self.state.select_one(None);
-                    }
-                    Err(error) => self.state.message = error,
-                }
-            }
-            if ui.add(crate::icons::ToolButton::new("focus", crate::i18n::tr("Vis valgt blokk · Home"))).clicked() {
-                self.reveal_selection();
-            }
-            if ui.add(crate::icons::ToolButton::new("references", crate::i18n::tr("Variabelbruk i FBD"))).clicked() {
-                self.references_open = true;
-            }
-            ui.menu_button("?", |ui| {
-                ui.strong(crate::i18n::tr("FBD-hurtigtaster"));
-                ui.small(crate::i18n::tr("Gjelder når diagrammet har fokus"));
-                ui.separator();
-                let command = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
-                egui::Grid::new("fbd-shortcuts").spacing([18., 5.]).show(ui, |ui| {
-                    for (key, label) in [
-                        (format!("{command}+F"), "Finn blokk …"),
-                        (format!("{command}+A"), "Select all blocks in active network"),
-                        (format!("{command}/Shift+click"), "Toggle block selection"),
-                        ("Drag empty space".into(), "Select blocks inside rectangle"),
-                        ("Shift+drag empty space".into(), "Add blocks inside rectangle"),
-                        ("F2".into(), "Endre navn …"),
-                        ("Home".into(), "Vis valgt blokk"),
-                        (format!("{command}+C"), "Kopier blokk"),
-                        (format!("{command}+X"), "Klipp ut blokk"),
-                        (format!("{command}+V"), "Lim inn blokk"),
-                        (format!("{command}+D"), "Duplicate selected blocks"),
-                        ("Delete".into(), "Slett blokk"),
-                        (format!("{command}+Z"), "Angre diagram"),
-                        (format!("{command}+Shift+Z / {command}+Y"), "Gjør om diagram"),
-                        ("F8 / Shift+F8".into(), "Neste/forrige ukoblede blokk"),
-                        (format!("{command}+Home / End"), "Første/siste network"),
-                        ("Alt+Page Up / Page Down".into(), "Forrige/neste network"),
-                        ("Esc".into(), "Avbryt verktøy / kobling"),
-                    ] {
-                        ui.monospace(key);
-                        ui.label(crate::i18n::tr(label));
-                        ui.end_row();
-                    }
-                });
-                ui.separator();
-                ui.small(crate::i18n::tr("Piltaster flytter valgt blokk. Shift gir større trinn."));
-                ui.small(crate::i18n::tr("24 px. Hold Alt når du slipper blokken for fri plassering."));
-            }).response.on_hover_text(crate::i18n::tr("FBD-hurtigtaster"));
-            let diagnostics = crate::icons::tool(ui, true, "diagnostics", "Marker ukoblede innganger");
-            self.targets.insert("show-missing-inputs".into(), diagnostics.rect);
-            if diagnostics.clicked() { self.state.show_missing = !self.state.show_missing; }
-            if self.state.show_missing {
-                ui.painter().rect_stroke(diagnostics.rect, 3, Stroke::new(1.0_f32, theme::accent()), egui::StrokeKind::Inside);
-            }
-            for (collapse, kind, tip) in [
-                (true, "collapse", "Fold alle networks"),
-                (false, "expand", "Vis alle networks"),
-            ] {
-                let response = crate::icons::tool(ui, true, kind, tip);
-                self.targets.insert(format!("networks-{kind}"), response.rect);
-                if response.clicked() {
-                    if collapse {
-                        self.state.collapsed = self.document.networks.iter().map(|n| n.id).collect();
-                    } else {
-                        self.state.collapsed.clear();
-                    }
-                    self.state.pending = None;
-                    self.state.wire_drag = false;
-                    self.state.reveal = None;
-                    self.state.reveal_network = None;
-                }
-            }
-            }
-
-            let current = self
-                .document
-                .networks
-                .iter()
-                .enumerate()
-                .find(|(_, n)| n.id == self.state.active)
-                .map(|(i, n)| format!("{} · {}", i + 1, n.name))
-                .unwrap_or_default();
-            // A ComboBox does not wrap by itself; start a new row when it would not fit, so
-            // a long toolbar (French, German) never pushes the toolbox over the side panel.
-            const NAVIGATION_WIDTH: f32 = 180.0;
-            // The button is wider than its text width: arrow and padding come on top.
-            if ui.available_size_before_wrap().x < NAVIGATION_WIDTH + 60.0 {
-                ui.end_row();
-            }
-            egui::ComboBox::from_id_salt("network-navigation")
-                .width(NAVIGATION_WIDTH)
-                .truncate()
-                .selected_text(current)
-                .show_ui(ui, |ui| {
-                    for (index, network) in self.document.networks.iter().enumerate() {
-                        let label = format!(
-                            "{} · {} · {} {}{}",
-                            index + 1,
-                            network.name,
-                            network.graph.blocks.len(),
-                            crate::i18n::tr("blokker"),
-                            if network.enabled {
-                                String::new()
-                            } else {
-                                format!(" · {}", crate::i18n::tr("Utelatt fra bygg"))
-                            }
-                        );
-                        let response = ui.selectable_label(self.state.active == network.id, label);
-                        self.targets
-                            .insert(format!("network-nav-{}", network.id), response.rect);
-                        if response.clicked() {
-                            self.state.active = network.id;
-                            self.state.select_one(None);
-                            self.state.pending = None;
-                            self.state.wire_drag = false;
-                            self.state.reveal_network = Some(network.id);
-                            self.state.inspector = true;
-                            ui.close_menu();
-                        }
-                    }
-                });
-
-            if !folded {
-                ui.checkbox(&mut self.state.feedback, crate::i18n::tr("Tilbakekobling (forrige skann)"));
-            }
-            let stateful = self.document.networks.iter().filter(|n| n.enabled).flat_map(|n| &n.graph.blocks).any(|b| matches!(b.kind, BlockKind::Sr | BlockKind::Rs | BlockKind::Rising | BlockKind::Falling | BlockKind::Ton | BlockKind::Tof | BlockKind::Tp | BlockKind::Ctu | BlockKind::Ctd | BlockKind::Ctud));
-            let stateful = stateful || self.document.networks.iter().filter(|n| n.enabled).any(|n| n.graph.blocks.iter().any(|b| b.numeric_ports()));
-            let stateful = stateful || self.document.networks.iter().filter(|n| n.enabled).any(|n| n.graph.wires.iter().any(|w| w.feedback) || n.graph.blocks.iter().any(|b| !b.binding.is_empty()));
-            if stateful { self.state.preview = false; }
-            if folded { return; }
-            ui.add_enabled(!stateful, egui::Checkbox::new(&mut self.state.preview, crate::i18n::tr("Forhåndsvis BOOL-logikk")));
-            ui.label("i").on_hover_text(crate::i18n::tr("Blokker med minne: bruk Watch på runtime. SR/RS: inngang 1 = Set, inngang 2 = Reset."));
-            if ui.add(crate::icons::ToolButton::new("cancel", crate::i18n::tr("Avbryt verktøy / kobling"))).clicked() {
-                self.state.tool = None;
-                self.state.pending = None;
-            }
-            if ui
-                .add_enabled(editable, crate::icons::ToolButton::new("save", crate::i18n::tr("Lagre diagram …")))
-                .clicked()
-            {
-                self.save();
-            }
-            if ui
-                .add_enabled(editable, crate::icons::ToolButton::new("open", crate::i18n::tr("Åpne diagram …")))
-                .clicked()
-            {
-                self.load();
+            // What the diagram waits for, beside the tools, so it takes no row of its own.
+            let hint = if self.state.tool.is_some() {
+                Some(crate::i18n::tr("Klikk i et network for å plassere blokken. Esc avbryter.").to_owned())
+            } else {
+                self.state.pending.map(|(network, _)| {
+                    crate::i18n::format("Velg en inngangsport i network-ID {}. Esc avbryter.", &[&network.to_string()])
+                })
+            };
+            if let Some(hint) = hint {
+                ui.add(egui::Label::new(egui::RichText::new(hint).color(theme::accent())).truncate());
             }
         });
+        tools.toggle(Tool::Snap, true, &mut self.state.snap);
+        if tools.offer(Tool::SnapSelected, editable && selected) {
+            if let Some((network, _)) = self.state.selected {
+                if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == network) {
+                    move_selection(network, &self.state, Vec2::ZERO, true);
+                }
+            }
+        }
+        cut |= tools.offer(Tool::Cut, editable && selected);
+        copy |= tools.offer(Tool::Copy, selected);
+        if copy || cut {
+            if let Some((network, block)) = self.state.selected {
+                let ids: std::collections::BTreeSet<_> = self.document.networks.iter()
+                    .find(|n| n.id == network).into_iter().flat_map(|n| n.graph.blocks.iter())
+                    .filter(|b| self.state.contains(network, b.id)).map(|b| b.id).collect();
+                if let Some(source) = self.document.networks.iter().find(|n| n.id == network) {
+                    self.clipboard = source.graph.blocks.iter().find(|b| b.id == block).cloned();
+                    self.clipboard_group = crate::fbd_fragment::Fragment::capture(source, &ids);
+                }
+                self.clipboard_cut = cut && editable;
+                if self.clipboard.is_some() {
+                    ui.ctx().copy_text(format!("Procerion FBD selection · {} blocks", ids.len()));
+                }
+                if self.clipboard_cut {
+                    if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == network) {
+                        for id in ids { network.graph.remove(id); }
+                    }
+                    self.state.select_one(None);
+                    self.state.pending = None;
+                    self.state.wire_drag = false;
+                }
+            }
+        }
+        let can_paste = editable && self.clipboard_supported(supported);
+        if tools.offer(Tool::Paste, can_paste) || (paste && can_paste) {
+            self.paste_clipboard(self.state.active);
+        }
+        let duplicable = editable && self.state.selected.is_some_and(|(network, id)| {
+            self.document.networks.iter().find(|n| n.id == network)
+                .and_then(|n| n.graph.blocks.iter().find(|b| b.id == id))
+                .is_some_and(|b| supported.iter().any(|kind| kind == b.kind.id()))
+        });
+        if tools.offer(Tool::Duplicate, duplicable) {
+            self.state.duplicate_request = self.state.selected;
+        }
+        if tools.offer(Tool::Delete, editable && (selected || self.state.selected_wire.is_some())) {
+            self.delete_selection();
+        }
+        let room = editable && self.document.networks.len() < 128;
+        let added = if tools.offer(Tool::AddNetwork, room) {
+            Some(self.document.add_network())
+        } else if tools.offer(Tool::DuplicateNetwork, room) {
+            Some(self.document.duplicate_network(self.state.active))
+        } else {
+            None
+        };
+        match added {
+            Some(Ok(id)) => {
+                self.state.active = id;
+                self.state.select_one(None);
+                self.state.pending = None;
+                self.state.reveal_network = Some(id);
+            }
+            Some(Err(error)) => self.state.message = error,
+            None => {}
+        }
+        for (tool, kind) in [
+            (Tool::Input, BlockKind::Input),
+            (Tool::Output, BlockKind::Output),
+            (Tool::And, BlockKind::And),
+            (Tool::Or, BlockKind::Or),
+            (Tool::Not, BlockKind::Not),
+            (Tool::Ton, BlockKind::Ton),
+        ] {
+            let on = self.state.tool == Some(kind);
+            if tools.offer_state(tool, editable && supported.iter().any(|id| id == kind.id()), on) {
+                self.state.tool = (!on).then_some(kind);
+                self.state.project_tool = None;
+                self.state.pending = None;
+            }
+        }
+        if tools.offer(Tool::Reveal, selected) {
+            self.reveal_selection();
+        }
+        if tools.offer(Tool::References, true) {
+            self.references_open = true;
+        }
+        tools.toggle(Tool::MissingInputs, true, &mut self.state.show_missing);
+        for (tool, collapse) in [(Tool::CollapseAll, true), (Tool::ExpandAll, false)] {
+            if tools.offer(tool, true) {
+                if collapse {
+                    self.state.collapsed = self.document.networks.iter().map(|n| n.id).collect();
+                } else {
+                    self.state.collapsed.clear();
+                }
+                self.state.pending = None;
+                self.state.wire_drag = false;
+                self.state.reveal = None;
+                self.state.reveal_network = None;
+            }
+        }
+        tools.toggle(Tool::Feedback, true, &mut self.state.feedback);
+        let stateful = self.document.networks.iter().filter(|n| n.enabled).any(|n| {
+            n.graph.wires.iter().any(|w| w.feedback)
+                || n.graph.blocks.iter().any(|b| {
+                    matches!(b.kind, BlockKind::Sr | BlockKind::Rs | BlockKind::Rising | BlockKind::Falling | BlockKind::Ton | BlockKind::Tof | BlockKind::Tp | BlockKind::Ctu | BlockKind::Ctd | BlockKind::Ctud)
+                        || b.numeric_ports()
+                        || !b.binding.is_empty()
+                })
+        });
+        if stateful {
+            self.state.preview = false;
+        }
+        tools.toggle(Tool::Preview, !stateful, &mut self.state.preview);
+        if tools.offer(Tool::SaveDiagram, editable) {
+            self.save();
+        }
+        if tools.offer(Tool::OpenDiagram, editable) {
+            self.load();
+        }
+        tools.offer(Tool::Shortcuts, true);
+        tools.end(ui.ctx(), tools_id);
 
         self.find_blocks(ui.ctx(), scope);
         self.references(ui.ctx(), scope);
@@ -901,22 +897,6 @@ impl FbdEditor {
             self.state.select_one(None);
             self.state.pending = None;
         }
-        if self.state.tool.is_some() {
-            ui.colored_label(
-                theme::accent(),
-                crate::i18n::tr("Klikk i et network for å plassere blokken. Esc avbryter."),
-            );
-        }
-        let connection_hint = self
-            .state
-            .pending
-            .map(|(network, _)| {
-                crate::i18n::format("Velg en inngangsport i network-ID {}. Esc avbryter.", &[&network.to_string()])
-            })
-            .unwrap_or_else(|| " ".into());
-        ui.add(
-            egui::Label::new(egui::RichText::new(connection_hint).color(theme::accent())).truncate(),
-        );
         // In its own scope, so the toolbox below keeps its widget ids (and a field there its
         // focus) when a message comes or goes.
         ui.scope(|ui| {
@@ -932,15 +912,37 @@ impl FbdEditor {
         }
         ui.separator();
         let diagram_clip = ui.clip_rect();
-        egui::SidePanel::right(scope.with("toolbox"))
-            .default_width(230.)
-            .width_range(200. ..=600.)
-            .resizable(true)
-            .frame(egui::Frame::new().fill(theme::header()).inner_margin(10))
-            .show_inside(ui, |ui| {
-                ui.set_clip_rect(ui.clip_rect().intersect(diagram_clip));
-                self.toolbox(ui, scope, editable, supported);
-            });
+        // In a narrow pane the toolbox would leave no room for the diagram: it is folded to a
+        // button until it is asked for, or one of its fields is to be filled in.
+        let narrow = ui.available_width() < NARROW_PANE;
+        let shown_id = scope.with("toolbox-shown");
+        if self.state.focus_name || self.state.focus_network_name || self.state.focus_pin.is_some() {
+            ui.data_mut(|d| d.insert_temp(shown_id, true));
+        }
+        if narrow && !ui.data(|d| d.get_temp(shown_id)).unwrap_or(false) {
+            egui::SidePanel::right(scope.with("toolbox-folded"))
+                .exact_width(34.)
+                .resizable(false)
+                .frame(egui::Frame::new().fill(theme::header()).inner_margin(4))
+                .show_inside(ui, |ui| {
+                    if crate::icons::tool(ui, true, "pane-right", "Show the toolbox").clicked() {
+                        ui.data_mut(|d| d.insert_temp(shown_id, true));
+                    }
+                });
+        } else {
+            egui::SidePanel::right(scope.with("toolbox"))
+                .default_width(230.)
+                .width_range(200. ..=600.)
+                .resizable(true)
+                .frame(egui::Frame::new().fill(theme::header()).inner_margin(10))
+                .show_inside(ui, |ui| {
+                    ui.set_clip_rect(ui.clip_rect().intersect(diagram_clip));
+                    if narrow && crate::icons::tool(ui, true, "disclosure-right", "Hide the toolbox").clicked() {
+                        ui.data_mut(|d| d.insert_temp(shown_id, false));
+                    }
+                    self.toolbox(ui, scope, editable, supported);
+                });
+        }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show_inside(ui, |ui| {
@@ -985,13 +987,13 @@ impl FbdEditor {
                     if fragment.supported(supported) {
                         fragment.paste(&mut self.document, network, false)
                     } else {
-                        Err("The target profile does not support every selected block".into())
+                        Err(crate::i18n::tr("The target profile does not support every selected block").into())
                     }
                 } else {
                     let block = source.and_then(|n| n.graph.blocks.iter().find(|b| b.id == block)).cloned();
                     match block {
                         Some(block) => self.document.paste_block(network, &block).map(|id| vec![id]),
-                        None => Err("Select a block first".into()),
+                        None => Err(crate::i18n::tr("Select a block first").into()),
                     }
                 };
                 match result {
@@ -1238,7 +1240,7 @@ impl FbdEditor {
             .open(&mut open)
             .default_width(440.)
             .show(ctx, |ui| {
-                ui.small(crate::i18n::tr(
+                crate::theme::note(ui, crate::i18n::tr(
                     "Gjelder variabelbindinger i dette FBD-dokumentet",
                 ));
                 egui::ComboBox::from_id_salt("reference-variable")
@@ -1401,12 +1403,12 @@ impl FbdEditor {
             .resizable(false)
             .show(ctx, |ui| {
                 let input = ui.add(
-                    egui::TextEdit::singleline(&mut self.find_query)
+                    crate::theme::field(&mut self.find_query)
                         .id(scope.with("block-query"))
                         .char_limit(256)
-                        .hint_text(crate::i18n::tr(
+                        .hint_text(crate::theme::hint(crate::i18n::tr(
                             "Søk på navn, type, kommentar, binding eller network …",
-                        )),
+                        ))),
                 );
                 if std::mem::take(&mut self.find_focus) {
                     input.request_focus();
@@ -1561,18 +1563,21 @@ impl FbdEditor {
         supported: &[String],
     ) {
         ui.strong(crate::i18n::tr("Verktøykasse"));
-        ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.state.inspector, false, crate::i18n::tr("Palett"));
-            ui.selectable_value(&mut self.state.inspector, true, crate::i18n::tr("Egenskaper"));
+        theme::tab_strip(ui, |ui| {
+            for (properties, label) in [(false, "Palett"), (true, "Egenskaper")] {
+                if theme::panel_tab(ui, self.state.inspector == properties, crate::i18n::tr(label)).clicked() {
+                    self.state.inspector = properties;
+                }
+            }
         });
         if !self.state.inspector {
             ui.add(
-                egui::TextEdit::singleline(&mut self.search)
-                    .hint_text(crate::i18n::tr("Søk etter blokk …"))
+                crate::theme::field(&mut self.search)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Søk etter blokk …")))
                     .desired_width(ui.available_width()),
             );
-            ui.small(crate::i18n::tr(
-                "Dra en blokk inn i et network, eller velg og klikk for å plassere.",
+            crate::theme::note(ui, crate::i18n::tr(
+                "Dra en blokk inn i et nettverk, eller velg og klikk for å plassere.",
             ));
         }
         ui.separator();
@@ -1607,7 +1612,7 @@ impl FbdEditor {
                 if response.clicked() {self.refresh_project_blocks=true;}
                 if self.project_blocks_busy {ui.spinner();}
             }).body(|ui| {
-                if !self.project_block_message.is_empty() { ui.small(&self.project_block_message); }
+                if !self.project_block_message.is_empty() { crate::theme::note(ui, &self.project_block_message); }
                 for definition in self.project_blocks.clone().into_iter().filter(|definition| definition.type_name.to_lowercase().contains(&self.search.to_lowercase())) {
                     let enabled = editable && supported.iter().any(|id| id == "user_fb") && self.document.block_count() < 512;
                     let response = ui.add_enabled(enabled, egui::Button::new(&definition.type_name).sense(Sense::click_and_drag()));
@@ -1632,16 +1637,16 @@ impl FbdEditor {
             let mut delete_network = false;
             let can_delete = self.document.networks.len() > 1;
             if let Some(network) = self.document.networks.iter_mut().find(|n| n.id == self.state.active) {
-                ui.small(crate::i18n::format("Stabil ID: {}", &[&network.id.to_string()]));
+                crate::theme::note(ui, crate::i18n::format("Stabil ID: {}", &[&network.id.to_string()]));
                 ui.add_enabled_ui(editable, |ui| {
                     ui.label(crate::i18n::tr("Navn"));
-                    let name = ui.add(egui::TextEdit::singleline(&mut network.name).desired_width(ui.available_width()));
+                    let name = ui.add(crate::theme::field(&mut network.name).desired_width(ui.available_width()));
                     self.targets.insert("network-name".into(), name.rect);
                     if self.state.focus_network_name { name.request_focus(); name.scroll_to_me(Some(egui::Align::Center)); self.state.focus_network_name = false; }
                     ui.label(crate::i18n::tr("Kommentar"));
                     ui.add(egui::TextEdit::multiline(&mut network.comment).desired_rows(2).desired_width(ui.available_width()));
                     ui.label(crate::i18n::tr("Label (where a jump goes)"));
-                    let label = ui.add(egui::TextEdit::singleline(&mut network.label).char_limit(64).desired_width(ui.available_width()));
+                    let label = ui.add(crate::theme::field(&mut network.label).char_limit(64).desired_width(ui.available_width()));
                     self.targets.insert("network-label".into(), label.rect);
                     delete_network = ui.add_enabled(can_delete, egui::Button::new(crate::i18n::tr("Slett network"))).on_hover_text(crate::i18n::tr("Sletter network med alle blokker og koblinger. Minst ett network beholdes.")).clicked();
                 });
@@ -1664,7 +1669,7 @@ impl FbdEditor {
                         let enabled = editable && supported.iter().any(|s| s == block.kind.id());
                         ui.add_enabled_ui(enabled, |ui| {
                             ui.label(crate::i18n::tr("Navn"));
-                            let response = ui.add(egui::TextEdit::singleline(&mut block.name).id(scope.with("block-name")).desired_width(ui.available_width()));
+                            let response = ui.add(crate::theme::field(&mut block.name).id(scope.with("block-name")).desired_width(ui.available_width()));
                             self.targets.insert("block-name".into(), response.rect);
                             ui.label(crate::i18n::tr("Kommentar"));
                             let comment = ui.add(egui::TextEdit::multiline(&mut block.comment).desired_rows(2).char_limit(4096).desired_width(ui.available_width()));
@@ -1685,7 +1690,7 @@ impl FbdEditor {
                             if block.kind == BlockKind::Jump {
                                 ui.label(crate::i18n::tr("Jump to the network labelled"));
                                 ui.horizontal(|ui| {
-                                    let field = ui.add(egui::TextEdit::singleline(&mut block.target).char_limit(64).desired_width((ui.available_width() - 30.).max(60.)));
+                                    let field = ui.add(crate::theme::field(&mut block.target).char_limit(64).desired_width((ui.available_width() - 30.).max(60.)));
                                     self.targets.insert("jump-target".into(), field.rect);
                                     ui.menu_button("…", |ui| {
                                         for label in &labels { if ui.button(label).clicked() { block.target = label.clone(); ui.close_menu(); } }
@@ -1694,7 +1699,7 @@ impl FbdEditor {
                                 });
                             }
                             if block.kind == BlockKind::Return {
-                                ui.small(crate::i18n::tr("Skips the rest of the program in this scan when the network conducts."));
+                                crate::theme::note(ui, crate::i18n::tr("Skips the rest of the program in this scan when the network conducts."));
                             }
                             if matches!(block.kind, BlockKind::Input | BlockKind::Output) {
                                 ui.label(crate::i18n::tr("Signaltype"));
@@ -1724,7 +1729,7 @@ impl FbdEditor {
                             if let Some((definition, bytes)) = block.user_fb.clone().and_then(|definition| definition.module_bytes().map(|bytes| (definition, bytes))) {
                                 ui.separator();
                                 ui.label(crate::i18n::tr("Module"));
-                                ui.small(crate::i18n::tr("The I/O module this block drives through Inputs/Outputs: S<slot> on the local K-bus, R<coupler>_S<slot> on a coupler. Studio takes the addresses from the device view."));
+                                crate::theme::note(ui, crate::i18n::tr("The I/O module this block drives through Inputs/Outputs: S<slot> on the local K-bus, R<coupler>_S<slot> on a coupler. Studio takes the addresses from the device view."));
                                 let ports = crate::module_ports::active();
                                 let current = block.module.trim().to_owned();
                                 let mut chosen = current.clone();
@@ -1740,7 +1745,7 @@ impl FbdEditor {
                                         }
                                         if !current.is_empty() && ui.button(crate::i18n::tr("None")).clicked() { chosen.clear(); ui.close_menu(); }
                                     }).response.on_hover_text(crate::i18n::tr("Choose a module of the selected device."));
-                                    let edit = ui.add(egui::TextEdit::singleline(&mut chosen).hint_text(crate::i18n::tr("None")).char_limit(32).desired_width(ui.available_width()));
+                                    let edit = ui.add(crate::theme::field(&mut chosen).hint_text(crate::theme::hint(crate::i18n::tr("None"))).char_limit(32).desired_width(ui.available_width()));
                                     self.targets.insert("block-module".into(), edit.rect);
                                 });
                                 if chosen.trim() != current {
@@ -1765,7 +1770,7 @@ impl FbdEditor {
                                 let module = !block.module.trim().is_empty();
                                 ui.separator();
                                 ui.label(crate::i18n::tr("Variable-bound ports"));
-                                ui.small(crate::i18n::tr("Arrays and VAR_IN_OUT have no wire in FBD. Bind each to a declared variable of the same type, for example VAR_EXTERNAL Damper_In : ARRAY[0..7] OF BYTE; END_VAR."));
+                                crate::theme::note(ui, crate::i18n::tr("Arrays and VAR_IN_OUT have no wire in FBD. Bind each to a declared variable of the same type, for example VAR_EXTERNAL Damper_In : ARRAY[0..7] OF BYTE; END_VAR."));
                                 for port in definition.bound.iter().filter(|port| !(module && crate::user_fb::Definition::MODULE_PORTS.iter().any(|name| name.eq_ignore_ascii_case(&port.name)))) {
                                     let current = block.port_bindings.get(&port.name).cloned().unwrap_or_default();
                                     let mut chosen = current.clone();
@@ -1791,7 +1796,7 @@ impl FbdEditor {
                             if block.has_pin_values() && block.inputs() + block.outputs() > 0 {
                                 ui.separator();
                                 ui.label(crate::i18n::tr("Values on pins"));
-                                ui.small(crate::i18n::tr("An input without a wire takes a constant (TRUE, 5, 2.5, T#3s) or a declared variable. An output can be copied to a declared variable. Double-click a pin on the canvas to jump here."));
+                                crate::theme::note(ui, crate::i18n::tr("An input without a wire takes a constant (TRUE, 5, 2.5, T#3s) or a declared variable. An output can be copied to a declared variable. Double-click a pin on the canvas to jump here."));
                                 for (output, count) in [(false, block.inputs()), (true, block.outputs())] {
                                     for pin in 0..count {
                                         let (name, kind) = if output { (block.output_name_at(pin), block.output_type_at(pin)) } else { (block.input_name(pin), block.input_type(pin)) };
@@ -1815,7 +1820,7 @@ impl FbdEditor {
                                                     if !any { ui.weak(crate::i18n::format("No declared {} variables.", &[kind.name()])); }
                                                 }).response.on_hover_text(crate::i18n::tr("Choose a declared variable of the pin's type."));
                                             });
-                                            let edit = ui.add_enabled(!wired, egui::TextEdit::singleline(&mut text).id(scope.with(("pin-value", block.id, output, pin))).hint_text(hint).char_limit(crate::pin_values::MAX_LENGTH).desired_width(ui.available_width()));
+                                            let edit = ui.add_enabled(!wired, crate::theme::field(&mut text).id(scope.with(("pin-value", block.id, output, pin))).hint_text(crate::theme::hint(hint)).char_limit(crate::pin_values::MAX_LENGTH).desired_width(ui.available_width()));
                                             self.targets.insert(format!("pin-value-{}-{pin}", if output { "out" } else { "in" }), edit.rect);
                                             if self.state.focus_pin == Some((output, pin)) { edit.request_focus(); edit.scroll_to_me(Some(egui::Align::Center)); self.state.focus_pin = None; }
                                         });
@@ -1902,19 +1907,19 @@ impl FbdEditor {
                                         }
                                     });
                                 self.targets.insert("block-kind-picker".into(),picker.response.rect);
-                                ui.small(crate::i18n::tr("Porter som fjernes mister koblingen. Angre diagram gjenoppretter dem."));
+                                crate::theme::note(ui, crate::i18n::tr("Porter som fjernes mister koblingen. Angre diagram gjenoppretter dem."));
                             }
                             if block.kind.variable_inputs() {
                                 ui.label(if block.kind == BlockKind::Mux {crate::i18n::tr("Data inputs (excluding K)")}else{crate::i18n::tr("Antall innganger")});
                                 ui.add(egui::DragValue::new(&mut block.input_count).range(2..=16));
-                                ui.small(crate::i18n::tr("Færre innganger fjerner koblingene til portene som tas bort. Angre diagram gjenoppretter dem."));
+                                crate::theme::note(ui, crate::i18n::tr("Færre innganger fjerner koblingene til portene som tas bort. Angre diagram gjenoppretter dem."));
                             }
                             if block.kind == BlockKind::Input && block.binding.is_empty() {
                                 if block.signal_type.is_bool() { ui.checkbox(&mut block.value, crate::i18n::tr("BOOL-verdi")); }
                                 else if block.signal_type==crate::fbd_types::SignalType::Int { ui.label("INT"); ui.add(egui::DragValue::new(&mut block.int_value).range(i16::MIN..=i16::MAX)); }
                                 else {
                                     ui.label(crate::i18n::format("{} constant", &[(block.signal_type.name())]));
-                                    let response=ui.add(egui::TextEdit::singleline(&mut block.numeric_value).hint_text("0").char_limit(128).id(scope.with((block.id,"numeric-constant"))));
+                                    let response=ui.add(crate::theme::field(&mut block.numeric_value).hint_text(crate::theme::hint("0")).char_limit(128).id(scope.with((block.id,"numeric-constant"))));
                                     self.targets.insert("numeric-constant".into(),response.rect);
                                     if let Err(error)=block.constant_literal() {response.on_hover_text(error);}
                                     ui.weak(if block.signal_type==crate::fbd_types::SignalType::Real {crate::i18n::tr("Decimal point: .  Example: 12.5 or 1e-3")}else if block.signal_type==crate::fbd_types::SignalType::Time {"Whole milliseconds: 0 to 86400000"}else{"Whole number: -2147483648 to 2147483647"});
@@ -1922,7 +1927,7 @@ impl FbdEditor {
                             }
                             if block.kind == BlockKind::Execute {
                                 ui.label(crate::i18n::tr("ST-kode · kjøres når EN er TRUE"));
-                                ui.small(crate::i18n::tr("Bruk variabler fra deklarasjonsfeltet. Tilordninger, kall og IF støttes."));
+                                crate::theme::note(ui, crate::i18n::tr("Bruk variabler fra deklarasjonsfeltet. Tilordninger, kall og IF støttes."));
                                 let expand = ui.button(crate::i18n::tr("Åpne større kodevisning …"));
                                 self.targets.insert("execute-expand".into(), expand.rect);
                                 if expand.clicked() { self.execute_expanded = Some((network_id, block_id)); }
@@ -1931,8 +1936,8 @@ impl FbdEditor {
                                 }
 
                             }
-                            if matches!(block.kind, BlockKind::Ton | BlockKind::Tof | BlockKind::Tp) { ui.label(crate::i18n::tr("PT · millisekunder")); ui.add_enabled(!dynamic_pt,egui::DragValue::new(&mut block.delay_ms).range(0..=86_400_000)); if dynamic_pt {ui.small(crate::i18n::tr("Connected PT uses the runtime timer unchanged, including zero/negative PT and changes while running. Disconnect PT to restore the saved fixed value."));} }
-                            if block.counter_pv_pin().is_some() { ui.label(crate::i18n::tr("PV · tellergrense")); ui.add_enabled(!dynamic_pv,egui::DragValue::new(&mut block.preset).range(0..=32767)); ui.small(crate::i18n::tr("Optional PV is INT; disconnect it to use the fixed preset.")); ui.small(crate::i18n::tr("CU/CD and R/LD are BOOL. PV is an optional INT input.")); }
+                            if matches!(block.kind, BlockKind::Ton | BlockKind::Tof | BlockKind::Tp) { ui.label(crate::i18n::tr("PT · millisekunder")); ui.add_enabled(!dynamic_pt,egui::DragValue::new(&mut block.delay_ms).range(0..=86_400_000)); if dynamic_pt {crate::theme::note(ui, crate::i18n::tr("Connected PT uses the runtime timer unchanged, including zero/negative PT and changes while running. Disconnect PT to restore the saved fixed value."));} }
+                            if block.counter_pv_pin().is_some() { ui.label(crate::i18n::tr("PV · tellergrense")); ui.add_enabled(!dynamic_pv,egui::DragValue::new(&mut block.preset).range(0..=32767)); crate::theme::note(ui, crate::i18n::tr("Optional PV is INT; disconnect it to use the fixed preset.")); crate::theme::note(ui, crate::i18n::tr("CU/CD and R/LD are BOOL. PV is an optional INT input.")); }
                             let response = ui.button(crate::i18n::tr("Slett blokk"));
                             self.targets.insert("delete-block".into(), response.rect);
                             remove = response.clicked();
@@ -1967,9 +1972,9 @@ impl FbdEditor {
                     }
                 }
                 self.connection_list(ui, network_id, block_id, editable, supported);
-            } else { ui.small(crate::i18n::tr("Velg en blokk for å endre navn, posisjon eller slette den.")); }
+            } else { crate::theme::note(ui, crate::i18n::tr("Velg en blokk for å endre navn, posisjon eller slette den.")); }
             ui.separator();
-            ui.small(crate::i18n::tr("Dra blokker i toppfeltet. Høyreklikk for navn/sletting. Dra ≡ i network-overskriften for å endre rekkefølgen."));
+            crate::theme::note(ui, crate::i18n::tr("Dra blokker i toppfeltet. Høyreklikk for navn/sletting. Dra ≡ i network-overskriften for å endre rekkefølgen."));
         });
     }
     fn interface_update_ui(
@@ -2012,9 +2017,11 @@ impl FbdEditor {
             }
             ui.weak(crate::i18n::tr("Added or disconnected inputs must be wired before building. Undo restores the old interface and connections."));
             if !current {ui.colored_label(theme::accent(),crate::i18n::tr("The diagram or analyzed interface changed. Cancel and review a new preview."));}
-            let button=ui.add_enabled(current&&editable&&supported.iter().any(|id|id=="user_fb"),egui::Button::new(crate::i18n::tr("Apply interface update")));
-            self.targets.insert("apply-project-interface".into(),button.rect);apply=button.clicked();
-            let button=ui.button(crate::i18n::tr("Cancel"));self.targets.insert("cancel-project-interface".into(),button.rect);cancel=button.clicked();
+            crate::page::dialog_buttons(ui, |ui| {
+                let button=crate::page::primary(ui, current&&editable&&supported.iter().any(|id|id=="user_fb"), crate::i18n::tr("Apply interface update"));
+                self.targets.insert("apply-project-interface".into(),button.rect);apply=button.clicked();
+                let button=ui.button(crate::i18n::tr("Cancel"));self.targets.insert("cancel-project-interface".into(),button.rect);cancel=button.clicked();
+            });
         });
         if apply {
             if let Some(network) = self
@@ -2047,8 +2054,8 @@ impl FbdEditor {
                 "The pin it is connected to is {}. The block takes that type, and its variable {} is removed.",
                 &[retype.kind.name(), &retype.binding],
             ));
-            ui.horizontal(|ui| {
-                let button = ui.add_enabled(editable, egui::Button::new(crate::i18n::tr("Connect and remove the variable")));
+            crate::page::dialog_buttons(ui, |ui| {
+                let button = crate::page::primary(ui, editable, crate::i18n::tr("Connect and remove the variable"));
                 self.targets.insert("retype-apply".into(), button.rect);
                 apply = button.clicked();
                 let button = ui.button(crate::i18n::tr("Cancel"));
@@ -2104,10 +2111,12 @@ impl FbdEditor {
             }
             ui.weak(crate::i18n::tr("Added or disconnected inputs must be wired before building. Undo restores the old interface and connections."));
             if !current { ui.colored_label(theme::accent(), crate::i18n::tr("The diagram or analyzed interface changed. Cancel and review a new preview.")); }
-            let button = ui.add_enabled(current && editable && supported.iter().any(|id| id == "user_fb"), egui::Button::new(crate::i18n::tr("Apply interface update")));
-            self.targets.insert("apply-all-project-interfaces".into(), button.rect);
-            apply = button.clicked();
-            cancel = ui.button(crate::i18n::tr("Cancel")).clicked();
+            crate::page::dialog_buttons(ui, |ui| {
+                let button = crate::page::primary(ui, current && editable && supported.iter().any(|id| id == "user_fb"), crate::i18n::tr("Apply interface update"));
+                self.targets.insert("apply-all-project-interfaces".into(), button.rect);
+                apply = button.clicked();
+                cancel = ui.button(crate::i18n::tr("Cancel")).clicked();
+            });
         });
         if apply {
             self.document.networks = plan.after;
@@ -2410,7 +2419,7 @@ impl FbdEditor {
     ) {
         if self.state.group.len() > 1 {
             ui.horizontal_wrapped(|ui| {
-                ui.small(crate::i18n::format("{} blocks selected · drag a header or use arrow keys. Properties apply to the active block.", &[&(self.state.group.len()).to_string()]));
+                crate::theme::note(ui, crate::i18n::format("{} blocks selected · drag a header or use arrow keys. Properties apply to the active block.", &[&(self.state.group.len()).to_string()]));
                 let supported_selection = self.document.networks.iter()
                     .filter(|n| Some(n.id) == self.state.selected.map(|(network, _)| network))
                     .flat_map(|n| n.graph.blocks.iter())
@@ -2702,7 +2711,7 @@ impl FbdEditor {
                                             let copy = ui.add_enabled(
                                                 editable && network_count < 128,
                                                 egui::Button::new(crate::i18n::tr(
-                                                    "Dupliser network",
+                                                    "Dupliser nettverk",
                                                 )),
                                             );
                                             self.targets.insert(
@@ -3064,7 +3073,7 @@ fn execute_code_field(
         (range.primary.ccursor.index, range.secondary.ccursor.index)
     });
     let (line, column, _) = crate::st_position::position(&block.execute_code, primary, secondary);
-    ui.small(format!(
+    crate::theme::note(ui, format!(
         "{} {} · {} {}",
         crate::i18n::tr("Linje"),
         line,
@@ -3078,23 +3087,23 @@ fn grid(value: f32, maximum: f32) -> f32 {
 }
 fn insert_not(network: &mut Network, original: &Wire) -> Result<u64, String> {
     if network.graph.blocks.len() >= 512 {
-        return Err("Block limit reached".into());
+        return Err(crate::i18n::tr("Block limit reached").into());
     }
     if !network.graph.wires.contains(original) {
-        return Err("Connection no longer exists".into());
+        return Err(crate::i18n::tr("Connection no longer exists").into());
     }
     let from = network
         .graph
         .blocks
         .iter()
         .find(|b| b.id == original.from)
-        .ok_or("Missing source block")?;
+        .ok_or(crate::i18n::tr("Missing source block"))?;
     let to = network
         .graph
         .blocks
         .iter()
         .find(|b| b.id == original.to)
-        .ok_or("Missing target block")?;
+        .ok_or(crate::i18n::tr("Missing target block"))?;
     let x = grid((from.x + to.x) / 2., 4000.);
     let mut y = grid(
         (from.y + from.height()).max(to.y + to.height()) + 48.,
@@ -3107,7 +3116,7 @@ fn insert_not(network: &mut Network, original: &Wire) -> Result<u64, String> {
     }) {
         y += 144.;
         if y > 3000. {
-            return Err("No free position for inserted block".into());
+            return Err(crate::i18n::tr("No free position for inserted block").into());
         }
     }
     let mut candidate = network.clone();
@@ -3309,7 +3318,7 @@ fn network_canvas_inner(
                         input
                     ));
                     if wire.feedback {
-                        ui.small(crate::i18n::tr("Tilbakekobling fra forrige syklus"));
+                        crate::theme::note(ui, crate::i18n::tr("Tilbakekobling fra forrige syklus"));
                     }
                     ui.separator();
                     let insert = ui.add_enabled(
@@ -4087,6 +4096,7 @@ mod tests {
             let mut test = Self {
                 ctx: egui::Context::default(),
                 editor: FbdEditor {
+                    tools_id: Some(egui::Id::new("fbd-harness")),
                     document: Document::demo(),
                     ..Default::default()
                 },
@@ -4133,6 +4143,12 @@ mod tests {
                 Self::button(pos, true),
             ]);
             self.frame(vec![Self::button(pos, false)]);
+            self.frame(vec![]);
+        }
+        /// What a click in the ribbon does.
+        fn tool(&mut self, tool: Tool) {
+            crate::diagram_tools::ask(&self.ctx, self.editor.tools_id.unwrap(), tool);
+            self.frame(vec![]);
             self.frame(vec![]);
         }
         fn drag(&mut self, from: Pos2, to: Pos2) {
@@ -4597,11 +4613,11 @@ mod tests {
     fn missing_input_markers_are_optional_and_do_not_modify_document() {
         let mut test = Harness::new(false);
         let before = test.editor.document.clone();
-        test.click(test.editor.targets["show-missing-inputs"].center());
+        test.tool(Tool::MissingInputs);
         assert!(test.editor.state.show_missing);
         assert!(test.editor.targets.contains_key("missing-marker-2-2-1"));
         assert!(!test.editor.targets.contains_key("missing-marker-1-2-0"));
-        test.click(test.editor.targets["show-missing-inputs"].center());
+        test.tool(Tool::MissingInputs);
         assert!(!test.editor.state.show_missing);
         assert!(!test.editor.targets.contains_key("missing-marker-2-2-1"));
         assert_eq!(test.editor.document, before);
@@ -4884,10 +4900,10 @@ mod tests {
     fn fold_all_and_expand_all_are_view_only_even_in_readonly_mode() {
         let mut test = Harness::new(false);
         let before = test.editor.document.clone();
-        test.click(test.editor.targets["networks-collapse"].center());
+        test.tool(Tool::CollapseAll);
         assert_eq!(test.editor.state.collapsed.len(), before.networks.len());
         assert_eq!(test.editor.document, before);
-        test.click(test.editor.targets["networks-expand"].center());
+        test.tool(Tool::ExpandAll);
         assert!(test.editor.state.collapsed.is_empty());
         assert_eq!(test.editor.document, before);
         assert!(test.editor.undo.is_empty());

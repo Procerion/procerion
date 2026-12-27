@@ -131,8 +131,8 @@ pub fn show(ui: &mut egui::Ui, artifact: Option<&Artifact>, stale: bool) {
             let shown = ui
                 .horizontal(|ui| {
                     ui.add(
-                        egui::TextEdit::singleline(&mut search)
-                            .hint_text(crate::i18n::tr("Søk"))
+                        crate::theme::field(&mut search)
+                            .hint_text(crate::theme::hint(crate::i18n::tr("Søk")))
                             .desired_width(220.),
                     );
                     let shown = matching(&rows, &search);

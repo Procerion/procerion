@@ -307,7 +307,7 @@ impl Trend {
             ui.checkbox(&mut self.normalize,crate::i18n::tr("Normalize each signal")).on_hover_text(crate::i18n::tr("Scale each signal independently from its own minimum to maximum. Values in the tooltip and CSV remain unchanged."));
         });
         if popped && !self.program.is_empty() {
-            ui.small(crate::i18n::format("Build {}", &[&(self.program.chars().take(12).collect::<String>()).to_string()]))
+            crate::theme::note(ui, crate::i18n::format("Build {}", &[&(self.program.chars().take(12).collect::<String>()).to_string()]))
             .on_hover_text(&self.program);
         }
         let mut remove = None;
@@ -344,7 +344,7 @@ impl Trend {
         if let Some(path) = remove {
             self.remove(&path);
         }
-        ui.small(if popped{crate::i18n::tr("Drag variables from Watch or Variables / Signals · up to 8 signals · 300 readings each · time is IDE receipt time")}else{crate::i18n::tr("Drop variables here · up to 8 signals · 300 samples each")});
+        crate::theme::note(ui, if popped{crate::i18n::tr("Drag variables from Watch or Variables / Signals · up to 8 signals · 300 readings each · time is IDE receipt time")}else{crate::i18n::tr("Drop variables here · up to 8 signals · 300 samples each")});
         if !self.message.is_empty() {
             ui.colored_label(crate::theme::warning(), &self.message);
         }
@@ -389,7 +389,7 @@ impl Trend {
             .filter_map(|(_, _, points)| points.back().map(|p| p.0))
             .max();
         let (Some(start), Some(end)) = (first, last) else {
-            ui.small(crate::i18n::tr("Waiting for Watch readings. Enable reading or use Read once."));
+            crate::theme::note(ui, crate::i18n::tr("Waiting for Watch readings. Enable reading or use Read once."));
             return;
         };
         let span = end
@@ -467,7 +467,7 @@ impl Trend {
         if !tooltip.is_empty() {
             response.on_hover_text(tooltip.join("\n"));
         }
-        ui.small(crate::i18n::format("{} s history · last sample {} s ago · {}", &[&format!("{:.2}", span), &format!("{:.1}", end.elapsed().as_secs_f64()), (if self.normalize {
+        crate::theme::note(ui, crate::i18n::format("{} s history · last sample {} s ago · {}", &[&format!("{:.2}", span), &format!("{:.1}", end.elapsed().as_secs_f64()), (if self.normalize {
                 "independent scales"
             } else {
                 "shared scale"

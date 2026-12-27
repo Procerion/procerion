@@ -36,7 +36,7 @@ pub(super) fn show(
         ui.label(crate::i18n::tr("What did you change?"));
         ui.add(
             egui::TextEdit::multiline(message)
-                .hint_text(crate::i18n::tr("For example: Map WAGO inputs and add CO2 scaling"))
+                .hint_text(crate::theme::hint(crate::i18n::tr("For example: Map WAGO inputs and add CO2 scaling")))
                 .desired_rows(3)
                 .desired_width(ui.available_width())
                 .char_limit(2000),

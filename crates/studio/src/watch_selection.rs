@@ -151,8 +151,8 @@ impl Selection {
                 });
                 ui.horizontal_wrapped(|ui| {
                     ui.add(
-                        eframe::egui::TextEdit::singleline(&mut self.search)
-                            .hint_text(crate::i18n::tr("Søk etter variabel eller type …")),
+                        crate::theme::field(&mut self.search)
+                            .hint_text(crate::theme::hint(crate::i18n::tr("Søk etter variabel eller type …"))),
                     );
                     if ui.button(crate::i18n::tr("Tøm utvalg")).clicked() {
                         self.paths.clear();
@@ -180,7 +180,7 @@ impl Selection {
                     });
                 }
                 if !self.message.is_empty() {
-                    ui.small(&self.message);
+                    crate::theme::note(ui, &self.message);
                 }
                 let search = self.search.to_lowercase();
                 eframe::egui::ScrollArea::vertical()

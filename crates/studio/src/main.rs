@@ -1,4 +1,5 @@
 mod add_device;
+mod page;
 mod assistant;
 mod assistant_api;
 mod dock_layout;
@@ -8,6 +9,9 @@ mod block_symbols;
 mod branding;
 mod build;
 mod codesys_import;
+mod electrical_files;
+mod electrical_import;
+mod electrical_plan;
 mod build_diagnostics;
 mod build_output;
 mod build_workflow;
@@ -39,6 +43,7 @@ mod device_catalog;
 mod device_drawing;
 mod status_messages;
 mod device_view;
+mod diagram_tools;
 mod io_addresses;
 mod io_declare;
 mod io_mapping;
@@ -120,6 +125,12 @@ mod runtime_certificates;
 mod runtime_users;
 mod service_log;
 mod scope;
+mod comtrade;
+mod records;
+mod records_ui;
+mod scope_analysis;
+mod scope_panels;
+mod scope_views;
 mod scope_math;
 mod scope_expr;
 mod scope_filter;
@@ -142,8 +153,10 @@ mod extension_setup;
 mod alarm_history;
 mod scope_trace;
 mod traces;
+mod tree_view;
 mod symbol_config;
 mod var_access;
+use procerion_ui::wide_table;
 mod sfc;
 mod sfc_ui;
 mod simulation;
@@ -194,12 +207,12 @@ mod task_examples;
 mod task_view;
 mod template_loading;
 mod template_dialog;
+mod ribbon;
 mod template_import;
 mod template_setup;
 mod packages;
 mod user_templates;
 mod theme;
-mod toolbar_fold;
 mod tree_issues;
 mod user_fb;
 mod wago_view;
@@ -215,6 +228,7 @@ mod zoom;
 use crate::ladder::LadderEditor as _;
 use eframe::egui::{self, RichText};
 use icons::Icon;
+use tree_view::Row;
 use plc_catalog::RuntimeCatalog;
 use st_language::Dialect;
 
@@ -277,6 +291,7 @@ struct Studio {
     trace_dialogs: traces::Dialogs,
     template_dialog: Option<template_dialog::Dialog>,
     template_import: Option<template_import::Dialog>,
+    ribbon: ribbon::Ribbon,
     symbol_view: symbol_config::View,
     symbol_remove: Option<u64>,
     recipe_view: recipes::View,
@@ -391,6 +406,8 @@ struct Studio {
     object_dialog: Option<object_actions::Dialog>,
     plcopen_import: Option<plcopen_import::Pending>,
     codesys_import: Option<codesys_import::State>,
+    electrical_import: electrical_import::Dialog,
+    electrical_watch: electrical_files::Watch,
     extensions: extensions::Extensions,
 }
 
@@ -408,6 +425,7 @@ impl Studio {
             trace_dialogs: Default::default(),
             template_dialog: None,
             template_import: None,
+            ribbon: ribbon::Ribbon::default(),
             symbol_view: Default::default(),
             symbol_remove: None,
             recipe_view: Default::default(),
@@ -512,6 +530,8 @@ impl Studio {
             object_dialog: None,
             plcopen_import: None,
             codesys_import: None,
+            electrical_import: Default::default(),
+            electrical_watch: Default::default(),
             extensions: extensions::Extensions::default(),
         };
         let args: Vec<_> = std::env::args().collect();
@@ -1125,536 +1145,420 @@ impl Studio {
             }
         }
     }
-    fn menu(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("menu-bar")
-            .exact_height(27.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(theme::header())
-                    .inner_margin(egui::Margin::symmetric(8, 2)),
+    /// The File menu's commands; the ribbon has the ones used most (`ribbon.rs`).
+    fn file_menu(&mut self, ui: &mut egui::Ui) {
+        let ctx = &ui.ctx().clone();
+        if ui.button(crate::i18n::tr("Start / New from template…")).clicked() {
+            self.start.visible = true;
+            ui.close_menu();
+        }
+        if ui.button(crate::i18n::tr("Import PLCopen XML…")).on_hover_text(crate::i18n::tr("Preview supported ST, BOOL FBD/LD, SFC, datatypes and named global variable lists.")).clicked() {
+            self.choose_plcopen_import();
+            ui.close_menu();
+        }
+        if ui.button(crate::i18n::tr("Import CODESYS project…")).on_hover_text(crate::i18n::tr("Opens a CODESYS V3.5 project (.project) with the CODESYS installed on this PC and previews its ST objects, tasks, libraries and Modbus channels.")).clicked() {
+            self.choose_codesys_import();
+            ui.close_menu();
+        }
+        if ui.button(crate::i18n::tr("Import electrical design…")).on_hover_text(crate::i18n::tr("I/O cards, channels, tag names and function texts from an electrical design tool such as OpenECraft, onto the selected controller. Shows the changes before anything is changed.")).clicked() {
+            self.choose_electrical_import();
+            ui.close_menu();
+        }
+        if ui
+            .add_enabled(
+                self.active_is_program(),
+                egui::Button::new(crate::i18n::tr("Eksporter programkilde …")),
             )
-            .show(ctx, |ui| {
-                egui::menu::bar(ui, |ui| {
-                    if !branding::logo(ui,22.){icons::icon(ui,Icon::Catalog);ui.label(RichText::new(branding::company()).strong());}
-                    ui.label(RichText::new("Logic Studio").color(theme::muted()));
+            .clicked()
+        {
+            self.export_active_source();
+            ui.close_menu();
+        }
+        if ui.add_enabled(self.active_is_program(), egui::Button::new(crate::i18n::tr("Export PLCopen XML (ST)…")))
+            .on_hover_text(crate::i18n::tr("Export active program and its device-scoped source dependencies. FBD/LD are translated to ST. Diagram layout, tasks and hardware configuration are not exported."))
+            .clicked() {
+            self.export_plcopen_source();
+            ui.close_menu();
+        }
+        let native_fbd = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Fbd && o.kind == objects::Kind::Program));
+        if ui.add_enabled(native_fbd, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native FBD)…")))
+            .on_hover_text(crate::i18n::tr("Preserve BOOL blocks, connections, placement and execution order. Stateful blocks, feedback, numeric blocks and disabled networks currently require ST export."))
+            .clicked() {
+            self.export_plcopen_fbd();
+            ui.close_menu();
+        }
+        let native_ld = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Ld && o.kind == objects::Kind::Program));
+        if ui.add_enabled(native_ld, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native BOOL LD)…")))
+            .on_hover_text(crate::i18n::tr("Preserve series/parallel BOOL contacts and normal, negated, set/reset coils. Timers, counters, comparisons and edges require ST export.")).clicked() {
+            self.export_plcopen_ld();ui.close_menu();
+        }
+        let native_sfc = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Sfc && matches!(o.kind, objects::Kind::Program | objects::Kind::FunctionBlock)));
+        if ui.add_enabled(native_sfc, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native SFC)…")))
+            .on_hover_text(crate::i18n::tr("Steps, transitions, selection and simultaneous branches, jumps and actions with ST conditions and code. Other tools draw the layout their own way.")).clicked() {
+            self.export_plcopen_sfc();
+            ui.close_menu();
+        }
+        if ui.button(crate::i18n::tr("Avslutt")).clicked() {
+            self.pending_exit = true;
+            ui.close_menu();
+        }
+        if ui
+            .add_enabled(
+                self.project_path
+                    .as_ref()
+                    .is_some_and(|p| project_backup::path(p).is_file()),
+                egui::Button::new(crate::i18n::tr("Gjenopprett forrige lagring")),
+            )
+            .clicked()
+        {
+            self.pending_open =
+                self.project_path.as_ref().map(|p| project_backup::path(p));
+            ui.close_menu();
+        }
+        self.recovery_menu(ui);
+        ui.menu_button(crate::i18n::tr("Åpne nylig prosjekt"), |ui| self.recent_menu(ui));
+        if ui
+            .add(
+                egui::Button::new(crate::i18n::tr("Nytt tomt prosjekt …"))
+                    .shortcut_text(ctx.format_shortcut(
+                        &egui::KeyboardShortcut::new(
+                            egui::Modifiers::COMMAND,
+                            egui::Key::N,
+                        ),
+                    )),
+            )
+            .clicked()
+        {
+            self.pending_new = true;
+            ui.close_menu();
+        }
+        if ui
+            .add(
+                egui::Button::new(crate::i18n::tr("Åpne prosjekt …"))
+                    .shortcut_text(ctx.format_shortcut(
+                        &egui::KeyboardShortcut::new(
+                            egui::Modifiers::COMMAND,
+                            egui::Key::O,
+                        ),
+                    )),
+            )
+            .clicked()
+        {
+            self.choose_project();
+            ui.close_menu();
+        }
+        if ui
+            .add(
+                egui::Button::new(crate::i18n::tr("Lagre prosjekt")).shortcut_text(
+                    ctx.format_shortcut(&egui::KeyboardShortcut::new(
+                        egui::Modifiers::COMMAND,
+                        egui::Key::S,
+                    )),
+                ),
+            )
+            .clicked()
+        {
+            self.save_project(false);
+            ui.close_menu();
+        }
+        if ui
+            .add(
+                egui::Button::new(crate::i18n::tr("Lagre som …")).shortcut_text(
+                    ctx.format_shortcut(&egui::KeyboardShortcut::new(
+                        egui::Modifiers {
+                            shift: true,
+                            ..egui::Modifiers::COMMAND
+                        },
+                        egui::Key::S,
+                    )),
+                ),
+            )
+            .clicked()
+        {
+            self.save_project(true);
+            ui.close_menu();
+        }
+        if ui
+            .button(crate::i18n::tr("Lagre som mal …"))
+            .on_hover_text(crate::i18n::tr("Make the project a template on the start page, to start new projects from or send to others"))
+            .clicked()
+        {
+            self.begin_save_as_template();
+            ui.close_menu();
+        }
+        if ui
+            .button(crate::i18n::tr("Import from template…"))
+            .on_hover_text(crate::i18n::tr("Bring programs, libraries, data sources, alarms, recipes, traces and HMI pages of a template into this project, onto the selected controller"))
+            .clicked()
+        {
+            self.begin_template_import();
+            ui.close_menu();
+        }
+        if ui
+            .button(crate::i18n::tr("Versions…"))
+            .on_hover_text(crate::i18n::tr("Saved versions of the project, compare, synchronize with a server"))
+            .clicked()
+        {
+            self.project_git.open(self.project_path.as_deref());
+            ui.close_menu();
+        }
+        ui.separator();
+        if ui
+            .add_enabled(
+                !self.project_package.busy(),
+                egui::Button::new(crate::i18n::tr("Eksporter prosjektpakke …")),
+            )
+            .on_hover_text(crate::i18n::tr(
+                "Én fil med prosjektet og hele Git-historikken, til å sende til en annen tekniker.",
+            ))
+            .clicked()
+        {
+            self.export_project_package();
+            ui.close_menu();
+        }
+        if ui
+            .add_enabled(
+                !self.project_package.busy(),
+                egui::Button::new(crate::i18n::tr("Åpne prosjektpakke …")),
+            )
+            .clicked()
+        {
+            self.open_project_package();
+            ui.close_menu();
+        }
+        ui.separator();
+        if ui.button(crate::i18n::tr("Enhetsbeskrivelser …")).clicked() {
+            self.open(Tab::Devices);
+            ui.close_menu();
+        }
+        ui.separator();
+        ui.menu_button(crate::i18n::tr("All menus"), |ui| self.classic_menus(ui));
+    }
+    /// The projects opened last, in the File menu and the ribbon.
+    fn recent_menu(&mut self, ui: &mut egui::Ui) {
+        let recent = recent::load();
+        if recent.is_empty() {
+            ui.label(crate::i18n::tr("Ingen nylige prosjekter"));
+        }
+        for path in recent {
+            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            if ui
+                .add_enabled(path.is_file(), egui::Button::new(name.as_ref()))
+                .on_hover_text(path.display().to_string())
+                .clicked()
+            {
+                self.pending_open = Some(path);
+                ui.close_menu();
+            }
+        }
+        ui.separator();
+        if ui.button(crate::i18n::tr("Tøm historikk")).clicked() {
+            if let Err(error) = recent::clear() {
+                self.project_message = error;
+            }
+            ui.close_menu();
+        }
+    }
+    /// The menus Studio had before the ribbon, under File → All menus.
+    fn classic_menus(&mut self, ui: &mut egui::Ui) {
+        let ctx = &ui.ctx().clone();
+        ui.menu_button(crate::i18n::tr("Rediger"), |ui| {
+            if ui.button(crate::i18n::tr("Search in Project…")).on_hover_text("Ctrl+Shift+F").clicked() {self.begin_project_search();ui.close_menu();}
+            if ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {self.cross_reference.open = true;ui.close_menu();}
+            let can_navigate = self.can_navigate_project_search();
+            if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Next Project Match")).shortcut_text("Alt+F3")).clicked() {self.navigate_project_search(false);ui.close_menu();}
+            if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Previous Project Match")).shortcut_text("Alt+Shift+F3")).clicked() {self.navigate_project_search(true);ui.close_menu();}
+            ui.label(crate::i18n::tr("Angre / gjør om: Ctrl+Z / Ctrl+Shift+Z"));
+            ui.label(crate::i18n::tr(
+                "Klipp ut / kopier / lim inn: Ctrl+X / C / V",
+            ));
+            crate::theme::note(ui, crate::i18n::tr("Bruk ⌘ i stedet for Ctrl på macOS."));
+        });
+        ui.menu_button(crate::i18n::tr("Vis"), |ui| {
+            if ui
+                .button(crate::i18n::tr("Gå til analysert symbol"))
+                .on_hover_text("Ctrl+T")
+                .clicked()
+            {
+                self.symbol_search.begin();
+                ui.close_menu();
+            }
+            ui.checkbox(&mut self.show_tree, crate::i18n::tr("Project tree"));
+            ui.checkbox(&mut self.show_messages, crate::i18n::tr("Meldingspanel"));
+            ui.checkbox(&mut self.show_watch, crate::i18n::tr("Watch"));
+            ui.checkbox(&mut self.show_properties, crate::i18n::tr("Egenskaper"));
+            ui.checkbox(&mut self.show_help, crate::i18n::tr("Editorhjelp"));
+            ui.checkbox(&mut self.assistant.open, crate::i18n::tr("Assistent"));
+            ui.separator();
+            ui.menu_button(crate::i18n::tr("Layout"), |ui| self.layout_menu(ui));
+        });
+        ui.menu_button(crate::i18n::tr("Prosjekt"), |ui| {
+            if ui.button(crate::i18n::tr("Legg til enhet …")).clicked() {
+                self.picker.begin();
+                ui.close_menu();
+            }
+            ui.separator();
+            let caps = self.editor_capabilities(self.active_device);
+            if let Some(choice) = objects::menu(ui, &caps) {
+                self.add_from_menu(self.active_device, choice);
+            }
+            for tab in [Tab::ProjectInfo, Tab::Main, Tab::Libraries, Tab::Tasks, Tab::Io] {
+                if ui.button(tab.label()).clicked() {
+                    self.open(tab);
+                    ui.close_menu();
+                }
+            }
+        });
+        ui.menu_button(crate::i18n::tr("Bygg"), |ui| {
+            if ui.button(crate::i18n::tr("Statisk analyse …")).on_hover_text(crate::i18n::tr("Regler over hele prosjektet: tasks, utganger, deling, løkker, CASE, ubrukte variabler og POU-er.")).clicked() {self.begin_static_analysis();ui.close_menu();}
+            ui.separator();
+            let analysis = self.device_analysis_source();
+            if ui.add_enabled(!self.device_semantic.busy && analysis.is_ok(),
+                egui::Button::new(crate::i18n::tr("Analyser symboler på valgt enhet")))
+                .on_hover_text(crate::i18n::tr("Frakoblet analyse av enhetens programmer og avhengigheter. Åpner symboler og diagnostikk."))
+                .on_disabled_hover_text(analysis.as_ref().err().map(String::as_str).unwrap_or(crate::i18n::tr("Analyse pågår …")))
+                .clicked() {
+                self.request_device_analysis(ctx);
+                ui.close_menu();
+            }
+            ui.separator();
+            if ui
+                .add_enabled(
+                    self.current_runtime().can_build() && self.task_or_active_program(),
+                    egui::Button::new(crate::i18n::tr("Bygg aktivt program · F7")),
+                )
+                .clicked()
+            {
+                self.build_active_program();
+                self.message_tab = 1;
+                self.show_messages = true;
+                ui.close_menu();
+            }
+            if ui
+                .add_enabled(
+                    self.current_runtime().can_build() && self.task_or_active_program(),
+                    egui::Button::new(crate::i18n::tr("Bygg og last opp til PLS-en · Ctrl+F7")),
+                )
+                .on_hover_text(crate::i18n::tr("Bygger programmet og laster det opp til den tilkoblede PLS-en, som kjører det."))
+                .clicked()
+            {
+                self.build_and_deploy_active_program();
+                ui.close_menu();
+            }
+        });
+        ui.menu_button(crate::i18n::tr("Online"), |ui| {
+            if ui.button(crate::i18n::tr("Utvidelser …")).clicked() {
+                self.open(Tab::Runtimes);
+                ui.close_menu();
+            }
+            if ui.button(crate::i18n::tr("Runtime-tilkobling …")).clicked() {
+                self.open(Tab::Connection);
+                ui.close_menu();
+            }
+            let refusal = self.plc_compare_refusal();
+            if ui
+                .add_enabled(refusal.is_none(), egui::Button::new(crate::i18n::tr("Sammenlign med PLS-en")))
+                .on_hover_text(crate::i18n::tr("Viser forskjellene mellom prosjektet programmet på PLS-en ble bygget fra og prosjektet i Studio nå."))
+                .on_disabled_hover_text(refusal.unwrap_or_default())
+                .clicked()
+            {
+                self.compare_with_plc();
+                ui.close_menu();
+            }
+        });
+        ui.menu_button(crate::i18n::tr("Debug"), |ui| {
+            if ui.button(crate::i18n::tr("Testbehandler …")).on_hover_text(crate::i18n::tr("Tester av egne funksjonsblokker og funksjoner med en tidstabell, kjørt med nøyaktig syklustid.")).clicked() {self.test_manager.open = true;ui.close_menu();}
+            if ui.button(crate::i18n::tr("Profilering …")).on_hover_text(crate::i18n::tr("Hvor lang tid hver POU bruker per kjøring, målt i programmet på PLS-en.")).clicked() {self.profiler.open = true;ui.close_menu();}
+            if ui.button(crate::i18n::tr("Feilsøker …")).on_hover_text(crate::i18n::tr("Stoppunkter, steg og kallstakk i programmet på PLS-en.")).clicked() {self.current_runtime_mut().debug.open = true;ui.close_menu();}
+            if ui.button(crate::i18n::tr("Skop")).on_hover_text(crate::i18n::tr("Every cycle recorded by the runtime on its own clock, with cursors and zoom.")).clicked() {
+                self.open(Tab::Scope);
+                ui.close_menu();
+            }
+            ui.add_enabled(
+                false,
+                egui::Button::new(crate::i18n::tr("Start debugging")),
+            )
+            .on_hover_text(crate::i18n::tr("Debug-adapter er ikke tilkoblet"));
+        });
+        ui.menu_button(crate::i18n::tr("Verktøy"), |ui| {
+            for tab in [Tab::Devices, Tab::Runtimes] {
+                if ui.button(tab.label()).clicked() {
+                    self.open(tab);
+                    ui.close_menu();
+                }
+            }
+            // Tools the active device's extension offers.
+            if let Some(device) = self.instances.iter().find(|d| Some(d.id) == self.active_device) {
+                if device.entry.package.tools_for(&device.entry.model.id).next().is_some() {
                     ui.separator();
-                    ui.menu_button(crate::i18n::tr("Fil"), |ui| {
-                        if ui.button(crate::i18n::tr("Start / New from template…")).clicked() {
-                            self.start.visible = true;
-                            ui.close_menu();
-                        }
-                        if ui.button(crate::i18n::tr("Import PLCopen XML…")).on_hover_text(crate::i18n::tr("Preview supported ST, BOOL FBD/LD, SFC, datatypes and named global variable lists.")).clicked() {
-                            self.choose_plcopen_import();
-                            ui.close_menu();
-                        }
-                        if ui.button(crate::i18n::tr("Import CODESYS project…")).on_hover_text(crate::i18n::tr("Opens a CODESYS V3.5 project (.project) with the CODESYS installed on this PC and previews its ST objects, tasks, libraries and Modbus channels.")).clicked() {
-                            self.choose_codesys_import();
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add_enabled(
-                                self.active_is_program(),
-                                egui::Button::new(crate::i18n::tr("Eksporter programkilde …")),
-                            )
-                            .clicked()
-                        {
-                            self.export_active_source();
-                            ui.close_menu();
-                        }
-                        if ui.add_enabled(self.active_is_program(), egui::Button::new(crate::i18n::tr("Export PLCopen XML (ST)…")))
-                            .on_hover_text(crate::i18n::tr("Export active program and its device-scoped source dependencies. FBD/LD are translated to ST. Diagram layout, tasks and hardware configuration are not exported."))
-                            .clicked() {
-                            self.export_plcopen_source();
-                            ui.close_menu();
-                        }
-                        let native_fbd = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Fbd && o.kind == objects::Kind::Program));
-                        if ui.add_enabled(native_fbd, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native FBD)…")))
-                            .on_hover_text(crate::i18n::tr("Preserve BOOL blocks, connections, placement and execution order. Stateful blocks, feedback, numeric blocks and disabled networks currently require ST export."))
-                            .clicked() {
-                            self.export_plcopen_fbd();
-                            ui.close_menu();
-                        }
-                        let native_ld = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Ld && o.kind == objects::Kind::Program));
-                        if ui.add_enabled(native_ld, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native BOOL LD)…")))
-                            .on_hover_text(crate::i18n::tr("Preserve series/parallel BOOL contacts and normal, negated, set/reset coils. Timers, counters, comparisons and edges require ST export.")).clicked() {
-                            self.export_plcopen_ld();ui.close_menu();
-                        }
-                        let native_sfc = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Sfc && matches!(o.kind, objects::Kind::Program | objects::Kind::FunctionBlock)));
-                        if ui.add_enabled(native_sfc, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native SFC)…")))
-                            .on_hover_text(crate::i18n::tr("Steps, transitions, selection and simultaneous branches, jumps and actions with ST conditions and code. Other tools draw the layout their own way.")).clicked() {
-                            self.export_plcopen_sfc();
-                            ui.close_menu();
-                        }
-                        if ui.button(crate::i18n::tr("Avslutt")).clicked() {
-                            self.pending_exit = true;
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add_enabled(
-                                self.project_path
-                                    .as_ref()
-                                    .is_some_and(|p| project_backup::path(p).is_file()),
-                                egui::Button::new(crate::i18n::tr("Gjenopprett forrige lagring")),
-                            )
-                            .clicked()
-                        {
-                            self.pending_open =
-                                self.project_path.as_ref().map(|p| project_backup::path(p));
-                            ui.close_menu();
-                        }
-                        self.recovery_menu(ui);
-                        ui.menu_button(crate::i18n::tr("Åpne nylig prosjekt"), |ui| {
-                            let recent = recent::load();
-                            if recent.is_empty() {
-                                ui.label(crate::i18n::tr("Ingen nylige prosjekter"));
-                            }
-                            for path in recent {
-                                let name = path.file_name().unwrap_or_default().to_string_lossy();
-                                if ui
-                                    .add_enabled(path.is_file(), egui::Button::new(name.as_ref()))
-                                    .on_hover_text(path.display().to_string())
-                                    .clicked()
-                                {
-                                    self.pending_open = Some(path);
-                                    ui.close_menu();
-                                }
-                            }
-                            ui.separator();
-                            if ui.button(crate::i18n::tr("Tøm historikk")).clicked() {
-                                if let Err(error) = recent::clear() {
-                                    self.project_message = error;
-                                }
-                                ui.close_menu();
-                            }
-                        });
-                        if ui
-                            .add(
-                                egui::Button::new(crate::i18n::tr("Nytt tomt prosjekt …"))
-                                    .shortcut_text(ctx.format_shortcut(
-                                        &egui::KeyboardShortcut::new(
-                                            egui::Modifiers::COMMAND,
-                                            egui::Key::N,
-                                        ),
-                                    )),
-                            )
-                            .clicked()
-                        {
-                            self.pending_new = true;
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add(
-                                egui::Button::new(crate::i18n::tr("Åpne prosjekt …"))
-                                    .shortcut_text(ctx.format_shortcut(
-                                        &egui::KeyboardShortcut::new(
-                                            egui::Modifiers::COMMAND,
-                                            egui::Key::O,
-                                        ),
-                                    )),
-                            )
-                            .clicked()
-                        {
-                            self.choose_project();
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add(
-                                egui::Button::new(crate::i18n::tr("Lagre prosjekt")).shortcut_text(
-                                    ctx.format_shortcut(&egui::KeyboardShortcut::new(
-                                        egui::Modifiers::COMMAND,
-                                        egui::Key::S,
-                                    )),
-                                ),
-                            )
-                            .clicked()
-                        {
-                            self.save_project(false);
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add(
-                                egui::Button::new(crate::i18n::tr("Lagre som …")).shortcut_text(
-                                    ctx.format_shortcut(&egui::KeyboardShortcut::new(
-                                        egui::Modifiers {
-                                            shift: true,
-                                            ..egui::Modifiers::COMMAND
-                                        },
-                                        egui::Key::S,
-                                    )),
-                                ),
-                            )
-                            .clicked()
-                        {
-                            self.save_project(true);
-                            ui.close_menu();
-                        }
-                        if ui
-                            .button(crate::i18n::tr("Lagre som mal …"))
-                            .on_hover_text(crate::i18n::tr("Make the project a template on the start page, to start new projects from or send to others"))
-                            .clicked()
-                        {
-                            self.begin_save_as_template();
-                            ui.close_menu();
-                        }
-                        if ui
-                            .button(crate::i18n::tr("Import from template …"))
-                            .on_hover_text(crate::i18n::tr("Bring programs, libraries, data sources, alarms, recipes, traces and HMI pages of a template into this project, onto the selected controller"))
-                            .clicked()
-                        {
-                            self.begin_template_import();
-                            ui.close_menu();
-                        }
-                        if ui
-                            .button(crate::i18n::tr("Versions …"))
-                            .on_hover_text(crate::i18n::tr("Saved versions of the project, compare, synchronize with a server"))
-                            .clicked()
-                        {
-                            self.project_git.open(self.project_path.as_deref());
-                            ui.close_menu();
-                        }
-                        ui.separator();
-                        if ui
-                            .add_enabled(
-                                !self.project_package.busy(),
-                                egui::Button::new(crate::i18n::tr("Eksporter prosjektpakke …")),
-                            )
-                            .on_hover_text(crate::i18n::tr(
-                                "Én fil med prosjektet og hele Git-historikken, til å sende til en annen tekniker.",
-                            ))
-                            .clicked()
-                        {
-                            self.export_project_package();
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add_enabled(
-                                !self.project_package.busy(),
-                                egui::Button::new(crate::i18n::tr("Åpne prosjektpakke …")),
-                            )
-                            .clicked()
-                        {
-                            self.open_project_package();
-                            ui.close_menu();
-                        }
-                        ui.separator();
-                        if ui.button(crate::i18n::tr("Enhetsbeskrivelser …")).clicked() {
-                            self.open(Tab::Devices);
-                            ui.close_menu();
-                        }
-                    });
-                    ui.menu_button(crate::i18n::tr("Rediger"), |ui| {
-                        if ui.button(crate::i18n::tr("Search in Project…")).on_hover_text("Ctrl+Shift+F").clicked() {self.begin_project_search();ui.close_menu();}
-                        if ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {self.cross_reference.open = true;ui.close_menu();}
-                        let can_navigate = self.can_navigate_project_search();
-                        if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Next Project Match")).shortcut_text("Alt+F3")).clicked() {self.navigate_project_search(false);ui.close_menu();}
-                        if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Previous Project Match")).shortcut_text("Alt+Shift+F3")).clicked() {self.navigate_project_search(true);ui.close_menu();}
-                        ui.label(crate::i18n::tr("Angre / gjør om: Ctrl+Z / Ctrl+Shift+Z"));
-                        ui.label(crate::i18n::tr(
-                            "Klipp ut / kopier / lim inn: Ctrl+X / C / V",
-                        ));
-                        ui.small(crate::i18n::tr("Bruk ⌘ i stedet for Ctrl på macOS."));
-                    });
-                    ui.menu_button(crate::i18n::tr("Vis"), |ui| {
-                        if ui
-                            .button(crate::i18n::tr("Gå til analysert symbol"))
-                            .on_hover_text("Ctrl+T")
-                            .clicked()
-                        {
-                            self.symbol_search.begin();
-                            ui.close_menu();
-                        }
-                        ui.checkbox(&mut self.show_tree, crate::i18n::tr("Project tree"));
-                        ui.checkbox(&mut self.show_messages, crate::i18n::tr("Meldingspanel"));
-                        ui.checkbox(&mut self.show_watch, crate::i18n::tr("Watch"));
-                        ui.checkbox(&mut self.show_properties, crate::i18n::tr("Egenskaper"));
-                        ui.checkbox(&mut self.show_help, crate::i18n::tr("Editorhjelp"));
-                        ui.checkbox(&mut self.assistant.open, crate::i18n::tr("Assistent"));
-                        ui.separator();
-                        ui.menu_button(crate::i18n::tr("Layout"), |ui| self.layout_menu(ui));
-                    });
-                    ui.menu_button(crate::i18n::tr("Prosjekt"), |ui| {
-                        if ui.button(crate::i18n::tr("Legg til enhet …")).clicked() {
-                            self.picker.begin();
-                            ui.close_menu();
-                        }
-                        ui.separator();
-                        let caps = self.editor_capabilities(self.active_device);
-                        if let Some(choice) = objects::menu(ui, &caps) {
-                            self.add_from_menu(self.active_device, choice);
-                        }
-                        for tab in [Tab::ProjectInfo, Tab::Main, Tab::Libraries, Tab::Tasks, Tab::Io] {
-                            if ui.button(tab.label()).clicked() {
-                                self.open(tab);
-                                ui.close_menu();
-                            }
-                        }
-                    });
-                    ui.menu_button(crate::i18n::tr("Bygg"), |ui| {
-                        if ui.button(crate::i18n::tr("Statisk analyse …")).on_hover_text(crate::i18n::tr("Regler over hele prosjektet: tasks, utganger, deling, løkker, CASE, ubrukte variabler og POU-er.")).clicked() {self.begin_static_analysis();ui.close_menu();}
-                        ui.separator();
-                        let analysis = self.device_analysis_source();
-                        if ui.add_enabled(!self.device_semantic.busy && analysis.is_ok(),
-                            egui::Button::new(crate::i18n::tr("Analyser symboler på valgt enhet")))
-                            .on_hover_text(crate::i18n::tr("Frakoblet analyse av enhetens programmer og avhengigheter. Åpner symboler og diagnostikk."))
-                            .on_disabled_hover_text(analysis.as_ref().err().map(String::as_str).unwrap_or(crate::i18n::tr("Analyse pågår …")))
-                            .clicked() {
-                            self.request_device_analysis(ctx);
-                            ui.close_menu();
-                        }
-                        ui.separator();
-                        if ui
-                            .add_enabled(
-                                self.current_runtime().can_build() && self.task_or_active_program(),
-                                egui::Button::new(crate::i18n::tr("Bygg aktivt program · F7")),
-                            )
-                            .clicked()
-                        {
-                            self.build_active_program();
-                            self.message_tab = 1;
-                            self.show_messages = true;
-                            ui.close_menu();
-                        }
-                        if ui
-                            .add_enabled(
-                                self.current_runtime().can_build() && self.task_or_active_program(),
-                                egui::Button::new(crate::i18n::tr("Bygg og last opp til PLS-en · Ctrl+F7")),
-                            )
-                            .on_hover_text(crate::i18n::tr("Bygger programmet og laster det opp til den tilkoblede PLS-en, som kjører det."))
-                            .clicked()
-                        {
-                            self.build_and_deploy_active_program();
-                            ui.close_menu();
-                        }
-                    });
-                    ui.menu_button(crate::i18n::tr("Online"), |ui| {
-                        if ui.button(crate::i18n::tr("Utvidelser …")).clicked() {
-                            self.open(Tab::Runtimes);
-                            ui.close_menu();
-                        }
-                        if ui.button(crate::i18n::tr("Runtime-tilkobling …")).clicked() {
-                            self.open(Tab::Connection);
-                            ui.close_menu();
-                        }
-                        let refusal = self.plc_compare_refusal();
-                        if ui
-                            .add_enabled(refusal.is_none(), egui::Button::new(crate::i18n::tr("Sammenlign med PLS-en")))
-                            .on_hover_text(crate::i18n::tr("Viser forskjellene mellom prosjektet programmet på PLS-en ble bygget fra og prosjektet i Studio nå."))
-                            .on_disabled_hover_text(refusal.unwrap_or_default())
-                            .clicked()
-                        {
-                            self.compare_with_plc();
-                            ui.close_menu();
-                        }
-                    });
-                    ui.menu_button(crate::i18n::tr("Debug"), |ui| {
-                        if ui.button(crate::i18n::tr("Testbehandler …")).on_hover_text(crate::i18n::tr("Tester av egne funksjonsblokker og funksjoner med en tidstabell, kjørt med nøyaktig syklustid.")).clicked() {self.test_manager.open = true;ui.close_menu();}
-                        if ui.button(crate::i18n::tr("Profilering …")).on_hover_text(crate::i18n::tr("Hvor lang tid hver POU bruker per kjøring, målt i programmet på PLS-en.")).clicked() {self.profiler.open = true;ui.close_menu();}
-                        if ui.button(crate::i18n::tr("Feilsøker …")).on_hover_text(crate::i18n::tr("Stoppunkter, steg og kallstakk i programmet på PLS-en.")).clicked() {self.current_runtime_mut().debug.open = true;ui.close_menu();}
-                        if ui.button(crate::i18n::tr("Skop")).on_hover_text(crate::i18n::tr("Every cycle recorded by the runtime on its own clock, with cursors and zoom.")).clicked() {
-                            self.open(Tab::Scope);
-                            ui.close_menu();
-                        }
-                        ui.add_enabled(
-                            false,
-                            egui::Button::new(crate::i18n::tr("Start debugging")),
-                        )
-                        .on_hover_text(crate::i18n::tr("Debug-adapter er ikke tilkoblet"));
-                    });
-                    ui.menu_button(crate::i18n::tr("Verktøy"), |ui| {
-                        for tab in [Tab::Devices, Tab::Runtimes] {
-                            if ui.button(tab.label()).clicked() {
-                                self.open(tab);
-                                ui.close_menu();
-                            }
-                        }
-                        // Tools the active device's extension offers.
-                        if let Some(device) = self.instances.iter().find(|d| Some(d.id) == self.active_device) {
-                            if device.entry.package.tools_for(&device.entry.model.id).next().is_some() {
-                                ui.separator();
-                                if let Some(outcome) = device_tools::buttons(ui, device, self.project_path.as_deref()) {
-                                    self.tool_message = Some(outcome);
-                                    ui.close_menu();
-                                }
-                            }
-                        }
-                    });
-                    ui.menu_button(crate::i18n::tr("Vindu"), |ui| {
-                        let can_split = self.tabs.contains(&self.active)
-                            && !self.beside.iter().any(|(t, _)| *t == self.active)
-                            && self.tabs.len() > 1;
-                        if ui
-                            .add_enabled(can_split, egui::Button::new(crate::i18n::tr("Open beside")))
-                            .on_hover_text(crate::i18n::tr("The active document in a pane of its own to the right, so two documents can be seen at once."))
-                            .clicked()
-                        {
-                            self.beside_request = Some((self.active, false));
-                            ui.close_menu();
-                        }
-                        if ui.add_enabled(can_split, egui::Button::new(crate::i18n::tr("Open below"))).clicked() {
-                            self.beside_request = Some((self.active, true));
-                            ui.close_menu();
-                        }
-                        ui.separator();
-                        for tab in self.tabs.clone() {
-                            if ui
-                                .selectable_label(self.active == tab, tab.label())
-                                .clicked()
-                            {
-                                self.active = tab;
-                                ui.close_menu();
-                            }
-                        }
-                    });
-                    ui.menu_button(crate::i18n::tr("Hjelp"), |ui| {
-                        if ui.button(crate::i18n::tr("Kom i gang")).clicked() {
-                            self.help.open_page("GETTING_STARTED");
-                            ui.close_menu();
-                        }
-                        if ui.button(crate::i18n::tr("Hjelp for strukturert tekst (F1)")).clicked() {
-                            self.help.show_contents();
-                            ui.close_menu();
-                        }
-                        ui.checkbox(&mut self.show_help, crate::i18n::tr("Vis editorhjelp"));
-                        ui.separator();
-                        if ui.button(crate::i18n::tr("Spør assistenten …")).clicked() {
-                            self.assistant.open = true;
-                            ui.close_menu();
-                        }
-                    });
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.menu_button(crate::i18n::tr("Innstillinger"), |ui| {
-                            i18n::menu(ui);
-                            theme::menu(ui);
-                        });
-                    });
-                });
-            });
-        egui::TopBottomPanel::top("commands")
-            .exact_height(38.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(theme::toolbar())
-                    .inner_margin(egui::Margin::symmetric(8, 5)),
-            )
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    // In a narrow window the toolbar keeps the build and runtime commands; adding
-                    // devices and device descriptions stay in the project tree and the menus.
-                    if ui.available_width() >= 1150.0 {
-                        icons::icon(ui, Icon::Plus);
-                        if ui.button(crate::i18n::tr("Legg til enhet …")).clicked() {
-                            self.picker.begin();
-                        }
-                        ui.separator();
-                        icons::icon(ui, Icon::Catalog);
-                        if ui.button(crate::i18n::tr("Enhetsbeskrivelser …")).clicked() {
-                            self.open(Tab::Devices);
-                        }
-                        ui.separator();
+                    if let Some(outcome) = device_tools::buttons(ui, device, self.project_path.as_deref()) {
+                        self.tool_message = Some(outcome);
+                        ui.close_menu();
                     }
-                    if icons::command(
-                        ui,
-                        self.current_runtime().can_build() && self.task_or_active_program(),
-                        "build",
-                        crate::i18n::tr("Bygg"),
-                        true,
-                    )
+                }
+            }
+        });
+        ui.menu_button(crate::i18n::tr("Vindu"), |ui| {
+            let can_split = self.tabs.contains(&self.active)
+                && !self.beside.iter().any(|(t, _)| *t == self.active)
+                && self.tabs.len() > 1;
+            if ui
+                .add_enabled(can_split, egui::Button::new(crate::i18n::tr("Open beside")))
+                .on_hover_text(crate::i18n::tr("The active document in a pane of its own to the right, so two documents can be seen at once."))
+                .clicked()
+            {
+                self.beside_request = Some((self.active, false));
+                ui.close_menu();
+            }
+            if ui.add_enabled(can_split, egui::Button::new(crate::i18n::tr("Open below"))).clicked() {
+                self.beside_request = Some((self.active, true));
+                ui.close_menu();
+            }
+            ui.separator();
+            for tab in self.tabs.clone() {
+                if ui
+                    .selectable_label(self.active == tab, tab.label())
                     .clicked()
-                    {
-                        self.build_active_program();
-                        self.message_tab = 1;
-                        self.show_messages = true;
-                    }
-                    self.build_choices(ui);
-                    // Simulate (Studio 0.999.124): the runtime on this PC, built and uploaded.
-                    if self.current_runtime().simulation.is_some() {
-                        if icons::command(ui, true, "stop", crate::i18n::tr("Stop simulation"), false)
-                            .on_hover_text(crate::i18n::tr("Disconnects from the simulation and ends its runtime. The PLC's connection settings are as before."))
-                            .clicked()
-                        {
-                            self.current_runtime_mut().stop_simulation();
-                        }
-                    } else if self.current_runtime().has_simulation_support()
-                        && icons::command(
-                            ui,
-                            self.current_runtime().can_simulate() && self.task_or_active_program(),
-                            "simulate",
-                            crate::i18n::tr("Simulate"),
-                            false,
-                        )
-                        .on_hover_text(crate::i18n::tr("Runs the program on this PC with simulated I/O: starts the Procerion runtime here, connects, builds and uploads. A connection to the PLC ends first; its settings stay."))
-                        .clicked()
-                    {
-                        let project = self.project_name();
-                        self.current_runtime_mut().start_simulation(&project);
-                    }
-                    if ui
-                        .add_enabled(
-                            !self.semantic.busy && !self.device_semantic.busy,
-                            egui::Button::new(crate::i18n::tr("Kontroller ST")),
-                        )
-                        .clicked()
-                    {
-                        if self.device_analysis_source().is_ok() {
-                            self.request_device_analysis(ctx);
-                        } else {
-                            self.choose_analysis_entry();
-                            let source = self.analysis_source();
-                            self.semantic.request(source, ctx);
-                        }
-                        self.message_tab = 3;
-                        self.show_messages = true;
-                    }
-                    self.live_analysis_controls(ui);
-                    if ui.button(crate::i18n::tr("Runtime …")).clicked() {
-                        self.open(Tab::Runtimes);
-                    }
-                    self.current_runtime_mut().controls(ui);
-                    ui.separator();
-                    // A narrow window keeps the connection state and drops the project name,
-                    // which the title bar and status bar also show.
-                    let name = self.project_name();
-                    let room = ui.available_width();
-                    if room > 160.0 + 7.5 * name.chars().count() as f32 {
-                        ui.label(crate::i18n::tr("Applikasjon:"));
-                        ui.strong(name);
-                    }
-                    // Only where it fits: the status bar shows the connection state too.
-                    if ui.available_width() >= 110.0 {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            self.current_runtime().status_badge(ui);
-                        });
-                    }
-                });
-            });
+                {
+                    self.active = tab;
+                    ui.close_menu();
+                }
+            }
+        });
+        ui.menu_button(crate::i18n::tr("Hjelp"), |ui| {
+            if ui.button(crate::i18n::tr("Kom i gang")).clicked() {
+                self.help.open_page("GETTING_STARTED");
+                ui.close_menu();
+            }
+            if ui.button(crate::i18n::tr("Hjelp for strukturert tekst (F1)")).clicked() {
+                self.help.show_contents();
+                ui.close_menu();
+            }
+            ui.checkbox(&mut self.show_help, crate::i18n::tr("Vis editorhjelp"));
+            ui.separator();
+            if ui.button(crate::i18n::tr("Spør assistenten …")).clicked() {
+                self.assistant.open = true;
+                ui.close_menu();
+            }
+        });
     }
     fn tree(&mut self, ui: &mut egui::Ui) {
         let mut add_device = false;
         let mut activate = None;
         let mut remove = None;
-        ui.horizontal(|ui| {
-            icons::icon(ui, Icon::Project);
-            ui.strong(if self.tree_tab == 0 {
-                crate::i18n::tr("Prosjekt / Enheter")
-            } else {
-                crate::i18n::tr("POU-er")
-            });
+        theme::tab_strip(ui, |ui| {
+            for (index, label) in ["Enheter", "POU-er"].into_iter().enumerate() {
+                if theme::panel_tab(ui, self.tree_tab == index, crate::i18n::tr(label)).clicked() {
+                    self.tree_tab = index;
+                }
+            }
         });
-        ui.separator();
         egui::ScrollArea::vertical()
             .id_salt("project-scroll")
-            .max_height((ui.available_height() - 36.0).max(80.0))
+            .auto_shrink([false, true])
             .show(ui, |ui| {
-                let root = egui::collapsing_header::CollapsingState::load_with_default_open(
-                    ui.ctx(),
-                    ui.make_persistent_id("project-root"),
-                    true,
-                )
-                .show_header(ui, |ui| {
-                    icons::icon(ui, Icon::Project);
-                    ui.selectable_label(false, RichText::new(self.project_name()).strong())
-                })
-                .body(|ui| {
+                let project_name = self.project_name();
+                let root = tree_view::branch(ui, "project-root", true, true, Row::new(Icon::Project, &project_name), |ui| {
                     self.tree_item(ui, Tab::ProjectInfo, crate::i18n::tr("Project information"));
                     self.visualization_tree(ui);
                     self.project_tool_rows(ui);
@@ -1667,36 +1571,34 @@ impl Studio {
                             let name = self.instances[index].name.clone();
                             let model = self.instances[index].entry.model.name_in(crate::i18n::code()).to_owned();
                             let busy = self.instances[index].runtime.busy();
-                            let header =
-                                egui::collapsing_header::CollapsingState::load_with_default_open(
-                                    ui.ctx(),
-                                    ui.make_persistent_id(("device", id)),
-                                    true,
-                                )
-                                .show_header(ui, |ui| {
-                                    icons::icon(ui, Icon::Device);
-                                    ui.selectable_label(self.active_device == Some(id), &name)
-                                        .on_hover_text(&model)
-                                })
-                                .body(|ui| {
+                            let (state_color, state_text) = self.instances[index].runtime.connection_mark();
+                            let row = Row::new(Icon::Device, &name)
+                                .strong(self.active_device == Some(id))
+                                .dot(Some(state_color));
+                            let header = tree_view::branch(ui, ("device", id), true, false, row, |ui| {
                                     if !self.instances[index].entry.package.programmable() {
                                         // An integration device: its address and the extension's tools.
-                                        if icon_tree_row(ui, Icon::Link, crate::i18n::tr("Connection and tools"), false).clicked() {
+                                        if icon_tree_row(ui, Icon::Link, crate::i18n::tr("Connection and tools"), self.active == Tab::Connection && self.active_device == Some(id)).clicked() {
                                             activate=Some(id);
                                         }
-                                        ui.small(crate::i18n::tr("Engineering integration · program deployment unavailable"));
+                                        crate::theme::note(ui, crate::i18n::tr("Engineering integration · program deployment unavailable"));
                                         return;
                                     }
-                                    egui::CollapsingHeader::new(crate::i18n::tr("PLC Logic"))
-                                        .id_salt(("logic", id))
-                                        .default_open(true)
-                                        .show(ui, |ui| {
-                                            self.application_tree(ui, Some(id));
-                                        });
+                                    let logic = Row::new(Icon::Class, crate::i18n::tr("PLC Logic"));
+                                    tree_view::branch(ui, ("logic", id), true, true, logic, |ui| {
+                                        self.application_tree(ui, Some(id));
+                                    });
                                     let procerion = self.instances[index].entry.package.id == "org.procerion.runtime";
                                     {
                                         // Device view: the controller and its couplers as stations.
-                                        if icon_tree_row(ui, Icon::Io, crate::i18n::tr("Enhetsvisning"), false)
+                                        if icon_tree_row(
+                                            ui,
+                                            Icon::Io,
+                                            crate::i18n::tr("Enhetsvisning"),
+                                            self.active == Tab::DeviceView
+                                                && self.active_device == Some(id)
+                                                && self.device_view.network.get(&id) == Some(&true),
+                                        )
                                             .on_hover_text(crate::i18n::tr("Rack og adresseoversikt for PLS-en og koblerne"))
                                             .clicked()
                                         {
@@ -1717,13 +1619,14 @@ impl Studio {
                                                 format!("{} · {}", coupler.name, coupler.product()),
                                             ));
                                         }
-                                        ui.indent(("stations", id), |ui| {
+                                        tree_view::indented(ui, |ui| {
                                             for (station, label) in stations {
                                                 let current = self.active == Tab::DeviceView
                                                     && self.active_device == Some(id)
                                                     && self.device_view.network.get(&id) != Some(&true)
                                                     && self.device_view.station.get(&id) == Some(&station);
-                                                let response = ui.selectable_label(current, label);
+                                                let icon = if station == device_view::Station::Local { Icon::Device } else { Icon::Io };
+                                                let response = icon_tree_row(ui, icon, &label, current);
                                                 if response.clicked() {
                                                     self.select_device(Some(id));
                                                     self.device_view.station.insert(id, station);
@@ -1740,7 +1643,8 @@ impl Studio {
                                                 }
                                             }
                                         });
-                                        if procerion && icon_tree_row(ui, Icon::Link, "KNX", false).clicked() {
+                                        self.design_tree_row(ui, index);
+                                        if procerion && icon_tree_row(ui, Icon::Link, "KNX", self.active == Tab::Knx && self.active_device == Some(id)).clicked() {
                                             self.select_device(Some(id));
                                             self.open(Tab::Knx);
                                         }
@@ -1762,7 +1666,7 @@ impl Studio {
                                         } else {
                                             ("I/O-konfigurasjon (OpenPLC)", "Mapping gjennom OpenPLCs Modbus-slaver, kanalbekreftelse og lesing")
                                         };
-                                        if icon_tree_row(ui, Icon::Io, crate::i18n::tr(label), false)
+                                        if icon_tree_row(ui, Icon::Io, crate::i18n::tr(label), studio.active == Tab::Io && studio.active_device == Some(id))
                                         .on_hover_text(crate::i18n::tr(hover))
                                         .clicked()
                                         {
@@ -1773,14 +1677,12 @@ impl Studio {
                                     if !procerion {
                                         legacy_row(self, ui);
                                     }
-                                    egui::CollapsingHeader::new(crate::i18n::tr(if procerion {
+                                    let advanced = Row::new(Icon::Io, crate::i18n::tr(if procerion {
                                         "Avansert (koblerliste og kanaler)"
                                     } else {
                                         "Avansert (OpenPLC-I/O)"
-                                    }))
-                                        .id_salt(("legacy-io", id))
-                                        .default_open(false)
-                                        .show(ui, |ui| {
+                                    }));
+                                    tree_view::branch(ui, ("legacy-io", id), false, true, advanced, |ui| {
                                             self.remote_io_tree(ui, id, index);
                                             if procerion {
                                                 legacy_row(self, ui);
@@ -1790,17 +1692,18 @@ impl Studio {
                                         ui,
                                         Icon::Link,
                                         crate::i18n::tr("Tilkobling"),
-                                        false,
+                                        self.active == Tab::Connection && self.active_device == Some(id),
                                     )
                                     .clicked()
                                     {
                                         activate = Some(id);
                                     }
                                 });
-                            if header.1.inner.clicked() {
+                            let header = header.on_hover_text(format!("{model}\n{}", crate::i18n::tr(state_text)));
+                            if header.clicked() {
                                 activate = Some(id);
                             }
-                            header.1.inner.context_menu(|ui| {
+                            header.context_menu(|ui| {
                                 if ui
                                     .add_enabled(
                                         !busy && self.instances[index].entry.package.programmable(),
@@ -1850,9 +1753,7 @@ impl Studio {
                         self.tree_item(ui, Tab::Runtimes, crate::i18n::tr("Utvidelser"));
                     }
                 });
-                root.1
-                    .inner
-                    .context_menu(|ui| add_device_menu(ui, &mut add_device));
+                root.context_menu(|ui| add_device_menu(ui, &mut add_device));
             });
         if add_device {
             self.picker.begin();
@@ -1864,15 +1765,7 @@ impl Studio {
         if let Some(id) = remove {
             self.remove_device(id);
         }
-        let mut blank = ui.available_rect_before_wrap();
-        blank.max.y -= 36.0;
-        ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.tree_tab, 0, crate::i18n::tr("Enheter"));
-                ui.selectable_value(&mut self.tree_tab, 1, crate::i18n::tr("POU-er"));
-            });
-            ui.separator();
-        });
+        let blank = ui.available_rect_before_wrap();
         if blank.is_positive() {
             ui.interact(
                 blank,
@@ -1889,15 +1782,9 @@ impl Studio {
         let caps = self.editor_capabilities(owner);
         let issues = self.tree_issues(ui.ctx());
         let errors = issues.errors(owner);
-        let title = if errors > 0 {
-            format!("{}  ! {errors}", crate::i18n::tr("Applikasjon"))
-        } else {
-            crate::i18n::tr("Applikasjon").into()
-        };
-        let header = egui::CollapsingHeader::new(title)
-            .id_salt(("application", owner))
-            .default_open(true)
-            .show(ui, |ui| {
+        let title = Row::new(Icon::Program, crate::i18n::tr("Applikasjon"))
+            .badge((errors > 0).then(|| (errors.to_string(), theme::error())));
+        let header = tree_view::branch(ui, ("application", owner), true, true, title, |ui| {
                 for (tab, kind, label) in [
                     (Tab::Libraries, Icon::Library, "Biblioteker"),
                     (Tab::Main, Icon::St, "Main (PRG)"),
@@ -1938,7 +1825,9 @@ impl Studio {
                     let row=ui.scope(|ui|{
                         if managed {ui.visuals_mut().override_text_color=Some(theme::muted());}
                         if depth > 0 {
-                            ui.horizontal(|ui| { ui.add_space(14.); issues.row(ui,owner,Some(index),icon,&label,self.active==Tab::Object(index)) }).inner
+                            let mut member = None;
+                            tree_view::indented(ui, |ui| member = Some(issues.row(ui,owner,Some(index),icon,&label,self.active==Tab::Object(index))));
+                            member.unwrap()
                         } else {
                             issues.row(ui,owner,Some(index),icon,&label,self.active==Tab::Object(index))
                         }
@@ -1996,11 +1885,11 @@ impl Studio {
                         self.object_picker.begin_member(owner, member, &parent, kind);
                     }
                 }
-                if let Some(choice) = objects::menu(ui, &caps) {
+                if let Some(choice) = objects::tree_menu(ui, &caps) {
                     self.add_from_menu(owner, choice);
                 }
             });
-        header.header_response.context_menu(|ui| {
+        header.context_menu(|ui| {
             if let Some(choice) = objects::menu(ui, &caps) {
                 self.add_from_menu(owner, choice);
             }
@@ -2022,7 +1911,13 @@ impl Studio {
     }
     fn tree_item(&mut self, ui: &mut egui::Ui, tab: Tab, label: &str) {
         let selected = self.active == tab && self.tabs.contains(&tab);
-        let kind = match tab {
+        if icon_tree_row(ui, self.tab_icon(tab), label, selected).clicked() {
+            self.open(tab);
+        }
+    }
+    /// A document's icon, the same in the tree and on its tab.
+    fn tab_icon(&self, tab: Tab) -> Icon {
+        match tab {
             Tab::Main => Icon::St,
             Tab::Object(index) => self
                 .objects
@@ -2035,35 +1930,26 @@ impl Studio {
             Tab::Runtimes => Icon::Device,
             Tab::Connection | Tab::Knx => Icon::Link,
             Tab::DeviceView => Icon::Io,
-            Tab::Scope => Icon::Io,
+            Tab::Scope => Icon::Trace,
             Tab::Symbols => Icon::Symbols,
             Tab::Recipes(_) => Icon::Recipe,
             Tab::Alarms => Icon::Alarm,
             Tab::DataSources => Icon::DataSource,
             Tab::ProjectInfo => Icon::Project,
             Tab::Visu(_) => Icon::Catalog,
-        };
-        if icon_tree_row(ui, kind, label, selected).clicked() {
-            self.open(tab);
         }
     }
     /// Symbols, Properties, the Ladder toolbox and the editor help: the inspector pane.
     fn inspector(&mut self, ui: &mut egui::Ui, ladder_inspector: Option<usize>) {
                     // The tabs wrap in a narrow pane instead of widening it past its edge.
-                    ui.horizontal_wrapped(|ui| {
+                    theme::tab_strip(ui, |ui| {
                         if ladder_inspector.is_some() && theme::panel_tab(ui, self.inspector_tab == 2, crate::i18n::tr("Toolbox")).clicked() { self.inspector_tab=2; }
-                        ui.selectable_value(
-                            &mut self.inspector_tab,
-                            0,
-                            crate::i18n::tr("Symboler"),
-                        );
-                        ui.selectable_value(
-                            &mut self.inspector_tab,
-                            1,
-                            crate::i18n::tr("Egenskaper"),
-                        );
+                        for (index, label) in ["Symboler", "Egenskaper"].into_iter().enumerate() {
+                            if theme::panel_tab(ui, self.inspector_tab == index, crate::i18n::tr(label)).clicked() {
+                                self.inspector_tab = index;
+                            }
+                        }
                     });
-                    ui.separator();
                     if let (2, Some(index)) = (self.inspector_tab, ladder_inspector) {
                         let caps=self.editor_capabilities(self.objects[index].owner);
                         self.objects[index].show_ladder_palette(ui,&caps);
@@ -2075,9 +1961,15 @@ impl Studio {
                             } else {
                                 crate::i18n::tr("Ladder declarations · local preview")
                             });
-                            for (name, datatype) in bindings::variables(&self.objects[index].declarations).unwrap_or_default() {
-                                ui.horizontal(|ui| { ui.label(name); ui.colored_label(crate::theme::info(), datatype); });
-                            }
+                            egui::ScrollArea::vertical().id_salt("diagram-declarations").max_height((ui.available_height() - 60.).max(120.)).auto_shrink([false, true]).show(ui, |ui| {
+                                egui::Grid::new("diagram-declarations-table").striped(true).spacing([12., 3.]).min_col_width((ui.available_width() - 12.) / 2.).show(ui, |ui| {
+                                    for (name, datatype) in bindings::variables(&self.objects[index].declarations).unwrap_or_default() {
+                                        ui.label(name);
+                                        ui.colored_label(theme::type_color(), datatype);
+                                        ui.end_row();
+                                    }
+                                });
+                            });
                             ui.weak(crate::i18n::tr("Live values appear in the editor once the program is built and «Show online values» is on."));
                         }
                     } else if self.inspector_tab == 0 {
@@ -2106,7 +1998,7 @@ impl Studio {
                                 self.reveal_diagnostic(issue);
                             }
                         } else {
-                            ui.small(crate::i18n::tr("Local text model · Check ST enables semantic symbols"));
+                            crate::theme::note(ui, crate::i18n::tr("Local text model · Check ST enables semantic symbols"));
                             let (source, cursor) = match self.active {
                                 Tab::Object(index)
                                     if self
@@ -2157,7 +2049,7 @@ impl Studio {
                                     );
                                 }
                             });
-                        ui.small(crate::i18n::tr(
+                        crate::theme::note(ui, crate::i18n::tr(
                             "Profilen styrer editorhjelp, ikke enhetsstøtte.",
                         ));
                     }
@@ -2180,19 +2072,21 @@ impl Studio {
     fn documents_area(&mut self, ui: &mut egui::Ui) {
                 egui::Frame::new()
                     .fill(theme::header())
-                    .inner_margin(egui::Margin::symmetric(5, 3))
                     .show(ui, |ui| {
                         ui.set_min_width(ui.available_width());
                         let pane = ui.max_rect();
-                        let strip = ui.horizontal_wrapped(|ui| {
+                        let strip = ui.horizontal(|ui| {
+                            ui.set_min_height(theme::TAB);
+                            ui.spacing_mut().item_spacing = egui::Vec2::ZERO;
                             let main = self.main_active;
                             let mut dropped = None;
-                            for tab in self.tabs.clone() {
-                                if self.beside.iter().any(|(t, _)| *t == tab) {
-                                    continue;
-                                }
+                            // One row: the tabs without room are in the menu at its end.
+                            let tabs: Vec<Tab> = self.tabs.iter().copied().filter(|tab| !self.beside.iter().any(|(t, _)| t == tab)).collect();
+                            let widths: Vec<f32> = tabs.iter().map(|tab| document_tab::width(ui, &self.tab_label(*tab))).collect();
+                            let shown = document_tab::fitting(&widths, tabs.iter().position(|tab| main == Some(*tab)), ui.available_width());
+                            for tab in shown.iter().map(|index| tabs[*index]) {
                                 let active = main == Some(tab);
-                                let action = document_tab::show(ui, &self.tab_label(tab), active);
+                                let action = document_tab::show(ui, self.tab_icon(tab), &self.tab_label(tab), active);
                                 if action.close {
                                     self.close(tab);
                                 } else if let Some(below) = action.split {
@@ -2203,6 +2097,13 @@ impl Studio {
                                 }
                                 if let Some(at) = action.dropped_at {
                                     dropped = Some((tab, at));
+                                }
+                            }
+                            if shown.len() < tabs.len() {
+                                let hidden: Vec<Tab> = (0..tabs.len()).filter(|index| !shown.contains(index)).map(|index| tabs[index]).collect();
+                                let rows: Vec<_> = hidden.iter().map(|tab| (self.tab_icon(*tab), self.tab_label(*tab))).collect();
+                                if let Some(index) = document_tab::more(ui, &rows) {
+                                    self.open(hidden[index]);
                                 }
                             }
                             dropped
@@ -2258,7 +2159,7 @@ impl Studio {
         }
         // I/O and the device view kept by the layout stay open in their panes, also after the
         // project or the language changed.
-        for tab in dock_layout::documents_beside(self.layouts.real()) {
+        for tab in dock_layout::documents_beside(&self.layouts.real()) {
             if dock_layout::kept_in_layout(tab) {
                 if !self.tabs.contains(&tab) {
                     self.tabs.push(tab);
@@ -2269,7 +2170,7 @@ impl Studio {
             }
         }
         // A document closed, removed or now naming something else goes back.
-        let stale: Vec<Tab> = dock_layout::documents_beside(self.layouts.real())
+        let stale: Vec<Tab> = dock_layout::documents_beside(&self.layouts.real())
             .into_iter()
             .filter(|tab| {
                 !self.tabs.contains(tab)
@@ -2308,7 +2209,19 @@ impl Studio {
         // inspector step aside there (the inspector also for libraries) and come back after.
         let mut hidden = match self.active {
             Tab::Visu(_) => vec![Pane::Messages, Pane::Watch, Pane::Inspector],
-            Tab::Libraries => vec![Pane::Inspector],
+            Tab::Main | Tab::Object(_) => Vec::new(),
+            // Symbols and properties belong to a program; a page of settings gets the room,
+            // unless a program stands beside it (the panes would jump at every click).
+            _ if !self.show_help
+                && !self
+                    .beside
+                    .iter()
+                    .map(|(tab, _)| *tab)
+                    .chain(self.main_active)
+                    .any(|tab| matches!(tab, Tab::Main | Tab::Object(_))) =>
+            {
+                vec![Pane::Inspector]
+            }
             _ => Vec::new(),
         };
         // In a narrow window the open assistant takes the inspector's place, as before the dock,
@@ -2356,8 +2269,10 @@ impl Studio {
             dock_layout::focus(&mut self.layouts.current, Pane::Watch);
         }
         self.sync_documents_beside();
+        let active_before = self.active;
         let mut state = std::mem::replace(&mut self.layouts.current, egui_dock::DockState::new(Vec::new()));
-        let mut viewer = DockViewer { studio: self, ladder_inspector, closed: Vec::new(), returned: Vec::new() };
+        let documents_alone = dock_layout::alone(&state, Pane::Documents);
+        let mut viewer = DockViewer { studio: self, ladder_inspector, documents_alone, closed: Vec::new(), returned: Vec::new() };
         egui_dock::DockArea::new(&mut state)
             .id(egui::Id::new("studio-dock"))
             .style(theme::dock_style(ctx))
@@ -2379,7 +2294,8 @@ impl Studio {
             self.dock_focus_seen = focus;
             match dock_layout::focused(&self.layouts.current) {
                 Some(Pane::Document(tab)) if self.tabs.contains(&tab) => self.active = tab,
-                Some(Pane::Documents) => {
+                // Unless the click that focused the pane chose another of its tabs.
+                Some(Pane::Documents) if self.active == active_before => {
                     if let Some(tab) = self.main_active {
                         self.active = tab;
                     }
@@ -2410,6 +2326,55 @@ impl Studio {
         }
         self.layouts.persist(ctx.input(|i| i.time));
         self.watch_window_ui(ctx);
+    }
+
+    /// The line at the bottom: the PLC's state first, then the project; settings at the right.
+    pub(crate) fn status_bar(&mut self, ctx: &egui::Context) {
+        egui::TopBottomPanel::bottom("status")
+            .exact_height(26.0)
+            .frame(egui::Frame::new().fill(theme::header()).inner_margin(egui::Margin { left: 0, right: 8, top: 0, bottom: 0 }))
+            .show(ctx, |ui| {
+                ui.horizontal_centered(|ui| {
+                    // The PLC's state on its own colour, so online and offline differ at a glance.
+                    let (color, _) = self.current_runtime().connection_mark();
+                    let background = ui.painter().add(egui::Shape::Noop);
+                    let state = ui.horizontal_centered(|ui| {
+                        ui.add_space(8.0);
+                        self.current_runtime().status_badge(ui);
+                        ui.add_space(4.0);
+                    });
+                    let mut area = state.response.rect;
+                    area.set_top(ui.max_rect().top());
+                    area.set_bottom(ui.max_rect().bottom());
+                    ui.painter().set(background, egui::Shape::rect_filled(area, 0.0, color.gamma_multiply(0.16)));
+                    let file = self
+                        .project_path
+                        .as_ref()
+                        .and_then(|p| p.file_name())
+                        .map_or_else(|| crate::i18n::tr("Ulagret prosjekt").to_owned(), |p| p.to_string_lossy().into_owned());
+                    ui.add_space(4.0);
+                    icons::icon(ui, Icon::Project);
+                    ui.label(file);
+                    if self.project_dirty {
+                        theme::pill(ui, crate::i18n::tr("Ulagrede endringer"), theme::accent());
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.spacing_mut().interact_size.y = 18.0;
+                        ui.spacing_mut().button_padding.y = 1.0;
+                        ui.small(RichText::new(concat!("v", env!("CARGO_PKG_VERSION"))).color(theme::muted()))
+                            .on_hover_text("Procerion Logic Studio");
+                        ui.separator();
+                        crate::theme::note(ui, crate::i18n::tr(self.dialect.label()));
+                        ui.separator();
+                        self.zoom.show(ui);
+                        self.zoom.persist(ui.ctx());
+                        self.recovery.status(ui);
+                        ui.separator();
+                        self.messages.track(&self.project_message);
+                        self.messages.show(ui);
+                    });
+                });
+            });
     }
 
     /// Watch in a window of its own, which can go on another screen.
@@ -2446,7 +2411,7 @@ impl Studio {
     /// The panel switches after a workspace or saved layout was chosen.
     fn flags_from_layout(&mut self) {
         use dock_layout::{contains, Pane};
-        let layout = self.layouts.real();
+        let layout = &self.layouts.real();
         self.show_tree = contains(layout, Pane::Project);
         self.show_messages = contains(layout, Pane::Messages);
         self.show_watch = contains(layout, Pane::Watch);
@@ -2496,7 +2461,7 @@ impl Studio {
         ui.separator();
         ui.weak(crate::i18n::tr("Save the current layout as"));
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.layouts.draft).hint_text(crate::i18n::tr("Name")).desired_width(160.));
+            ui.add(crate::theme::field(&mut self.layouts.draft).hint_text(crate::theme::hint(crate::i18n::tr("Name"))).desired_width(160.));
             let name = self.layouts.draft.clone();
             let error = dock_layout::name_error(&name);
             let replaces = self.layouts.saved.contains_key(name.trim());
@@ -2539,27 +2504,19 @@ impl Studio {
                 .iter()
                 .filter(|message| !message.is_error())
                 .count();
-        // The counts and × sit to the right of the tabs, or on a line of their own in a narrow
+        // The counts sit to the right of the tabs, or on a line of their own in a narrow
         // pane, so they never cover a tab.
-        let narrow = ui.available_width() < 640.0;
-        let mut hide = false;
-        let counts = |ui: &mut egui::Ui, hide: &mut bool, tab: usize| {
+        let narrow = ui.available_width() < 480.0;
+        let counts = |ui: &mut egui::Ui, tab: usize| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui
-                    .small_button("×")
-                    .on_hover_text(crate::i18n::tr("Skjul meldingspanelet"))
-                    .clicked()
-                {
-                    *hide = true;
-                }
                 if tab == 0 {
-                    ui.colored_label(crate::theme::info(), "Info (2)");
-                    if warning_count > 0 { ui.colored_label(theme::warning(), crate::i18n::format("Warnings ({})", &[&warning_count.to_string()])); }
-                    if local_error_count>0 {ui.colored_label(crate::theme::error(),crate::i18n::format("Errors ({})", &[&local_error_count.to_string()])).on_hover_text(crate::i18n::tr("Local ST/LD/FBD/runtime I/O checks and current entry, task and device analysis findings; click a row to open its source."));}
+                    theme::pill(ui, "Info (2)", crate::theme::info());
+                    if warning_count > 0 { theme::pill(ui, &crate::i18n::format("Warnings ({})", &[&warning_count.to_string()]), theme::warning()); }
+                    if local_error_count>0 {theme::pill(ui, &crate::i18n::format("Errors ({})", &[&local_error_count.to_string()]), crate::theme::error()).on_hover_text(crate::i18n::tr("Local ST/LD/FBD/runtime I/O checks and current entry, task and device analysis findings; click a row to open its source."));}
                 }
             });
         };
-        ui.horizontal_wrapped(|ui| {
+        theme::tab_strip(ui, |ui| {
             // Watch (index 2) has its own pane.
             for (i, label) in [
                 "Meldinger",
@@ -2577,19 +2534,16 @@ impl Studio {
                 }
             }
             if !narrow {
-                counts(ui, &mut hide, self.message_tab);
+                counts(ui, self.message_tab);
             }
         });
         if narrow {
-            ui.horizontal(|ui| counts(ui, &mut hide, self.message_tab));
+            ui.horizontal(|ui| counts(ui, self.message_tab));
         }
-        if hide {
-            self.show_messages = false;
-        }
-        ui.separator();
+
         match self.message_tab {
             0 => {
-                let (filter, filter_changed) = message_filter::show(ui);
+                let (filter, filter_changed, filter_row) = message_filter::show(ui);
                 let active = match self.active {
                     Tab::Object(index) => Some(index),
                     Tab::Main => Some(st_messages::MAIN_SCOPE),
@@ -2651,7 +2605,7 @@ impl Studio {
                     .chain(visible_io.iter().map(|message| message.key()))
                     .collect::<Vec<_>>();
                 if let Some(index) =
-                    message_navigation::toolbar(ui, &issue_keys, visible_count, total)
+                    message_navigation::toolbar(ui, filter_row, &issue_keys, visible_count, total)
                 {
                     let revealed = if index < visible_ladder.len() {
                         self.reveal_ladder_message(ui.ctx(), &visible_ladder[index])
@@ -2731,13 +2685,13 @@ impl Studio {
             _ => {
                 self.live_analysis_controls(ui);
                 if let Ok(source) = self.device_analysis_source() {
-                    ui.small(crate::i18n::tr("Selected device · all programs and ST dependencies"));
+                    crate::theme::note(ui, crate::i18n::tr("Selected device · all programs and ST dependencies"));
                     if let Some(issue) = self.device_semantic.show(ui, &source) {
                         self.reveal_device_diagnostic(issue);
                     }
                 } else {
                     let current = self.analysis_source();
-                    ui.small(
+                    crate::theme::note(ui, 
                         crate::i18n::tr("Active entry program · ST dependencies (device analysis unavailable)"),
                     );
                     if let Some(issue) = self.semantic.show(ui, &current) {
@@ -2757,6 +2711,11 @@ impl Studio {
                     // The build status changes with each edit (a valid build, or the reason it
                     // is not); in its own scope, so the editor below keeps the same widget ids
                     // and a text field there keeps the focus while typing.
+                    let st = object.language == objects::Language::St;
+                    let counts = if st { self.st_message_counts(ui.ctx(), Some(index)) } else { (0, 0) };
+                    let mut requested = false;
+                    // The task's line has the messages; without it the document's own line does.
+                    let mut headed = false;
                     if self.active_is_program() {
                         let build = self.configured_build_source();
                         let reported = build.is_err()
@@ -2773,7 +2732,12 @@ impl Studio {
                             };
                         let program = object.name.clone();
                         ui.scope(|ui| match build {
-                            Ok(source) => self.current_runtime_mut().editor_build_ui(ui, &source, Some(&program)),
+                            Ok(source) => {
+                                headed = true;
+                                self.current_runtime_mut().editor_build_ui(ui, &source, Some(&program), |ui| {
+                                    requested = st && st_messages::shortcut(ui, counts.0, counts.1);
+                                });
+                            }
                             Err(error) if !reported => {
                                 ui.colored_label(crate::theme::error(), error);
                             }
@@ -2795,12 +2759,10 @@ impl Studio {
                         let stale = artifact.is_some_and(|a| Some(&a.source) != current.as_ref());
                         ui.scope(|ui| retained_view::show(ui, artifact, stale));
                     }
-                    if self.objects[index].language == objects::Language::St {
-                        let (count, errors) = self.st_message_counts(ui.ctx(), Some(index));
-                        let mut requested = false;
-                        self.objects[index].show_with_header(ui, &caps, |ui| {
-                            requested = st_messages::shortcut(ui, count, errors);
-                        });
+                    if st {
+                        self.objects[index].show_with_header(ui, &caps, (!headed).then_some(|ui: &mut egui::Ui| {
+                            requested |= st_messages::shortcut(ui, counts.0, counts.1);
+                        }));
                         if requested {
                             self.open_st_messages(ui.ctx(), Some(index));
                         }
@@ -2810,28 +2772,24 @@ impl Studio {
                 }
             }
             Tab::Main => {
-                match self.configured_build_source() {
-                    Ok(source) => self.current_runtime_mut().editor_build_ui(ui, &source, None),
+                let (count, errors) = self.st_message_counts(ui.ctx(), None);
+                let mut requested = false;
+                let build = self.configured_build_source();
+                // In its own scope, as for the other programs: the editor keeps its widget ids.
+                ui.scope(|ui| match build {
+                    Ok(source) => self.current_runtime_mut().editor_build_ui(ui, &source, None, |ui| {
+                        requested = st_messages::shortcut(ui, count, errors);
+                    }),
                     Err(error) => {
-                        ui.colored_label(crate::theme::error(), error);
+                        ui.horizontal_wrapped(|ui| {
+                            requested = st_messages::shortcut(ui, count, errors);
+                            ui.colored_label(crate::theme::error(), error);
+                        });
                     }
-                }
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("PROGRAM").color(theme::muted()));
-                    ui.strong(crate::i18n::tr("Main"));
-                    let (count, errors) = self.st_message_counts(ui.ctx(), None);
-                    if st_messages::shortcut(ui, count, errors) {
-                        self.open_st_messages(ui.ctx(), None);
-                    }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(
-                            RichText::new("Structured Text")
-                                .small()
-                                .color(theme::muted()),
-                        );
-                    });
                 });
-                ui.separator();
+                if requested {
+                    self.open_st_messages(ui.ctx(), None);
+                }
                 let editable = self.editor_capabilities(self.active_device).language("st");
                 if !editable {
                     ui.label(crate::i18n::tr(
@@ -2875,12 +2833,8 @@ impl Studio {
                     ui.label(crate::i18n::format("Task configuration is not supported by {}.", &[device.entry.package.name_in(crate::i18n::code())]));
                     return;
                 }
-                ui.horizontal(|ui| {
-                    ui.heading(crate::i18n::tr("Task-konfigurasjon"));
-                    if let Some(device) = self.instances.iter().find(|device| Some(device.id) == self.active_device) {
-                        ui.label(egui::RichText::new(format!("· {}", device.name)).color(theme::muted()));
-                    }
-                });
+                let device = self.instances.iter().find(|device| Some(device.id) == self.active_device).map_or("", |d| d.name.as_str());
+                page::header(ui, Icon::Task, crate::i18n::tr("Task-konfigurasjon"), device, "", |_| ());
                 ui.add_space(4.);
                 egui::ScrollArea::vertical()
                     .id_salt("task-configuration-scroll")
@@ -2906,12 +2860,12 @@ impl Studio {
                     .id_salt("io-configuration-scroll")
                     .show(ui, |ui| {
                         self.remote_io_ui(ui);
-                        ui.separator();
-                        egui::CollapsingHeader::new(crate::i18n::tr("Advanced · direct Modbus read"))
-                            .default_open(false)
-                            .show(ui, |ui| {
-                                self.modbus_inspector.show(ui);
-                            });
+                        ui.add_space(8.);
+                        runtime::card(ui, "", |ui| {
+                            egui::CollapsingHeader::new(crate::i18n::tr("Advanced · direct Modbus read"))
+                                .default_open(false)
+                                .show_unindented(ui, |ui| self.modbus_inspector.show(ui));
+                        });
                     });
             }
             Tab::Knx => self.knx_ui(ui),
@@ -2936,6 +2890,8 @@ impl Studio {
 struct DockViewer<'a> {
     studio: &'a mut Studio,
     ladder_inspector: Option<usize>,
+    /// The Documents pane has its tab group to itself.
+    documents_alone: bool,
     closed: Vec<dock_layout::Pane>,
     /// Documents sent back into the Documents pane.
     returned: Vec<Tab>,
@@ -2970,9 +2926,18 @@ impl egui_dock::TabViewer for DockViewer<'_> {
                 });
             }
             Pane::Documents => {
-                egui::Frame::new().fill(theme::editor()).show(ui, |ui| {
-                    ui.set_min_size(ui.available_size());
-                    self.studio.documents_area(ui);
+                // Alone in its group, the pane needs no «Documents» tab of its own: the open
+                // documents' tabs stand in the group's tab bar.
+                let mut area = ui.max_rect();
+                if self.documents_alone {
+                    area.min.y -= theme::TAB;
+                    ui.set_clip_rect(area);
+                }
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(area), |ui| {
+                    egui::Frame::new().fill(theme::editor()).show(ui, |ui| {
+                        ui.set_min_size(ui.available_size());
+                        self.studio.documents_area(ui);
+                    });
                 });
             }
             Pane::Inspector => {
@@ -3100,6 +3065,8 @@ fn the_symbols_panel_shows_the_live_analysis_of_the_device() {
         "symbols": [{"name": "PumpRunning", "kind": "variable", "scope": "Main", "datatype": "BOOL",
             "location": {"source": "Main", "line": 2, "column": 5, "message": "Declaration", "code_line": "PumpRunning : BOOL;"}}]
     })).unwrap()));
+    // The panel belongs to a program; a page of settings has the room for itself.
+    studio.active = Tab::Main;
     studio.semantic.result = Some(Ok(serde_json::from_value(serde_json::json!({"engine": "old", "total": 0, "diagnostics": []})).unwrap()));
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1100.0));
     let mut shown = String::new();
@@ -3468,47 +3435,8 @@ impl eframe::App for Studio {
         if scope {
             self.open(Tab::Scope);
         }
-        self.menu(ctx);
-        egui::TopBottomPanel::bottom("status")
-            .exact_height(25.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(theme::header())
-                    .inner_margin(egui::Margin::symmetric(8, 3)),
-            )
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new(concat!("Procerion · GUI v", env!("CARGO_PKG_VERSION")))
-                            .strong(),
-                    );
-                    ui.separator();
-                    ui.label(
-                        self.project_path
-                            .as_ref()
-                            .and_then(|p| p.file_name())
-                            .map(|p| p.to_string_lossy().into_owned())
-                            .unwrap_or_else(|| crate::i18n::tr("Ulagret prosjekt").into()),
-                    );
-                    if self.project_dirty {
-                        ui.colored_label(theme::accent(), crate::i18n::tr("Ulagrede endringer"));
-                    }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        self.current_runtime().status_badge(ui);
-                        ui.separator();
-                        ui.small(crate::i18n::tr("UTF-8"));
-                        ui.separator();
-                        ui.small(crate::i18n::tr(self.dialect.label()));
-                        ui.separator();
-                        self.zoom.show(ui);
-                        self.zoom.persist(ui.ctx());
-                        self.recovery.status(ui);
-                        ui.separator();
-                        self.messages.track(&self.project_message);
-                        self.messages.show(ui);
-                    });
-                });
-            });
+        self.ribbon_ui(ctx);
+        self.status_bar(ctx);
         if ctx
             .data_mut(|data| data.remove_temp::<bool>(egui::Id::new("show-ladder-messages")))
             .unwrap_or(false)
@@ -3612,6 +3540,7 @@ impl eframe::App for Studio {
         self.coupler_removal_window(ctx);
         self.template_dialog_window(ctx);
         self.template_import_window(ctx);
+        self.command_search_window(ctx);
         self.symbol_dialogs(ctx);
         self.recipe_dialogs(ctx);
         self.alarm_dialogs(ctx);
@@ -3623,6 +3552,8 @@ impl eframe::App for Studio {
         self.object_action_dialog(ctx);
         self.plcopen_import_dialog(ctx);
         self.codesys_import_dialog(ctx);
+        self.electrical_tick(ctx);
+        self.electrical_import_window(ctx);
         self.semantic_info_requests();
         self.semantic_definition_requests();
         if self.semantic_info.is_some() {
@@ -3737,7 +3668,7 @@ impl Studio {
         let programmable = self.instances.iter().find(|d| Some(d.id) == owner).is_none_or(|d| d.entry.package.programmable());
         let mut chosen = None;
         let mut add = false;
-        ui.indent(("task-tree", owner), |ui| {
+        tree_view::indented(ui, |ui| {
             for (index, task) in tasks.iter().enumerate() {
                 let label = format!("{} · {}", task.name, crate::runtime::task_timing_text(task));
                 if icon_tree_row(ui, Icon::Task, &label, shown == Some(index))
@@ -3748,7 +3679,7 @@ impl Studio {
                 }
             }
             if programmable && tasks.len() < task::MAX_TASKS {
-                add = ui.small_button(crate::i18n::tr("+ Task")).on_hover_text(crate::i18n::tr("Adds a cyclic task with its own interval and priority.")).clicked();
+                add = tree_view::action(ui, crate::i18n::tr("+ Task")).on_hover_text(crate::i18n::tr("Adds a cyclic task with its own interval and priority.")).clicked();
             }
         });
         if add {
@@ -3784,11 +3715,7 @@ fn tree_order(objects: &[objects::Object], owner: Option<u64>) -> Vec<(usize, us
 }
 
 fn icon_tree_row(ui: &mut egui::Ui, kind: Icon, label: &str, selected: bool) -> egui::Response {
-    ui.horizontal(|ui| {
-        icons::icon(ui, kind);
-        ui.selectable_label(selected, label)
-    })
-    .inner
+    Row::new(kind, label).selected(selected).show(ui)
 }
 fn add_device_menu(ui: &mut egui::Ui, add: &mut bool) {
     ui.horizontal(|ui| {
@@ -3803,6 +3730,91 @@ fn add_device_menu(ui: &mut egui::Ui, add: &mut bool) {
 #[cfg(test)]
 mod layout_tests {
     use super::*;
+    #[test]
+    fn a_click_on_a_document_tab_in_the_docks_tab_bar_opens_it() {
+        fn position(shape: &egui::epaint::Shape, text: &str) -> Option<egui::Pos2> {
+            match shape {
+                egui::epaint::Shape::Text(t) if t.galley.text() == text => Some(t.pos + t.galley.size() / 2.),
+                egui::epaint::Shape::Vec(shapes) => shapes.iter().find_map(|s| position(s, text)),
+                _ => None,
+            }
+        }
+        let size = egui::vec2(1400., 800.);
+        let ctx = egui::Context::default();
+        let mut studio = Studio::new();
+        studio.open(Tab::Tasks);
+        studio.open(Tab::Main);
+        studio.layouts.set_width(size.x);
+        let frame = |studio: &mut Studio, events| {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
+            ctx.run(input, |ctx| studio.dock(ctx, None))
+        };
+        frame(&mut studio, vec![]);
+        let output = frame(&mut studio, vec![]);
+        let label = studio.tab_label(Tab::Tasks);
+        let at = output.shapes.iter().filter_map(|s| position(&s.shape, &label)).find(|p| p.y < theme::TAB).expect("the tab stands in the dock's tab bar");
+        assert!(!output.shapes.iter().any(|s| position(&s.shape, dock_layout::Pane::Documents.title()).is_some_and(|p| p.y > theme::TAB)));
+        frame(&mut studio, vec![egui::Event::PointerMoved(at)]);
+        for pressed in [true, false] {
+            frame(&mut studio, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+        }
+        assert!(studio.active == Tab::Tasks, "the click opens it");
+        // The pane shows it from the next frame, and it stays the active one.
+        frame(&mut studio, vec![]);
+        assert!(studio.active == Tab::Tasks && studio.main_active == Some(Tab::Tasks));
+    }
+    #[test]
+    fn a_narrow_pane_has_a_menu_for_the_other_tabs_and_a_button_for_the_toolbox() {
+        fn position(shape: &egui::epaint::Shape, text: &str) -> Option<egui::Pos2> {
+            match shape {
+                egui::epaint::Shape::Text(t) if t.galley.text().trim() == text => Some(t.pos + t.galley.size() / 2.),
+                egui::epaint::Shape::Vec(shapes) => shapes.iter().find_map(|s| position(s, text)),
+                _ => None,
+            }
+        }
+        let size = egui::vec2(960., 640.);
+        let ctx = egui::Context::default();
+        let mut studio = crate::template_ventilation::studio();
+        studio.select_device(studio.instances.first().map(|d| d.id));
+        for tab in [Tab::Main, Tab::Libraries, Tab::Tasks, Tab::Connection, Tab::Alarms] {
+            studio.open(tab);
+        }
+        let diagram = Tab::Object(studio.objects.iter().position(|o| o.name == "Ahu").unwrap());
+        studio.open(diagram);
+        studio.layouts.set_width(size.x);
+        let frame = |studio: &mut Studio, events| {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
+            ctx.run(input, |ctx| studio.dock(ctx, None))
+        };
+        let click = |studio: &mut Studio, at| {
+            frame(studio, vec![egui::Event::PointerMoved(at)]);
+            for pressed in [true, false] {
+                frame(studio, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+            }
+            frame(studio, vec![]);
+            frame(studio, vec![])
+        };
+        let find = |output: &egui::FullOutput, text: &str| output.shapes.iter().find_map(|s| position(&s.shape, text));
+        frame(&mut studio, vec![]);
+        let output = frame(&mut studio, vec![]);
+        // The toolbox is a button until it is asked for.
+        let palette = i18n::tr("Palett");
+        assert!(find(&output, palette).is_none());
+        let button = icons::tool_position(&ctx, "Show the toolbox").expect("the button for the toolbox");
+        let output = click(&mut studio, button);
+        assert!(find(&output, palette).is_some());
+        // One row of tabs with the open one, and the rest in the menu.
+        let alarms = studio.tab_label(Tab::Alarms);
+        assert!(!output.shapes.iter().any(|s| position(&s.shape, &alarms).is_some_and(|p| p.y < theme::TAB)));
+        let shown = studio.tabs.iter().filter(|tab| output.shapes.iter().any(|s| position(&s.shape, &studio.tab_label(**tab)).is_some_and(|p| p.y < theme::TAB))).count();
+        assert!(output.shapes.iter().any(|s| position(&s.shape, "Ahu").is_some_and(|p| p.y < theme::TAB)));
+        let count = (studio.tabs.len() - shown).to_string();
+        let more = output.shapes.iter().filter_map(|s| position(&s.shape, &count)).find(|p| p.y < theme::TAB).expect("the menu says how many");
+        let output = click(&mut studio, more);
+        let entry = output.shapes.iter().filter_map(|s| position(&s.shape, &alarms)).filter(|p| p.x > more.x - 40.).min_by(|a, b| a.y.total_cmp(&b.y)).expect("the tab stands in the menu");
+        click(&mut studio, entry);
+        assert!(studio.active == Tab::Alarms && studio.main_active == Some(Tab::Alarms));
+    }
     #[test]
     fn ladder_file_import_creates_new_object_and_refuses_conflicts_without_overwriting() {
         let mut studio = Studio::new();

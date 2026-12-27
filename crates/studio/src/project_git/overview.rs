@@ -427,8 +427,8 @@ if ui.add_enabled(!busy,egui::Button::new(crate::i18n::tr("Server & sync setting
         ui.horizontal(|ui| {
             let changed = ui
                 .add(
-                    egui::TextEdit::singleline(&mut self.query)
-                        .hint_text(crate::i18n::tr("Find a message, author, branch or commit…"))
+                    crate::theme::field(&mut self.query)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Find a message, author, branch or commit…")))
                         .desired_width(ui.available_width().min(400.))
                         .char_limit(256),
                 )

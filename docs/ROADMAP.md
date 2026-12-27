@@ -83,6 +83,9 @@ Architecture: [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md).
 - **IEC 61131-3:2025:** a conformance statement per table is in [IEC61131-3.md](IEC61131-3.md).
   Remaining: a statement on element level (needs the standard's tables) and generic `ANY_*`
   parameters in own POUs.
+- **Electrical design:** a first import of I/O cards, channels, names and texts from an
+  electrical design tool, with a preview, from OpenECraft through a package. Remaining: trying it
+  on real installations, and other design tools as packages of their own.
 - **Scope:** done in several phases (triggers, black box, analysis, harmonics, flicker); see
   [SCOPE.md](SCOPE.md).
 - **Assistant and MCP:** a read-only MCP server and a chat assistant exist; see [MCP.md](MCP.md)

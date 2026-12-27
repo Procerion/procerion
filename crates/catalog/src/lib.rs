@@ -52,6 +52,12 @@ pub enum ToolScope {
     #[default]
     Device,
     Project,
+    /// Reads a design tool's file (`{input}`, one of `files`) and writes its PLC part as
+    /// `plc_runtime_client::electrical::Design` (`{output}`), Studio 0.999.349. No window.
+    Design,
+    /// Works out panels for a view of the scope from its samples
+    /// (`plc_runtime_client::analysis`, over stdin and stdout), Studio 0.999.357. No window.
+    Analysis,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -382,10 +388,19 @@ pub struct Tool {
     /// A device tool (the default) or a project tool with its own data (`{data}`).
     #[serde(default)]
     pub scope: ToolScope,
+    /// The file extensions a design tool reads, without the dot (`["oec"]`).
+    #[serde(default)]
+    pub files: Vec<String>,
+    /// Those of `files` whose design is the whole folder the file stands in (`["oecproj"]`):
+    /// Studio follows every file there to see that the design was saved (Studio 0.999.351).
+    #[serde(default)]
+    pub folders: Vec<String>,
 }
 
-/// The values a tool argument may name. `{data}` is the exchange folder of a project tool.
-pub const TOOL_PLACEHOLDERS: [&str; 5] = ["{endpoint}", "{device}", "{project}", "{language}", "{data}"];
+/// The values a tool argument may name. `{data}` is the exchange folder of a project tool,
+/// `{input}` and `{output}` the files of a design tool.
+pub const TOOL_PLACEHOLDERS: [&str; 7] =
+    ["{endpoint}", "{device}", "{project}", "{language}", "{data}", "{input}", "{output}"];
 
 /// The values the host fills in for a tool's placeholders.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -396,6 +411,9 @@ pub struct ToolContext {
     pub language: String,
     /// The exchange folder of a project tool.
     pub data: String,
+    /// The file a design tool reads and the one it writes.
+    pub input: String,
+    pub output: String,
 }
 
 impl Tool {
@@ -419,6 +437,8 @@ impl Tool {
                     .replace("{project}", &context.project)
                     .replace("{language}", &context.language)
                     .replace("{data}", &context.data)
+                    .replace("{input}", &context.input)
+                    .replace("{output}", &context.output)
             })
             .collect()
     }
@@ -443,7 +463,20 @@ impl Tool {
             // A project tool belongs to no device and gets its data folder; a device tool none.
             || (self.scope == ToolScope::Project
                 && (!self.models.is_empty() || !self.arguments.iter().any(|a| a.contains("{data}"))))
-            || (self.scope == ToolScope::Device && self.arguments.iter().any(|a| a.contains("{data}")))
+            || (self.scope != ToolScope::Project && self.arguments.iter().any(|a| a.contains("{data}")))
+            // A design tool belongs to no device either, and gets the file to read and to write.
+            || (self.scope == ToolScope::Design
+                && (!self.models.is_empty()
+                    || self.files.is_empty()
+                    || self.files.len() > 16
+                    || !self.files.iter().all(|f| identifier(f))
+                    || !self.folders.iter().all(|f| self.files.contains(f))
+                    || !["{input}", "{output}"].iter().all(|p| self.arguments.iter().any(|a| a.contains(p)))))
+            || (self.scope != ToolScope::Design
+                && (!self.files.is_empty()
+                    || !self.folders.is_empty()
+                    || self.arguments.iter().any(|a| a.contains("{input}") || a.contains("{output}"))))
+            || (self.scope == ToolScope::Analysis && !self.models.is_empty())
         {
             return Err(procerion_i18n::format("Invalid tool in the package: {}", &[&(self.id).to_string()]));
         }
@@ -483,7 +516,7 @@ impl RuntimePackage {
     }
     /// The tools that apply to a device model of this package.
     pub fn tools_for<'a>(&'a self, model: &'a str) -> impl Iterator<Item = &'a Tool> + 'a {
-        self.tools.iter().filter(move |tool| tool.applies_to(model))
+        self.tools.iter().filter(move |tool| tool.scope == ToolScope::Device && tool.applies_to(model))
     }
     /// The package name in `language`, or its own name.
     pub fn name_in(&self, language: &str) -> &str {
@@ -492,6 +525,14 @@ impl RuntimePackage {
     /// The project tools of this package (`scope = "project"`).
     pub fn project_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
         self.tools.iter().filter(|tool| tool.scope == ToolScope::Project)
+    }
+    /// The tools of this package that read an electrical design (`scope = "design"`).
+    pub fn design_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
+        self.tools.iter().filter(|tool| tool.scope == ToolScope::Design)
+    }
+    /// The analyses for the scope of this package (`scope = "analysis"`).
+    pub fn analysis_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
+        self.tools.iter().filter(|tool| tool.scope == ToolScope::Analysis)
     }
     /// Whether devices of this package can have programs (an integration package cannot).
     pub fn programmable(&self) -> bool {
@@ -603,7 +644,7 @@ impl RuntimePackage {
                     || !package.executables.is_empty()
                     || package.service.is_some()
                     || package.tools.is_empty()
-                    || package.tools.iter().any(|t| t.scope != ToolScope::Project)))
+                    || package.tools.iter().any(|t| t.scope == ToolScope::Device)))
         {
             return Err(procerion_i18n::tr("A tools package needs tools-ready status and project tools, and has no devices, adapter, build or service").into());
         }
@@ -1014,7 +1055,7 @@ windows = \"bin/admin.exe\"
         let found: Vec<_> = package.tools_for("box").collect();
         assert_eq!(found.len(), 1);
         assert_eq!(package.tools_for("other").count(), 0);
-        let context = super::ToolContext { endpoint: "10.0.0.9".into(), device: "Box_1".into(), project: String::new(), language: "nb".into(), data: String::new() };
+        let context = super::ToolContext { endpoint: "10.0.0.9".into(), device: "Box_1".into(), project: String::new(), language: "nb".into(), ..Default::default() };
         assert_eq!(found[0].command_arguments(&context), ["--endpoint", "10.0.0.9", "--name=Box_1", "--language", "nb"]);
         assert!(package.tool_executable(found[0]).is_err());
         for bad in ["arguments = [\"{password}\"]
@@ -1029,6 +1070,36 @@ plan9 = \"x\"
 id = \"admin\"
 name = \"Again\"
 ", tool(""))).is_err());
+    }
+    #[test]
+    fn a_design_tool_reads_a_file_and_writes_another() {
+        let package = |tool: &str| format!("schema_version = 1\nid = \"org.example.ecad\"\nname = \"ECAD\"\nversion = \"0.1.0\"\nkind = \"tools\"\nstatus = \"tools-ready\"\n[[tools]]\nid = \"read\"\nname = \"ECAD\"\n{tool}");
+        let good = "scope = \"design\"\nfiles = [\"oec\"]\narguments = [\"--input\", \"{input}\", \"--output\", \"{output}\"]\n";
+        let parsed = super::RuntimePackage::parse(&package(good)).unwrap();
+        assert_eq!(parsed.design_tools().count(), 1);
+        assert_eq!(parsed.project_tools().count(), 0);
+        let context = super::ToolContext { input: "a b.oec".into(), output: "d.json".into(), ..Default::default() };
+        assert_eq!(parsed.tools[0].command_arguments(&context), ["--input", "a b.oec", "--output", "d.json"]);
+        for bad in [
+            "scope = \"design\"\narguments = [\"{input}\", \"{output}\"]\n",
+            "scope = \"design\"\nfiles = [\"oec\"]\narguments = [\"{input}\"]\n",
+            "scope = \"design\"\nfiles = [\"*.oec\"]\narguments = [\"{input}\", \"{output}\"]\n",
+            "scope = \"design\"\nfiles = [\"oec\"]\nfolders = [\"other\"]\narguments = [\"{input}\", \"{output}\"]\n",
+            "scope = \"project\"\nfiles = [\"oec\"]\narguments = [\"{data}\"]\n",
+            "scope = \"project\"\narguments = [\"{data}\", \"{input}\"]\n",
+        ] {
+            assert!(super::RuntimePackage::parse(&package(bad)).is_err(), "{bad}");
+        }
+    }
+    #[test]
+    fn an_analysis_tool_belongs_to_the_scope_and_no_device() {
+        let package = |tool: &str| format!("schema_version = 1\nid = \"org.example.power\"\nname = \"Power\"\nversion = \"0.1.0\"\nkind = \"tools\"\nstatus = \"tools-ready\"\n[[tools]]\nid = \"power\"\nname = \"Power\"\nscope = \"analysis\"\n{tool}");
+        let parsed = super::RuntimePackage::parse(&package("")).unwrap();
+        assert_eq!(parsed.analysis_tools().count(), 1);
+        assert_eq!(parsed.tools_for("box").count() + parsed.project_tools().count() + parsed.design_tools().count(), 0);
+        for bad in ["models = [\"box\"]\n", "files = [\"csv\"]\n", "arguments = [\"{data}\"]\n", "arguments = [\"{input}\"]\n"] {
+            assert!(super::RuntimePackage::parse(&package(bad)).is_err(), "{bad}");
+        }
     }
     #[test]
     fn a_tools_package_has_project_tools_with_their_data_folder() {

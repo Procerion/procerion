@@ -25,45 +25,35 @@ impl Issues {
         selected: bool,
     ) -> egui::Response {
         let items = self.items.get(&(owner, object));
-        ui.horizontal(|ui| {
-            crate::icons::icon(ui, kind);
-            let errors = items.map_or(0, |items| {
-                items.iter().filter(|(warning, _)| !*warning).count()
-            });
-            let warnings = items.map_or(0, |items| {
-                items.iter().filter(|(warning, _)| *warning).count()
-            });
-            let text = egui::RichText::new(if errors > 0 {
-                format!("{label}  ! {errors}")
-            } else if warnings > 0 {
-                format!("{label}  âš  {warnings}")
-            } else {
-                label.into()
-            });
-            let response = ui.selectable_label(
-                selected,
-                if errors > 0 {
-                    text.color(theme::error())
-                } else if warnings > 0 {
-                    text.color(theme::warning())
-                } else {
-                    text
-                },
-            );
-            if let Some(items) = items {
-                response.on_hover_text(
-                    items
-                        .iter()
-                        .take(12)
-                        .map(|(_, text)| text.as_str())
-                        .collect::<Vec<_>>()
-                        .join("\n"),
-                )
-            } else {
-                response
-            }
-        })
-        .inner
+        let count = |warning: bool| {
+            items.map_or(0, |items| {
+                items.iter().filter(|item| item.0 == warning).count()
+            })
+        };
+        let (errors, warnings) = (count(false), count(true));
+        let mark = if errors > 0 {
+            Some((errors.to_string(), theme::error()))
+        } else if warnings > 0 {
+            Some((warnings.to_string(), theme::warning()))
+        } else {
+            None
+        };
+        let response = crate::tree_view::Row::new(kind, label)
+            .selected(selected)
+            .color(mark.as_ref().map(|(_, color)| *color))
+            .badge(mark)
+            .show(ui);
+        match items {
+            Some(items) => response.on_hover_text(
+                items
+                    .iter()
+                    .take(12)
+                    .map(|(_, text)| text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            ),
+            None => response,
+        }
     }
     pub fn errors(&self, owner: Option<u64>) -> usize {
         self.items

@@ -833,7 +833,9 @@ same scan. When the runtime is stopped, the values are read from the last scan.
 - The password is never logged. A failed login waits one second, and after
   three failures the connection is closed.
 - A connection that has not logged in within 30 s is closed, and the runtime
-  takes at most 4 connections at a time.
+  takes at most 8 connections from other machines at a time (4 before v0.95.0). The
+  PLC's own services (HMI gateway, OPC UA server, extensions) are counted apart, and a
+  connection whose other end is gone without a word ends within about a minute.
 - `runtime.createFirstUser` is not supported: the environment's user or the
   device's users are always there, so the runtime can always be reached.
 

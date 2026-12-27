@@ -34,6 +34,7 @@ mod deploy;
 mod device;
 mod error;
 mod sampler;
+pub mod analysis;
 pub mod scope;
 pub mod blackbox;
 pub mod alarms;
@@ -45,6 +46,7 @@ pub mod mdns;
 pub mod extensions;
 pub mod extension_setup;
 pub mod project_tool;
+pub mod electrical;
 pub mod debug;
 pub mod debug_expr;
 pub mod project_copy;
@@ -1006,14 +1008,14 @@ impl RpcClient {
         self.end_subscriptions();
         let value = self.call(
             "runtime.connect",
-            serde_json::to_value(options).map_err(|_| "Ugyldige tilkoblingsvalg")?,
+            serde_json::to_value(options).map_err(|_| procerion_i18n::tr("Invalid connection options"))?,
         )?;
         self.remember(value)
     }
     pub fn probe(&mut self, options: ConnectOptions) -> Result<Probe, RpcError> {
         serde_json::from_value(self.call(
             "runtime.probe",
-            serde_json::to_value(options).map_err(|_| "Ugyldige tilkoblingsvalg")?,
+            serde_json::to_value(options).map_err(|_| procerion_i18n::tr("Invalid connection options"))?,
         )?)
         .map_err(|_| procerion_i18n::tr("Invalid first-time status").into())
     }
@@ -1021,7 +1023,7 @@ impl RpcClient {
         self.end_subscriptions();
         let value = self.call(
             "runtime.createFirstUser",
-            serde_json::to_value(options).map_err(|_| "Ugyldige tilkoblingsvalg")?,
+            serde_json::to_value(options).map_err(|_| procerion_i18n::tr("Invalid connection options"))?,
         )?;
         self.remember(value)
     }
@@ -1044,11 +1046,11 @@ impl RpcClient {
         )?;
         let first: TestValues =
             serde_json::from_value(self.call("openplc.readTest", json!({"md5":md5}))?)
-                .map_err(|_| "Ugyldige testverdier")?;
+                .map_err(|_| procerion_i18n::tr("Invalid test values"))?;
         std::thread::sleep(Duration::from_millis(650));
         let second: TestValues =
             serde_json::from_value(self.call("openplc.readTest", json!({"md5":md5}))?)
-                .map_err(|_| "Ugyldige testverdier")?;
+                .map_err(|_| procerion_i18n::tr("Invalid test values"))?;
         if first.expected != 1234
             || second.expected != 1234
             || first.counter == second.counter
@@ -1158,7 +1160,7 @@ mod tests {
     fn every_translated_text_has_a_catalog_row() {
         procerion_i18n::validate(CATALOG_UNDER_TEST).unwrap();
         let mut missing = Vec::new();
-        for source in [include_str!("bus.rs"), include_str!("certificate.rs"), include_str!("compiler.rs"), include_str!("deploy.rs"), include_str!("device.rs"), include_str!("error.rs"), include_str!("lib.rs"), include_str!("sampler.rs"), include_str!("subscribe.rs"), include_str!("variables.rs"), include_str!("write.rs")] {
+        for source in [include_str!("bus.rs"), include_str!("certificate.rs"), include_str!("compiler.rs"), include_str!("deploy.rs"), include_str!("device.rs"), include_str!("electrical.rs"), include_str!("error.rs"), include_str!("lib.rs"), include_str!("sampler.rs"), include_str!("subscribe.rs"), include_str!("variables.rs"), include_str!("write.rs")] {
             missing.extend(procerion_i18n::missing_rows(CATALOG_UNDER_TEST, source));
         }
         assert!(missing.is_empty(), "texts without a catalog row: {missing:?}");

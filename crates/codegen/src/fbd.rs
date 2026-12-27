@@ -498,7 +498,7 @@ impl Block {
             text
         };
         if text.len() > 128 {
-            return Err("Numeric constant is too long.".into());
+            return Err(procerion_i18n::tr("Numeric constant is too long.").into());
         }
         match self.signal_type {
             SignalType::Bool => Ok(if self.value { "TRUE" } else { "FALSE" }.into()),
@@ -506,18 +506,18 @@ impl Block {
             SignalType::Dint => text
                 .parse::<i32>()
                 .map(|value| value.to_string())
-                .map_err(|_| "DINT requires a whole number from -2147483648 to 2147483647.".into()),
+                .map_err(|_| procerion_i18n::tr("DINT requires a whole number from -2147483648 to 2147483647.").into()),
             SignalType::Time => text
                 .parse::<u32>()
                 .ok()
                 .filter(|v| *v <= 86_400_000)
                 .map(|v| format!("T#{v}ms"))
                 .ok_or_else(|| {
-                    "TIME constant requires whole milliseconds from 0 to 86400000.".into()
+                    procerion_i18n::tr("TIME constant requires whole milliseconds from 0 to 86400000.").into()
                 }),
             SignalType::Real => {
                 let value = text.parse::<f64>().map_err(|_| {
-                    "REAL requires a decimal number (use a dot), optionally with an exponent."
+                    procerion_i18n::tr("REAL requires a decimal number (use a dot), optionally with an exponent.")
                         .to_string()
                 })?;
                 let real = value as f32;
@@ -529,7 +529,7 @@ impl Block {
                     || !real.is_finite()
                     || (value != 0. && real == 0.)
                 {
-                    return Err("REAL constant is outside the finite 32-bit range.".into());
+                    return Err(procerion_i18n::tr("REAL constant is outside the finite 32-bit range.").into());
                 }
                 Ok(format!("{real:?}"))
             }
@@ -915,10 +915,10 @@ impl Graph {
             if b.kind == BlockKind::UserFb {
                 b.user_fb
                     .as_ref()
-                    .ok_or("Missing project FB interface.")?
+                    .ok_or(procerion_i18n::tr("Missing project FB interface."))?
                     .validate()?;
             } else if b.user_fb.is_some() {
-                return Err("Unexpected project FB interface.".into());
+                return Err(procerion_i18n::tr("Unexpected project FB interface.").into());
             }
             let valid_type = match b.kind {
                 BlockKind::UserFb => true,
@@ -932,7 +932,7 @@ impl Graph {
                 _ => b.signal_type.is_bool(),
             };
             if !valid_type {
-                return Err("Unsupported signal type for this block.".into());
+                return Err(procerion_i18n::tr("Unsupported signal type for this block.").into());
             }
             if b.id == 0
                 || b.id == u64::MAX
@@ -950,7 +950,7 @@ impl Graph {
                 return Err(procerion_i18n::tr("Ugyldig blokk-ID, navn eller posisjon").into());
             }
             if b.en_eno && !b.kind.takes_en_eno() {
-                return Err("This block cannot have EN/ENO.".into());
+                return Err(procerion_i18n::tr("This block cannot have EN/ENO.").into());
             }
             let values = b.input_values.iter().chain(&b.output_values);
             if (!b.has_pin_values() && values.clone().next().is_some())
@@ -1003,7 +1003,7 @@ impl Graph {
         previous: &BTreeMap<u64, bool>,
     ) -> Result<BTreeMap<u64, bool>, String> {
         if self.blocks.iter().any(|block| block.numeric_ports()) {
-            return Err("Numeric FBD preview is unavailable. Use runtime Watch.".into());
+            return Err(procerion_i18n::tr("Numeric FBD preview is unavailable. Use runtime Watch.").into());
         }
         self.evaluate_order(previous)
     }
@@ -1132,7 +1132,7 @@ impl Graph {
         if values.len() == self.blocks.len() {
             Ok(values)
         } else {
-            Err("Cyclic connections must use previous-scan feedback".into())
+            Err(procerion_i18n::tr("Cyclic connections must use previous-scan feedback").into())
         }
     }
     pub fn connect(&mut self, wire: Wire) -> Result<(), String> {
@@ -1189,13 +1189,13 @@ impl Graph {
             .iter()
             .any(|b| b.id == id && b.kind == BlockKind::Not)
         {
-            return Err("Select a NOT block".into());
+            return Err(procerion_i18n::tr("Select a NOT block").into());
         }
         let input = self
             .wires
             .iter()
             .find(|w| w.to == id && w.pin == 0)
-            .ok_or("NOT input is not connected")?;
+            .ok_or(procerion_i18n::tr("NOT input is not connected"))?;
         let outputs: Vec<_> = self
             .wires
             .iter()
@@ -1203,10 +1203,10 @@ impl Graph {
             .cloned()
             .collect();
         if outputs.is_empty() {
-            return Err("NOT output is not connected".into());
+            return Err(procerion_i18n::tr("NOT output is not connected").into());
         }
         if input.feedback || outputs.iter().any(|w| w.feedback) {
-            return Err("Conversion requires ordinary connections; feedback timing is preserved by keeping the block".into());
+            return Err(procerion_i18n::tr("Conversion requires ordinary connections; feedback timing is preserved by keeping the block").into());
         }
         let source = input.from;
         let source_pin = input.from_pin;

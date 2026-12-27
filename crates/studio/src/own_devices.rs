@@ -221,7 +221,7 @@ impl crate::Studio {
                 egui::ScrollArea::vertical().max_height(200.0).id_salt("gsdml-daps").show(ui, |ui| {
                     egui::Grid::new("gsdml-daps-grid").striped(true).num_columns(4).show(ui, |ui| {
                         for heading in ["", tr("Bestillingsnummer"), tr("Navn"), tr("Moduler")] {
-                            ui.strong(heading);
+                            crate::theme::column(ui, heading);
                         }
                         ui.end_row();
                         for (i, dap) in import.gsdml.daps.iter().enumerate() {
@@ -233,8 +233,8 @@ impl crate::Studio {
                         }
                     });
                 });
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Legg til i egne enheter")).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, true, tr("Legg til i egne enheter")).clicked() {
                         let dap = &import.gsdml.daps[import.chosen.min(import.gsdml.daps.len() - 1)];
                         save = Some(from_gsdml(&import.gsdml, dap, &import.file, device_catalog::base().as_deref(), device_catalog::fetched_text));
                     }
@@ -260,7 +260,7 @@ impl crate::Studio {
 }
 
 /// The catalog in `directory` (a checkout of procerion-devices) with the maker's GSDML file in
-/// `PROCERION_GSDML` laid over it as an own device, as "Import GSDML file …" does (access point
+/// `PROCERION_GSDML` laid over it as an own device, as "Import GSDML file…" does (access point
 /// `PROCERION_GSDML_DAP`, else the last). For tests against the real files.
 #[cfg(test)]
 pub(crate) fn with_makers_gsdml(directory: &std::path::Path) -> Catalog {

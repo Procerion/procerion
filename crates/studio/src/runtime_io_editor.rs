@@ -324,7 +324,7 @@ fn picker<T: Clone + PartialEq>(
                 data.get_temp::<String>(id.with("query"))
                     .unwrap_or_default()
             });
-            ui.add(egui::TextEdit::singleline(&mut query).hint_text(crate::i18n::tr("Search…")));
+            ui.add(crate::theme::field(&mut query).hint_text(crate::theme::hint(crate::i18n::tr("Search…"))));
             ui.data_mut(|data| data.insert_temp(id.with("query"), query.clone()));
             for (key, label) in items
                 .iter()
@@ -363,7 +363,7 @@ pub(super) fn show(
         let vars=declarations(source);
         egui::ScrollArea::vertical().max_height(240.).show(ui,|ui| {
             egui::Grid::new(id.with("grid")).striped(true).spacing([12.,10.]).show(ui,|ui| {
-                ui.strong(crate::i18n::tr("Exchange"));ui.strong(crate::i18n::tr("ST variable / PLC address"));ui.strong(crate::i18n::tr("Configured module / channel"));ui.strong(crate::i18n::tr("Action"));ui.end_row();
+                crate::theme::column(ui, crate::i18n::tr("Exchange"));crate::theme::column(ui, crate::i18n::tr("ST variable / PLC address"));crate::theme::column(ui, crate::i18n::tr("Configured module / channel"));crate::theme::column(ui, crate::i18n::tr("Action"));ui.end_row();
                 for (i,row) in editor.rows.iter_mut().enumerate() {
                     if row.removed {
                         ui.weak(crate::i18n::tr("Removed"));ui.weak(&row.plc);ui.weak(crate::i18n::format("Address {}", &[&row.address.to_string()]));
@@ -417,13 +417,13 @@ pub(super) fn show(
         }
         });
         if let Some(i)=remove_new {editor.additions.remove(i);}
-        ui.small(crate::i18n::format("{} connection(s) to remove · {} to add", &[&(editor.rows.iter().filter(|row|row.removed).count()).to_string(), &(editor.additions.len()).to_string()]));
+        crate::theme::note(ui, crate::i18n::format("{} connection(s) to remove · {} to add", &[&(editor.rows.iter().filter(|row|row.removed).count()).to_string(), &(editor.additions.len()).to_string()]));
         ui.separator();
         let candidate=editor.candidate(config,coupler,source);
         if let Err(error)=&candidate {ui.colored_label(crate::theme::error(),error);}
         if !editor.error.is_empty() {ui.colored_label(crate::theme::error(),&editor.error);}
-        ui.horizontal(|ui| {
-            if ui.add_enabled(candidate.is_ok(),egui::Button::new(crate::i18n::tr("Apply to project"))).clicked() {
+        crate::page::dialog_buttons(ui, |ui| {
+            if crate::page::primary(ui, candidate.is_ok(), crate::i18n::tr("Apply to project")).clicked() {
                 match candidate {Ok(value)=>{*config=value;close=true;},Err(error)=>editor.error=error}
             }
             if ui.button(crate::i18n::tr("Cancel")).clicked() {close=true;}
@@ -1147,7 +1147,7 @@ pub(super) fn show_create(
     source: &str,
 ) {
     let id = ui.make_persistent_id(("create-runtime-io", coupler.id));
-    egui::Frame::group(ui.style()).show(ui,|ui| {
+    ui.scope(|ui| {
         ui.strong(crate::i18n::tr("PLC / Modbus connections"));
         ui.weak(crate::i18n::tr("No runtime exchange configured for this coupler. Create a connection for this coupler using an existing AT-located BOOL and a configured channel."));
         if ui.button(crate::i18n::tr("Create Modbus connection…")).clicked() {

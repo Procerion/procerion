@@ -95,12 +95,12 @@ pub(super) fn show(
         });
         let selected=editor.selected;
         let before=&editor.original.devices().expect("Validated original")[selected];
-        ui.small(crate::i18n::format("Original: {}:{} · Unit {}", &[&before.config.host.to_string(), &before.config.port.to_string(), &before.config.slave_id.to_string()]));
+        crate::theme::note(ui, crate::i18n::format("Original: {}:{} · Unit {}", &[&before.config.host.to_string(), &before.config.port.to_string(), &before.config.slave_id.to_string()]));
         let removed=editor.removed.contains(&selected);
         let device=&mut editor.devices[selected];
         ui.add_enabled_ui(!removed,|ui| {egui::Grid::new(id.with("fields")).num_columns(2).spacing([18.,10.]).show(ui,|ui| {
-            ui.label(crate::i18n::tr("Device name"));ui.text_edit_singleline(&mut device.name);ui.end_row();
-            ui.label(crate::i18n::tr("IP address"));ui.text_edit_singleline(&mut device.config.host);ui.end_row();
+            ui.label(crate::i18n::tr("Device name"));ui.add(crate::theme::field(&mut device.name));ui.end_row();
+            ui.label(crate::i18n::tr("IP address"));ui.add(crate::theme::field(&mut device.config.host));ui.end_row();
             ui.label(crate::i18n::tr("Port"));ui.add(egui::DragValue::new(&mut device.config.port).range(1..=65535));ui.end_row();
             ui.label("Unit ID");ui.add(egui::DragValue::new(&mut device.config.slave_id).range(0..=255));ui.end_row();
             ui.label(crate::i18n::tr("Timeout"));ui.add(egui::DragValue::new(&mut device.config.timeout_ms).range(100..=5000).suffix(" ms"));ui.end_row();
@@ -120,8 +120,8 @@ pub(super) fn show(
         if !editor.error.is_empty() {ui.colored_label(crate::theme::error(),&editor.error);}
         let candidate=editor.candidate(config,coupler);
         if let Err(error)=&candidate {ui.colored_label(crate::theme::error(),error);}
-        ui.horizontal(|ui| {
-            if ui.add_enabled(candidate.is_ok(),egui::Button::new(crate::i18n::tr("Apply to project"))).clicked() {if let Ok(value)=candidate {if let Some(value)=value {*config=value;} else {clear=true;}close=true;}}
+        crate::page::dialog_buttons(ui, |ui| {
+            if crate::page::primary(ui, candidate.is_ok(), crate::i18n::tr("Apply to project")).clicked() {if let Ok(value)=candidate {if let Some(value)=value {*config=value;} else {clear=true;}close=true;}}
             if ui.button(crate::i18n::tr("Cancel")).clicked() {close=true;}
         });
     });

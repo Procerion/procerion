@@ -664,12 +664,21 @@ pub fn login_refusal(needed: Option<Role>, session: Option<(&str, Role)>, what: 
     let needed = needed?;
     match session {
         Some((_, role)) if role >= needed => None,
-        Some((user, role)) => Some(format!(
-            "{user} is logged in as {}; {what} needs {} or higher.",
-            role_label(role).to_lowercase(),
-            role_label(needed).to_lowercase()
+        Some((user, role)) => Some(procerion_i18n::format(
+            "{} is logged in as {}; {} needs {} or higher.",
+            &[user, &role_name(role), what, &role_name(needed)],
         )),
-        None => Some(format!("Log in as {} or higher to {what}.", role_label(needed).to_lowercase())),
+        None => Some(procerion_i18n::format("Log in as {} or higher to {}.", &[&role_name(needed), what])),
+    }
+}
+
+/// A role inside a sentence.
+fn role_name(role: Role) -> String {
+    let name = procerion_i18n::tr(role_label(role));
+    // German nouns keep their capital.
+    match procerion_i18n::code() {
+        "de" => name.to_owned(),
+        _ => name.to_lowercase(),
     }
 }
 

@@ -20,6 +20,7 @@ Studio bygges aldri på nytt, og ingenting lastes inn i Studios prosess.
 | Runtime-adapter (rollen `runtime`) | Kobler til en PLS-runtime, starter og stopper den, laster opp program, leser, skriver og forcer variabler. | Egen prosess, startet av Studio |
 | Kompilator (rollen `compiler`) | Bygger ST-en Studio lager, til et program for runtimen din. | I runtime-adapterens prosess |
 | Verktøy | Et program med eget vindu for innstillinger Studio ikke dekker, startet fra Studio med enhetens adresse. | Egen prosess |
+| Analyse for skopet (`scope = "analysis"`) | Regner ut noe fra skopets samplinger; Studio tegner det som paneler i brukerens visninger. | Egen prosess, startet når en visning bruker den |
 | Hjelpesider | Sider i Studios hjelp under *Utvidelser*, åpnes med F1 på nøklene sine. | Leses av Studio |
 | Bussdriver | Driver en feltbuss for Procerion Runtime på PLS-en. | Egen prosess på PLS-en, se [FELTBUSS-OG-ENHETSPAKKER.nb.md](FELTBUSS-OG-ENHETSPAKKER.nb.md) |
 | Tjeneste for PLS-en (`kind = "service"`) | Et program Procerion Runtime kjører ved siden av seg selv på PLS-en, med variablene programmet gir det, for eksempel en integrasjon mot et annet system. | Egen prosess på PLS-en, se under |
@@ -117,6 +118,12 @@ linux = "bin/ditt-verktoy"
   (se [PAKKER-OG-APP-STORE.nb.md](PAKKER-OG-APP-STORE.nb.md)).
 - `{endpoint}`, `{device}`, `{project}` og `{language}` er de eneste
   plassholderne i verktøyargumenter. Studio sender aldri passord til et verktøy.
+- Et verktøy med vindu kan se ut som den Studio som starter det: miljøvariabelen
+  `PROCERION_THEME` (Studio 0.999.356 eller nyere) har fargene i det valgte temaet,
+  `light` eller `dark` og så `;navn=#rrggbb` for `toolbar`, `panel`, `editor`, `accent`,
+  `muted`, `text`, `border`, `selection`, `error`, `warning`, `success` og `on_accent`.
+  Se bort fra navn du ikke kjenner. Det gjelder enhetsverktøy, oppsettverktøy og
+  prosjektverktøy.
 - Hjelpesider: `help/<språk>/<ID>.md` med `title`, `category: extensions` og
   `keys`; engelsk bør alltid være med. Se «Hjelpesider i en utvidelse» i
   [INTEGRASJONER.nb.md](INTEGRASJONER.nb.md).
@@ -276,6 +283,73 @@ executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc" }
 Verktøyet lukkes når mappa er borte: Studio fjerner den når prosjektet lukkes. Studio leser
 aldri dataene selv. En mal kan starte prosjektet med verktøyet: `tools = ["<pakke>/<verktøy>"]`
 i template.toml.
+
+## Import fra et verktøy for elektrisk prosjektering
+
+Et verktøy med `scope = "design"` (Studio 0.999.349, også i en pakke med `kind = "tools"`)
+leser prosjektfila til et verktøy for elektrisk prosjektering og gir Studio PLS-delen av den.
+Pakken `org.procerion.openecraft` gjør det for OpenECraft; et annet ECAD-verktøy trenger bare
+sin egen pakke, Studio endres ikke.
+
+~~~toml
+[[tools]]
+id = "import"
+name = "OpenECraft"
+scope = "design"
+files = ["oec", "oecproj"]
+folders = ["oecproj"]
+arguments = ["--input", "{input}", "--output", "{output}", "--language", "{language}"]
+executables = { windows = "bin/windows-x86_64/procerion-openecraft.exe" }
+~~~
+
+`files` er filendelsene som tilbys i **Importer elektrisk prosjektering …**. Studio starter
+programmet uten vindu med den valgte fila som `{input}` og venter høyst to minutter.
+Programmet bare leser fila og skriver `{output}`, en `Design` som JSON
+(`plc_runtime_client::electrical`, MIT, format 1): stasjoner med I/O-kortene i plassrekkefølge,
+og per kort bestillingsnummer, merking og kanaler (retning, nummer på kortet, navn,
+funksjonstekst). Det avslutter med 0; ved feil skriver det én setning til stderr, som Studio viser.
+
+Studio leter også etter disse filene i prosjektmappa, og kjører programmet igjen når fila er
+lagret, for å si fra at PLS-delen er endret (Studio 0.999.351). `folders` (valgfri) nevner dem
+av `files` der prosjekteringen er hele mappa fila står i: da teller alle filene der, unntatt
+skjulte.
+
+ID-ene er prosjekteringsverktøyets egne og må være de samme fra eksport til eksport: prosjektet
+husker hvilken modul og variabel hver av dem ble, og neste import viser bare det som er endret.
+Studio regner ut adressene fra modulene; adressen i prosjekteringen vises bare. En `.json`-fil i
+dette formatet kan velges uten noen pakke.
+
+## En analyse for skopet
+
+Et verktøy med `scope = "analysis"` (Studio 0.999.357, også i en pakke med `kind = "tools"`) regner ut
+noe fra skopets samplinger. Det har ikke eget vindu: Studio starter det, sender samplinger og tegner
+svaret i sitt eget tema, som paneler brukeren plasserer i en visning. Pakken `org.procerion.power`
+(`extensions/power`) er et eksempel: fasorer, sekvenskomponenter og effektkvalitet.
+
+~~~toml
+[[tools]]
+id = "power"
+name = "Power analysis"
+scope = "analysis"
+arguments = ["--language", "{language}"]
+executables = { windows = "bin/power.exe", linux = "bin/power" }
+~~~
+
+Studio skriver ett JSON-objekt per linje til stdin og leser ett per linje fra stdout
+(`plc_runtime_client::analysis`, MIT, format 1); stderr er fri til meldinger under utvikling.
+
+- `{"describe":{"format":1,"language":"nb"}}` besvares med `{"description":{…}}`: `inputs` (`id`, `name`,
+  `hint`, `required` og `usual_names`, små bokstaver og sifre, som Studio foreslår kanaler ut fra),
+  `settings` (`choices`, eller et tall med `range`), `panels` (`id`, `name`) og foreslåtte `views` med
+  oppsett av egne paneler og skopets (`scope.time`, `scope.xy`, `scope.fft`, `scope.spectrogram`,
+  `scope.channels`, `scope.events`, `scope.compare`, `scope.records`, `scope.sequence`). `max_samples` er det meste analysen vil ha.
+- `{"analyse":{"id":7,"language":"nb","settings":{…},"at_s":1.2,"times_s":[…],"inputs":{"u1":{"name":"Main.UL1","values":[…]}}}}`
+  besvares med `{"report":{"id":7,"message":"…","panels":{…}}}`, eller `{"error":{"id":7,"text":"…"}}`
+  med en setning til brukeren. En manglende verdi er `null`.
+
+Paneltypene er `phasors`, `table`, `bars` (med grenser), `lines`, `values` (store tall med nivå) og
+`text`. Farger er numre i skopets palett. Studio sender én forespørsel om gangen; et svar som tar mer enn
+15 sekunder, avslutter prosessen. I Rust: implementer `Analysis` og kall `serve`.
 
 ## Del pakken
 

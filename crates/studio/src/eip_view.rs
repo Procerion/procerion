@@ -390,7 +390,7 @@ impl crate::Studio {
                 |size: Option<u16>| size.map_or_else(|| "?".to_owned(), |s| format!("{s} B"));
             egui::Grid::new(("eip-eds", device, id)).striped(true).num_columns(6).show(ui, |ui| {
                 for heading in [tr("Forbindelse"), tr("Inn"), tr("Ut"), tr("Konfigurasjon"), tr("RPI"), ""] {
-                    ui.strong(heading);
+                    crate::theme::column(ui, heading);
                 }
                 ui.end_row();
                 for connection in &eds.connections {
@@ -458,8 +458,8 @@ impl crate::Studio {
             .or_insert_with(|| coupler.endpoint.clone());
         let response = ui
             .add(
-                egui::TextEdit::singleline(text)
-                    .hint_text("192.168.1.40")
+                crate::theme::field(text)
+                    .hint_text(crate::theme::hint("192.168.1.40"))
                     .desired_width(150.0),
             )
             .on_hover_text(tr(
@@ -524,7 +524,7 @@ impl crate::Studio {
                 ui.add(egui::DragValue::new(&mut edited.config_instance).range(0..=65_535))
                     .on_hover_text(tr("0: ingen konfigurasjon i forbindelsen (som Input Only i mange EDS-filer)."));
                 ui.label(tr("data"));
-                ui.add(egui::TextEdit::singleline(&mut edited.config_data).hint_text("hex").desired_width(160.0))
+                ui.add(crate::theme::field(&mut edited.config_data).hint_text(crate::theme::hint("hex")).desired_width(160.0))
                     .on_hover_text(tr("Konfigurasjonsdata som sendes med Forward_Open, i heksadesimal. Tomt for ingen."));
             });
             ui.end_row();
@@ -661,7 +661,7 @@ impl crate::Studio {
         let generic = coupler.definition == crate::io_topology::GENERIC_EIP;
         egui::Grid::new(("eip-found", device, id)).striped(true).num_columns(7).show(ui, |ui| {
             for heading in [tr("Navn"), tr("Produsent-ID"), tr("Type · produkt"), tr("Revisjon"), tr("Adresse"), tr("Enhetskatalogen"), ""] {
-                ui.strong(heading);
+                crate::theme::column(ui, heading);
             }
             ui.end_row();
             for found in &found {

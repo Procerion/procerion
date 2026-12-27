@@ -473,6 +473,10 @@ pub struct Scope {
     pub active_trace: Option<usize>,
     trace_draft: Option<String>,
     trace_request: Option<usize>,
+    /// Views of one's own beside the plots, with panels of the scope and of analyses (0.999.357).
+    pub boards: crate::scope_views::Boards,
+    /// Records to compare: of relays, saved ones and what is shown (0.999.358).
+    pub records: crate::records::Records,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -599,6 +603,8 @@ impl Default for Scope {
             active_trace: None,
             trace_draft: None,
             trace_request: None,
+            boards: Default::default(),
+            records: crate::records::Records::new(),
         }
     }
 }
@@ -613,7 +619,7 @@ fn edge_text(edge: Edge) -> &'static str {
 }
 
 /// A channel's colour, distinct for 16 channels and readable on both themes.
-fn color(index: usize) -> Color32 {
+pub(crate) fn color(index: usize) -> Color32 {
     const COLORS: [[u8; 3]; 16] = [
         [0, 114, 189], [217, 83, 25], [119, 172, 48], [126, 47, 142],
         [77, 190, 238], [162, 20, 47], [237, 177, 32], [0, 150, 136],
@@ -745,9 +751,9 @@ fn scale_menu(ui: &mut egui::Ui, scale: &mut Option<crate::scope_filter::Scale>)
     }
     let Some(scale) = scale else { return };
     egui::Grid::new("scope-scale").num_columns(3).show(ui, |ui| {
-        ui.small("");
-        ui.small(tr("Raw"));
-        ui.small(tr("Shown"));
+        crate::theme::note(ui, "");
+        crate::theme::note(ui, tr("Raw"));
+        crate::theme::note(ui, tr("Shown"));
         ui.end_row();
         for (label, raw, shown) in [("Point 1", &mut scale.raw_low, &mut scale.low), ("Point 2", &mut scale.raw_high, &mut scale.high)] {
             ui.label(tr(label));
@@ -759,7 +765,7 @@ fn scale_menu(ui: &mut egui::Ui, scale: &mut Option<crate::scope_filter::Scale>)
         }
         ui.label(tr("Unit"));
         let mut unit = scale.unit.clone();
-        if ui.add(egui::TextEdit::singleline(&mut unit).desired_width(70.).hint_text("ppm")).changed() {
+        if ui.add(crate::theme::field(&mut unit).desired_width(70.).hint_text(crate::theme::hint("ppm"))).changed() {
             scale.unit = crate::scope_filter::Scale::clean_unit(&unit);
         }
         ui.end_row();
@@ -865,6 +871,9 @@ pub struct ScopeView {
     pub voltage_limits: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub current_limits: Option<String>,
+    /// The view of one's own in front (0.999.357); none: the plots.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub board: Option<String>,
 }
 
 /// The kind of the scope's own notes (0.999.141): written in Studio, kept with the samples and
@@ -946,7 +955,7 @@ fn event_name(kind: &str) -> &'static str {
 /// The points of a line through `samples` (seconds, value; `count` of them, in time order):
 /// each one while they are fewer than the pixel columns, else per column the first, lowest,
 /// highest and last value, so no peak is lost. `step`: hold each value until the next.
-fn trace(samples: impl Iterator<Item = (f64, f64)>, count: usize, area: Rect, start: f64, span: f64, y_of: impl Fn(f64) -> f32, step: bool) -> Vec<Pos2> {
+pub(crate) fn trace(samples: impl Iterator<Item = (f64, f64)>, count: usize, area: Rect, start: f64, span: f64, y_of: impl Fn(f64) -> f32, step: bool) -> Vec<Pos2> {
     let columns = area.width().max(1.) as usize;
     let x_of = |t: f64| area.left() + ((t - start) / span) as f32 * area.width();
     let mut points: Vec<Pos2> = Vec::new();
@@ -994,7 +1003,7 @@ fn trace(samples: impl Iterator<Item = (f64, f64)>, count: usize, area: Rect, st
 }
 
 /// Draws value ticks and labels on the left of `plot` for `lo..hi`.
-fn value_axis(painter: &egui::Painter, plot: Rect, (lo, hi): (f64, f64), tint: Color32) {
+pub(crate) fn value_axis(painter: &egui::Painter, plot: Rect, (lo, hi): (f64, f64), tint: Color32) {
     let grid = Stroke::new(1_f32, crate::theme::border().gamma_multiply(0.6));
     for v in ticks(lo, hi, ((plot.height() / 40.) as usize).max(2)) {
         let y = plot.bottom() - ((v - lo) / (hi - lo)) as f32 * plot.height();
@@ -1313,7 +1322,7 @@ fn harmonic_grid(ui: &mut egui::Ui, salt: impl std::hash::Hash, h: &crate::scope
     let short = |v: f64, of: f64| if v.abs() < 1e-3 * of { "0".to_owned() } else { harmonic_text(v) };
     egui::Grid::new(("scope-harmonics", salt)).striped(true).spacing(egui::vec2(6., 2.)).show(ui, |ui| {
         for head in ["n", "U", "I", "φ °", "P", "Q"] {
-            ui.small(head);
+            crate::theme::note(ui, head);
         }
         ui.end_row();
         for x in h.list.iter().filter(|x| x.order == 1 || x.u > 0.005 * u1 || x.i > 0.005 * i1) {
@@ -1348,7 +1357,7 @@ fn sum_grid(ui: &mut egui::Ui, id: u64, phases: &[crate::scope_math::Harmonics])
     let short = |v: f64| if v.abs() < 1e-3 * scale { "0".to_owned() } else { harmonic_text(v) };
     egui::Grid::new(("scope-harmonic-sums", id)).striped(true).spacing(egui::vec2(6., 2.)).show(ui, |ui| {
         for head in ["n", "P", "Q"] {
-            ui.small(head);
+            crate::theme::note(ui, head);
         }
         ui.end_row();
         for (order, p, q) in sums.iter().filter(|s| s.0 == 1 || s.1.abs().max(s.2.abs()) > 0.005 * scale) {
@@ -1375,7 +1384,7 @@ fn number_text(v: f64) -> String {
 }
 
 /// Some room around `lo..hi`, and a span for a flat line.
-fn padded((lo, hi): (f64, f64)) -> (f64, f64) {
+pub(crate) fn padded((lo, hi): (f64, f64)) -> (f64, f64) {
     if !lo.is_finite() || !hi.is_finite() {
         (0., 1.)
     } else if hi - lo < 1e-12 {
@@ -1910,7 +1919,7 @@ impl Scope {
     }
 
     /// A sample's time in seconds on the axis.
-    fn seconds(&self, ns: u64) -> f64 {
+    pub(crate) fn seconds(&self, ns: u64) -> f64 {
         // Before a trigger the times are negative.
         (i128::from(ns) - i128::from(self.origin.unwrap_or(ns))) as f64 / 1e9
     }
@@ -1998,7 +2007,12 @@ impl Scope {
     /// The scope as a document; `tasks`: the running program's tasks, to record after.
     pub fn show(&mut self, ui: &mut egui::Ui, tasks: &[String], connected: bool, popped: bool) {
         self.trace_bar(ui);
+        self.view_tabs(ui);
         self.toolbar(ui, tasks, connected, popped);
+        if self.boards.active.is_some() {
+            self.board_ui(ui);
+            return;
+        }
         let legend = 300_f32.min(ui.available_width() * 0.35);
         // Under the plot over time: the whole recording, the part in view and the events (0.999.163).
         let timeline = matches!(self.mode, ViewMode::Time | ViewMode::Spectrogram) && self.times.len() > 1;
@@ -2215,7 +2229,7 @@ impl Scope {
                     .selected_text(time_text(self.window, self.window))
                     .width(70.)
                     .show_ui(ui, |ui| {
-                        for seconds in [0.1, 0.5, 1., 2., 5., 10., 30., 60., 300.] {
+                        for seconds in [0.05, 0.1, 0.2, 0.5, 1., 2., 5., 10., 30., 60., 300.] {
                             if ui.selectable_value(&mut self.window, seconds, time_text(seconds, seconds)).clicked() {
                                 self.follow = true;
                             }
@@ -2242,13 +2256,15 @@ impl Scope {
                     }
                 }
             });
+            // A view of one's own has its plots as panels.
+            let board = self.boards.active.is_some();
             toolbar_group(ui, &mut widths[3], crate::i18n::tr("View"), false, |ui| {
                 for (mode, glyph, label, hint) in [
                     (ViewMode::Time, Glyph::Trend, "y(t)", "The channels over time"),
                     (ViewMode::Xy, Glyph::Xy, "XY", "One channel against the others, over the samples in view"),
                     (ViewMode::Fft, Glyph::Fft, "FFT", "The amplitude spectrum of the samples in view, or between the cursors"),
                     (ViewMode::Spectrogram, Glyph::Spectrogram, "f(t)", "Spectrogram: the spectrum of one channel over time, the loudness as colour; between the cursors when both are placed"),
-                ] {
+                ].into_iter().filter(|_| !board) {
                     if ui.add(IconButton::new(glyph, label).selected(self.mode == mode)).on_hover_text(crate::i18n::tr(hint)).clicked() {
                         self.mode = mode;
                     }
@@ -2283,10 +2299,12 @@ impl Scope {
         if self.trigger_supported {
             self.trigger_row(ui);
         }
-        self.mode_row(ui);
+        if self.boards.active.is_none() {
+            self.mode_row(ui, self.mode);
+        }
         let status = match &self.state {
             State::Idle => crate::i18n::tr("Drag variables here from Watch or Variables / Signals, then Record.").to_string(),
-            State::Starting => crate::i18n::tr("Starting …").to_string(),
+            State::Starting => crate::i18n::tr("Starting…").to_string(),
             State::Recording { .. } if self.triggered => {
                 let channel = self.channels.get(self.trigger.channel).map_or("", |c| c.path.as_str());
                 let waiting = if self.trigger.source == TriggerSource::Overrun {
@@ -2300,7 +2318,7 @@ impl Scope {
                     _ => String::new(),
                 };
                 match self.armed {
-                    Some(false) => crate::i18n::tr("Triggered · filling the window …").to_string(),
+                    Some(false) => crate::i18n::tr("Triggered · filling the window…").to_string(),
                     _ if self.windows == 0 => waiting,
                     _ => format!("{}{shown}", crate::i18n::format("{} windows · {} lost · {}", &[&self.windows.to_string(), &self.windows_lost.to_string(), &waiting])),
                 }
@@ -2313,7 +2331,7 @@ impl Scope {
             State::Stopped => crate::i18n::format("Stopped · {} samples · {} lost", &[&self.times.len().to_string(), &self.lost.to_string()]),
         };
         ui.horizontal_wrapped(|ui| {
-            ui.small(status);
+            crate::theme::note(ui, status);
             if !self.message.is_empty() {
                 ui.colored_label(crate::theme::warning(), &self.message);
             }
@@ -2343,8 +2361,13 @@ impl Scope {
         }
         if ui.add_enabled(!self.recording(), egui::Button::new(crate::i18n::tr("Open recording…"))).clicked() {
             ui.close_menu();
-            if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Procerion scope"), &["pscope", "json"]).pick_file() {
-                let result = std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|text| self.open_text(&text));
+            if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Recordings"), &["pscope", "json", "cfg", "CFG", "cff", "CFF"]).pick_file() {
+                let comtrade = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("cfg") || e.eq_ignore_ascii_case("cff"));
+                let result = if comtrade {
+                    crate::records::read_comtrade(&path).and_then(|record| self.open_record(&record))
+                } else {
+                    std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|text| self.open_text(&text))
+                };
                 if let (Ok(()), Some((name, _))) = (&result, &mut self.opened) {
                     *name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 }
@@ -2539,7 +2562,7 @@ impl Scope {
     }
 
     /// Opens a saved recording: a `.pscope` file, or a black box recording copied from a PLC.
-    fn open_text(&mut self, text: &str) -> Result<(), String> {
+    pub(crate) fn open_text(&mut self, text: &str) -> Result<(), String> {
         if self.recording() {
             return Err(crate::i18n::tr("Stop the recording to open a black box recording.").into());
         }
@@ -2578,6 +2601,57 @@ impl Scope {
         Ok(())
     }
 
+    /// What is shown now as a record to compare with others (records.rs).
+    pub(crate) fn as_record(&self, name: &str) -> crate::records::Record {
+        let times = self.times.iter().map(|&ns| self.seconds(ns)).collect();
+        let channels = self
+            .channels
+            .iter()
+            .zip(&self.values)
+            .map(|(c, v)| (c.path.clone(), c.kind.clone(), c.shown_scale().map(|s| s.unit.clone()).unwrap_or_default(), v.iter().copied().collect()))
+            .collect();
+        let notes = self.events.iter().map(|e| (self.seconds(e.time_ns), event_name(&e.kind).to_owned(), e.text.clone())).collect();
+        crate::records::from_scope(name, times, channels, notes)
+    }
+
+    /// Shows a relay's record as the recording: its waves in primary values, and the states that
+    /// change.
+    pub(crate) fn open_record(&mut self, record: &crate::records::Record) -> Result<(), String> {
+        if self.recording() {
+            return Err(crate::i18n::tr("Stop the recording first.").into());
+        }
+        let (mut channels, mut values) = (Vec::<(String, String, Option<Math>)>::new(), Vec::new());
+        let mut add = |name: &str, kind: &str, column: Vec<f64>| {
+            let path = (1..).map(|n| if n == 1 { name.to_owned() } else { format!("{name} ({n})") }).find(|p| !channels.iter().any(|c| c.0 == *p)).unwrap_or_default();
+            channels.push((path, kind.to_owned(), None));
+            values.push(column);
+        };
+        for wave in record.waves.iter().filter(|w| w.visible) {
+            add(&wave.name, "REAL", wave.values.iter().map(|v| v * wave.to_primary).collect());
+        }
+        for state in record.states.iter().filter(|s| s.visible) {
+            add(&state.name, "BOOL", state.values.iter().map(|v| f64::from(u8::from(*v))).collect());
+        }
+        if channels.is_empty() {
+            return Err(crate::i18n::tr("The record shows no channels.").into());
+        }
+        let (start, _) = record.span();
+        let times: Vec<u64> = record.times.iter().map(|t| ((t - start) * 1e9).round() as u64).collect();
+        let origin = (-start * 1e9).round().max(0.) as u64;
+        let period = times.get(1).copied().unwrap_or(0);
+        self.load(channels, origin, times, values, Vec::new(), (record.name.clone(), period));
+        self.triggered = true;
+        self.show_level = false;
+        self.windows = 0;
+        self.lost = 0;
+        self.cursors = [None, None];
+        self.state = State::Stopped;
+        self.opened = Some((record.file.clone(), None));
+        self.fit();
+        self.follow = false;
+        Ok(())
+    }
+
     /// What is shown now becomes the reference.
     fn take_reference(&mut self, name: String) {
         let times = self.times.iter().map(|&ns| self.seconds(ns)).collect();
@@ -2608,7 +2682,7 @@ impl Scope {
     fn black_box_ui(&mut self, ui: &mut egui::Ui) {
         ui.label(egui::RichText::new(crate::i18n::tr("Black box on the PLC")).strong());
         if !self.blackbox_supported {
-            ui.small(crate::i18n::tr("Connect to Procerion runtime v0.27.0 or newer to see the recordings on the PLC."));
+            crate::theme::note(ui, crate::i18n::tr("Connect to Procerion runtime v0.27.0 or newer to see the recordings on the PLC."));
         }
         let mut enabled = self.black_box.is_some();
         if ui
@@ -2628,7 +2702,7 @@ impl Scope {
         }
         if let Some(config) = &mut self.black_box {
             let names: Vec<&str> = config.channels.iter().map(|c| c.path.as_str()).collect();
-            ui.small(names.join(", "));
+            crate::theme::note(ui, names.join(", "));
             let trigger = match config.trigger {
                 Some(t) => crate::i18n::format(
                     "Saved when {} is {} {}",
@@ -2637,7 +2711,7 @@ impl Scope {
                 .to_string(),
                 None => crate::i18n::tr("Saved when asked (no trigger)").to_string(),
             };
-            ui.small(trigger);
+            crate::theme::note(ui, trigger);
             egui::Grid::new(("blackbox-setup", self.id)).num_columns(2).show(ui, |ui| {
                 ui.label(crate::i18n::tr("Window"));
                 ui.add(egui::DragValue::new(&mut config.window).range(10..=MAX_SCOPE_READ).speed(10.).suffix(" samples"));
@@ -2656,7 +2730,7 @@ impl Scope {
             ui.checkbox(&mut config.on_watchdog, crate::i18n::tr("Save when the watchdog stops the program"));
             ui.checkbox(&mut config.on_alarm, crate::i18n::tr("Save when an alarm comes"))
                 .on_hover_text(crate::i18n::tr("Alarms of the alarm configuration (Procerion Runtime v0.45.0) and from the HMI gateway on the PLC (v0.30.0)"));
-            ui.small(crate::i18n::tr("Changes reach the PLC with the next upload."));
+            crate::theme::note(ui, crate::i18n::tr("Changes reach the PLC with the next upload."));
         }
         ui.add_space(6.);
         ui.horizontal(|ui| {
@@ -2678,20 +2752,20 @@ impl Scope {
             ui.colored_label(crate::theme::warning(), message);
         }
         if !list.configured {
-            ui.small(crate::i18n::tr("The running program has no black box."));
+            crate::theme::note(ui, crate::i18n::tr("The running program has no black box."));
         } else if list.suppressed > 0 {
-            ui.small(crate::i18n::format("{} triggered saves left out (too soon after the last)", &[&list.suppressed.to_string()]));
+            crate::theme::note(ui, crate::i18n::format("{} triggered saves left out (too soon after the last)", &[&list.suppressed.to_string()]));
         }
         if list.recordings.is_empty() {
-            ui.small(crate::i18n::tr("No recordings saved on the PLC."));
+            crate::theme::note(ui, crate::i18n::tr("No recordings saved on the PLC."));
         }
         let mut open = None;
         let mut delete = None;
         egui::Grid::new(("blackbox-list", self.id)).striped(true).show(ui, |ui| {
             for entry in &list.recordings {
                 let when = crate::project_report::utc_date(entry.saved_ms / 1000);
-                ui.small(when.trim_end_matches(" UTC")).on_hover_text("UTC");
-                ui.small(&entry.reason).on_hover_text(crate::i18n::format(
+                crate::theme::note(ui, when.trim_end_matches(" UTC")).on_hover_text("UTC");
+                crate::theme::note(ui, &entry.reason).on_hover_text(crate::i18n::format(
                     "{} samples · {} kB",
                     &[&entry.samples.to_string(), &(entry.bytes / 1024).to_string()],
                 ));
@@ -2898,7 +2972,7 @@ impl Scope {
             if let Some(mut name) = self.trace_draft.take() {
                 ui.separator();
                 ui.label(tr("New trace"));
-                let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(160.));
+                let field = ui.add(crate::theme::field(&mut name).desired_width(160.));
                 let valid = crate::scope_trace::check_name(&name, &self.traces, None);
                 let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 let create = ui.add_enabled(valid.is_ok(), egui::Button::new(tr("Create"))).on_disabled_hover_text(valid.err().unwrap_or_default()).clicked();
@@ -2933,6 +3007,7 @@ impl Scope {
             fft_limits: false,
             voltage_limits: self.voltage_limits.key().map(str::to_owned),
             current_limits: self.current_limits.key().map(str::to_owned),
+            board: self.boards.active_name(),
         };
         (view != ScopeView::default()).then_some(view)
     }
@@ -2940,6 +3015,7 @@ impl Scope {
     /// The view the project kept (none: the default).
     pub fn set_view(&mut self, view: Option<ScopeView>) {
         let view = view.unwrap_or_default();
+        self.open_board(view.board.as_deref());
         self.hidden_kinds = view.hidden_kinds;
         self.show_events = !view.hide_events;
         self.spectrogram_log = view.spectrogram_log;
@@ -3006,7 +3082,7 @@ impl Scope {
     }
 
     /// The events as a list (0.999.143): search, previous and next, and a click shows one.
-    fn events_ui(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn events_ui(&mut self, ui: &mut egui::Ui, open: bool) {
         if self.events.is_empty() {
             return;
         }
@@ -3014,7 +3090,7 @@ impl Scope {
         let mut jump = None;
         egui::CollapsingHeader::new(crate::i18n::format("Events ({})", &[&self.events.len().to_string()]))
             .id_salt(("scope-events", self.id))
-            .default_open(false)
+            .default_open(open)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     if ui.small_button("◀").on_hover_text(crate::i18n::tr("The event before the middle of the plot")).clicked() {
@@ -3023,7 +3099,7 @@ impl Scope {
                     if ui.small_button("▶").on_hover_text(crate::i18n::tr("The event after the middle of the plot")).clicked() {
                         jump = self.neighbour_event(true);
                     }
-                    ui.add(egui::TextEdit::singleline(&mut self.event_filter).hint_text(crate::i18n::tr("Search the events")).desired_width(150.));
+                    ui.add(crate::theme::field(&mut self.event_filter).hint_text(crate::theme::hint(crate::i18n::tr("Search the events"))).desired_width(150.));
                 });
                 // The kinds there are, each shown or left out with a click (0.999.145).
                 let kinds = self.event_kinds();
@@ -3047,7 +3123,7 @@ impl Scope {
                 });
                 let listed = self.listed_events();
                 if listed.is_empty() {
-                    ui.small(crate::i18n::tr("No event matches the search."));
+                    crate::theme::note(ui, crate::i18n::tr("No event matches the search."));
                     return;
                 }
                 let span = self.extent().map_or(1., |(first, last)| last - first);
@@ -3134,7 +3210,7 @@ impl Scope {
         let at = time_text(self.origin.map_or(0., |o| (edit.time_ns as f64 - o as f64) / 1e9), 1.);
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.label(egui::RichText::new(crate::i18n::format("Note at {}", &[&at])).strong());
-            let field = ui.add(egui::TextEdit::singleline(&mut edit.text).char_limit(plc_runtime_client::scope::MAX_NOTE_CHARS).hint_text(crate::i18n::tr("What happened here")).desired_width(240.));
+            let field = ui.add(crate::theme::field(&mut edit.text).char_limit(plc_runtime_client::scope::MAX_NOTE_CHARS).hint_text(crate::theme::hint(crate::i18n::tr("What happened here"))).desired_width(240.));
             if !field.has_focus() && edit.text.is_empty() {
                 field.request_focus();
             }
@@ -3152,7 +3228,7 @@ impl Scope {
                     remove = true;
                 }
             });
-            ui.small(crate::i18n::tr(if reaches_plc {
+            crate::theme::note(ui, crate::i18n::tr(if reaches_plc {
                 "Kept with the samples and saved with the recording; also noted in the PLC's recording and black box, where it cannot be changed."
             } else {
                 "Kept with the samples and saved with the recording; it does not reach the PLC."
@@ -3229,7 +3305,7 @@ impl Scope {
                             .code_editor()
                             .desired_rows(2)
                             .desired_width(300.)
-                            .hint_text("(MAIN.A - MAIN.B) * 2"),
+                            .hint_text(crate::theme::hint("(MAIN.A - MAIN.B) * 2")),
                     );
                     ui.end_row();
                     ui.label("");
@@ -3270,7 +3346,7 @@ impl Scope {
                 let names: Vec<&str> = names.iter().map(String::as_str).collect();
                 match crate::scope_expr::compile(&math.expr, &names) {
                     Ok(program) if program.boolean => {
-                        ui.small(crate::i18n::tr("A comparison: drawn as a BOOL lane"));
+                        crate::theme::note(ui, crate::i18n::tr("A comparison: drawn as a BOOL lane"));
                     }
                     Ok(_) => {}
                     Err(error) => {
@@ -3279,7 +3355,7 @@ impl Scope {
                     }
                 }
             } else {
-                ui.small(math.label());
+                crate::theme::note(ui, math.label());
             }
             ui.horizontal(|ui| {
                 if ui.add_enabled(fine, egui::Button::new(crate::i18n::tr("OK"))).clicked() {
@@ -3300,7 +3376,7 @@ impl Scope {
         }
     }
 
-    fn legend(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn legend(&mut self, ui: &mut egui::Ui) {
         let mut remove = None;
         let mut choice = ChannelChoice::default();
         let mut edit = None;
@@ -3317,7 +3393,7 @@ impl Scope {
                     remove = Some(usize::MAX);
                 }
             });
-            ui.small(&reference.name);
+            crate::theme::note(ui, &reference.name);
             ui.separator();
         }
         if remove.take() == Some(usize::MAX) {
@@ -3382,7 +3458,7 @@ impl Scope {
                 let shown = value.map(|v| channel.text(v)).unwrap_or_else(|| "—".into());
                 ui.label(egui::RichText::new(shown).size(20.).strong().color(if channel.visible { tint } else { crate::theme::muted() }));
                 if let Some(v) = reference {
-                    ui.small(format!("{} {}", crate::i18n::tr("reference"), channel.text(v)));
+                    crate::theme::note(ui, format!("{} {}", crate::i18n::tr("reference"), channel.text(v)));
                 }
                 match outside {
                     Some(share) if share > 0. => {
@@ -3431,7 +3507,7 @@ impl Scope {
         }
         self.math_ui(ui);
         self.note_ui(ui);
-        self.events_ui(ui);
+        self.events_ui(ui, false);
         // The cursors: time, the difference and each channel's values.
         if let (Some(a), Some(b)) = (self.cursors[0], self.cursors[1]) {
             ui.separator();
@@ -3442,10 +3518,10 @@ impl Scope {
             ui.monospace(format!("Δt {}{frequency}", time_text(dt, dt.abs())));
             let (ia, ib) = (self.nearest(a), self.nearest(b));
             egui::Grid::new(("scope-cursors", self.id)).striped(true).show(ui, |ui| {
-                ui.small("");
-                ui.small("A");
-                ui.small("B");
-                ui.small("Δ");
+                crate::theme::note(ui, "");
+                crate::theme::note(ui, "A");
+                crate::theme::note(ui, "B");
+                crate::theme::note(ui, "Δ");
                 ui.end_row();
                 for (index, channel) in self.channels.iter().enumerate() {
                     let get = |row: Option<usize>| row.and_then(|r| self.values.get(index)?.get(r).copied()).unwrap_or(f64::NAN);
@@ -3554,16 +3630,16 @@ impl Scope {
         let between = matches!(self.cursors, [Some(a), Some(b)] if a != b);
         let from = if between { crate::i18n::tr("between cursors A and B") } else { crate::i18n::tr("in view") };
         if (0..self.phases()).any(|p| self.phase_channels(p).is_none()) {
-            ui.small(crate::i18n::tr(if self.three_phase { "Choose a voltage and a current for each phase" } else { "Choose a voltage and a current" }));
+            crate::theme::note(ui, crate::i18n::tr(if self.three_phase { "Choose a voltage and a current for each phase" } else { "Choose a voltage and a current" }));
             return;
         }
         let results = self.update_phases().to_vec();
         if results.iter().any(Option::is_none) {
-            ui.small(crate::i18n::format("Needs two periods of the voltage, 8 samples a period and no gaps, the samples {}", &[from]));
+            crate::theme::note(ui, crate::i18n::format("Needs two periods of the voltage, 8 samples a period and no gaps, the samples {}", &[from]));
             return;
         }
         let phases: Vec<crate::scope_math::Harmonics> = results.into_iter().flatten().collect();
-        ui.small(crate::i18n::format("{} Hz · {} periods · the samples {}", &[&significant(phases[0].fundamental), &phases[0].periods.to_string(), from]));
+        crate::theme::note(ui, crate::i18n::format("{} Hz · {} periods · the samples {}", &[&significant(phases[0].fundamental), &phases[0].periods.to_string(), from]));
         let shown = if self.three_phase {
             let totals: Vec<crate::scope_math::Totals> = phases.iter().map(|h| h.totals()).collect();
             // Under a thousandth of the largest apparent power: 0.
@@ -3571,11 +3647,11 @@ impl Scope {
             let short = |v: f64| if v.abs() < 1e-3 * scale { "0".to_owned() } else { harmonic_text(v) };
             egui::Grid::new(("scope-phase-totals", id)).striped(true).spacing(egui::vec2(4., 2.)).show(ui, |ui| {
                 for head in ["", "U", "I", "P", "Q", "S", "PF"] {
-                    ui.small(head);
+                    crate::theme::note(ui, head);
                 }
                 ui.end_row();
                 for (label, t) in ["L1", "L2", "L3"].iter().zip(&totals) {
-                    ui.small(*label);
+                    crate::theme::note(ui, *label);
                     ui.monospace(harmonic_text(t.u));
                     ui.monospace(harmonic_text(t.i));
                     for v in [t.p, t.q, t.s] {
@@ -3595,7 +3671,7 @@ impl Scope {
                 ui.end_row();
             });
             let of = |f: fn(&crate::scope_math::Totals) -> f64| crate::scope_math::unbalance(&totals.iter().map(f).collect::<Vec<_>>()) * 100.;
-            ui.small(format!("{} U {:.1} % · I {:.1} %", crate::i18n::tr("Unbalance"), of(|t| t.u), of(|t| t.i)))
+            crate::theme::note(ui, format!("{} U {:.1} % · I {:.1} %", crate::i18n::tr("Unbalance"), of(|t| t.u), of(|t| t.i)))
                 .on_hover_text(crate::i18n::tr("The largest departure of a phase's RMS from the mean of the three, over the mean"));
             ui.horizontal(|ui| {
                 for (n, label) in ["L1", "L2", "L3", "Σ"].into_iter().enumerate() {
@@ -3613,7 +3689,7 @@ impl Scope {
         }
         ui.horizontal_wrapped(|ui| {
             if let Some(h) = phases.get(shown) {
-                ui.small(format!("THD U {:.2} % · THD I {:.2} %", h.thd_u * 100., h.thd_i * 100.));
+                crate::theme::note(ui, format!("THD U {:.2} % · THD I {:.2} %", h.thd_u * 100., h.thd_i * 100.));
             }
             if ui.small_button(crate::i18n::tr("Copy table")).on_hover_text(crate::i18n::tr("Every harmonic as tab-separated text, for a spreadsheet")).clicked() {
                 ui.ctx().copy_text(if self.three_phase { phases_table(&phases) } else { harmonics_table(&phases[0]) });
@@ -3632,7 +3708,7 @@ impl Scope {
         ui.label(egui::RichText::new(crate::i18n::tr("Between A and B")).strong());
         // A short block per channel: pairs of a name and a value, so it fits the side panel.
         let pair = |ui: &mut egui::Ui, name: &str, hint: &str, value: String| {
-            let label = ui.small(crate::i18n::tr(name));
+            let label = crate::theme::note(ui, crate::i18n::tr(name));
             if !hint.is_empty() {
                 label.on_hover_text(crate::i18n::tr(hint));
             }
@@ -3671,11 +3747,28 @@ impl Scope {
     }
 
     fn plot(&mut self, ui: &mut egui::Ui, size: egui::Vec2) {
-        match self.mode {
+        self.plot_as(ui, size, self.mode);
+    }
+
+    pub(crate) fn plot_as(&mut self, ui: &mut egui::Ui, size: egui::Vec2, mode: ViewMode) {
+        match mode {
             ViewMode::Time => self.plot_time(ui, size),
             ViewMode::Xy => self.plot_xy(ui, size),
             ViewMode::Fft => self.plot_fft(ui, size),
             ViewMode::Spectrogram => self.plot_spectrogram(ui, size),
+        }
+    }
+
+    /// Adds a variable dragged here.
+    pub(crate) fn take_signal(&mut self, signal: &crate::watch_trend::Signal) {
+        if signal.program == self.program || self.program.is_empty() {
+            if self.recording() {
+                self.message = crate::i18n::tr("Stop the recording to change the channels.").into();
+            } else {
+                self.add(&signal.path, &signal.kind);
+            }
+        } else {
+            self.message = crate::i18n::tr("This variable belongs to another build.").into();
         }
     }
 
@@ -3688,15 +3781,7 @@ impl Scope {
             painter.rect_stroke(rect, 3., Stroke::new(2_f32, crate::theme::accent()), egui::StrokeKind::Inside);
         }
         if let Some(signal) = response.dnd_release_payload::<crate::watch_trend::Signal>() {
-            if signal.program == self.program || self.program.is_empty() {
-                if self.recording() {
-                    self.message = crate::i18n::tr("Stop the recording to change the channels.").into();
-                } else {
-                    self.add(&signal.path, &signal.kind);
-                }
-            } else {
-                self.message = crate::i18n::tr("This variable belongs to another build.").into();
-            }
+            self.take_signal(&signal);
         }
         // Follow the newest samples; a triggered window is shown whole.
         self.view = self.time_view();
@@ -4077,7 +4162,65 @@ impl Scope {
     }
 
     /// The samples XY and FFT use: between the cursors when both are placed, else in view.
-    fn analysis_range(&self) -> std::ops::Range<usize> {
+    // What the views of one's own need (scope_views.rs).
+    pub(crate) fn id(&self) -> u64 {
+        self.id
+    }
+    pub(crate) fn revision(&self) -> u64 {
+        self.revision
+    }
+    pub(crate) fn has_samples(&self) -> bool {
+        !self.times.is_empty()
+    }
+    pub(crate) fn has_events(&self) -> bool {
+        !self.events.is_empty()
+    }
+    pub(crate) fn cursor_a(&self) -> Option<f64> {
+        self.cursors[0]
+    }
+    pub(crate) fn place_cursor_a(&mut self, seconds: f64) {
+        self.cursors[0] = Some(seconds);
+    }
+    /// The seconds in view while following; none while the user looks at another part.
+    pub(crate) fn chosen_window(&self) -> Option<f64> {
+        self.follow.then_some(self.window)
+    }
+    pub(crate) fn set_window(&mut self, seconds: f64) {
+        if seconds.is_finite() && seconds > 0. {
+            self.window = seconds;
+            self.follow = true;
+        }
+    }
+    /// The samples an analysis reads, at most `most`, and the moment cursor A stands at when it
+    /// is the only one: then the samples around it, otherwise the newest.
+    pub(crate) fn analysis_rows(&self, most: usize) -> (std::ops::Range<usize>, Option<f64>) {
+        let rows = self.analysis_range();
+        let at = match self.cursors {
+            [Some(a), None] => rows.clone().find(|&row| self.seconds(self.times[row]) >= a).map(|row| (row, a)),
+            _ => None,
+        };
+        let at_s = at.map(|(_, a)| a);
+        if rows.len() <= most {
+            return (rows, at_s);
+        }
+        let first = match at {
+            Some((row, _)) => row.saturating_sub(most / 2).clamp(rows.start, rows.end - most),
+            None => rows.end - most,
+        };
+        (first..first + most, at_s)
+    }
+    pub(crate) fn seconds_in(&self, rows: std::ops::Range<usize>) -> Vec<f64> {
+        rows.map(|row| self.seconds(self.times[row])).collect()
+    }
+    pub(crate) fn values_in(&self, channel: usize, rows: std::ops::Range<usize>) -> Vec<f64> {
+        self.values.get(channel).map(|v| rows.map(|row| v.get(row).copied().unwrap_or(f64::NAN)).collect()).unwrap_or_default()
+    }
+    #[cfg(test)]
+    pub(crate) fn stop_for_test(&mut self) {
+        self.state = State::Idle;
+    }
+
+    pub(crate) fn analysis_range(&self) -> std::ops::Range<usize> {
         let (start, end) = match self.cursors {
             [Some(a), Some(b)] if a != b => (a.min(b), a.max(b)),
             _ => self.time_view(),
@@ -4093,10 +4236,10 @@ impl Scope {
     }
 
     /// The XY view's X channel and the FFT's settings, under the toolbar.
-    fn mode_row(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn mode_row(&mut self, ui: &mut egui::Ui, mode: ViewMode) {
         let between = matches!(self.cursors, [Some(a), Some(b)] if a != b);
         let from = if between { crate::i18n::tr("between cursors A and B") } else { crate::i18n::tr("in view") };
-        match self.mode {
+        match mode {
             ViewMode::Time => {}
             ViewMode::Xy => {
                 ui.horizontal_wrapped(|ui| {
@@ -4109,7 +4252,7 @@ impl Scope {
                             ui.selectable_value(&mut self.xy_x, index, &self.channels[index].path);
                         }
                     });
-                    ui.small(crate::i18n::format("Y: the other visible channels, the samples {}", &[from]));
+                    crate::theme::note(ui, crate::i18n::format("Y: the other visible channels, the samples {}", &[from]));
                 });
             }
             ViewMode::Fft => {
@@ -4145,7 +4288,7 @@ impl Scope {
                             .on_hover_text(crate::i18n::tr("Limits for the current harmonics of one piece of equipment up to 16 A a phase, IEC 61000-3-2: class A and B in amperes, C (lighting) in % of the fundamental, D (PCs and TVs up to 600 W) per watt of the active power. The current channel must be in amperes."));
                     }
                     if let Some(spectra) = self.spectra.as_ref().filter(|_| !self.fft_bars) {
-                        ui.small(crate::i18n::format(
+                        crate::theme::note(ui, crate::i18n::format(
                             "Hann window · {} samples {} · Δf {} Hz",
                             &[&spectra.samples.to_string(), from, &significant(spectra.df)],
                         ));
@@ -4187,7 +4330,7 @@ impl Scope {
                         }
                     }
                     if let Some((data, step)) = self.spectrogram.as_ref().and_then(|s| Some((s.data.as_ref()?, s.step))) {
-                        ui.small(crate::i18n::format("Hann window · Δf {} Hz · Δt {} · {}", &[&significant(data.df), &time_text(step, step), from]));
+                        crate::theme::note(ui, crate::i18n::format("Hann window · Δf {} Hz · Δt {} · {}", &[&significant(data.df), &time_text(step, step), from]));
                     }
                 });
             }

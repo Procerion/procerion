@@ -7,7 +7,7 @@ L’assistant est un chat dans Studio qui vous accompagne dans tout le projet : 
 
 ## Pour commencer
 
-- Ouvrez-le avec Aide → Demander à l’assistant … ou Affichage → Assistant.
+- Ouvrez-le avec Affichage → Assistant, ou Demander à l’assistant … dans le même onglet.
 - Appuyez sur Paramètres dans le panneau et collez une clé API d’Anthropic. Elle est enregistrée dans le trousseau du système, jamais dans le projet. La variable d’environnement ANTHROPIC_API_KEY est utilisée si elle est définie.
 - Si rien ne doit quitter la machine, choisissez Service → Ollama (modèle local) dans Paramètres et un modèle qui prend en charge les outils, par exemple qwen3:14b. Ollama n’a pas besoin de clé.
 - Écrivez une question et appuyez sur Entrée. Maj+Entrée ajoute une ligne.

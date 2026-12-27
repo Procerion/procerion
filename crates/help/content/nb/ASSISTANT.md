@@ -7,7 +7,7 @@ Assistenten er en chat i Studio som hjelper deg gjennom hele prosjektet: planleg
 
 ## Komme i gang
 
-- Åpne den med Hjelp → Spør assistenten … eller Vis → Assistent.
+- Åpne den med Vis → Assistent, eller Spør assistenten … på samme fane.
 - Trykk Innstillinger i panelet og lim inn en API-nøkkel fra Anthropic. Den lagres i systemets nøkkelring, aldri i prosjektet. Miljøvariabelen ANTHROPIC_API_KEY brukes hvis den er satt.
 - Vil du at ingenting skal forlate maskinen, velg Tjeneste → Ollama (lokal modell) i Innstillinger og en modell som støtter verktøy, for eksempel qwen3:14b. Ollama trenger ingen nøkkel.
 - Skriv et spørsmål og trykk Enter. Shift+Enter gir ny linje.

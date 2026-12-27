@@ -67,7 +67,7 @@ impl Default for LifeWatch {
             scans: None,
             alive_until: None,
             beats: 0,
-            reason: "No sign of life from the gateway yet.".into(),
+            reason: procerion_i18n::tr("No sign of life from the gateway yet.").into(),
         }
     }
 }
@@ -98,13 +98,13 @@ impl LifeWatch {
         let limit_ms = limit_ms.max(MIN_LIMIT_MS);
         if !in_order {
             self.alive_until = None;
-            self.reason = "The signs of life came out of order.".into();
+            self.reason = procerion_i18n::tr("The signs of life came out of order.").into();
             return;
         }
         let Some(count) = scans else {
             self.alive_until = None;
             self.reason = if message.is_empty() {
-                "The PLC reports no scans.".into()
+                procerion_i18n::tr("The PLC reports no scans.").into()
             } else {
                 message.to_owned()
             };
@@ -112,9 +112,9 @@ impl LifeWatch {
         };
         if age_ms > limit_ms {
             self.alive_until = None;
-            self.reason = format!(
-                "No new scans from the program for {:.0} s.",
-                age_ms as f64 / 1000.
+            self.reason = procerion_i18n::format(
+                "No new scans from the program for {} s.",
+                &[&format!("{:.0}", age_ms as f64 / 1000.)],
             );
             return;
         }
@@ -125,7 +125,7 @@ impl LifeWatch {
             self.scans = Some(count);
         }
         self.alive_until = Some(now + Duration::from_millis(limit_ms - age_ms));
-        self.reason = "No sign of life from the gateway for a while.".into();
+        self.reason = procerion_i18n::tr("No sign of life from the gateway for a while.").into();
     }
 
     /// The connection is gone.

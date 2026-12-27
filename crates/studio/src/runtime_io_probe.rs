@@ -317,7 +317,7 @@ pub(super) fn show(
                     match result {
                         Err(error)=>{ui.colored_label(crate::theme::error(),crate::i18n::format("Read failed: {}", &[&error.to_string()]));}
                         Ok(sample)=>{
-                            ui.small(crate::i18n::format("Historical sample · {} s ago · no automatic refresh", &[&(sample.at.elapsed().as_secs()).to_string()]));
+                            crate::theme::note(ui, crate::i18n::format("Historical sample · {} s ago · no automatic refresh", &[&(sample.at.elapsed().as_secs()).to_string()]));
                             ui.ctx().request_repaint_after(Duration::from_secs(1));
                             let rows=sample_rows(&probe,&sample,&declarations);
                             if ui.button(crate::i18n::tr("Copy sample table")).on_hover_text(crate::i18n::tr("Copy tab-separated values, raw words and sample context for pasting into a spreadsheet.")).clicked() {ui.ctx().copy_text(sample_tsv(&probe,&sample,&rows));}

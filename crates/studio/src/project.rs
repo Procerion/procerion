@@ -985,6 +985,9 @@ struct Device {
     /// The controller's own K-bus modules (schema 15).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     local_io: Option<crate::device_view::LocalRack>,
+    /// The last import of an electrical design (Studio 0.999.349).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    design: Option<crate::electrical_plan::Link>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     runtime_io: Option<crate::runtime_io::Config>,
     /// KNX via the signal bus (schema 14).
@@ -1007,6 +1010,9 @@ struct Device {
     /// The trace objects: scope setups kept with the PLC (Studio 0.999.192).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     traces: Vec<crate::scope_trace::Trace>,
+    /// The scope's views of one's own, with their analyses (Studio 0.999.357).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    scope_views: Vec<crate::scope_views::View>,
     /// What the HMI gateway on the PLC may reach (Studio 0.999.193).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     symbols: Option<crate::symbol_config::Settings>,
@@ -1072,15 +1078,15 @@ impl Studio {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             return;
         }
-        egui::Window::new(crate::i18n::tr("Ulagrede endringer"))
+        egui::Window::new(crate::i18n::tr("Ulagrede endringer")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
                 ui.label(crate::i18n::tr(
                     "Lagre før du avslutter? PLC-programmet fortsetter å kjøre.",
                 ));
-                ui.horizontal(|ui| {
-                    if ui.button(crate::i18n::tr("Lagre og avslutt")).clicked()
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, true, crate::i18n::tr("Lagre og avslutt")).clicked()
                         && self.save_project(false)
                     {
                         self.exit_approved = true;
@@ -1171,6 +1177,7 @@ impl Studio {
                     connection: d.runtime.project_settings(),
                     remote_io: d.remote_io.clone(),
                     local_io: d.local_io.clone(),
+                    design: d.design.clone(),
                     runtime_io: d.runtime.runtime_io.clone(),
                     knx: d.runtime.knx.clone(),
                     plc_hmi: d.runtime.plc_hmi.clone(),
@@ -1181,6 +1188,7 @@ impl Studio {
                     blackbox: d.runtime.scope.black_box.clone(),
                     scope: d.runtime.scope.view(),
                     traces: d.runtime.scope.traces.clone(),
+                    scope_views: d.runtime.scope.boards.views.clone(),
                     symbols: d.runtime.symbols.clone(),
                     recipes: d.runtime.recipes.clone(),
                     alarms: d.runtime.alarms.clone(),
@@ -1221,6 +1229,7 @@ impl Studio {
         let Some(path) = path else {
             return false;
         };
+        self.relink_designs(&path);
         let result = self.project_text().and_then(|text| {
             crate::project_backup::write(&path, &text)?;
             Ok(text)
@@ -1306,7 +1315,7 @@ impl Studio {
         if self.pending_open.is_none() && !self.pending_new {
             return;
         }
-        egui::Window::new(crate::i18n::tr("Bytt prosjekt"))
+        egui::Window::new(crate::i18n::tr("Bytt prosjekt")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
@@ -1318,8 +1327,8 @@ impl Studio {
                 ui.label(crate::i18n::tr(
                     if restoring { "Gjenopprett forrige lagring? Ulagrede endringer forkastes. Prosjektfilen endres først når du lagrer." } else { "Lagre gjeldende prosjekt først? PLC-programmet fortsetter å kjøre." },
                 ));
-                ui.horizontal(|ui| {
-                    if !restoring && ui.button(crate::i18n::tr("Lagre og fortsett")).clicked()
+                crate::page::dialog_buttons(ui, |ui| {
+                    if !restoring && crate::page::primary(ui, true, crate::i18n::tr("Lagre og fortsett")).clicked()
                         && self.save_project(false)
                     {
                         self.finish_project_change();
@@ -1641,6 +1650,7 @@ impl Studio {
             };
             instance.remote_io = device.remote_io;
             instance.local_io = device.local_io;
+            instance.design = device.design;
             instance.runtime.knx = device.knx;
             instance.runtime.plc_hmi = device.plc_hmi;
             instance.runtime.plc_opcua = device.plc_opcua;
@@ -1648,6 +1658,7 @@ impl Studio {
             instance.runtime.debug.on = device.debug;
             instance.runtime.plc_services = device.plc_services;
             instance.runtime.scope.black_box = device.blackbox;
+            instance.runtime.scope.boards.views = device.scope_views;
             instance.runtime.scope.set_view(device.scope);
             instance.runtime.scope.traces = device.traces;
             instance.runtime.symbols = device.symbols;

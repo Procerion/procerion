@@ -48,8 +48,8 @@ impl ConversionDialog {
             .selected_text(selected.name())
             .show_ui(ui, |ui| {
                 let field = ui.add(
-                    egui::TextEdit::singleline(search)
-                        .hint_text(i18n::tr("Søk etter type …"))
+                    crate::theme::field(search)
+                        .hint_text(crate::theme::hint(i18n::tr("Søk etter type …")))
                         .desired_width(180.),
                 );
                 targets.insert(format!("{id}-search"), field.rect);
@@ -137,11 +137,8 @@ impl ConversionDialog {
                 "Supported pairs: BOOL ↔ INT, INT ↔ REAL, INT ↔ DINT and DINT ↔ REAL.",
             ));
             ui.separator();
-            ui.horizontal(|ui| {
-                let place = ui.add_enabled(
-                    editable && supported,
-                    egui::Button::new(i18n::tr("Velg og plasser")),
-                );
+            crate::page::dialog_buttons(ui, |ui| {
+                let place = crate::page::primary(ui, editable && supported, i18n::tr("Velg og plasser"));
                 targets.insert("conversion-place".into(), place.rect);
                 if place.clicked() {
                     result = kind;

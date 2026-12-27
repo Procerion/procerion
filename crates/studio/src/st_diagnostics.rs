@@ -61,9 +61,12 @@ impl Diagnostics {
         ui.menu_button(
             format!("{} ({})", crate::i18n::tr("ST-kontroll"), issues.len()),
             |ui| {
-                ui.small(crate::i18n::tr(
-                    "Foreløpig lokal ST-kontroll; compileren utfører full kontroll",
-                ));
+                crate::theme::note(
+                    ui,
+                    crate::i18n::tr(
+                        "Foreløpig lokal ST-kontroll; compileren utfører full kontroll",
+                    ),
+                );
                 for (previous, label, shortcut) in [
                     (false, "Neste strukturfunn", "F8"),
                     (true, "Forrige strukturfunn", "Shift+F8"),
@@ -90,7 +93,7 @@ impl Diagnostics {
                     .show(ui, |ui| {
                         for issue in issues {
                             let message = match issue.kind {
-                                IssueKind::Declaration(message) => message.into(),
+                                IssueKind::Declaration(message) => crate::i18n::tr(message).into(),
                                 IssueKind::MissingEnd(end) => {
                                     format!("{} {end}", crate::i18n::tr("Mangler"))
                                 }
@@ -121,7 +124,7 @@ impl Diagnostics {
                         }
                     });
                 if issues.len() == 200 {
-                    ui.small(crate::i18n::tr("Viser inntil 200 strukturfunn"));
+                    crate::theme::note(ui, crate::i18n::tr("Viser inntil 200 strukturfunn"));
                 }
             },
         );

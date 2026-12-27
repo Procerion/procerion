@@ -10,7 +10,10 @@ Norwegian [LADDER.nb.md](LADDER.nb.md) is the original development log, version 
 Create a Program with **Add Object** and choose Ladder Diagram (LD). Ladder is offered when the target
 builds ST, and only for programs (not function blocks or functions). Ladder programs have the LD icon in the project tree.
 
-Declare the variables in the declaration section, as ST (**Declarations** opens the ST declaration
+The editor's tools are in the ribbon's **Ladder** tab, which is there while a Ladder program is open; over
+the diagram stand undo, redo, find and the choice of network.
+
+Declare the variables in the declaration section, as ST (**Declarations** in the ribbon opens the ST declaration
 editor in its own window). The diagram binds contacts, coils and blocks to declared variables; the
 **Variables…** dialog can also declare new ones (see [Variables](#variables)).
 
@@ -157,16 +160,16 @@ marked red with an explanation.
 
 ### Branches
 
-The branch marker's context menu and the **Branch** menu duplicate, move up/down, remove, copy and paste
+The branch marker's context menu and the ribbon's **Branch** group duplicate, move up/down, remove, copy and paste
 whole branches (contacts, types, edges and bindings; not the shared coil, timer or counter). **+ Branch**
 in the network header adds a branch with one blank NO contact. The last branch cannot be removed.
 
 ### Networks
 
-- **+ Network** adds at the bottom; **Insert network** (and the context menu on the network number) inserts
-  before or after the selected one. New networks have an unbound contact and coil.
+- **New network** adds at the bottom; **Network before** and **Network after** (and the context menu on the
+  network number) insert beside the selected one. New networks have an unbound contact and coil.
 - Drag the six-dot handle in the network header to move a network; the up/down buttons do the same.
-- **Duplicate** copies everything in the network. **Copy/Paste** in the tool bar copies a network between
+- **Duplicate** copies everything in the network. **Copy network** and **Paste network** copy a network between
   Ladder programs in the session (comment, enable switch, contacts, stages and variable names; not
   declarations).
 - Networks fold one by one or all at once; the name, comment, problems and a short summary stay visible.
@@ -241,7 +244,7 @@ building, and a build error points at the network when the source has not change
 
 Choose the Ladder program and use **Build**, or add it to the task configuration. The active program and
 the tasks are built from the diagram. Check ST, the device analysis, online values, search, the project
-report and renaming all use the same generation. The **ST** button in the diagram shows the generated code
+report and renaming all use the same generation. **Generated ST** in the ribbon shows the generated code
 read-only with Copy ST.
 
 Generated state variables start with `ProcerionLdState_` (edge memory, flags, generated instances, the

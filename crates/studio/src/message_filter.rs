@@ -54,18 +54,19 @@ impl Filter {
 pub(super) fn id() -> egui::Id {
     egui::Id::new("procerion-messages-filter")
 }
-pub(super) fn show(ui: &mut egui::Ui) -> (Filter, bool) {
+/// The filters, and the row they took: the issue buttons stand at its right end with room.
+pub(super) fn show(ui: &mut egui::Ui) -> (Filter, bool, egui::Rect) {
     let mut filter = ui
         .ctx()
         .data_mut(|data| data.get_temp::<Filter>(id()))
         .unwrap_or_default();
     let before = filter.clone();
-    ui.horizontal_wrapped(|ui| {
+    let row = ui.horizontal_wrapped(|ui| {
         ui.add(
-            egui::TextEdit::singleline(&mut filter.query)
-                .desired_width(220.)
+            crate::theme::field(&mut filter.query)
+                .desired_width(if ui.available_width() < 640. { 130. } else { 190. })
                 .char_limit(256)
-                .hint_text(crate::i18n::tr("Search messages...")),
+                .hint_text(crate::theme::hint(crate::i18n::tr("Search messages…"))),
         )
         .on_hover_text(
             crate::i18n::tr("Search description and source. All words must match; letter case is ignored."),
@@ -88,20 +89,15 @@ pub(super) fn show(ui: &mut egui::Ui) -> (Filter, bool) {
             .on_hover_text(
                 crate::i18n::tr("Only messages for the currently open program. Project-wide guidance is hidden."),
             );
-        if ui
-            .add_enabled(
-                !filter.query.is_empty() || filter.level != Level::All || filter.active_only,
-                egui::Button::new(crate::i18n::tr("Clear filters")),
-            )
-            .clicked()
-        {
+        let used = !filter.query.is_empty() || filter.level != Level::All || filter.active_only;
+        if used && crate::icons::tool(ui, true, "cancel", crate::i18n::tr("Clear filters")).clicked() {
             filter = Filter::default();
         }
     });
     ui.ctx()
         .data_mut(|data| data.insert_temp(id(), filter.clone()));
     let changed = filter != before;
-    (filter, changed)
+    (filter, changed, row.response.rect)
 }
 
 #[cfg(test)]
@@ -170,21 +166,8 @@ mod tests {
             )
         };
         let _ = render(vec![]);
-        let output = render(vec![]);
-        fn find(shape: &egui::epaint::Shape) -> Option<egui::Pos2> {
-            match shape {
-                egui::epaint::Shape::Text(value) if value.galley.text() == "Clear filters" => {
-                    Some(value.pos + value.galley.size() / 2.)
-                }
-                egui::epaint::Shape::Vec(shapes) => shapes.iter().find_map(find),
-                _ => None,
-            }
-        }
-        let target = output
-            .shapes
-            .iter()
-            .find_map(|shape| find(&shape.shape))
-            .unwrap();
+        let _ = render(vec![]);
+        let target = crate::icons::tool_position(&ctx, "Clear filters").unwrap();
         for pressed in [true, false] {
             let _ = render(vec![
                 egui::Event::PointerMoved(target),

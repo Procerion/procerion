@@ -275,9 +275,9 @@ impl Preview {
                 });
             }
             if let Some(index) = clicked { self.select(index); }
-            ui.horizontal(|ui| {
+            crate::page::dialog_buttons(ui, |ui| {
+                if ui.add_enabled(current && self.included_count() > 0, egui::Button::new(egui::RichText::new(crate::i18n::format("Apply {} lines", &[&(self.included_count()).to_string()])).color(crate::theme::on_accent())).fill(crate::theme::accent()).shortcut_text(if cfg!(target_os = "macos") { "⌘Enter" } else { "Ctrl+Enter" })).clicked() { decision = Some(Decision::Apply); }
                 if ui.add_enabled(current && self.total > 0, egui::Button::new(crate::i18n::tr("Open Source")).shortcut_text("Enter")).on_hover_text(crate::i18n::tr("Close the preview and select the original source line. No changes are applied.")).clicked() { decision = self.source_range().map(Decision::Reveal); }
-                if ui.add_enabled(current && self.included_count() > 0, egui::Button::new(crate::i18n::format("Apply {} lines", &[&(self.included_count()).to_string()])).shortcut_text(if cfg!(target_os = "macos") { "⌘Enter" } else { "Ctrl+Enter" })).clicked() { decision = Some(Decision::Apply); }
                 if ui.button(crate::i18n::tr("Cancel")).clicked() { decision = Some(Decision::Cancel); }
             });
         });

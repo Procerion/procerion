@@ -30,6 +30,15 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 - Die Einstellungsschaltfläche auf der Kanalkarte (die Schieberegler neben ×) oder Rechtsklick auf den Kanalnamen: Frequenz und RMS über die Zeit, Leistung mit einem Stromkanal, THD über die Zeit, Flicker und Grenzen (oben und unten).
 - In FFT: Leistung je Oberschwingung, Balken und Grenzen aus EN 50160 und IEC 61000.
 
+## Eigene Ansichten
+
+- Wählen Sie + Ansicht über der Werkzeugleiste für eine leere Ansicht oder eine aus einer installierten Analyse. Kurven ist das gewöhnliche Oszilloskop.
+- + Bereich fügt einen Bereich hinzu. Am Namen ziehen teilt, stapelt oder verschiebt ihn; × entfernt ihn. Diese Ansicht benennt um, dupliziert und löscht.
+- Das Paket Netzanalyse gibt Zeiger, symmetrische Komponenten, Unsymmetrie, Leistung und Oberschwingungen von drei Spannungen und Strömen. Die Kanäle wählen Sie unter Kanäle und Einstellungen; Studio schlägt sie nach Namen wie UL1 und IL1 vor.
+- Nur Cursor A setzen zeigt einen Augenblick, A und B die Samples dazwischen.
+- Kurven brauchen eine schnelle Task und einen schnellen Eingang: 1 ms gibt 20 Samples je 50-Hz-Periode. Mit einem Messmodul enthalten die Kanäle stattdessen Effektivwerte.
+- + Ansicht → Ereignisse und Vergleich stellt Aufzeichnungen von Schutzgeräten (COMTRADE), gespeicherte und diese auf eine Zeitachse, ausgerichtet nach Uhren, Triggern, Kurvenformen oder von Hand, mit einer Liste aller Ereignisse. Im Oszilloskop öffnen macht Cursor, FFT und Netzanalyse für eine solche Aufzeichnung nutzbar.
+
 ## Skalierung und Glättung
 
 - Die Einstellungsschaltfläche auf der Kanalkarte → In eine Einheit skalieren: zwei Punkte (roh → angezeigt) und eine Einheit, zum Beispiel 0 → 0 ppm und 32760 → 2000 ppm. Werte, Cursor, Statistik, Rechenkanäle und der Triggerpegel erscheinen dann in der Einheit.

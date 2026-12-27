@@ -127,8 +127,8 @@ pub(crate) fn properties(
                     pin.datatype.clone()
                 };
                 let response = ui.add(
-                    egui::TextEdit::singleline(&mut value)
-                        .hint_text(hint)
+                    crate::theme::field(&mut value)
+                        .hint_text(crate::theme::hint(hint))
                         .desired_width(170.)
                         .id(ui.id().with(("ladder-block-pin", &pin.name))),
                 );

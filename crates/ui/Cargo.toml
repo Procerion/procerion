@@ -1,0 +1,21 @@
+[package]
+name = "procerion-ui"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Sustainable-Use-1.0"
+publish = false
+description = "The look of Procerion Logic Studio for the programs around it: colours, fields, cards, dialogs and wide tables for egui"
+
+# Its own workspace, as crates/i18n: the root workspace builds no GUI.
+[workspace]
+
+[features]
+default = []
+# Frames drawn as SVG, to look at a window without opening it (tests only).
+preview = []
+
+[dependencies]
+egui = { version = "=0.31.1", default-features = false }
+
+[dev-dependencies]
+egui = { version = "=0.31.1", features = ["default_fonts"] }

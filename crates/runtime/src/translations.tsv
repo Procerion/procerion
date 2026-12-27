@@ -122,3 +122,9 @@ Runtimen har ingen prosjektkopi (Sammenlign med PLS-en krever runtime v0.88.0)	T
 Prosjektkopien på PLS-en er for stor	The project copy on the PLC is too large	Die Projektkopie auf der SPS ist zu groß	La copie du projet sur l'automate est trop grande
 Programmet på PLS-en ble byttet mens prosjektkopien ble lest	The program on the PLC changed while its project copy was read	Das Programm auf der SPS wurde gewechselt, während die Projektkopie gelesen wurde	Le programme de l'automate a changé pendant la lecture de la copie du projet
 Prosjektkopien fra PLS-en er skadet (SHA-256)	The project copy from the PLC is damaged (SHA-256)	Die Projektkopie von der SPS ist beschädigt (SHA-256)	La copie du projet venant de l'automate est endommagée (SHA-256)
+Ukjent format {} på den elektriske prosjekteringen	Unknown format {} of the electrical design	Unbekanntes Format {} der Elektroplanung	Format {} inconnu de l'étude électrique
+Den elektriske prosjekteringen har for mange stasjoner, kort eller kanaler	The electrical design has too many stations, cards or channels	Die Elektroplanung hat zu viele Stationen, Karten oder Kanäle	L'étude électrique a trop de stations, de cartes ou de voies
+En tekst i den elektriske prosjekteringen er lengre enn {} tegn	A text of the electrical design is longer than {} characters	Ein Text der Elektroplanung ist länger als {} Zeichen	Un texte de l'étude électrique dépasse {} caractères
+Den elektriske prosjekteringen har ID-en {} to ganger ({})	The electrical design has the ID {} twice ({})	Die Elektroplanung enthält die ID {} zweimal ({})	L'étude électrique contient deux fois l'ID {} ({})
+Ugyldige tilkoblingsvalg	Invalid connection options	Ungültige Verbindungsoptionen	Options de connexion non valides
+Ugyldige testverdier	Invalid test values	Ungültige Testwerte	Valeurs de test non valides

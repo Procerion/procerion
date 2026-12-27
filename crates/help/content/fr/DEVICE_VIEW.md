@@ -67,6 +67,16 @@ La vue des appareils montre l’automate et ses coupleurs tels qu’ils sont rel
 - EtherCAT : Importer un fichier ESI … sur un coupleur EtherCAT, puis Ajouter aux appareils propres (ci-dessus).
 - Le catalogue de modules indique combien d’appareils propres il y a, les fichiers inutilisables avec leur raison, Afficher le dossier et Relire. Un appareil propre remplace l’appareil du catalogue de même article ; supprimez son fichier pour revenir en arrière.
 
+## Importation d'une étude électrique
+
+- Projet → Importer une étude électrique… place les cartes d'E/S, les voies, les noms de signaux et les textes de fonction d'une étude électrique sur l'automate sélectionné. Un projet OpenECraft (.oec) nécessite le paquet OpenECraft et OpenECraft lui-même sur cet ordinateur ; le projet est seulement lu.
+- Gardez le dessin et le projet d'automate dans le même dossier de projet, par exemple plc/ à côté ou à l'intérieur du dossier du projet OpenECraft. Studio trouve alors le dessin lui-même : dans le dossier du projet, ses sous-dossiers, le dossier au-dessus et les dossiers voisins. S'il y en a plusieurs, vous choisissez. Choisir un autre fichier… prend un fichier ailleurs.
+- Le projet retient le fichier par un chemin relatif : tout le dossier peut être déplacé ou partagé. Tant que Studio est au premier plan, il suit le fichier. Étude électrique sous l'appareil dans l'arborescence indique « modifié » quand les cartes, voies ou textes diffèrent du dernier import. Cliquez sur la ligne pour voir les changements ; rien n'est importé tout seul.
+- OpenECraft laisse tranquille un sous-dossier inconnu lors de l'enregistrement, mais ne l'emporte pas quand il copie ou archive le projet. Copiez tout le dossier si le projet d'automate doit suivre.
+- La fenêtre montre les changements avant toute modification : le module que devient chaque carte, les nouvelles variables avec leur nom et les variables qui suivent leur module. Choisissez vous-même le module quand Studio ne connaît pas la référence, décochez ce que vous ne voulez pas et choisissez la liste des nouvelles variables.
+- L'étude possède les cartes, les voies et les textes de fonction ; le programme possède le nom d'une variable dès qu'elle existe. Les adresses sont celles de Studio, calculées d'après l'ordre des modules, et peuvent différer de celles du dessin.
+- Le projet retient ce que chaque voie est devenue : l'importation suivante de la même étude ne montre que les changements. Une carte absente de l'étude garde son module et ses variables jusqu'à ce que vous en décidiez autrement. Annuler l'importation fonctionne tant que la fenêtre est ouverte.
+
 ## Remarques
 
 - Un coupleur ou un appareil de terrain se retire avec Supprimer… à côté de son nom, ou par un clic droit sur sa station dans la vue des appareils ou dans l'arborescence du projet. Studio demande d'abord. Annuler le retrait rétablit le dernier ; les variables du programme à ses adresses restent.

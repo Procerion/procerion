@@ -173,6 +173,17 @@ fn reported_code(model: &str) -> Option<u16> {
     (code & 0x8000 != 0).then_some(code)
 }
 
+/// Whether `model` is a digital module only known by what the bus reports, "DI 4 (0x8401)".
+pub(crate) fn is_reported(model: &str) -> bool {
+    reported_code(model).is_some()
+}
+
+/// Whether the bus reports the article as `reported`: a 750-402 as "DI 4 (0x8401)".
+pub(crate) fn reported_as(reported: &str, article: &str) -> bool {
+    reported_code(reported)
+        .is_some_and(|code| fits(&crate::device_view::module(1, article), code))
+}
+
 /// Whether a project module fits what the coupler reports in its slot.
 fn fits(module: &Module, code: u16) -> bool {
     if code & 0x8000 != 0 {

@@ -299,8 +299,8 @@ impl Studio {
         let mut later = false;
         egui::Window::new(crate::i18n::tr("Recovery copies")).open(&mut open).default_width(650.0).show(ctx, |ui| {
             ui.label(crate::i18n::tr("Review a saved copy before deciding whether to save it. The original project is unchanged."));
-            ui.small(crate::i18n::tr("Copies may belong to another open Studio session. Scans inspect up to 2,000 directory entries and show up to 200 copies, newest first."));
-            ui.add(egui::TextEdit::singleline(&mut self.recovery.query).hint_text(crate::i18n::tr("Search projects or copies…")));
+            crate::theme::note(ui, crate::i18n::tr("Copies may belong to another open Studio session. Scans inspect up to 2,000 directory entries and show up to 200 copies, newest first."));
+            ui.add(crate::theme::field(&mut self.recovery.query).hint_text(crate::theme::hint(crate::i18n::tr("Search projects or copies…"))));
             if ui.add_enabled(self.recovery.deleting.is_none(), egui::Button::new(crate::i18n::tr("Refresh"))).clicked() { self.recovery.scan(ctx); }
             if self.recovery.scan.is_some() { ui.spinner(); }
             if let Some(error) = &self.recovery.scan_error { ui.colored_label(crate::theme::warning(), error); }
@@ -316,15 +316,15 @@ impl Studio {
                     ui.push_id(group_key(newest), |ui| {
                         ui.group(|ui| {
                             ui.strong(crate::i18n::format("{} · {} copies", &[&title.to_string(), &(group.len()).to_string()]));
-                            if let Some(project) = &newest.project { ui.small(project.display().to_string()); }
+                            if let Some(project) = &newest.project { crate::theme::note(ui, project.display().to_string()); }
                             ui.label(if self.recovery.query.trim().is_empty() { crate::i18n::tr("Newest copy") } else { "Newest matching copy" });
                             let mut render_copy = |ui: &mut egui::Ui, copy: &CopyEntry| {
                     ui.group(|ui| {
                         let age = copy.modified.elapsed().unwrap_or_default().as_secs();
                         let timestamp = copy.modified.duration_since(std::time::UNIX_EPOCH).map(|time| crate::project_report::utc_date(time.as_secs())).unwrap_or_else(|_| "Unknown time".into());
-                        ui.small(crate::i18n::format("{} · {} min {} s ago · {} bytes", &[&timestamp.to_string(), &(age / 60).to_string(), &(age % 60).to_string(), &copy.size.to_string()]));
+                        crate::theme::note(ui, crate::i18n::format("{} · {} min {} s ago · {} bytes", &[&timestamp.to_string(), &(age / 60).to_string(), &(age % 60).to_string(), &copy.size.to_string()]));
                         ui.label(copy.comparison.label());
-                        ui.small(copy.path.file_name().unwrap_or_default().to_string_lossy());
+                        crate::theme::note(ui, copy.path.file_name().unwrap_or_default().to_string_lossy());
                         if ui.add_enabled(!busy && self.recovery.deleting.is_none(), egui::Button::new(crate::i18n::tr("Open for review"))).clicked() { selected = Some(copy.path.clone()); }
                         if self.recovery.delete_confirm.as_ref() == Some(&copy.path) {
                             ui.label(crate::i18n::tr("Permanently delete this recovery copy? The original project is kept."));
@@ -383,7 +383,7 @@ impl Studio {
             ui.close_menu();
         }
         if let Some(path) = &self.recovery.saved {
-            ui.small(crate::i18n::tr("Last recovery copy saved")).on_hover_text(path.display().to_string());
+            crate::theme::note(ui, crate::i18n::tr("Last recovery copy saved")).on_hover_text(path.display().to_string());
         }
         if let Some(error) = &self.recovery.error { ui.colored_label(crate::theme::warning(), error); }
     }

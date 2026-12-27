@@ -67,6 +67,16 @@ Enhetsvisningen viser PLS-en og koblerne slik de henger sammen, med modulene i e
 - EtherCAT: Importer ESI-fil … på en EtherCAT-kobler, så Legg til i egne enheter (se over).
 - Modulkatalog viser hvor mange egne enheter det er, filer som ikke kan brukes med årsak, Vis mappa og Les på nytt. En egen enhet erstatter katalogens enhet med samme artikkel; slett filen for å gå tilbake.
 
+## Import fra elektrisk prosjektering
+
+- Prosjekt → Importer elektrisk prosjektering … henter I/O-kort, kanaler, signalnavn og funksjonstekster fra en elektrisk prosjektering til den valgte PLS-en. Et OpenECraft-prosjekt (.oec) krever pakken OpenECraft og selve OpenECraft på denne maskinen; prosjektet blir bare lest.
+- La tegningen og PLS-prosjektet ligge i samme prosjektmappe, for eksempel plc/ ved siden av eller inne i mappa til OpenECraft-prosjektet. Studio finner da tegningen selv: i prosjektets egen mappe, mappene i den, mappa over og mappene ved siden av. Er det flere, velger du hvilken. Velg en annen fil … tar en fil fra et annet sted.
+- Prosjektet husker fila med en relativ sti, så hele mappa kan flyttes eller deles. Mens Studio er fremst, følger det med på fila. Elektrisk prosjektering under enheten i prosjekttreet viser «endret» når kort, kanaler eller tekster er andre enn ved siste import. Klikk på raden for å se endringene; ingenting importeres av seg selv.
+- OpenECraft lar en fremmed undermappe være i fred ved lagring, men tar den ikke med når prosjektet kopieres eller arkiveres der. Kopier hele mappa når PLS-prosjektet skal være med.
+- Vinduet viser endringene før noe endres: hvilken modul hvert kort blir, nye variabler med navn, og variabler som flytter med modulen sin. Velg modulen selv der Studio ikke kjenner bestillingsnummeret, fjern haken ved det du ikke vil ha, og velg lista de nye variablene skal i.
+- Prosjekteringen eier kortene, kanalene og funksjonstekstene; programmet eier navnet på en variabel når den finnes. Adressene er Studios, regnet ut fra modulrekkefølgen, og kan avvike fra dem på tegningen.
+- Prosjektet husker hva hver kanal ble, så neste import av samme prosjektering viser bare det som er endret. Et kort som er borte fra prosjekteringen, beholder modul og variabler til du sier noe annet. Angre importen virker så lenge vinduet er åpent.
+
 ## Merknader
 
 - En kobler eller feltenhet fjernes med Fjern … ved navnet, eller med høyreklikk på stasjonen i enhetsvisningen eller i prosjekttreet. Studio spør først. Angre fjerning tar den siste tilbake; variabler i programmet på adressene blir stående.

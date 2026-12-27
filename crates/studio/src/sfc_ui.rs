@@ -2,6 +2,7 @@
 //! rows by their distance from the initial step with branches side by side and jumps back
 //! written "→ Step" as in CODESYS, or as a column; a properties panel for the selected step or
 //! transition; the chart's problems above. Undo and redo; active steps light up online.
+use crate::diagram_tools::{Tool, Tools};
 use crate::sfc::{Action, Chart, Qualifier, Target};
 use eframe::egui::{self, Align2, FontId, Pos2, Rect, Sense, Stroke, Vec2};
 
@@ -123,39 +124,35 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
             Selection::Transition(t) => current.transitions.iter().any(|x| x.id == *t),
         });
     }
-    ui.horizontal_wrapped(|ui| {
-        ui.add_enabled_ui(editable, |ui| {
-            // Ctrl+Z / Ctrl+Y only while no text field has the keys.
-            let free = ui.memory(|m| m.focused().is_none());
-            let (undo_key, redo_key) = if free {
-                ui.input_mut(|i| {
-                    (
-                        i.consume_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::Z)),
-                        i.consume_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::Y))
-                            || i.consume_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, egui::Key::Z)),
-                    )
-                })
-            } else {
-                (false, false)
-            };
-            if crate::icons::tool(ui, !history.undo.is_empty(), "undo", "Undo (Ctrl+Z)").clicked() || undo_key {
-                restored |= history.undo(chart);
-            }
-            if crate::icons::tool(ui, !history.redo.is_empty(), "redo", "Redo (Ctrl+Y)").clicked() || redo_key {
-                restored |= history.redo(chart);
-            }
-        });
-        ui.separator();
-        ui.selectable_value(&mut view, View::Diagram, crate::i18n::tr("Diagram"));
-        ui.selectable_value(&mut view, View::Column, crate::i18n::tr("Column"));
-        if crate::online_values::active(ui.ctx()) {
-            ui.separator();
-            ui.label(egui::RichText::new(crate::i18n::tr("● Online: active steps are green")).small().color(crate::theme::success()));
+    // The other tools are in the ribbon's SFC tab.
+    let mut tools = Tools::begin(ui.ctx(), id);
+    let mut leave = false;
+    ui.horizontal(|ui| {
+        crate::theme::flat(ui);
+        // Ctrl+Z / Ctrl+Y only while no text field has the keys.
+        let free = editable && ui.memory(|m| m.focused().is_none());
+        let (undo_key, redo_key) = if free {
+            ui.input_mut(|i| {
+                (
+                    i.consume_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::Z)),
+                    i.consume_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::Y))
+                        || i.consume_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, egui::Key::Z)),
+                )
+            })
+        } else {
+            (false, false)
+        };
+        let can_undo = editable && !history.undo.is_empty();
+        if crate::icons::tool(ui, can_undo, "undo", "Undo (Ctrl+Z)").clicked() | tools.offer(Tool::Undo, can_undo) | undo_key {
+            restored |= history.undo(chart);
         }
-    });
-    // Inside a macro step: where, and the way back.
-    if !path.is_empty() {
-        ui.horizontal_wrapped(|ui| {
+        let can_redo = editable && !history.redo.is_empty();
+        if crate::icons::tool(ui, can_redo, "redo", "Redo (Ctrl+Y)").clicked() | tools.offer(Tool::Redo, can_redo) | redo_key {
+            restored |= history.redo(chart);
+        }
+        // Inside a macro step: where, and the way back.
+        if !path.is_empty() {
+            ui.separator();
             if ui.link(crate::i18n::tr("Chart")).clicked() {
                 path.clear();
             }
@@ -165,12 +162,30 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
                     path.truncate(depth + 1);
                 }
             }
-        });
+        }
+        if crate::online_values::active(ui.ctx()) {
+            ui.separator();
+            ui.label(egui::RichText::new(crate::i18n::tr("● Online: active steps are green")).small().color(crate::theme::success()));
+        }
+    });
+    for (tool, choice) in [(Tool::DiagramView, View::Diagram), (Tool::ColumnView, View::Column)] {
+        if tools.offer_state(tool, true, view == choice) {
+            view = choice;
+        }
     }
     let taken = chart.all_names();
     if let Some(current) = body_at(chart, &path) {
-        toolbar(ui, current, &mut selection, editable, &taken);
+        let selected_step = match selection {
+            Some(Selection::Step(step)) => current.step(step),
+            _ => None,
+        };
+        if tools.offer(Tool::OpenMacro, selected_step.is_some_and(|s| s.body.is_some())) {
+            open = selected_step.map(|s| s.id);
+        }
+        edit_tools(&mut tools, current, &mut selection, editable, &taken);
     }
+    leave |= tools.offer(Tool::LeaveMacro, !path.is_empty());
+    tools.end(ui.ctx(), id);
     ui.separator();
     let problems = chart.problems(declarations);
     if !problems.is_empty() {
@@ -187,7 +202,7 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
     let Some(current) = body_at(chart, &path) else { return };
     let mut edit = None;
     // The keys, while no text field has them and no menu is open.
-    let mut back = false;
+    let mut back = leave;
     if !ui.ctx().wants_keyboard_input() && !ui.memory(|m| m.any_popup_open()) {
         match keyboard(ui, current, &mut selection, editable, &taken, inside) {
             Some(Jump::Open(step)) => open = Some(step),
@@ -397,67 +412,53 @@ fn paint_step(ui: &egui::Ui, painter: &egui::Painter, rect: Rect, step: &crate::
     }
 }
 
-fn toolbar(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<Selection>, editable: bool, taken: &[String]) {
-    ui.horizontal_wrapped(|ui| {
-        ui.add_enabled_ui(editable, |ui| {
-            if ui.button(crate::i18n::tr("+ Step")).on_hover_text(crate::i18n::tr("Adds a step, and a transition to it from the selected step")).clicked() {
-                let from = match *selection {
-                    Some(Selection::Step(step)) => Some(step),
-                    _ => chart.steps.last().map(|s| s.id),
-                };
-                let step = chart.add_step_avoiding(taken);
-                if let Some(from) = from.filter(|&f| f != step) {
-                    chart.add_transition(from, step);
-                }
-                *selection = Some(Selection::Step(step));
-            }
-            let selected_step = match *selection {
-                Some(Selection::Step(step)) => Some(step),
-                _ => None,
-            };
-            if ui
-                .add_enabled(selected_step.is_some(), egui::Button::new(crate::i18n::tr("+ Transition")))
-                .on_hover_text(crate::i18n::tr("Adds a transition from the selected step, to the first step; change its target in the properties"))
-                .clicked()
-            {
-                if let Some(step) = selected_step {
-                    let target = chart.steps.iter().find(|s| s.initial).map(|s| s.id).unwrap_or(step);
-                    let transition = chart.add_transition(step, target);
-                    *selection = Some(Selection::Transition(transition));
-                }
-            }
-            ui.separator();
-            if crate::icons::tool(ui, selection.is_some(), "move-up", "Move up (a transition: higher priority)").clicked() {
-                move_selected(chart, *selection, -1);
-            }
-            if crate::icons::tool(ui, selection.is_some(), "move-down", "Move down (a transition: lower priority)").clicked() {
-                move_selected(chart, *selection, 1);
-            }
-            let moved = chart.steps.iter().any(|s| s.offset.is_some());
-            if ui
-                .add_enabled(moved, egui::Button::new(crate::i18n::tr("Auto layout")))
-                .on_hover_text(crate::i18n::tr("Puts dragged steps back where the layout places them"))
-                .clicked()
-            {
-                for step in &mut chart.steps {
-                    step.offset = None;
-                }
-            }
-            if crate::icons::tool(ui, selection.is_some(), "delete", "Delete the selected step or transition").clicked() {
-                match selection.take() {
-                    Some(Selection::Step(step)) => chart.remove_step(step),
-                    Some(Selection::Transition(t)) => chart.transitions.retain(|x| x.id != t),
-                    None => {}
-                }
-            }
-        });
-    });
-    // On a line of its own: at the end of the wrapped row it broke in the middle.
-    ui.label(
-        egui::RichText::new(crate::i18n::tr("Conditions and code may use Step.X (active) and Step.T (time active)."))
-            .small()
-            .color(crate::theme::muted()),
-    );
+/// The ribbon's tools that change the chart shown.
+fn edit_tools(tools: &mut Tools, chart: &mut Chart, selection: &mut Option<Selection>, editable: bool, taken: &[String]) {
+    if tools.offer(Tool::AddStep, editable) {
+        let from = match *selection {
+            Some(Selection::Step(step)) => Some(step),
+            _ => chart.steps.last().map(|s| s.id),
+        };
+        let step = chart.add_step_avoiding(taken);
+        if let Some(from) = from.filter(|&f| f != step) {
+            chart.add_transition(from, step);
+        }
+        *selection = Some(Selection::Step(step));
+    }
+    let step = match *selection {
+        Some(Selection::Step(step)) => Some(step),
+        _ => None,
+    };
+    if tools.offer(Tool::AddTransition, editable && step.is_some()) {
+        if let Some(step) = step {
+            let target = chart.steps.iter().find(|s| s.initial).map(|s| s.id).unwrap_or(step);
+            *selection = Some(Selection::Transition(chart.add_transition(step, target)));
+        }
+    }
+    // A macro step has its actions in the steps inside it.
+    let index = step.and_then(|step| chart.steps.iter().position(|s| s.id == step && s.body.is_none()));
+    if tools.offer(Tool::AddAction, editable && index.is_some()) {
+        if let Some(index) = index {
+            chart.steps[index].actions.push(Action::default());
+        }
+    }
+    for (tool, by) in [(Tool::MoveUp, -1), (Tool::MoveDown, 1)] {
+        if tools.offer(tool, editable && selection.is_some()) {
+            move_selected(chart, *selection, by);
+        }
+    }
+    if tools.offer(Tool::AutoLayout, editable && chart.steps.iter().any(|s| s.offset.is_some())) {
+        for step in &mut chart.steps {
+            step.offset = None;
+        }
+    }
+    if tools.offer(Tool::Delete, editable && selection.is_some()) {
+        match selection.take() {
+            Some(Selection::Step(step)) => chart.remove_step(step),
+            Some(Selection::Transition(t)) => chart.transitions.retain(|x| x.id != t),
+            None => {}
+        }
+    }
 }
 
 fn move_selected(chart: &mut Chart, selection: Option<Selection>, by: isize) {
@@ -962,6 +963,12 @@ fn properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<Selec
         }
     }
     ui.add_enabled_ui(cx.editable, |ui| edit_properties(ui, chart, selection, declarations, cx));
+    ui.add_space(8.);
+    ui.label(
+        egui::RichText::new(crate::i18n::tr("Conditions and code may use Step.X (active) and Step.T (time active)."))
+            .small()
+            .color(crate::theme::muted()),
+    );
 }
 
 fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<Selection>, declarations: &str, cx: &Context) {
@@ -977,7 +984,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
             ui.add_space(8.);
             if !cx.inside {
                 ui.label(egui::RichText::new(crate::i18n::tr("Reset")).strong());
-                ui.add(egui::TextEdit::singleline(&mut chart.reset).hint_text(crate::i18n::tr("BOOL expression, e.g. Abort")).desired_width(f32::INFINITY))
+                ui.add(crate::theme::field(&mut chart.reset).hint_text(crate::theme::hint(crate::i18n::tr("BOOL expression, e.g. Abort"))).desired_width(f32::INFINITY))
                     .on_hover_text(crate::i18n::tr("While it is TRUE the chart goes back to the initial step: the other steps are left and no transition fires (as SFCInit in CODESYS)."));
                 ui.add_space(8.);
             }
@@ -990,7 +997,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
             ui.label(egui::RichText::new(crate::i18n::tr("Step")).strong());
             egui::Grid::new("sfc-step-grid").num_columns(2).spacing([12., 8.]).show(ui, |ui| {
                 ui.label(crate::i18n::tr("Name"));
-                ui.text_edit_singleline(&mut chart.steps[index].name);
+                ui.add(crate::theme::field(&mut chart.steps[index].name));
                 ui.end_row();
                 ui.label(crate::i18n::tr(if cx.inside { "Entry step (initial)" } else { "Initial step" }));
                 let mut initial = chart.steps[index].initial;
@@ -1001,7 +1008,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
                 }
                 ui.end_row();
                 ui.label(crate::i18n::tr("Comment"));
-                ui.text_edit_singleline(&mut chart.steps[index].comment);
+                ui.add(crate::theme::field(&mut chart.steps[index].comment));
                 ui.end_row();
                 ui.label(crate::i18n::tr("Macro step"));
                 let step = &mut chart.steps[index];
@@ -1063,7 +1070,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
                     match &mut action.target {
                         Target::Variable(variable) => {
                             ui.horizontal(|ui| {
-                                ui.add(egui::TextEdit::singleline(variable).hint_text("Lamp").desired_width(180.));
+                                ui.add(crate::theme::field(variable).hint_text(crate::theme::hint("Lamp")).desired_width(180.));
                                 egui::ComboBox::from_id_salt(("sfc-variable", id, k))
                                     .selected_text(crate::i18n::tr("BOOL variables"))
                                     .width(110.)
@@ -1077,7 +1084,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
                             });
                         }
                         Target::Code(code) => {
-                            ui.add(egui::TextEdit::multiline(code).code_editor().desired_rows(3).desired_width(f32::INFINITY).hint_text("Count := Count + 1;"));
+                            ui.add(egui::TextEdit::multiline(code).code_editor().desired_rows(3).desired_width(f32::INFINITY).hint_text(crate::theme::hint("Count := Count + 1;")));
                         }
                     }
                     ui.label(egui::RichText::new(crate::i18n::tr(action.qualifier.hint())).small().color(crate::theme::muted()));
@@ -1106,7 +1113,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
                     .code_editor()
                     .desired_rows(2)
                     .desired_width(f32::INFINITY)
-                    .hint_text("Start AND Fill.T >= T#5s"),
+                    .hint_text(crate::theme::hint("Start AND Fill.T >= T#5s")),
             );
             ui.add_space(6.);
             let lists = |ui: &mut egui::Ui, title: &str, ids: &mut Vec<u32>| {
@@ -1130,7 +1137,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
             lists(ui, "To (all become active)", &mut transition.to);
             ui.add_space(6.);
             ui.label(crate::i18n::tr("Comment"));
-            ui.text_edit_singleline(&mut transition.comment);
+            ui.add(crate::theme::field(&mut transition.comment));
         }
     }
 }

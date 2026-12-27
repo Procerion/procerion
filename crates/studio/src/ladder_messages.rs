@@ -74,7 +74,7 @@ impl Studio {
         for (row, message) in messages.iter().enumerate() {
             let key = message.key();
             let active = crate::message_navigation::selected(ui.ctx(), &key);
-            let response=theme::table_row(ui,&["Error",&message.issue.message,&message.source],&[1.,7.,2.],row,active,false).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(crate::i18n::format("{}\n{}\nClick to open the source. Local checks for all bindings in enabled networks. Compiler checks are still required.", &[&message.source.to_string(), &message.issue.message.to_string()]));
+            let response=theme::table_row(ui,&[crate::i18n::tr("Error"),&message.issue.message,&message.source],&[1.,7.,2.],row,active,false).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(crate::i18n::format("{}\n{}\nClick to open the source. Local checks for all bindings in enabled networks. Compiler checks are still required.", &[&message.source.to_string(), &message.issue.message.to_string()]));
             if crate::message_navigation::scroll_to(ui.ctx(), &key) {
                 ui.scroll_to_rect(response.rect, Some(egui::Align::Center));
             }

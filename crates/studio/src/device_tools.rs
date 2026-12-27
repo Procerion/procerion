@@ -18,7 +18,7 @@ pub fn context(device: &ProjectDevice, project: Option<&Path>) -> ToolContext {
             .map(|p| p.display().to_string())
             .unwrap_or_default(),
         language: crate::i18n::code().to_owned(),
-        data: String::new(),
+        ..Default::default()
     }
 }
 
@@ -28,6 +28,7 @@ pub fn launch(device: &ProjectDevice, tool: &Tool, project: Option<&Path>) -> Re
     let mut command = Command::new(&executable);
     command
         .args(tool.command_arguments(&context(device, project)))
+        .env(procerion_ui::THEME_VARIABLE, crate::theme::palette().to_text())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -82,20 +83,20 @@ pub fn integration_page(
     message: &mut Option<(String, bool)>,
 ) -> bool {
     ui.strong(format!("{} · {}", device.name, device.entry.model.name_in(crate::i18n::code())));
-    ui.small(device.entry.model.description_in(crate::i18n::code()));
+    crate::theme::note(ui, device.entry.model.description_in(crate::i18n::code()));
     ui.separator();
     ui.horizontal(|ui| {
         ui.label(crate::i18n::tr("Address"));
         let mut endpoint = device.runtime.endpoint().to_owned();
         let editable = !device.runtime.connected() && !device.runtime.busy();
         if ui
-            .add_enabled(editable, egui::TextEdit::singleline(&mut endpoint).desired_width(220.0))
+            .add_enabled(editable, crate::theme::field(&mut endpoint).desired_width(220.0))
             .changed()
         {
             device.runtime.set_endpoint(&endpoint);
         }
     });
-    ui.small(crate::i18n::format(
+    crate::theme::note(ui, crate::i18n::format(
         "{} has no program build or download in Studio. Its own tools handle device settings.",
         &[device.entry.package.name_in(crate::i18n::code())],
     ));
@@ -136,7 +137,7 @@ pub fn integration_page(
 fn points_section(ui: &mut egui::Ui, device: &mut ProjectDevice) -> bool {
     ui.strong(crate::i18n::tr("Points"));
     if let Err(reason) = device.entry.package.executable() {
-        ui.small(crate::i18n::format(
+        crate::theme::note(ui, crate::i18n::format(
             "The extension has no device adapter for reading points here: {}",
             &[crate::i18n::tr(&reason)],
         ));
@@ -172,14 +173,14 @@ fn points_section(ui: &mut egui::Ui, device: &mut ProjectDevice) -> bool {
         }
     });
     if let Some(version) = runtime.connected_version() {
-        ui.small(crate::i18n::format("Connected: {}", &[version]));
+        crate::theme::note(ui, crate::i18n::format("Connected: {}", &[version]));
     }
     if let Some(count) = runtime.listed_points() {
-        ui.small(crate::i18n::format("{} points available in Watch.", &[&count.to_string()]));
+        crate::theme::note(ui, crate::i18n::format("{} points available in Watch.", &[&count.to_string()]));
     }
     let status = runtime.status_message();
     if !status.is_empty() {
-        ui.small(crate::i18n::tr(status));
+        crate::theme::note(ui, crate::i18n::tr(status));
     }
     open_watch
 }

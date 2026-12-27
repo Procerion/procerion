@@ -89,7 +89,7 @@ impl Scanner {
             ui.colored_label(crate::theme::error(), &self.error);
         }
         if let Some(scan) = &self.result {
-            ui.small(crate::i18n::format("FW {}.{} (index {}) · {} modules · scan {} s ago", &[&(scan.firmware[0]).to_string(), &(scan.firmware[1]).to_string(), &(scan.firmware[2]).to_string(), &(scan.modules.len()).to_string(), &(self.at.map_or(0,|at|at.elapsed().as_secs())).to_string()]))
+            crate::theme::note(ui, crate::i18n::format("FW {}.{} (index {}) · {} modules · scan {} s ago", &[&(scan.firmware[0]).to_string(), &(scan.firmware[1]).to_string(), &(scan.firmware[2]).to_string(), &(scan.modules.len()).to_string(), &(self.at.map_or(0,|at|at.elapsed().as_secs())).to_string()]))
                 .on_hover_text(crate::i18n::format("Word output/input bits: {} / {}\nDigital output/input bits: {} / {}\nI/O error: {} / {}\nHistorical scan; terminal identity and scaling require confirmation.", &[&(scan.sizes[0]).to_string(), &(scan.sizes[1]).to_string(), &(scan.sizes[2]).to_string(), &(scan.sizes[3]).to_string(), &(scan.errors[0]).to_string(), &(scan.errors[1]).to_string()]));
             if scan.errors != [0, 0] {
                 ui.colored_label(
@@ -173,9 +173,9 @@ impl Scanner {
                         if digital {ui.add_enabled(positions.is_some(),egui::Checkbox::new(&mut self.selected_only[index],"Selected module only")).on_hover_text(crate::i18n::format("Slot {}. Filtering does not change read addresses or comparison history.", &[&(*selected_slot).to_string()]));}
                         let rows:Option<Vec<_>>=if digital && self.selected_only[index] {positions.as_ref().map(|positions|positions.iter().enumerate().filter(|(_,position)|position.0==usize::from(*selected_slot)).map(|(row,_)|row).collect())} else {None};
                         self.readers[index].export_menu(ui,rows.as_deref());
-                        ui.small("Info").on_hover_text(if output {crate::i18n::tr("Output image readback does not confirm terminal state.")} else if digital {"Digital inputs include feedback/diagnostics; terminal roles require confirmation."} else {"Raw words have no confirmed channel or engineering-unit scaling."});
+                        crate::theme::note(ui, "Info").on_hover_text(if output {crate::i18n::tr("Output image readback does not confirm terminal state.")} else if digital {"Digital inputs include feedback/diagnostics; terminal roles require confirmation."} else {"Raw words have no confirmed channel or engineering-unit scaling."});
                     });
-                    ui.small(title);
+                    crate::theme::note(ui, title);
                     if bits==0 {ui.weak(crate::i18n::tr("No values reported in this area."));}
                     if digital && positions.is_none() {ui.weak(crate::i18n::tr("Slot positions unavailable; showing raw addresses."));}
                     if !self.read_errors[index].is_empty() {ui.colored_label(crate::theme::error(),&self.read_errors[index]);}

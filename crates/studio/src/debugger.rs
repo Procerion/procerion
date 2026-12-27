@@ -1037,9 +1037,9 @@ impl crate::Studio {
                         ui.horizontal(|ui| {
                             ui.add_space(22.);
                             ui.label(tr("Når"));
-                            ui.add(egui::TextEdit::singleline(&mut when.condition)
+                            ui.add(crate::theme::field(&mut when.condition)
                                 .id(egui::Id::new(("debugger-condition", spot.clone())))
-                                .hint_text(tr("alltid"))
+                                .hint_text(crate::theme::hint(tr("alltid")))
                                 .desired_width(200.))
                                 .on_hover_text(tr("Et uttrykk som må være sant for at programmet skal stoppe, f.eks. Teller > 10 AND NOT Ferdig. Navn uten sti er variablene til objektets instans."));
                             ui.label(tr("hver"));

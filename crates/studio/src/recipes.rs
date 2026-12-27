@@ -697,16 +697,8 @@ impl Studio {
         if count == 0 {
             return;
         }
-        egui::collapsing_header::CollapsingState::load_with_default_open(
-            ui.ctx(),
-            ui.make_persistent_id(("recipes", device)),
-            true,
-        )
-        .show_header(ui, |ui| {
-            crate::icons::icon(ui, Icon::Recipe);
-            ui.label(format!("{} ({count})", tr("Recipes")));
-        })
-        .body(|ui| {
+        let title = format!("{} ({count})", tr("Recipes"));
+        crate::tree_view::branch(ui, ("recipes", device), true, true, crate::tree_view::Row::new(Icon::Recipe, &title), |ui| {
             for at in 0..count {
                 let (name, variables, recipes) = {
                     let definition = &self.instances[index].runtime.recipes[at];
@@ -770,19 +762,18 @@ impl Studio {
                 Some(at),
             );
             let (mut keep, mut done) = (true, false);
-            egui::Window::new(tr("Gi nytt navn"))
+            egui::Window::new(tr("Gi nytt navn")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
                 .show(ctx, |ui| {
-                    let field = ui.text_edit_singleline(&mut name);
+                    let field = ui.add(crate::theme::field(&mut name));
                     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                     if let Err(error) = check {
                         ui.colored_label(crate::theme::warning(), error);
                     }
-                    ui.horizontal(|ui| {
-                        if (ui
-                            .add_enabled(check.is_ok(), egui::Button::new(tr("OK")))
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if (crate::page::primary(ui, check.is_ok(), tr("OK"))
                             .clicked()
                             || enter)
                             && check.is_ok()
@@ -815,7 +806,7 @@ impl Studio {
                 .map(|d| d.name.clone())
                 .unwrap_or_default();
             let (mut keep, mut done) = (true, false);
-            egui::Window::new(tr("Delete the recipes"))
+            egui::Window::new(tr("Delete the recipes")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -824,8 +815,8 @@ impl Studio {
                         "Delete {} with all its recipes? Export CSV first to keep them.",
                         &[&name],
                     ));
-                    ui.horizontal(|ui| {
-                        if ui.button(tr("Slett")).clicked() {
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::danger(ui, true, tr("Slett")).clicked() {
                             let list = &mut self.instances[index].runtime.recipes;
                             if at < list.len() {
                                 list.remove(at);
@@ -959,10 +950,16 @@ impl Studio {
         let mut write = None;
         let mut read = None;
 
-        ui.heading(format!("{} · {device_name}", definition.name));
-        ui.weak(tr("Rows are variables, columns are recipes. «Write» sets the PLC's variables to a recipe's values once (not forced); an empty value is left as it is. «Read» takes the PLC's values into a recipe. Every write is in the audit log."));
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Recipe,
+            &definition.name,
+            &device_name,
+            tr("Rows are variables, columns are recipes. «Write» sets the PLC's variables to a recipe's values once (not forced); an empty value is left as it is. «Read» takes the PLC's values into a recipe. Every write is in the audit log."),
+            |_| (),
+        );
         ui.horizontal_wrapped(|ui| {
-            if ui.button(tr("Add variables …")).clicked() {
+            if ui.button(tr("Add variables…")).clicked() {
                 view.picker = !view.picker;
             }
             if ui
@@ -1083,9 +1080,9 @@ impl Studio {
                 ui.horizontal(|ui| {
                     ui.label(tr("Filter"));
                     ui.add(
-                        egui::TextEdit::singleline(&mut view.filter)
+                        crate::theme::field(&mut view.filter)
                             .desired_width(220.)
-                            .hint_text(tr("Path or type")),
+                            .hint_text(crate::theme::hint(tr("Path or type"))),
                     );
                     if ui.button("×").on_hover_text(tr("Lukk")).clicked() {
                         view.picker = false;
@@ -1129,14 +1126,29 @@ impl Studio {
         ui.separator();
         let mut remove_variable = None;
         let mut remove_recipe = None;
-        egui::ScrollArea::both().id_salt(("recipe-table", at)).show(ui, |ui| {
+        // The variable stays while the recipes scroll; a very long path is cut with an ellipsis.
+        let monospace = egui::TextStyle::Monospace.resolve(ui.style());
+        let path_width = definition
+            .variables
+            .iter()
+            .map(|v| ui.painter().layout_no_wrap(v.path.clone(), monospace.clone(), egui::Color32::PLACEHOLDER).size().x)
+            .fold(80_f32, f32::max)
+            .min((ui.available_width() * 0.4).max(120.))
+            .ceil();
+        let height = ui.available_height();
+        crate::wide_table::scroll(ui, ("recipe-table", at), height, |ui| {
+            let mut paths = crate::wide_table::Pinned::new(path_width);
             egui::Grid::new(("recipe-grid", at)).striped(true).min_col_width(60.).show(ui, |ui| {
-                ui.strong(tr("Variable"));
-                ui.strong(tr("Type"));
-                ui.strong(tr("Comment"));
+                paths.cell(ui);
+                crate::theme::column(ui, tr("Type"));
+                // The heading sets the width egui gives the fields below it.
+                ui.scope(|ui| {
+                    ui.set_min_width(132.);
+                    crate::theme::column(ui, tr("Comment"));
+                });
                 for (column, recipe) in definition.recipes.iter_mut().enumerate() {
                     ui.vertical(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut recipe.name).desired_width(110.).id_salt(("recipe-name", at, column)));
+                        ui.add(crate::theme::field(&mut recipe.name).desired_width(110.).id_salt(("recipe-name", at, column)));
                         ui.horizontal(|ui| {
                             if ui.add_enabled(ready, egui::Button::new(tr("Skriv")).small()).on_hover_text(tr("Writes this recipe to the PLC")).on_disabled_hover_text(tr("Connect to the PLC, with the program built and uploaded.")).clicked() {
                                 write = Some(column);
@@ -1153,29 +1165,15 @@ impl Studio {
                 ui.label("");
                 ui.end_row();
                 for row in 0..definition.variables.len() {
-                    let built = variables.iter().find(|(p, _)| p.eq_ignore_ascii_case(&definition.variables[row].path)).map(|(_, k)| k.clone());
+                    paths.cell(ui);
                     let variable = &mut definition.variables[row];
-                    match &built {
-                        Some(kind) if *kind == variable.kind => {
-                            ui.monospace(&variable.path);
-                        }
-                        Some(kind) => {
-                            ui.colored_label(crate::theme::warning(), egui::RichText::new(&variable.path).monospace()).on_hover_text(crate::i18n::format("The build has it as {}; the recipe as {}.", &[kind, &variable.kind]));
-                        }
-                        None if variables.is_empty() => {
-                            ui.monospace(&variable.path);
-                        }
-                        None => {
-                            ui.colored_label(crate::theme::warning(), egui::RichText::new(&variable.path).monospace()).on_hover_text(tr("Not in the last build"));
-                        }
-                    }
                     ui.weak(&variable.kind);
-                    ui.add(egui::TextEdit::singleline(&mut variable.comment).desired_width(120.).id_salt(("recipe-comment", at, row)));
+                    ui.add(crate::theme::field(&mut variable.comment).desired_width(120.).id_salt(("recipe-comment", at, row)));
                     let kind = variable.kind.clone();
                     for (column, recipe) in definition.recipes.iter_mut().enumerate() {
                         let value = &mut recipe.values[row];
                         let error = (!value.trim().is_empty()).then(|| plc_studio::iec_text::parse(&kind, value.trim()).err()).flatten();
-                        let mut edit = egui::TextEdit::singleline(value).desired_width(110.).id_salt(("recipe-value", at, row, column));
+                        let mut edit = crate::theme::field(value).desired_width(110.).id_salt(("recipe-value", at, row, column));
                         if error.is_some() {
                             edit = edit.text_color(crate::theme::error());
                         }
@@ -1188,6 +1186,26 @@ impl Studio {
                         remove_variable = Some(row);
                     }
                     ui.end_row();
+                }
+            });
+            paths.show(ui, |ui, row| {
+                let Some(variable) = row.checked_sub(1).and_then(|at| definition.variables.get(at)) else {
+                    crate::theme::column(ui, tr("Variable"));
+                    return;
+                };
+                let built = variables.iter().find(|(p, _)| p.eq_ignore_ascii_case(&variable.path)).map(|(_, k)| k);
+                let problem = match built {
+                    Some(kind) if *kind != variable.kind => Some(crate::i18n::format("The build has it as {}; the recipe as {}.", &[kind, &variable.kind])),
+                    None if !variables.is_empty() => Some(tr("Not in the last build").to_owned()),
+                    _ => None,
+                };
+                let mut text = egui::RichText::new(&variable.path).monospace();
+                if problem.is_some() {
+                    text = text.color(crate::theme::warning());
+                }
+                let response = ui.add(egui::Label::new(text).truncate());
+                if let Some(problem) = problem {
+                    response.on_hover_text(problem);
                 }
             });
             if definition.variables.is_empty() {
@@ -1214,7 +1232,7 @@ impl Studio {
             match runtime.recipe_list_request() {
                 Ok(()) => {
                     view.fetching = Some((device, at));
-                    view.message = tr("Fetching …").into();
+                    view.message = tr("Fetching…").into();
                 }
                 Err(error) => view.message = error,
             }
@@ -1228,7 +1246,7 @@ impl Studio {
             match runtime.recipe_read(&paths) {
                 Ok(()) => {
                     view.reading_into = Some((device, at, into));
-                    view.message = tr("Reading …").into();
+                    view.message = tr("Reading…").into();
                 }
                 Err(error) => view.message = error,
             }
@@ -1242,17 +1260,17 @@ impl Studio {
                 .map(|r| r.name.clone())
                 .unwrap_or_default();
             let mut decided = false;
-            egui::Window::new(tr("Write the recipe to the PLC")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
+            egui::Window::new(tr("Write the recipe to the PLC")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
                 ui.label(crate::i18n::format("Write {} values of {} to {}? The program may change them again in the next scan.", &[&values.len().to_string(), &name, &device_name]));
                 egui::ScrollArea::vertical().max_height(200.).show(ui, |ui| {
                     for (path, value) in &values {
                         ui.monospace(format!("{path} := {value}"));
                     }
                 });
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(connected, egui::Button::new(tr("Skriv"))).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, connected, tr("Skriv")).clicked() {
                         view.message = match runtime.recipe_write(&name, &values) {
-                            Ok(count) => crate::i18n::format("Writing {} values …", &[&count.to_string()]),
+                            Ok(count) => crate::i18n::format("Writing {} values…", &[&count.to_string()]),
                             Err(error) => error,
                         };
                         decided = true;

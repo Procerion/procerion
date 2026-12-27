@@ -178,11 +178,14 @@ constant on an old `XS` REAL input moves to the new `X` TIME input.
 
 ### Editing
 
+The editor's tools are in the ribbon's **FBD** tab, which is there while an FBD program is open; over the
+diagram stand undo, redo, find, the choice of network, zoom and fit.
+
 - Snap to grid, arrow keys (Shift for ten times the step), Ctrl+C/V/X/D,
   Delete, F2 for the block name, Ctrl+F to find a block, F8/Shift+F8 to the next
   block with an unconnected input, Ctrl+Z / Ctrl+Y (32 steps per editor session).
 - Switching a logic block's type keeps its wires (AND ↔ OR ↔ XOR …).
-- The **?** button shows the shortcuts.
+- **Keyboard shortcuts** in the FBD tab lists them.
 
 ### Checks, build and online values
 

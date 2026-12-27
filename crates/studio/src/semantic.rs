@@ -528,8 +528,8 @@ pub fn info_window(
         .open(&mut open)
         .default_width(400.)
         .show(ctx, |ui| {
-            ui.small(crate::i18n::tr("STruC++ semantic model"));
-            ui.small(crate::i18n::tr(if value.device {
+            crate::theme::note(ui, crate::i18n::tr("STruC++ semantic model"));
+            crate::theme::note(ui, crate::i18n::tr(if value.device {
                 "Omfang: valgt enhet · ST og kartlagte FBD-referanser"
             } else {
                 "Omfang: Check ST · analysert program og avhengigheter"
@@ -580,21 +580,21 @@ pub fn info_window(
                         .clone(),
                 );
             }
-            ui.small(crate::i18n::tr("Analyzed declaration, not a runtime value."));
+            crate::theme::note(ui, crate::i18n::tr("Analyzed declaration, not a runtime value."));
             ui.separator();
             if symbol.kind == "member" && (symbol.external || symbol.member_location.is_none()) {
-                ui.small(crate::i18n::tr("Reference search for external library members is not available."));
+                crate::theme::note(ui, crate::i18n::tr("Reference search for external library members is not available."));
                 return;
             }
             ui.strong(crate::i18n::tr("Referanser"));
-            ui.small(if symbol.kind == "member" {
+            crate::theme::note(ui, if symbol.kind == "member" {
                 "Port uses inside the block and across its instances in the analyzed context."
             } else {
                 "Simple variable uses in the current analyzed context. Not a project-wide search."
             });
             ui.add(
-                egui::TextEdit::singleline(&mut value.filter)
-                    .hint_text(crate::i18n::tr("Filtrer referanser")),
+                crate::theme::field(&mut value.filter)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Filtrer referanser"))),
             );
             ui.checkbox(
                 &mut value.assignments_only,
@@ -907,7 +907,7 @@ impl Client {
         if matches!(&self.result, Some(Ok(_))) {
             ui.horizontal_wrapped(|ui| {
                 ui.label(crate::i18n::tr("Filtrer analyseresultater"));
-                ui.add(egui::TextEdit::singleline(&mut self.filter.query).desired_width(190.));
+                ui.add(crate::theme::field(&mut self.filter.query).desired_width(190.));
                 ui.checkbox(
                     &mut self.filter.errors_only,
                     crate::i18n::tr("Bare analysefeil"),
@@ -944,10 +944,10 @@ impl Client {
                     .count();
                 ui.label(crate::i18n::format("{} · {} error(s) · {} warning(s)", &[&report.engine.to_string(), &errors.to_string(), &warnings.to_string()]));
                 if report.total > 200 {
-                    ui.small(crate::i18n::format("Showing first 200 of {} diagnostics", &[&report.total.to_string()]));
+                    crate::theme::note(ui, crate::i18n::format("Showing first 200 of {} diagnostics", &[&report.total.to_string()]));
                 }
                 let visible = self.filter.visible(report);
-                ui.small(crate::i18n::format(
+                crate::theme::note(ui, crate::i18n::format(
                     "Synlige analyseresultater: {} / {}",
                     &[
                         &visible.len().to_string(),

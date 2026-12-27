@@ -67,6 +67,16 @@ The device view shows the PLC and its couplers as they are connected, with the m
 - EtherCAT: Import ESI file … on an EtherCAT coupler, then Add to own devices (above).
 - Module catalog shows how many own devices there are, a file that cannot be used with its reason, Show the folder and Read again. An own device replaces the catalog's device with the same article; delete its file to go back.
 
+## Import from an electrical design
+
+- Project → Import electrical design… brings the I/O cards, channels, tag names and function texts of an electrical design onto the selected PLC. An OpenECraft project (.oec) needs the package OpenECraft and OpenECraft itself on this computer; the project is only read.
+- Keep the drawing and the PLC project in the same project folder, for example plc/ beside or inside the folder of the OpenECraft project. Studio then finds the drawing by itself: in the project's own folder, the folders in it, the folder above and the folders beside it. When there are several, you choose. Choose another file… takes a file from elsewhere.
+- The project remembers the file by a relative path, so the whole folder can be moved or shared. While Studio is in front it follows the file. Electrical design under the device in the project tree says «changed» when cards, channels or texts are other than at the last import. Click the row to see the changes; nothing is imported by itself.
+- OpenECraft leaves a folder it does not know alone when it saves, but does not take it along when it copies or archives the project. Copy the whole folder when the PLC project is to come along.
+- The window shows what changes before anything is changed: the module each card becomes, new variables with their names, and variables that move with their module. Choose the module yourself where Studio does not know the order number, take the tick away from what you do not want, and choose the list new variables go to.
+- The design owns the cards, channels and function texts; the program owns the name of a variable once it exists. The addresses are Studio's, computed from the modules in order, and can differ from those in the drawing.
+- The project remembers what each channel became, so the next import of the same design shows only what changed. A card gone from the design leaves its module and variables in place until you say otherwise. Undo the import works while the window is open.
+
 ## Notes
 
 - A coupler or field device is removed with Remove… beside its name, or by right-clicking its station in the device view or in the project tree. Studio asks first. Undo removal takes the last one back; variables in the program at its addresses stay.

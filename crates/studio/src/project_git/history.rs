@@ -20,8 +20,8 @@ impl Panel {
     ) -> Option<String> {
         ui.label(crate::i18n::tr("Find a saved project version, then compare it with the project file on disk."));
         ui.add(
-            egui::TextEdit::singleline(&mut self.query)
-                .hint_text(crate::i18n::tr("Search messages, dates or commit IDs…"))
+            crate::theme::field(&mut self.query)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Search messages, dates or commit IDs…")))
                 .desired_width(ui.available_width())
                 .char_limit(256),
         );

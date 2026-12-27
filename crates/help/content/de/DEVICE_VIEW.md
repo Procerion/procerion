@@ -67,6 +67,16 @@ Die Gerätesicht zeigt die SPS und ihre Koppler so, wie sie verbunden sind, mit 
 - EtherCAT: ESI-Datei importieren … an einem EtherCAT-Koppler, dann Zu eigenen Geräten hinzufügen (oben).
 - Modulkatalog zeigt, wie viele eigene Geräte es gibt, Dateien, die nicht verwendet werden können, mit Grund, Ordner anzeigen und Erneut lesen. Ein eigenes Gerät ersetzt das Gerät des Katalogs mit demselben Artikel; löschen Sie seine Datei, um zurückzukehren.
 
+## Import aus einer Elektroplanung
+
+- Projekt → Elektroplanung importieren … holt E/A-Karten, Kanäle, Signalnamen und Funktionstexte einer Elektroplanung auf die ausgewählte SPS. Ein OpenECraft-Projekt (.oec) braucht das Paket OpenECraft und OpenECraft selbst auf diesem Computer; das Projekt wird nur gelesen.
+- Legen Sie Zeichnung und SPS-Projekt in denselben Projektordner, zum Beispiel plc/ neben oder in den Ordner des OpenECraft-Projekts. Studio findet die Zeichnung dann selbst: im Ordner des Projekts, in dessen Unterordnern, im Ordner darüber und in den Ordnern daneben. Gibt es mehrere, wählen Sie aus. Andere Datei wählen … nimmt eine Datei von anderswo.
+- Das Projekt merkt sich die Datei mit einem relativen Pfad, der ganze Ordner kann also verschoben oder geteilt werden. Solange Studio im Vordergrund ist, beobachtet es die Datei. Elektroplanung unter dem Gerät im Projektbaum zeigt «geändert», wenn Karten, Kanäle oder Texte anders sind als beim letzten Import. Klicken Sie auf die Zeile, um die Änderungen zu sehen; nichts wird von selbst importiert.
+- OpenECraft lässt einen fremden Unterordner beim Speichern in Ruhe, nimmt ihn beim Kopieren oder Archivieren des Projekts aber nicht mit. Kopieren Sie den ganzen Ordner, wenn das SPS-Projekt dabei sein soll.
+- Das Fenster zeigt die Änderungen, bevor etwas geändert wird: welches Modul jede Karte wird, neue Variablen mit Namen und Variablen, die mit ihrem Modul wandern. Wählen Sie das Modul selbst, wo Studio die Bestellnummer nicht kennt, entfernen Sie das Häkchen bei dem, was Sie nicht wollen, und wählen Sie die Liste für neue Variablen.
+- Die Planung besitzt Karten, Kanäle und Funktionstexte; das Programm besitzt den Namen einer Variablen, sobald es sie gibt. Die Adressen berechnet Studio aus der Reihenfolge der Module; sie können von denen in der Zeichnung abweichen.
+- Das Projekt merkt sich, was aus jedem Kanal wurde, daher zeigt der nächste Import derselben Planung nur die Änderungen. Fehlt eine Karte in der Planung, bleiben ihr Modul und ihre Variablen stehen, bis Sie etwas anderes sagen. Import rückgängig machen geht, solange das Fenster offen ist.
+
 ## Hinweise
 
 - Ein Koppler oder Feldgerät wird mit Entfernen … neben dem Namen entfernt, oder mit einem Rechtsklick auf die Station in der Geräteansicht oder im Projektbaum. Studio fragt vorher. Entfernen rückgängig holt das letzte zurück; Variablen im Programm auf seinen Adressen bleiben stehen.

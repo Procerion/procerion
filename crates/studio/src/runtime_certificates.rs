@@ -227,11 +227,11 @@ impl CertificatesView {
         egui::Grid::new("runtime-control-certificate")
             .num_columns(2)
             .show(ui, |ui| {
-                ui.label(tr("For"));
+                ui.label(egui::RichText::new(tr("For")).color(crate::theme::muted()));
                 ui.label(control.hosts.join(", "));
                 ui.end_row();
                 if let Some(leaf) = control.chain.first() {
-                    ui.label(tr("Gyldig til"));
+                    ui.label(egui::RichText::new(tr("Gyldig til")).color(crate::theme::muted()));
                     let text =
                         std::format!("{} ({})", leaf.not_after, days_text(control.days_left));
                     match days_color(control.days_left) {
@@ -239,12 +239,12 @@ impl CertificatesView {
                         None => ui.label(text),
                     };
                     ui.end_row();
-                    ui.label(tr("Utstedt av"));
+                    ui.label(egui::RichText::new(tr("Utstedt av")).color(crate::theme::muted()));
                     ui.label(&leaf.issuer);
                     ui.end_row();
                 }
                 if let Some(ca) = control.chain.get(1) {
-                    ui.label(tr("CA"));
+                    ui.label(egui::RichText::new(tr("CA")).color(crate::theme::muted()));
                     let left = days_left_of(ca, control.days_left);
                     ui.label(std::format!("{} · {}", ca.not_after, days_text(left)))
                         .on_hover_text(std::format!("SHA-256 {}", ca.sha256));
@@ -406,7 +406,7 @@ impl CertificatesView {
             .resizable(false)
             .show(ctx, |ui| {
                 ui.label(tr("Navn og adresser Studio og andre kobler til PLS-en med, skilt med komma:"));
-                ui.text_edit_singleline(&mut renewal.hosts);
+                ui.add(crate::theme::field(&mut renewal.hosts));
                 ui.horizontal(|ui| {
                     ui.label(tr("Gyldig i"));
                     ui.add(egui::DragValue::new(&mut renewal.days).range(1..=MAX_DAYS));
@@ -443,7 +443,7 @@ impl CertificatesView {
             .resizable(false)
             .show(ctx, |ui| {
                 ui.label(tr("PLS-en lager en ny nøkkel og en signeringsforespørsel (CSR) for disse navnene og adressene. Nøkkelen forlater aldri PLS-en; send forespørselen til CA-en og installer sertifikatet du får tilbake."));
-                ui.text_edit_singleline(hosts);
+                ui.add(crate::theme::field(hosts));
                 let parsed = parse_hosts(hosts);
                 let problem = check_hosts(&parsed).err();
                 if let Some(problem) = &problem {

@@ -30,6 +30,7 @@ pub(crate) struct Source {
     pub data: data_sources::Settings,
     pub recipes: Vec<Definition>,
     pub traces: Vec<Trace>,
+    pub scope_views: Vec<crate::scope_views::View>,
     pub extensions: Vec<Use>,
     pub visualizations: Vec<Visualization>,
     /// Libraries of the library catalogue a template without a project file names.
@@ -53,6 +54,7 @@ pub(crate) struct Target {
     pub data: data_sources::Settings,
     pub recipes: Vec<Definition>,
     pub traces: Vec<Trace>,
+    pub scope_views: Vec<crate::scope_views::View>,
     pub extensions: Vec<Use>,
     pub visualizations: Vec<Visualization>,
 }
@@ -629,6 +631,7 @@ pub(crate) struct Applied {
     pub data: data_sources::Settings,
     pub recipes: Vec<Definition>,
     pub traces: Vec<Trace>,
+    pub scope_views: Vec<crate::scope_views::View>,
     pub extensions: Vec<Use>,
     pub visualizations: Vec<Visualization>,
     /// The main program's new name, when it came in.
@@ -1054,6 +1057,8 @@ pub(crate) fn apply(
         }
     }
 
+    // A trace brings the view of its own that it opens with.
+    let mut scope_views = target.scope_views.clone();
     let mut traces = target.traces.clone();
     let task_names: Vec<String> = tasks
         .tasks()
@@ -1070,6 +1075,33 @@ pub(crate) fn apply(
                 .is_some_and(|task| !task_names.contains(&task.to_ascii_uppercase()))
             {
                 copy.task = None;
+            }
+            if let Some(board) = copy.view.as_mut().map(|view| &mut view.board) {
+                let brought = source.traces[index]
+                    .view
+                    .as_ref()
+                    .and_then(|v| v.board.as_ref());
+                let own =
+                    brought.and_then(|name| source.scope_views.iter().find(|v| v.name == *name));
+                *board = own.and_then(|view| {
+                    let mut view = rewrite(view, &in_paths);
+                    if !scope_views.contains(&view) {
+                        if scope_views.len() >= crate::scope_views::MAX_VIEWS {
+                            return None;
+                        }
+                        let names: Vec<String> =
+                            scope_views.iter().map(|v| v.name.clone()).collect();
+                        let taken = |name: &str| names.iter().any(|n| n.eq_ignore_ascii_case(name));
+                        if taken(&view.name) {
+                            let base = view.name.clone();
+                            view.name = (2..)
+                                .map(|n| format!("{base} {n}"))
+                                .find(|name| !taken(name))?;
+                        }
+                        scope_views.push(view.clone());
+                    }
+                    Some(view.name)
+                });
             }
             traces.push(copy);
             count += 1;
@@ -1111,6 +1143,7 @@ pub(crate) fn apply(
         data,
         recipes,
         traces,
+        scope_views,
         extensions,
         visualizations,
         main,
@@ -1158,6 +1191,7 @@ impl Studio {
             data: runtime.data_sources.clone().unwrap_or_default(),
             recipes: runtime.recipes.clone(),
             traces: runtime.scope.traces.clone(),
+            scope_views: runtime.scope.boards.views.clone(),
             extensions: runtime.extensions.clone(),
             visualizations: self.visualization_list().to_vec(),
         })
@@ -1193,6 +1227,7 @@ impl Studio {
                     data: Default::default(),
                     recipes: Vec::new(),
                     traces: Vec::new(),
+                    scope_views: Vec::new(),
                     extensions: Vec::new(),
                     visualizations,
                     catalog: Vec::new(),
@@ -1214,6 +1249,7 @@ impl Studio {
                     data: device.runtime.data_sources.clone().unwrap_or_default(),
                     recipes: device.runtime.recipes.clone(),
                     traces: device.runtime.scope.traces.clone(),
+                    scope_views: device.runtime.scope.boards.views.clone(),
                     extensions: device.runtime.extensions.clone(),
                     visualizations: visualizations.clone(),
                     catalog: Vec::new(),
@@ -1253,6 +1289,7 @@ impl Studio {
             data: Default::default(),
             recipes: Vec::new(),
             traces: Vec::new(),
+            scope_views: Vec::new(),
             extensions: Vec::new(),
             visualizations: Vec::new(),
             catalog: prepared.catalog,
@@ -1358,6 +1395,7 @@ impl Studio {
             };
             runtime.recipes = applied.recipes;
             runtime.scope.traces = applied.traces;
+            runtime.scope.boards.views = applied.scope_views;
             runtime.extensions = applied.extensions;
         }
         let name = self.project_name();
@@ -1409,6 +1447,8 @@ impl Studio {
         let mut choose: Option<usize> = None;
         let mut replan = false;
         egui::Window::new(tr("Import from template"))
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.screen_rect().center())
             .id(egui::Id::new("template-import"))
             .open(&mut open)
             .collapsible(false)
@@ -1426,8 +1466,8 @@ impl Studio {
                         egui::Layout::top_down(egui::Align::Min),
                         |ui| {
                             ui.add(
-                                egui::TextEdit::singleline(&mut dialog.search)
-                                    .hint_text(tr("Søk"))
+                                crate::theme::field(&mut dialog.search)
+                                    .hint_text(crate::theme::hint(tr("Søk")))
                                     .desired_width(230.0),
                             );
                             egui::ScrollArea::vertical()
@@ -1544,7 +1584,7 @@ impl Studio {
                                             {
                                                 ui.label("→");
                                                 ui.add(
-                                                    egui::TextEdit::singleline(&mut item.name)
+                                                    crate::theme::field(&mut item.name)
                                                         .desired_width(180.0),
                                                 );
                                             }
@@ -1595,16 +1635,13 @@ impl Studio {
                             .iter()
                             .zip(&dialog.items)
                             .any(|(p, i)| p.is_some() && i.imported());
-                        ui.horizontal(|ui| {
-                            if ui
-                                .add_enabled(
-                                    chosen > 0 && !blocked,
-                                    egui::Button::new(crate::i18n::format(
-                                        "Import {} parts",
-                                        &[&chosen.to_string()],
-                                    )),
-                                )
-                                .clicked()
+                        crate::page::dialog_buttons(ui, |ui| {
+                            if crate::page::primary(
+                                ui,
+                                chosen > 0 && !blocked,
+                                &crate::i18n::format("Import {} parts", &[&chosen.to_string()]),
+                            )
+                            .clicked()
                             {
                                 import = true;
                             }

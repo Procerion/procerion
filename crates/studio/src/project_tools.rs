@@ -169,6 +169,7 @@ impl Studio {
             let mut command = Command::new(&executable);
             command
                 .args(tool.command_arguments(&context))
+                .env(procerion_ui::THEME_VARIABLE, crate::theme::palette().to_text())
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null());
@@ -286,10 +287,8 @@ impl Studio {
         if rows.is_empty() {
             return;
         }
-        egui::CollapsingHeader::new(crate::i18n::tr("Tools"))
-            .id_salt("project-tools")
-            .default_open(true)
-            .show(ui, |ui| {
+        let title = crate::tree_view::Row::new(crate::icons::Icon::Program, crate::i18n::tr("Tools"));
+        crate::tree_view::branch(ui, "project-tools", true, true, title, |ui| {
                 for (key, name, installed) in rows {
                     let has_data = self.project_info.as_ref().is_some_and(|i| i.tools.contains_key(&key));
                     let summary = self.project_tools.summaries.get(&key).cloned().unwrap_or_default();

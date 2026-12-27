@@ -91,7 +91,7 @@ impl LogView {
             .resizable(true)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Søk i loggen …")).desired_width(240.0));
+                    ui.add(crate::theme::field(&mut self.filter).hint_text(crate::theme::hint(tr("Søk i loggen …"))).desired_width(240.0));
                     ui.checkbox(&mut self.follow, tr("Følg nyeste linje"));
                     if ui.button(tr("Kopier")).on_hover_text(tr("Kopierer linjene som vises, med tid.")).clicked() {
                         ui.ctx().copy_text(self.text());

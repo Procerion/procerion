@@ -30,6 +30,15 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 - The settings button on the channel card (the sliders by ×), or right-click the channel name: frequency and RMS over time, power with a current channel, THD over time, flicker, and Limits (upper and lower).
 - In FFT: power per harmonic, bars and limits from EN 50160 and IEC 61000.
 
+## Views of your own
+
+- Choose + View over the tool bar for an empty view, or one from an installed analysis. Plots is the ordinary scope.
+- + Panel adds a panel. Drag it by its name to split, stack or move it; × takes it away. This view renames, duplicates and deletes.
+- The package Power analysis gives phasors, sequence components, unbalance, power and harmonics of three voltages and currents. Choose the channels under Channels and settings; Studio proposes them from names such as UL1 and IL1.
+- Place only cursor A to see one moment, or A and B for the samples between them.
+- Curves need a fast task and a fast input: 1 ms gives 20 samples per 50 Hz period. With a measuring module, let the channels hold RMS values instead.
+- + View → Events and comparison puts records of relays (COMTRADE), saved recordings and this one on one time axis, lined up by clocks, triggers, waveforms or by hand, with one list of every event. Open in the scope lets the cursors, FFT and Power analysis work on a relay's record.
+
 ## Scale and smoothing
 
 - The settings button on the channel card → Scale to a unit: two points (raw → shown) and a unit, for example 0 → 0 ppm and 32760 → 2000 ppm. Values, cursors, statistics, math channels and the trigger level are then shown in the unit.

@@ -1005,7 +1005,7 @@ impl super::Studio {
                 let error = self.check_codesys_import(&preview).err();
                 let mut apply = false;
                 let mut cancel = false;
-                egui::Window::new(crate::i18n::tr("Import CODESYS project — preview"))
+                egui::Window::new(crate::i18n::tr("Import CODESYS project — preview")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
                     .id(egui::Id::new("codesys-import"))
                     .collapsible(false)
                     .default_width(680.)
@@ -1049,7 +1049,7 @@ impl super::Studio {
                                     |ui| {
                                         egui::Grid::new(("codesys-modbus", &slave.name)).striped(true).show(ui, |ui| {
                                             for title in ["Channel", "FC", crate::i18n::tr("Read"), crate::i18n::tr("Write")] {
-                                                ui.strong(title);
+                                                crate::theme::column(ui, title);
                                             }
                                             ui.end_row();
                                             for ch in &slave.channels {
@@ -1067,9 +1067,8 @@ impl super::Studio {
                         if let Some(error) = &error {
                             ui.colored_label(crate::theme::error(), error);
                         }
-                        ui.horizontal(|ui| {
-                            apply = ui
-                                .add_enabled(error.is_none(), egui::Button::new(crate::i18n::tr("Import all")))
+                        crate::page::dialog_buttons(ui, |ui| {
+                            apply = crate::page::primary(ui, error.is_none(), crate::i18n::tr("Import all"))
                                 .clicked();
                             if ui.button(crate::i18n::tr("Copy report")).clicked() {
                                 ui.ctx().copy_text(report(&preview.path, &preview.profile, c));

@@ -337,7 +337,7 @@ impl Studio {
                 ui.ctx().copy_text(report.join("\n"));
             }
         });
-        ui.small(crate::i18n::tr("Lokal kontroll omfatter task-oppsett, ST-deklarasjoner og FBD-struktur. Kjør Kontroller task for syntaks og typer."));
+        crate::theme::note(ui, crate::i18n::tr("Lokal kontroll omfatter task-oppsett, ST-deklarasjoner og FBD-struktur. Kjør Kontroller task for syntaks og typer."));
         let st_findings = self.task_st_preflight();
         if !st_findings.is_empty() {
             egui::CollapsingHeader::new(format!(
@@ -367,7 +367,7 @@ impl Studio {
                         }
                     });
                 if st_findings.len() > 200 {
-                    ui.small(crate::i18n::tr("Viser de første 200 funnene"));
+                    crate::theme::note(ui, crate::i18n::tr("Viser de første 200 funnene"));
                 }
             });
         }
@@ -444,7 +444,7 @@ impl Studio {
                                 }
                             });
                         if findings.len() > 200 {
-                            ui.small(crate::i18n::tr("Viser de første 200 funnene"));
+                            crate::theme::note(ui, crate::i18n::tr("Viser de første 200 funnene"));
                         }
                     });
                 }
@@ -463,7 +463,7 @@ impl Studio {
                 self.reveal_task_diagnostic(issue);
             }
         }
-        ui.small(
+        crate::theme::note(ui, 
             crate::i18n::tr("FBD-diagnostikk markerer blokken som eier den genererte setningen. Uavklarte plasseringer vises som tekst."),
         );
     }
@@ -554,7 +554,7 @@ impl Studio {
         ))
         .default_open(true)
         .show(ui, |ui| {
-            ui.small(crate::i18n::tr(
+            crate::theme::note(ui, crate::i18n::tr(
                 "Klikk en feil for å markere riktig programkall.",
             ));
             egui::ScrollArea::vertical()
@@ -672,8 +672,8 @@ impl Studio {
                 ui.label(crate::i18n::tr("Programmer i valgt enhet"));
             });
             ui.add(
-                egui::TextEdit::singleline(&mut self.task_program_filter)
-                    .hint_text(crate::i18n::tr("Søk etter program")),
+                crate::theme::field(&mut self.task_program_filter)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Søk etter program"))),
             );
             ui.separator();
             let filter = self.task_program_filter.trim().to_lowercase();
@@ -685,7 +685,7 @@ impl Studio {
                         .min_col_width(130.)
                         .show(ui, |ui| {
                             for title in [crate::i18n::tr("Navn"), crate::i18n::tr("Type"), crate::i18n::tr("Språk"), crate::i18n::tr("Opprinnelse")] {
-                                ui.strong(crate::i18n::tr(title));
+                                crate::theme::column(ui, crate::i18n::tr(title));
                             }
                             ui.end_row();
                             for (tab, name, language, origin) in &candidates {

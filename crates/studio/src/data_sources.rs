@@ -986,14 +986,14 @@ impl Studio {
             return;
         };
         let (mut keep, mut decided) = (true, false);
-        egui::Window::new(tr("Delete the data sources"))
+        egui::Window::new(tr("Delete the data sources")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut keep)
             .show(ctx, |ui| {
                 ui.label(tr("The PLC stops fetching them at the next build and upload. Secrets stay on the PLC."));
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Slett")).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, true, tr("Slett")).clicked() {
                         if let Some(device) = self.instances.iter_mut().find(|d| d.id == id) {
                             device.runtime.data_sources = None;
                         }
@@ -1044,10 +1044,16 @@ impl Studio {
             .unwrap_or_default();
         let runtime = &mut self.instances[index].runtime;
         let Some(mut settings) = runtime.data_sources.clone() else {
-            ui.label(tr(
-                "This PLC has no data sources. Add them with Add object → Data Sources …",
-            ));
             self.data_view = view;
+            if crate::page::empty(
+                ui,
+                crate::icons::Icon::DataSource,
+                tr("No data sources yet"),
+                tr("Values from the web and from MQTT brokers go into the program's variables, and the program's values can be published."),
+                Some(tr("Add data sources")),
+            ) {
+                self.begin_data_sources(self.active_device);
+            }
             return;
         };
         let calls = runtime.task.entries();
@@ -1097,7 +1103,15 @@ impl Studio {
         let mqtt_publish_supported = runtime.mqtt_publish_supported();
         let connected = runtime.connected();
 
-        ui.heading(tr("Data Sources"));
+        let device_name = self.instances[index].name.clone();
+        crate::page::header(
+            ui,
+            crate::icons::Icon::DataSource,
+            tr("Data Sources"),
+            &device_name,
+            tr("Values from the web and from MQTT brokers go into the program's variables, and the program's values can be published."),
+            |_| (),
+        );
         ui.horizontal(|ui| {
             ui.label(tr("Program"));
             let shown = settings.program_among(&calls).unwrap_or("").to_owned();
@@ -1223,8 +1237,8 @@ fn zone_choice(ui: &mut egui::Ui, zone: &mut String, own: &mut bool) {
         });
     if *own || (!zone.trim().is_empty() && known.is_none()) {
         ui.add(
-            egui::TextEdit::singleline(zone)
-                .hint_text("CET-1CEST,M3.5.0,M10.5.0/3")
+            crate::theme::field(zone)
+                .hint_text(crate::theme::hint("CET-1CEST,M3.5.0,M10.5.0/3"))
                 .desired_width(220.0),
         );
         if let Err(error) = url_template::parse_zone(zone) {
@@ -1269,7 +1283,7 @@ fn web_page(
             view.selected = settings.sources.len() - 1;
         }
         if settings.sources.len() < client::MAX_SOURCES {
-            ui.menu_button(tr("From an example …"), |ui| {
+            ui.menu_button(tr("From an example…"), |ui| {
                 ui.set_max_width(460.0);
                 ui.weak(tr("Makes the whole source, adds the library whose block takes the series, and declares and calls the blocks in the program above."));
                 for example in crate::data_examples::EXAMPLES {
@@ -1290,14 +1304,14 @@ fn web_page(
         egui::Grid::new("data-source").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Name"));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut source.name).desired_width(200.0));
+                ui.add(crate::theme::field(&mut source.name).desired_width(200.0));
                 if ui.button(tr("Fjern …")).on_hover_text(tr("Remove this source")).clicked() {
                     remove_source = true;
                 }
             });
             ui.end_row();
             ui.label(tr("Address (URL)"));
-            ui.add(egui::TextEdit::singleline(&mut source.url).desired_width(f32::INFINITY))
+            ui.add(crate::theme::field(&mut source.url).desired_width(f32::INFINITY))
                 .on_hover_text(tr("Placeholders the PLC fills in at each fetch: {date:YYYY-MM-DD} the date (also hh, mm, ss, YY), {date+1:…} tomorrow, {Variable} a variable of the program, {secret:Name} a secret on the PLC. Only in the path and the query."));
             ui.end_row();
             let template = url_template::parse(source.url.trim());
@@ -1330,8 +1344,8 @@ fn web_page(
                     ui.label(tr("Join at"));
                     ui.horizontal(|ui| {
                         ui.add(
-                            egui::TextEdit::singleline(&mut source.join)
-                                .hint_text(tr("empty: the whole answer"))
+                            crate::theme::field(&mut source.join)
+                                .hint_text(crate::theme::hint(tr("empty: the whole answer")))
                                 .desired_width(160.0),
                         );
                         ui.weak(tr("A later day the server does not have yet (HTTP 404) is left out; the length variable says how many elements came."));
@@ -1378,8 +1392,8 @@ fn web_page(
             .show(ui, |ui| {
                 for (i, header) in source.headers.iter_mut().enumerate() {
                     ui.add(
-                        egui::TextEdit::singleline(&mut header.name)
-                            .hint_text("Authorization")
+                        crate::theme::field(&mut header.name)
+                            .hint_text(crate::theme::hint("Authorization"))
                             .desired_width(140.0),
                     );
                     let mut secret = header.secret.is_some();
@@ -1402,17 +1416,17 @@ fn web_page(
                         header.prefix.clear();
                     }
                     if let Some(value) = header.value.as_mut() {
-                        ui.add(egui::TextEdit::singleline(value).desired_width(220.0));
+                        ui.add(crate::theme::field(value).desired_width(220.0));
                         ui.label("");
                     } else if let Some(name) = header.secret.as_mut() {
                         ui.add(
-                            egui::TextEdit::singleline(name)
-                                .hint_text(tr("secret's name"))
+                            crate::theme::field(name)
+                                .hint_text(crate::theme::hint(tr("secret's name")))
                                 .desired_width(220.0),
                         );
                         ui.add(
-                            egui::TextEdit::singleline(&mut header.prefix)
-                                .hint_text(tr("prefix, e.g. «Bearer »"))
+                            crate::theme::field(&mut header.prefix)
+                                .hint_text(crate::theme::hint(tr("prefix, e.g. «Bearer »")))
                                 .desired_width(120.0),
                         );
                     }
@@ -1463,7 +1477,7 @@ fn web_page(
             ui.horizontal(|ui| {
                 ui.label(format("Value of {}", &[name]));
                 let typed = view.test_values.entry(name.trim().to_owned()).or_default();
-                ui.add(egui::TextEdit::singleline(typed).desired_width(240.0));
+                ui.add(crate::theme::field(typed).desired_width(240.0));
             });
         }
         let secret_names: Vec<String> = secret_names
@@ -1484,7 +1498,7 @@ fn web_page(
                 ui.label(format("Secret {}", &[name]));
                 let typed = view.test_secrets.entry(name.trim().to_owned()).or_default();
                 ui.add(
-                    egui::TextEdit::singleline(typed)
+                    crate::theme::field(typed)
                         .password(true)
                         .desired_width(240.0),
                 );
@@ -1495,7 +1509,7 @@ fn web_page(
             .add_enabled(
                 !running,
                 egui::Button::new(if running {
-                    tr("Fetching …")
+                    tr("Fetching…")
                 } else {
                     tr("Fetch now from Studio")
                 }),
@@ -1608,24 +1622,24 @@ fn mqtt_page(
         egui::Grid::new("data-broker").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Name"));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut broker.name).desired_width(200.0));
+                ui.add(crate::theme::field(&mut broker.name).desired_width(200.0));
                 if ui.button(tr("Fjern …")).on_hover_text(tr("Remove this broker")).clicked() {
                     remove_broker = true;
                 }
             });
             ui.end_row();
             ui.label(tr("Address"));
-            ui.add(egui::TextEdit::singleline(&mut broker.url).hint_text("mqtt://broker:1883 · mqtts://broker:8883").desired_width(f32::INFINITY));
+            ui.add(crate::theme::field(&mut broker.url).hint_text(crate::theme::hint("mqtt://broker:1883 · mqtts://broker:8883")).desired_width(f32::INFINITY));
             ui.end_row();
             ui.label(tr("User name"));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut broker.username).desired_width(160.0));
+                ui.add(crate::theme::field(&mut broker.username).desired_width(160.0));
                 ui.label(tr("Password from the secret"));
-                ui.add(egui::TextEdit::singleline(&mut broker.password_secret).hint_text(tr("secret's name")).desired_width(160.0));
+                ui.add(crate::theme::field(&mut broker.password_secret).hint_text(crate::theme::hint(tr("secret's name"))).desired_width(160.0));
             });
             ui.end_row();
             ui.label(tr("Client id"));
-            ui.add(egui::TextEdit::singleline(&mut broker.client_id).hint_text(tr("empty: the PLC makes one")).desired_width(200.0));
+            ui.add(crate::theme::field(&mut broker.client_id).hint_text(crate::theme::hint(tr("empty: the PLC makes one"))).desired_width(200.0));
             ui.end_row();
             ui.label(tr("Keepalive"));
             ui.horizontal(|ui| {
@@ -1657,7 +1671,7 @@ fn mqtt_page(
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(tr("Topic"));
-                    ui.add(egui::TextEdit::singleline(&mut topic.filter).desired_width(240.0));
+                    ui.add(crate::theme::field(&mut topic.filter).desired_width(240.0));
                     egui::ComboBox::from_id_salt(("broker-qos", t))
                         .selected_text(format!("QoS {}", topic.qos))
                         .width(70.0)
@@ -1666,7 +1680,7 @@ fn mqtt_page(
                             ui.selectable_value(&mut topic.qos, 1, "QoS 1");
                         });
                     ui.label(tr("Age into"));
-                    ui.add(egui::TextEdit::singleline(&mut topic.age).hint_text("DINT").desired_width(120.0))
+                    ui.add(crate::theme::field(&mut topic.age).hint_text(crate::theme::hint("DINT")).desired_width(120.0))
                         .on_hover_text(tr("Optional: a DINT that gets the seconds since this topic's last message."));
                     if ui.small_button("×").on_hover_text(tr("Remove the topic")).clicked() {
                         remove_topic = Some(t);
@@ -1689,7 +1703,7 @@ fn mqtt_page(
         }
         ui.horizontal(|ui| {
             ui.label(tr("Status topic"));
-            ui.add(egui::TextEdit::singleline(&mut broker.status_topic).hint_text("plc/status").desired_width(200.0))
+            ui.add(crate::theme::field(&mut broker.status_topic).hint_text(crate::theme::hint("plc/status")).desired_width(200.0))
                 .on_hover_text(tr("Optional: the PLC keeps «online» here while connected, and the broker puts «offline» here when the connection is lost (retained)."));
         });
         publish_grid(ui, &mut broker.publish, variables, &mut view.filter);
@@ -1746,7 +1760,7 @@ fn plc_page(
                             "HTTP",
                             "Fetches · messages",
                         ] {
-                            ui.strong(tr(header));
+                            crate::theme::column(ui, tr(header));
                         }
                         ui.end_row();
                         for source in &status.sources {
@@ -1821,9 +1835,9 @@ fn plc_page(
     }
     ui.horizontal(|ui| {
         ui.label(tr("Name"));
-        ui.add(egui::TextEdit::singleline(&mut view.secret_name).desired_width(140.0));
+        ui.add(crate::theme::field(&mut view.secret_name).desired_width(140.0));
         ui.label(tr("Value"));
-        ui.add(egui::TextEdit::singleline(&mut view.secret_value).password(true).desired_width(240.0));
+        ui.add(crate::theme::field(&mut view.secret_value).password(true).desired_width(240.0));
         let ready = supported == Some(true)
             && connected
             && client::valid_name(view.secret_name.trim())
@@ -1853,13 +1867,13 @@ fn variable_picker(
     kind: &mut String,
 ) {
     let tr = crate::i18n::tr;
-    ui.add(egui::TextEdit::singleline(path).desired_width(160.0));
+    ui.add(crate::theme::field(path).desired_width(160.0));
     ui.menu_button("…", |ui| {
         if variables.is_empty() {
             ui.label(tr("Build first to choose among the program's variables."));
             return;
         }
-        ui.add(egui::TextEdit::singleline(filter).hint_text(tr("Search the variables")));
+        ui.add(crate::theme::field(filter).hint_text(crate::theme::hint(tr("Search the variables"))));
         let wanted = filter.to_ascii_lowercase();
         egui::ScrollArea::vertical()
             .max_height(300.0)
@@ -1904,13 +1918,13 @@ fn publish_grid(
                     "Retain",
                     "",
                 ] {
-                    ui.strong(tr(header));
+                    crate::theme::column(ui, tr(header));
                 }
                 ui.end_row();
                 for (i, item) in items.iter_mut().enumerate() {
                     ui.add(
-                        egui::TextEdit::singleline(&mut item.topic)
-                            .hint_text("plc/pump")
+                        crate::theme::field(&mut item.topic)
+                            .hint_text(crate::theme::hint("plc/pump"))
                             .desired_width(160.0),
                     );
                     ui.horizontal(|ui| {
@@ -1996,13 +2010,13 @@ fn values_grid(
                 "Length into",
                 "",
             ] {
-                ui.strong(tr(header));
+                crate::theme::column(ui, tr(header));
             }
             ui.end_row();
             for (i, value) in values.iter_mut().enumerate() {
                 ui.add(
-                    egui::TextEdit::singleline(&mut value.pointer)
-                        .hint_text("/price")
+                    crate::theme::field(&mut value.pointer)
+                        .hint_text(crate::theme::hint("/price"))
                         .desired_width(150.0),
                 );
                 ui.horizontal(|ui| {
@@ -2027,13 +2041,13 @@ fn values_grid(
                 if value.count.is_some() {
                     ui.add(egui::DragValue::new(&mut value.first).range(-32768..=32767));
                     ui.add(
-                        egui::TextEdit::singleline(&mut value.field)
-                            .hint_text("/price")
+                        crate::theme::field(&mut value.field)
+                            .hint_text(crate::theme::hint("/price"))
                             .desired_width(90.0),
                     );
                     ui.add(
-                        egui::TextEdit::singleline(&mut value.length)
-                            .hint_text("DINT")
+                        crate::theme::field(&mut value.length)
+                            .hint_text(crate::theme::hint("DINT"))
                             .desired_width(110.0),
                     );
                 } else {
@@ -2189,7 +2203,7 @@ fn series_menu(
 ) {
     let tr = crate::i18n::tr;
     let key = egui::Id::new((id, "price-series"));
-    ui.menu_button(tr("Add series …"), |ui| {
+    ui.menu_button(tr("Add series…"), |ui| {
         let mut form: SeriesForm = ui.data(|d| d.get_temp(key)).unwrap_or_default();
         ui.set_max_width(440.0);
         ui.horizontal(|ui| {
@@ -2207,7 +2221,7 @@ fn series_menu(
                 .show(ui, |ui| {
                     ui.label(tr("Instance"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut form.instance).desired_width(160.0));
+                        ui.add(crate::theme::field(&mut form.instance).desired_width(160.0));
                         let found = time_series_instances(variables);
                         if !found.is_empty() {
                             ui.menu_button("…", |ui| {
@@ -2227,12 +2241,12 @@ fn series_menu(
                     ui.weak(tr("Field in each element"));
                     ui.end_row();
                     ui.label(tr("Times"));
-                    ui.add(egui::TextEdit::singleline(&mut form.times).hint_text(tr("empty: the whole answer")).desired_width(160.0));
-                    ui.add(egui::TextEdit::singleline(&mut form.time_field).hint_text("/time").desired_width(120.0));
+                    ui.add(crate::theme::field(&mut form.times).hint_text(crate::theme::hint(tr("empty: the whole answer"))).desired_width(160.0));
+                    ui.add(crate::theme::field(&mut form.time_field).hint_text(crate::theme::hint("/time")).desired_width(120.0));
                     ui.end_row();
                     ui.label(tr("Values"));
-                    ui.add(egui::TextEdit::singleline(&mut form.values).hint_text(tr("empty: the whole answer")).desired_width(160.0));
-                    ui.add(egui::TextEdit::singleline(&mut form.value_field).hint_text("/value").desired_width(120.0));
+                    ui.add(crate::theme::field(&mut form.values).hint_text(crate::theme::hint(tr("empty: the whole answer"))).desired_width(160.0));
+                    ui.add(crate::theme::field(&mut form.value_field).hint_text(crate::theme::hint("/value")).desired_width(120.0));
                     ui.end_row();
                 });
             ui.weak(tr("One array of objects: the same array twice, with a field each. Two parallel arrays: fields empty."));
@@ -2257,7 +2271,7 @@ fn series_menu(
             .show(ui, |ui| {
                 ui.label(tr("Instance"));
                 ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut form.instance).desired_width(160.0));
+                    ui.add(crate::theme::field(&mut form.instance).desired_width(160.0));
                     let found = series_instances(variables);
                     if !found.is_empty() {
                         ui.menu_button("…", |ui| {
@@ -2273,19 +2287,19 @@ fn series_menu(
                 ui.end_row();
                 ui.label(tr("Array (JSON pointer)"));
                 ui.add(
-                    egui::TextEdit::singleline(&mut form.array)
-                        .hint_text(tr("empty: the whole answer"))
+                    crate::theme::field(&mut form.array)
+                        .hint_text(crate::theme::hint(tr("empty: the whole answer")))
                         .desired_width(160.0),
                 );
                 ui.end_row();
                 ui.label(tr("Start field"));
-                ui.add(egui::TextEdit::singleline(&mut form.start).desired_width(160.0));
+                ui.add(crate::theme::field(&mut form.start).desired_width(160.0));
                 ui.end_row();
                 ui.label(tr("End field"));
-                ui.add(egui::TextEdit::singleline(&mut form.end).desired_width(160.0));
+                ui.add(crate::theme::field(&mut form.end).desired_width(160.0));
                 ui.end_row();
                 ui.label(tr("Price field"));
-                ui.add(egui::TextEdit::singleline(&mut form.price).desired_width(160.0));
+                ui.add(crate::theme::field(&mut form.price).desired_width(160.0));
                 ui.end_row();
             });
         let ready = !form.instance.trim().is_empty()

@@ -1,4 +1,5 @@
 use crate::theme;
+use crate::diagram_tools::{Tool, Tools};
 use eframe::egui::{self, pos2, vec2, Color32, Rect, RichText, Stroke};
 use plc_studio::visu_design::{
     ButtonAlignment, ButtonMargins, ButtonPosition, Canvas, CommandKind, DataRow, Design, ImageData,
@@ -99,6 +100,8 @@ pub enum ConnectRequest {
 
 #[derive(Default)]
 pub struct Designer {
+    /// What the ribbon calls this designer (`diagram_tools`).
+    tools_id: Option<egui::Id>,
     selected: Option<usize>,
     preview: bool,
     snap_to_grid: bool,
@@ -233,38 +236,23 @@ enum CanvasCommand {
     SelectRail,
 }
 
-fn canvas_command_icon(
-    ui: &mut egui::Ui,
-    symbol: &str,
-    label: &str,
-    enabled: bool,
-) -> egui::Response {
-    ui.add_enabled_ui(enabled, |ui| {
-        let (rect, response) = ui.allocate_exact_size(vec2(27., 26.), egui::Sense::click());
-        response
-            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
-        let visuals = ui.style().interact(&response);
-        ui.painter().rect_filled(rect, 4., visuals.bg_fill);
-        ui.painter()
-            .rect_stroke(rect, 4., visuals.bg_stroke, egui::StrokeKind::Inside);
-        plc_studio::visu_lucide::paint(
-            ui.painter(),
-            rect.shrink(5.),
-            symbol,
-            visuals.fg_stroke.color,
-        );
-        response
-    })
-    .inner
-    .on_hover_text(label)
-    .on_disabled_hover_text(label)
-}
-
 const HISTORY_LIMIT: usize = 32;
 const GRID: u32 = 20;
 const PALETTE_WIDTH: f32 = 228.;
 const SIDE_MARGIN: f32 = 8.;
 const ZOOM_LEVELS: [u32; 6] = [50, 75, 100, 125, 150, 200];
+/// The components the ribbon offers.
+pub(crate) const QUICK_KINDS: [Kind; 9] = [
+    Kind::Text,
+    Kind::Button,
+    Kind::Numeric,
+    Kind::Status,
+    Kind::Gauge,
+    Kind::Trend,
+    Kind::AlarmList,
+    Kind::Image,
+    Kind::Panel,
+];
 const CANVAS_FOCUS: &str = "visu-canvas-keyboard";
 const PALETTE_GROUPS: [(&str, &[Kind]); 10] = [
     (
@@ -402,20 +390,18 @@ impl History {
     }
 }
 
+/// The designer of the visualization `id`, for the ribbon.
+pub(crate) fn tools_id(id: &str) -> egui::Id {
+    egui::Id::new(("visu-designer", id))
+}
+
 impl Designer {
     pub fn show(&mut self, ui: &mut egui::Ui, design: &mut Design) -> bool {
         plc_studio::visu_native::set_decimal_comma(design.decimal_comma);
         // Translated rows (PLC alarm messages) in Studio's language.
         plc_studio::visu_native::set_language(crate::i18n::code());
         self.connect_prompt_ui(ui.ctx());
-        let colors = Colors {
-            toolbar: theme::toolbar(),
-            accent: theme::accent(),
-            border: theme::border(),
-            text: theme::text(),
-            editor: theme::editor(),
-            muted: theme::muted(),
-        };
+        let colors = Colors::HMI;
         let cancel_button_drag = self.moving_button.is_some()
             && ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
         let mut reverted = false;
@@ -427,7 +413,9 @@ impl Designer {
         }
         let mut before = design.clone();
         let mut dragging = false;
-        let (mut changed, restored) = self.toolbar(ui, design);
+        let tools_id = self.tools_id.unwrap_or_else(|| egui::Id::new("visu-designer"));
+        let mut tools = Tools::begin(ui.ctx(), tools_id);
+        let (mut changed, restored) = self.toolbar(ui, design, &mut tools);
         changed |= reverted;
         if restored {
             // Undo and redo replace the design; they must not be recorded as a new edit.
@@ -475,16 +463,15 @@ impl Designer {
         let fit = ((canvas_room - ruler.x - 4.) / canvas_width as f32).clamp(0.05, 1.2);
         let zoom = self.zoom.filter(|_| !self.preview);
         let scale = zoom.map_or(fit, |zoom| zoom as f32 / 100.);
-        let commands_height = if self.preview { 0. } else { 34. };
         let canvas_view_height = if zoom.is_some() {
-            (viewport_height - commands_height).max(200.)
+            viewport_height.max(200.)
         } else {
             f32::INFINITY
         };
         let side_height = if zoom.is_some() {
             viewport_height
         } else {
-            viewport_height.max(canvas_height as f32 * scale + ruler.y + commands_height)
+            viewport_height.max(canvas_height as f32 * scale + ruler.y)
         } - 2. * SIDE_MARGIN
             - 2.;
         ui.horizontal_top(|ui| {
@@ -511,8 +498,7 @@ impl Designer {
             }
             ui.vertical(|ui| {
                 if !self.preview {
-                    changed |= self.canvas_commands(ui, design);
-                    ui.add_space(2.);
+                    changed |= self.canvas_commands(ui, design, &mut tools);
                 }
                 egui::ScrollArea::both()
                     .id_salt("visu-canvas-scroll")
@@ -562,6 +548,13 @@ impl Designer {
                 });
             }
         });
+        // The components used most, in the ribbon; the palette has them all.
+        for kind in QUICK_KINDS {
+            if tools.offer(Tool::Component(kind), !self.preview && design.widgets.len() < MAX_WIDGETS) {
+                add = Some(Preset::builtin(kind));
+            }
+        }
+        tools.end(ui.ctx(), tools_id);
         let canvas = design.canvas;
         if let Some(preset) = add {
             if preset.kind == Kind::Panel {
@@ -611,7 +604,8 @@ impl Designer {
         changed || restored
     }
 
-    fn toolbar(&mut self, ui: &mut egui::Ui, design: &mut Design) -> (bool, bool) {
+    /// One row over the canvas; the other tools are in the ribbon's Visu tab.
+    fn toolbar(&mut self, ui: &mut egui::Ui, design: &mut Design, tools: &mut Tools) -> (bool, bool) {
         let mut changed = false;
         let mut restored = false;
         bar_frame().show(ui, |ui| {
@@ -620,120 +614,33 @@ impl Designer {
             // preview button).
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.;
-                let (rect, _) = ui.allocate_exact_size(vec2(20., 26.), egui::Sense::hover());
-                plc_studio::visu_lucide::paint(
-                    ui.painter(),
-                    rect.shrink2(vec2(1., 4.)),
-                    "monitor",
-                    theme::accent(),
-                );
-                ui.label(RichText::new(crate::i18n::tr("Visu Designer")).strong());
-                ui.add_space(4.);
-                changed |= segmented(
-                    ui,
-                    &mut design.target,
-                    &[(Target::Web, "Web"), (Target::NativeRust, "Native Rust")],
-                );
-                ui.separator();
                 let can_undo = !self.history.undo.is_empty() || self.history.drag_start.is_some();
-                if tool_button(ui, "undo-2", "Undo", can_undo, false).clicked() {
+                if tool_button(ui, "undo-2", crate::i18n::tr("Undo"), can_undo, false).clicked() | tools.offer(Tool::Undo, can_undo) {
                     restored = self.history.undo(design);
                 }
                 let can_redo = !self.history.redo.is_empty() && self.history.drag_start.is_none();
-                if tool_button(ui, "redo-2", "Redo", can_redo, false).clicked() {
+                if tool_button(ui, "redo-2", crate::i18n::tr("Redo"), can_redo, false).clicked() | tools.offer(Tool::Redo, can_redo) {
                     restored = self.history.redo(design);
                 }
-                ui.separator();
-                let mut canvas = design.canvas;
-                egui::ComboBox::from_id_salt("visu-canvas-size")
-                    .selected_text(canvas.label())
-                    .width(170.)
-                    .show_ui(ui, |ui| {
-                        for option in Canvas::ALL {
-                            ui.selectable_value(&mut canvas, option, option.label());
-                        }
-                    })
-                    .response
-                    .on_hover_text(crate::i18n::tr("HMI screen size"));
-                if canvas != design.canvas {
-                    design.set_canvas(canvas);
-                    changed = true;
-                }
-                let mut comma = design.decimal_comma;
-                egui::ComboBox::from_id_salt("visu-decimal-separator")
-                    .selected_text(if comma { "17,9" } else { "17.9" })
-                    .width(58.)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut comma, false, crate::i18n::tr("17.9 (decimal point)"));
-                        ui.selectable_value(&mut comma, true, crate::i18n::tr("17,9 (decimal comma)"));
-                    })
-                    .response
-                    .on_hover_text(crate::i18n::tr(
-                        "How the HMI shows numbers. Operators may type either a point or a comma.",
-                    ));
-                if comma != design.decimal_comma {
-                    design.decimal_comma = comma;
-                    plc_studio::visu_native::set_decimal_comma(comma);
-                    changed = true;
-                }
-                let lock = if design.login.is_some() { "lock" } else { "lock-open" };
-                if tool_button(
-                    ui,
-                    lock,
-                    crate::i18n::tr("Operator login: who may write and acknowledge on the panels"),
-                    true,
-                    design.login.is_some() || self.login_window,
-                )
-                .clicked()
-                {
-                    self.login_window = !self.login_window;
-                }
-                if self.login_window {
-                    let mut open = true;
-                    egui::Window::new(crate::i18n::tr("Operator login"))
-                        .id(egui::Id::new("visu-login-window"))
-                        .open(&mut open)
-                        .collapsible(false)
-                        .resizable(false)
-                        .show(ui.ctx(), |ui| {
-                            let panels: Vec<String> = design.panel_keys().into_iter().map(str::to_owned).collect();
-                            changed |= login_settings(ui, &mut design.login, &panels);
-                        });
-                    self.login_window = open;
-                }
                 if !self.preview {
-                    if tool_button(ui, "grid-3x3", "Snap to grid", true, self.snap_to_grid)
-                        .clicked()
-                    {
-                        self.snap_to_grid = !self.snap_to_grid;
-                    }
-                    if tool_button(
-                        ui,
-                        "square-dashed",
-                        "Margin guides: show the margins of the selected free-positioned button.",
-                        true,
-                        !self.hide_margin_guides,
-                    )
-                    .clicked()
-                    {
-                        self.hide_margin_guides = !self.hide_margin_guides;
-                    }
+                    self.view_controls(ui, design);
                 }
                 ui.separator();
-                if icon_text_button(ui, "play", crate::i18n::tr("Preview"), self.preview)
+                let mut preview = self.preview;
+                preview ^= icon_text_button(ui, "play", crate::i18n::tr("Preview"), self.preview)
                     .on_hover_text(crate::i18n::tr("Run the panels with sample data"))
-                    .clicked()
-                {
-                    self.preview = !self.preview;
+                    .clicked();
+                tools.toggle(Tool::PreviewHmi, true, &mut preview);
+                if preview != self.preview {
+                    self.preview = preview;
                     if self.preview {
                         self.active_panel = design.initial_panel().to_owned();
                     }
                 }
+                tools.toggle(Tool::LiveData, self.preview, &mut self.live_wanted);
                 if self.preview {
                     ui.checkbox(&mut self.live_wanted, crate::i18n::tr("Live data"))
-                        .on_hover_text(crate::i18n::tr(
-                            "Show values from the connected runtime. They are read beside the Watch list without changing it. Commands write only with Commands write to the PLC switched on.",
-                        ));
+                        .on_hover_text(Tool::LiveData.hint());
                 }
                 if self.preview && design.login.is_some() {
                     let shown = |role: Option<Role>| match role {
@@ -765,7 +672,6 @@ impl Designer {
                     ui.end_row();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    changed |= self.file_menu(ui, design);
                     if let Some((message, failed)) = self.write_status.as_ref().filter(|_| self.preview) {
                         let color = if *failed { theme::error() } else { theme::muted() };
                         ui.label(RichText::new(message).small().color(color));
@@ -784,77 +690,112 @@ impl Designer {
                 });
             });
         });
+        tools.toggle(Tool::OperatorLogin, true, &mut self.login_window);
+        if self.login_window {
+            let mut open = true;
+            egui::Window::new(crate::i18n::tr("Operator login"))
+                .id(egui::Id::new("visu-login-window"))
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .show(ui.ctx(), |ui| {
+                    let panels: Vec<String> = design.panel_keys().into_iter().map(str::to_owned).collect();
+                    changed |= login_settings(ui, &mut design.login, &panels);
+                });
+            self.login_window = open;
+        }
+        tools.toggle(Tool::Snap, !self.preview, &mut self.snap_to_grid);
+        let mut guides = !self.hide_margin_guides;
+        tools.toggle(Tool::MarginGuides, !self.preview, &mut guides);
+        self.hide_margin_guides = !guides;
+        let mut layers = self.show_layers;
+        tools.toggle(Tool::Layers, !self.preview, &mut layers);
+        self.show_layers = layers;
+        for menu in [Tool::ScreenSize, Tool::StartPage, Tool::VisuTarget, Tool::DecimalSign] {
+            tools.offer(menu, true);
+        }
+        changed |= self.files(design, tools);
         (changed, restored)
     }
 
-    fn file_menu(&mut self, ui: &mut egui::Ui, design: &mut Design) -> bool {
+    /// The ribbon's menus for the settings of the whole visualization.
+    pub(crate) fn settings_menu(&mut self, ui: &mut egui::Ui, tool: Tool, design: &mut Design) {
+        let before = design.clone();
+        match tool {
+            Tool::ScreenSize => {
+                let mut canvas = design.canvas;
+                for option in Canvas::ALL {
+                    ui.selectable_value(&mut canvas, option, option.label());
+                }
+                if canvas != design.canvas {
+                    design.set_canvas(canvas);
+                }
+            }
+            Tool::StartPage => {
+                let panels: Vec<String> = design.panel_keys().into_iter().map(str::to_owned).collect();
+                ui.selectable_value(&mut design.start_panel, String::new(), crate::i18n::tr("First panel"));
+                for panel in panels {
+                    ui.selectable_value(&mut design.start_panel, panel.clone(), panel);
+                }
+            }
+            Tool::VisuTarget => {
+                for (target, label) in [(Target::Web, "Web"), (Target::NativeRust, "Native Rust")] {
+                    ui.selectable_value(&mut design.target, target, label);
+                }
+            }
+            Tool::DecimalSign => {
+                ui.selectable_value(&mut design.decimal_comma, false, crate::i18n::tr("17.9 (decimal point)"));
+                ui.selectable_value(&mut design.decimal_comma, true, crate::i18n::tr("17,9 (decimal comma)"));
+            }
+            _ => {}
+        }
+        if before != *design {
+            // Chosen outside `show`, so it is one undo step of its own.
+            self.history.finish_drag(&before);
+            self.history.record(before);
+            ui.close_menu();
+        }
+    }
+
+    fn files(&mut self, design: &mut Design, tools: &mut Tools) -> bool {
         let mut changed = false;
-        ui.menu_button(crate::i18n::tr("File"), |ui| {
-            ui.set_min_width(210.);
-            if ui
-                .add_enabled(!self.preview, egui::Button::new(crate::i18n::tr("Import design…")))
-                .clicked()
-            {
-                ui.close_menu();
-                if let Some(path) = rfd::FileDialog::new()
-                    .add_filter("Visu design", &["json"])
-                    .pick_file()
-                {
-                    match Design::read_json(&path) {
-                        Ok(imported) => {
-                            self.pending_design = Some(imported);
-                            self.message.clear();
-                        }
-                        Err(error) => {
-                            self.pending_design = None;
-                            self.message = format!("Could not import design: {error}");
-                        }
+        if tools.offer(Tool::ImportDesign, !self.preview) {
+            if let Some(path) = rfd::FileDialog::new().add_filter("Visu design", &["json"]).pick_file() {
+                match Design::read_json(&path) {
+                    Ok(imported) => {
+                        self.pending_design = Some(imported);
+                        self.message.clear();
+                    }
+                    Err(error) => {
+                        self.pending_design = None;
+                        self.message = format!("Could not import design: {error}");
                     }
                 }
             }
-            if ui.button(crate::i18n::tr("Export design JSON…")).clicked() {
-                ui.close_menu();
-                save_export(&mut self.message, "visu-design.json", || design.export_json());
-            }
-            if design.target == Target::Web && ui.button(crate::i18n::tr("Export Web preview…")).clicked() {
-                ui.close_menu();
-                save_export(&mut self.message, "visu-preview.html", || design.export());
-            }
-            ui.separator();
-            if ui
-                .add_enabled(!self.preview, egui::Button::new(crate::i18n::tr("Import palette…")))
-                .clicked()
-            {
-                ui.close_menu();
-                if let Some(path) = rfd::FileDialog::new()
-                    .add_filter("Visu palette", &["json"])
-                    .pick_file()
+        }
+        if tools.offer(Tool::ExportDesign, true) {
+            save_export(&mut self.message, "visu-design.json", || design.export_json());
+        }
+        if tools.offer(Tool::ExportWeb, design.target == Target::Web) {
+            save_export(&mut self.message, "visu-preview.html", || design.export());
+        }
+        if tools.offer(Tool::ImportPalette, !self.preview) {
+            if let Some(path) = rfd::FileDialog::new().add_filter("Visu palette", &["json"]).pick_file() {
+                self.message = match std::fs::File::open(path)
+                    .map_err(|error| error.to_string())
+                    .and_then(|file| design.import_palette(file))
                 {
-                    self.message = match std::fs::File::open(path)
-                        .map_err(|error| error.to_string())
-                        .and_then(|file| design.import_palette(file))
-                    {
-                        Ok(count) => {
-                            changed |= count > 0;
-                            format!("Imported {count} palette presets")
-                        }
-                        Err(error) => error,
-                    };
-                }
+                    Ok(count) => {
+                        changed |= count > 0;
+                        format!("Imported {count} palette presets")
+                    }
+                    Err(error) => error,
+                };
             }
-            if ui
-                .add_enabled(
-                    !design.palette.is_empty(),
-                    egui::Button::new(crate::i18n::tr("Export palette…")),
-                )
-                .clicked()
-            {
-                ui.close_menu();
-                save_export(&mut self.message, "visu-palette.json", || {
-                    design.export_palette()
-                });
-            }
-        });
+        }
+        if tools.offer(Tool::ExportPalette, !design.palette.is_empty()) {
+            save_export(&mut self.message, "visu-palette.json", || design.export_palette());
+        }
         changed
     }
 
@@ -1234,6 +1175,60 @@ impl Designer {
         changed
     }
 
+    /// The variable of the selected component, and of the one under the pointer, on a tag below
+    /// it. On every component at once they stood on top of the values (Studio 0.999.346).
+    fn paint_bindings(&self, ui: &egui::Ui, board: Rect, design: &Design, scale: f32) {
+        let pointer = ui
+            .ctx()
+            .pointer_hover_pos()
+            .filter(|at| board.contains(*at) && ui.clip_rect().contains(*at));
+        let bounds = |widget: &Widget| {
+            Rect::from_min_size(
+                board.min + vec2(widget.x as f32, widget.y as f32) * scale,
+                vec2(widget.width as f32, widget.height as f32) * scale,
+            )
+        };
+        let hovered = pointer.and_then(|at| {
+            design
+                .widgets
+                .iter()
+                .rposition(|w| !w.hidden && w.visible_in(&self.active_panel) && bounds(w).contains(at))
+        });
+        for index in [self.selected, hovered.filter(|h| Some(*h) != self.selected)]
+            .into_iter()
+            .flatten()
+        {
+            let Some(widget) = design.widgets.get(index).filter(|w| w.visible_in(&self.active_panel)) else {
+                continue;
+            };
+            if widget.preset.binding.is_empty() {
+                continue;
+            }
+            let painter = ui.painter_at(board);
+            let galley = painter.layout_no_wrap(
+                widget.preset.binding.clone(),
+                egui::FontId::monospace(11.),
+                Colors::HMI.text,
+            );
+            let size = galley.size() + vec2(10., 4.);
+            let rect = bounds(widget);
+            let mut min = rect.left_bottom() + vec2(0., 3.);
+            if min.y + size.y > board.bottom() {
+                min.y = rect.top() - size.y - 3.;
+            }
+            min.x = min.x.min(board.right() - size.x).max(board.left());
+            let tag = Rect::from_min_size(min, size);
+            painter.rect(
+                tag,
+                3.,
+                Colors::HMI.editor,
+                Stroke::new(1.0_f32, if Some(index) == self.selected { Colors::HMI.accent } else { Colors::HMI.border }),
+                egui::StrokeKind::Inside,
+            );
+            painter.galley(tag.min + vec2(5., 2.), galley, Colors::HMI.text);
+        }
+    }
+
     fn canvas_board(
         &mut self,
         ui: &mut egui::Ui,
@@ -1259,11 +1254,11 @@ impl Designer {
             Color32::from_black_alpha(70),
         );
         let painter = ui.painter_at(board);
-        painter.rect_filled(board, 6., theme::editor());
+        painter.rect_filled(board, 6., colors.editor);
         if !self.preview {
             let grid_line = |value: u32| {
                 let color = if value.is_multiple_of(100) {
-                    theme::border().gamma_multiply(0.7)
+                    colors.border.gamma_multiply(0.7)
                 } else {
                     theme::border().gamma_multiply(0.35)
                 };
@@ -1881,6 +1876,9 @@ impl Designer {
                 Err(error) => self.message = error,
             }
         }
+        if !self.preview {
+            self.paint_bindings(ui, board, design, scale);
+        }
         if let Some(needed) = locked {
             let rect = plc_studio::visu_native::paint_locked_page(&ui.painter_at(board), board, needed, colors);
             if ui.interact(rect, ui.id().with("visu-preview-locked"), egui::Sense::click()).clicked() {
@@ -2094,8 +2092,8 @@ impl Designer {
             .show(ctx, |ui| {
                 ui.label(crate::i18n::format("Write {} to {}?", &[&value, &path]));
                 ui.colored_label(theme::warning(), crate::i18n::tr("This changes the running plant."));
-                ui.horizontal(|ui| {
-                    if ui.button(crate::i18n::tr("Skriv")).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, true, crate::i18n::tr("Skriv")).clicked() {
                         decision = Some(true);
                     }
                     if ui.button(crate::i18n::tr("Cancel")).clicked() {
@@ -2136,7 +2134,7 @@ impl Designer {
                     }
                 } else {
                     let field = ui.add(
-                        egui::TextEdit::singleline(&mut text)
+                        crate::theme::field(&mut text)
                             .password(input.password)
                             .desired_width(160.),
                     );
@@ -2151,8 +2149,8 @@ impl Designer {
                         }
                     }
                     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                    ui.horizontal(|ui| {
-                        if ui.add_enabled(checked.is_ok(), egui::Button::new(crate::i18n::tr("Skriv"))).clicked()
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::primary(ui, checked.is_ok(), crate::i18n::tr("Skriv")).clicked()
                             || (enter && checked.is_ok())
                         {
                             decision = Some(true);
@@ -2187,8 +2185,8 @@ impl Designer {
         });
     }
 
-    fn view_controls(&mut self, ui: &mut egui::Ui, design: &mut Design, panels: &[String]) -> bool {
-        let mut changed = false;
+    fn view_controls(&mut self, ui: &mut egui::Ui, design: &Design) {
+        let panels: Vec<String> = design.panel_keys().into_iter().map(str::to_owned).collect();
         // A label and its list go to the next row together when they do not fit: the wrapping
         // row does not know a combo box's width before it is placed (Studio 0.999.275).
         let keep_together = |ui: &mut egui::Ui, label: &str, width: f32| {
@@ -2201,30 +2199,9 @@ impl Designer {
             ui.separator();
             keep_together(ui, crate::i18n::tr("Panel"), 140.);
             ui.label(RichText::new(crate::i18n::tr("Panel")).color(theme::muted()));
-            if panel_picker(ui, "designer-panel", &mut self.active_panel, panels, false, 120.) {
+            if panel_picker(ui, "designer-panel", &mut self.active_panel, &panels, false, 120.) {
                 self.selected = None;
             }
-            keep_together(ui, crate::i18n::tr("Start page"), 140.);
-            ui.label(RichText::new(crate::i18n::tr("Start page")).color(theme::muted()))
-                .on_hover_text(crate::i18n::tr("Start panel"));
-            let configured = design.start_panel.trim();
-            egui::ComboBox::from_id_salt("visu-start-panel")
-                .selected_text(if panels.iter().any(|panel| panel == configured) {
-                    configured
-                } else {
-                    crate::i18n::tr("First panel")
-                })
-                .width(120.)
-                .show_ui(ui, |ui| {
-                    changed |= ui
-                        .selectable_value(&mut design.start_panel, String::new(), crate::i18n::tr("First panel"))
-                        .changed();
-                    for panel in panels {
-                        changed |= ui
-                            .selectable_value(&mut design.start_panel, panel.clone(), panel)
-                            .changed();
-                    }
-                });
         }
         ui.separator();
         keep_together(ui, "", 100.);
@@ -2239,7 +2216,6 @@ impl Designer {
                     ui.selectable_value(&mut self.zoom, Some(zoom), format!("{zoom} %"));
                 }
             });
-        changed
     }
 
     fn inspector(&mut self, ui: &mut egui::Ui, design: &mut Design) -> bool {
@@ -2312,7 +2288,8 @@ impl Designer {
             .inner
     }
 
-    fn canvas_commands(&mut self, ui: &mut egui::Ui, design: &mut Design) -> bool {
+    /// The tools for the selected component, and Delete on the canvas.
+    fn canvas_commands(&mut self, ui: &mut egui::Ui, design: &mut Design, tools: &mut Tools) -> bool {
         let selected_index = self.selected.filter(|&index| index < design.widgets.len());
         let child = selected_index
             .and_then(|index| self.selected_rail_button(index, &design.widgets[index]));
@@ -2335,100 +2312,35 @@ impl Designer {
                 !preset.title.trim().is_empty() && preset.image.is_empty()
             });
         let widget_count = design.widgets.len();
-        let panels: Vec<String> = design.panel_keys().into_iter().map(str::to_owned).collect();
         let mut command = None;
-        let mut view_changed = false;
-        ui.horizontal_wrapped(|ui| {
-            let mut icon = |symbol, label, enabled, value| {
-                if canvas_command_icon(ui, symbol, label, enabled).clicked() {
-                    command = Some(value);
-                }
-            };
-            let can_duplicate = child.map_or(
-                selected_index.is_some() && widget_count < MAX_WIDGETS,
-                |_| button_count < 8,
-            );
-            icon(
-                "copy",
-                if child.is_some() {
-                    "Duplicate button"
-                } else {
-                    "Duplicate component"
-                },
-                can_duplicate,
+        let rail = child.is_some();
+        let free = rail_layout == RailLayout::Free;
+        for (tool, enabled, value) in [
+            (
+                Tool::Duplicate,
+                child.map_or(selected_index.is_some() && widget_count < MAX_WIDGETS, |_| button_count < 8),
                 CanvasCommand::Duplicate,
-            );
-            icon(
-                "trash",
-                if child.is_some() {
-                    "Remove button (Delete)"
-                } else {
-                    "Remove component (Delete)"
-                },
-                selected_index.is_some(),
-                CanvasCommand::Remove,
-            );
-            icon(
-                "plus",
-                "Add button",
-                child.is_none()
+            ),
+            (Tool::Delete, selected_index.is_some(), CanvasCommand::Remove),
+            (
+                Tool::AddButton,
+                !rail
                     && (kind == Some(Kind::ButtonRail) && button_count < 8
                         || kind == Some(Kind::Button) && button_count == 0),
                 CanvasCommand::Add,
-            );
-            if let Some(button) = child {
-                let (earlier, later) = match rail_layout {
-                    RailLayout::Left => ("arrow-left", "arrow-right"),
-                    RailLayout::Right => ("arrow-right", "arrow-left"),
-                    RailLayout::Bottom => ("arrow-down", "arrow-up"),
-                    _ => ("arrow-up", "arrow-down"),
-                };
-                icon(
-                    earlier,
-                    "Move button earlier",
-                    rail_layout != RailLayout::Free && button > 0,
-                    CanvasCommand::Earlier,
-                );
-                icon(
-                    later,
-                    "Move button later",
-                    rail_layout != RailLayout::Free && button + 1 < button_count,
-                    CanvasCommand::Later,
-                );
-            } else {
-                icon(
-                    "send-to-back",
-                    "Send to back",
-                    selected_index.is_some_and(|index| index > 0),
-                    CanvasCommand::Earlier,
-                );
-                icon(
-                    "bring-to-front",
-                    "Bring to front",
-                    selected_index.is_some_and(|index| index + 1 < widget_count),
-                    CanvasCommand::Later,
-                );
+            ),
+            (Tool::ButtonEarlier, !free && child.is_some_and(|button| button > 0), CanvasCommand::Earlier),
+            (Tool::ButtonLater, !free && child.is_some_and(|button| button + 1 < button_count), CanvasCommand::Later),
+            (Tool::ToBack, !rail && selected_index.is_some_and(|index| index > 0), CanvasCommand::Earlier),
+            (Tool::ToFront, !rail && selected_index.is_some_and(|index| index + 1 < widget_count), CanvasCommand::Later),
+            (Tool::DetachButton, rail && widget_count < MAX_WIDGETS, CanvasCommand::Detach),
+            (Tool::SelectRail, rail, CanvasCommand::SelectRail),
+            (Tool::SavePreset, can_save_preset, CanvasCommand::SavePreset),
+        ] {
+            if tools.offer(tool, enabled) {
+                command = Some(value);
             }
-            icon(
-                "panel-right-open",
-                "Move button to canvas",
-                child.is_some() && widget_count < MAX_WIDGETS,
-                CanvasCommand::Detach,
-            );
-            icon(
-                "corner-left-up",
-                "Select Button Rail (Escape)",
-                child.is_some(),
-                CanvasCommand::SelectRail,
-            );
-            icon(
-                "bookmark-plus",
-                "Save to palette",
-                can_save_preset,
-                CanvasCommand::SavePreset,
-            );
-            view_changed = self.view_controls(ui, design, &panels);
-        });
+        }
         if command.is_none()
             && selected_index.is_some()
             && ui.memory(|memory| memory.has_focus(egui::Id::new(CANVAS_FOCUS)))
@@ -2448,10 +2360,10 @@ impl Designer {
             });
         }
         let Some(command) = command else {
-            return view_changed;
+            return false;
         };
         let Some(index) = selected_index else {
-            return view_changed;
+            return false;
         };
         let widget = &design.widgets[index];
         let kind = widget.preset.kind;
@@ -2707,7 +2619,7 @@ impl Designer {
                 if self.connecting {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.weak(crate::i18n::tr("Connecting …"));
+                        ui.weak(crate::i18n::tr("Connecting…"));
                     });
                 }
                 if !message.trim().is_empty() {
@@ -2782,8 +2694,8 @@ impl Designer {
                 changed |= ui
                     .add_sized(
                         [ui.available_width(), 22.],
-                        egui::TextEdit::singleline(binding)
-                            .hint_text(hint)
+                        crate::theme::field(binding)
+                            .hint_text(crate::theme::hint(hint))
                             .char_limit(160),
                     )
                     .changed();
@@ -2887,8 +2799,8 @@ impl Designer {
                     );
                 }
                 ui.add(
-                    egui::TextEdit::singleline(filter)
-                        .hint_text(crate::i18n::tr("Search variables …"))
+                    crate::theme::field(filter)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Search variables…")))
                         .desired_width(f32::INFINITY),
                 );
                 ui.separator();
@@ -3020,7 +2932,7 @@ impl Designer {
                     let width = ui.available_width() - 58.;
                     let field = ui.add_sized(
                         [width.max(60.), 22.],
-                        egui::TextEdit::singleline(draft).char_limit(64),
+                        crate::theme::field(draft).char_limit(64),
                     );
                     apply |= ready
                         && field.lost_focus()
@@ -3076,7 +2988,7 @@ impl Designer {
                 let width = ui.available_width() - if optional_title { 32. } else { 0. };
                 let field = ui.add_sized(
                     [width.max(60.), 22.],
-                    egui::TextEdit::singleline(&mut widget.preset.title).char_limit(80),
+                    crate::theme::field(&mut widget.preset.title).char_limit(80),
                 );
                 changed |= field.changed();
                 if edit_title && !field.has_focus() && !field.lost_focus() {
@@ -3111,8 +3023,8 @@ impl Designer {
                     changed |= ui
                         .add_sized(
                             [ui.available_width(), 22.],
-                            egui::TextEdit::singleline(&mut widget.preset.sample)
-                                .hint_text(default)
+                            crate::theme::field(&mut widget.preset.sample)
+                                .hint_text(crate::theme::hint(default))
                                 .char_limit(MAX_SAMPLE_CHARS),
                         )
                         .changed();
@@ -3360,9 +3272,9 @@ impl Designer {
                                 changed |= ui
                                     .add_sized(
                                         [ui.available_width(), 22.],
-                                        egui::TextEdit::singleline(&mut command.path)
+                                        crate::theme::field(&mut command.path)
                                             .char_limit(160)
-                                            .hint_text("MainInstance.PUMP_START"),
+                                            .hint_text(crate::theme::hint("MainInstance.PUMP_START")),
                                     )
                                     .changed();
                             });
@@ -3389,9 +3301,9 @@ impl Designer {
                                     changed |= ui
                                         .add_sized(
                                             [ui.available_width(), 22.],
-                                            egui::TextEdit::singleline(&mut command.value)
+                                            crate::theme::field(&mut command.value)
                                                 .char_limit(64)
-                                                .hint_text("21.5"),
+                                                .hint_text(crate::theme::hint("21.5")),
                                         )
                                         .changed();
                                 });
@@ -3413,7 +3325,7 @@ impl Designer {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
-                                egui::TextEdit::singleline(&mut action.label).char_limit(64),
+                                crate::theme::field(&mut action.label).char_limit(64),
                             )
                             .changed();
                     });
@@ -3421,7 +3333,7 @@ impl Designer {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
-                                egui::TextEdit::singleline(&mut action.tooltip).char_limit(160),
+                                crate::theme::field(&mut action.tooltip).char_limit(160),
                             )
                             .changed();
                     });
@@ -3563,9 +3475,9 @@ impl Designer {
                     changed |= ui
                         .add_sized(
                             [ui.available_width(), 22.],
-                            egui::TextEdit::singleline(&mut widget.visible_when)
+                            crate::theme::field(&mut widget.visible_when)
                                 .char_limit(160)
-                                .hint_text(crate::i18n::tr("Always, or a BOOL")),
+                                .hint_text(crate::theme::hint(crate::i18n::tr("Always, or a BOOL"))),
                         )
                         .changed();
                 });
@@ -3615,9 +3527,9 @@ impl Designer {
                                     changed |= ui
                                         .add_sized(
                                             [ui.available_width(), 22.],
-                                            egui::TextEdit::singleline(&mut row.unit)
+                                            crate::theme::field(&mut row.unit)
                                                 .char_limit(16)
-                                                .hint_text("kW"),
+                                                .hint_text(crate::theme::hint("kW")),
                                         )
                                         .changed();
                                 });
@@ -3669,7 +3581,7 @@ impl Designer {
                                 changed |= ui
                                     .add_sized(
                                         [ui.available_width(), 22.],
-                                        egui::TextEdit::singleline(&mut row.label).char_limit(64),
+                                        crate::theme::field(&mut row.label).char_limit(64),
                                     )
                                     .changed();
                             });
@@ -3779,7 +3691,7 @@ impl Designer {
                                 changed |= ui
                                     .add_sized(
                                         [ui.available_width(), 22.],
-                                        egui::TextEdit::singleline(&mut row.label).char_limit(64),
+                                        crate::theme::field(&mut row.label).char_limit(64),
                                     )
                                     .changed();
                             });
@@ -3811,7 +3723,7 @@ impl Designer {
                                     changed |= ui
                                         .add_sized(
                                             [ui.available_width(), 22.],
-                                            egui::TextEdit::singleline(&mut row.unit)
+                                            crate::theme::field(&mut row.unit)
                                                 .char_limit(16),
                                         )
                                         .changed();
@@ -3871,9 +3783,9 @@ impl Designer {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
-                                egui::TextEdit::singleline(&mut widget.preset.unit)
+                                crate::theme::field(&mut widget.preset.unit)
                                     .char_limit(16)
-                                    .hint_text(crate::i18n::tr("None, e.g. °C")),
+                                    .hint_text(crate::theme::hint(crate::i18n::tr("None, e.g. °C"))),
                             )
                             .changed();
                     });
@@ -3947,9 +3859,9 @@ impl Designer {
                     changed |= ui
                         .add_sized(
                             [ui.available_width(), 22.],
-                            egui::TextEdit::singleline(&mut widget.preset.flow_scale)
+                            crate::theme::field(&mut widget.preset.flow_scale)
                                 .char_limit(32)
-                                .hint_text(crate::i18n::tr("Steady speed, or e.g. 100")),
+                                .hint_text(crate::theme::hint(crate::i18n::tr("Steady speed, or e.g. 100"))),
                         )
                         .changed();
                 });
@@ -3966,9 +3878,9 @@ impl Designer {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
-                                egui::TextEdit::singleline(limit)
+                                crate::theme::field(limit)
                                     .char_limit(32)
-                                    .hint_text(crate::i18n::tr("No limit")),
+                                    .hint_text(crate::theme::hint(crate::i18n::tr("No limit"))),
                             )
                             .changed();
                     });
@@ -4003,9 +3915,9 @@ impl Designer {
                             changed |= ui
                                 .add_sized(
                                     [ui.available_width(), 22.],
-                                    egui::TextEdit::singleline(limit)
+                                    crate::theme::field(limit)
                                         .char_limit(32)
-                                        .hint_text(crate::i18n::tr("No limit")),
+                                        .hint_text(crate::theme::hint(crate::i18n::tr("No limit"))),
                                 )
                                 .changed();
                         });
@@ -4028,9 +3940,9 @@ impl Designer {
                             changed |= ui
                                 .add_sized(
                                     [ui.available_width(), 22.],
-                                    egui::TextEdit::singleline(&mut input.step)
+                                    crate::theme::field(&mut input.step)
                                         .char_limit(32)
-                                        .hint_text(crate::i18n::tr("Free, or e.g. 0.5")),
+                                        .hint_text(crate::theme::hint(crate::i18n::tr("Free, or e.g. 0.5"))),
                                 )
                                 .changed();
                         });
@@ -4051,9 +3963,9 @@ impl Designer {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
-                                egui::TextEdit::singleline(&mut input.allowed)
+                                crate::theme::field(&mut input.allowed)
                                     .char_limit(32)
-                                    .hint_text(crate::i18n::tr("Any number, e.g. 0123456789")),
+                                    .hint_text(crate::theme::hint(crate::i18n::tr("Any number, e.g. 0123456789"))),
                             )
                             .changed();
                     });
@@ -4063,11 +3975,11 @@ impl Designer {
                         ui.push_id(("visu-input-option", index), |ui| {
                             ui.horizontal(|ui| {
                                 changed |= ui
-                                    .add(egui::TextEdit::singleline(&mut option.label).char_limit(32).desired_width(110.).hint_text("Auto"))
+                                    .add(crate::theme::field(&mut option.label).char_limit(32).desired_width(110.).hint_text(crate::theme::hint("Auto")))
                                     .changed();
                                 ui.label("=");
                                 changed |= ui
-                                    .add(egui::TextEdit::singleline(&mut option.value).char_limit(32).desired_width(60.).hint_text("0"))
+                                    .add(crate::theme::field(&mut option.value).char_limit(32).desired_width(60.).hint_text(crate::theme::hint("0")))
                                     .changed();
                                 if tool_button(ui, "x", crate::i18n::tr("Remove"), true, false).clicked() {
                                     remove = Some(index);
@@ -4191,7 +4103,7 @@ impl Designer {
                 });
                 property_row(ui, crate::i18n::tr("Name"), |ui| {
                     changed |= ui
-                        .add_sized([ui.available_width(), 22.], egui::TextEdit::singleline(&mut row.label).char_limit(64))
+                        .add_sized([ui.available_width(), 22.], crate::theme::field(&mut row.label).char_limit(64))
                         .changed();
                 });
                 if row.kind != ParameterKind::Heading {
@@ -4201,7 +4113,7 @@ impl Designer {
                     ParameterKind::Value | ParameterKind::Number => {
                         property_row(ui, crate::i18n::tr("Unit"), |ui| {
                             changed |= ui
-                                .add_sized([ui.available_width(), 22.], egui::TextEdit::singleline(&mut row.unit).char_limit(16))
+                                .add_sized([ui.available_width(), 22.], crate::theme::field(&mut row.unit).char_limit(16))
                                 .changed();
                         });
                     }
@@ -4210,7 +4122,7 @@ impl Designer {
                             changed |= ui
                                 .add_sized(
                                     [ui.available_width(), 22.],
-                                    egui::TextEdit::singleline(&mut row.unit).char_limit(16).hint_text(crate::i18n::tr("Press")),
+                                    crate::theme::field(&mut row.unit).char_limit(16).hint_text(crate::theme::hint(crate::i18n::tr("Press"))),
                                 )
                                 .changed();
                         });
@@ -4237,7 +4149,7 @@ impl Designer {
                     for (label, limit) in [("Min", &mut input.min), ("Max", &mut input.max)] {
                         property_row(ui, label, |ui| {
                             changed |= ui
-                                .add_sized([ui.available_width(), 22.], egui::TextEdit::singleline(limit).char_limit(32).hint_text(hint))
+                                .add_sized([ui.available_width(), 22.], crate::theme::field(limit).char_limit(32).hint_text(crate::theme::hint(hint)))
                                 .changed();
                         });
                     }
@@ -4258,11 +4170,11 @@ impl Designer {
                             ui.push_id(("parameter-choice", choice), |ui| {
                                 ui.horizontal(|ui| {
                                     changed |= ui
-                                        .add(egui::TextEdit::singleline(&mut option.label).char_limit(32).desired_width(110.).hint_text("Auto"))
+                                        .add(crate::theme::field(&mut option.label).char_limit(32).desired_width(110.).hint_text(crate::theme::hint("Auto")))
                                         .changed();
                                     ui.label("=");
                                     changed |= ui
-                                        .add(egui::TextEdit::singleline(&mut option.value).char_limit(32).desired_width(60.).hint_text("0"))
+                                        .add(crate::theme::field(&mut option.value).char_limit(32).desired_width(60.).hint_text(crate::theme::hint("0")))
                                         .changed();
                                     if tool_button(ui, "x", crate::i18n::tr("Remove"), true, false).clicked() {
                                         remove_choice = Some(choice);
@@ -4462,34 +4374,6 @@ fn icon_text_button(ui: &mut egui::Ui, icon: &str, text: &str, selected: bool) -
     response
 }
 
-fn segmented<T: PartialEq + Copy>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)]) -> bool {
-    let mut changed = false;
-    ui.scope(|ui| {
-        ui.spacing_mut().item_spacing.x = 0.;
-        for &(option, label) in options {
-            let selected = *value == option;
-            let text = RichText::new(label).color(if selected {
-                theme::accent()
-            } else {
-                theme::text()
-            });
-            if ui
-                .add(
-                    egui::Button::new(text)
-                        .selected(selected)
-                        .min_size(vec2(0., 26.)),
-                )
-                .clicked()
-                && !selected
-            {
-                *value = option;
-                changed = true;
-            }
-        }
-    });
-    changed
-}
-
 fn tab_strip<T: PartialEq + Copy>(ui: &mut egui::Ui, value: &mut T, tabs: &[(T, &str)]) -> bool {
     let mut changed = false;
     let tab_width = (ui.available_width() / tabs.len() as f32).floor();
@@ -4548,8 +4432,8 @@ fn search_field(ui: &mut egui::Ui, value: &mut String, hint: &str) -> bool {
         let width = ui.available_width() - if clear { 32. } else { 0. };
         let response = ui.add_sized(
             [width.max(60.), 24.],
-            egui::TextEdit::singleline(value)
-                .hint_text(hint)
+            crate::theme::field(value)
+                .hint_text(crate::theme::hint(hint))
                 .char_limit(80)
                 .horizontal_align(egui::Align::Min)
                 .margin(egui::Margin { left: 6, right: 4, top: 3, bottom: 3 }),
@@ -4959,8 +4843,8 @@ fn icon_picker(ui: &mut egui::Ui, icon: &mut Option<String>, filter: &mut String
         .width(ui.available_width())
         .show_ui(ui, |ui| {
             ui.add(
-                egui::TextEdit::singleline(filter)
-                    .hint_text(crate::i18n::tr("Search icons..."))
+                crate::theme::field(filter)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Search icons…")))
                     .desired_width(160.),
             );
             if ui.selectable_label(icon.is_none(), crate::i18n::tr("None")).clicked() {
@@ -5028,7 +4912,7 @@ fn panel_picker(
     changed
 }
 
-fn component_icon(kind: Kind) -> &'static str {
+pub(crate) fn component_icon(kind: Kind) -> &'static str {
     match kind {
         Kind::Text => "type",
         Kind::Panel => "app-window",
@@ -5085,6 +4969,7 @@ fn component_short_label(kind: Kind) -> &'static str {
         Kind::Button => "Trykknapp",
         Kind::Line => "Strek",
         Kind::Parameters => "Parameters",
+        Kind::Gauge => "Instrument",
         Kind::Numeric => "Numeric",
         Kind::Status => "Indicator",
         Kind::VirtualControls => "Controls",
@@ -5339,6 +5224,26 @@ impl crate::Studio {
 
     /// The designer of visualization `index`. Each visualization keeps its own selection
     /// and undo history while the project is open.
+    /// A menu of the ribbon's Visu tab for the settings of the visualization.
+    pub(super) fn visu_settings_menu(&mut self, ui: &mut egui::Ui, index: usize, tool: Tool) {
+        let Some(visualization) = self
+            .project_info
+            .as_mut()
+            .and_then(|info| info.visualizations.get_mut(index))
+        else {
+            return;
+        };
+        let before = visualization.design.clone();
+        self.visu_designers
+            .entry(visualization.id.clone())
+            .or_default()
+            .settings_menu(ui, tool, &mut visualization.design);
+        if visualization.design != before {
+            self.project_dirty = true;
+            self.dirty_checked = None;
+        }
+    }
+
     pub(super) fn visu_designer_ui(&mut self, ui: &mut egui::Ui, index: usize) {
         let Some(id) = self.visualization_list().get(index).map(|v| v.id.clone()) else {
             ui.weak(crate::i18n::tr("Visualiseringen finnes ikke lenger."));
@@ -5346,6 +5251,7 @@ impl crate::Studio {
         };
         self.template_bar(ui, index);
         let mut designer = self.visu_designers.remove(&id).unwrap_or_default();
+        designer.tools_id = Some(tools_id(&id));
         let recipe_names = self.hmi_recipe_names();
         self.offer_visu_symbols(&mut designer, ui.ctx());
         designer.set_template(
@@ -5479,8 +5385,46 @@ mod tests {
     }
 
     #[test]
-    fn canvas_toolbar_duplicates_and_removes_the_selected_component() {
+    fn the_variable_stands_on_a_tag_at_the_selected_component_only() {
+        fn texts(shape: &egui::Shape, out: &mut Vec<String>) {
+            match shape {
+                egui::Shape::Vec(all) => all.iter().for_each(|s| texts(s, out)),
+                egui::Shape::Text(t) => out.push(t.galley.text().to_owned()),
+                _ => {}
+            }
+        }
         let ctx = egui::Context::default();
+        let mut designer = Designer::default();
+        let mut design = Design::default();
+        for (index, binding) in ["Main.First", "Main.Second"].into_iter().enumerate() {
+            let mut preset = Preset::builtin(Kind::Numeric);
+            preset.binding = binding.into();
+            design.widgets.push(Widget::new(preset, index, design.canvas));
+        }
+        let mut shown = |designer: &mut Designer| {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1600., 900.))),
+                ..Default::default()
+            };
+            let output = ctx.run(input, |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    let ruler = vec2(0., 0.);
+                    designer.canvas_board(ui, &mut design, 1., ruler, Colors::HMI, Vec::new());
+                });
+            });
+            let mut out = Vec::new();
+            output.shapes.iter().for_each(|s| texts(&s.shape, &mut out));
+            (out.iter().any(|t| t == "Main.First"), out.iter().any(|t| t == "Main.Second"))
+        };
+        assert_eq!(shown(&mut designer), (false, false));
+        designer.selected = Some(1);
+        assert_eq!(shown(&mut designer), (false, true));
+    }
+
+    #[test]
+    fn the_ribbon_duplicates_and_removes_the_selected_component() {
+        let ctx = egui::Context::default();
+        let id = egui::Id::new("designer-tools");
         let mut designer = Designer {
             selected: Some(0),
             ..Default::default()
@@ -5498,34 +5442,17 @@ mod tests {
                 },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
-                        designer.canvas_commands(ui, &mut design);
+                        let mut tools = Tools::begin(ctx, id);
+                        designer.canvas_commands(ui, &mut design, &mut tools);
+                        tools.end(ctx, id);
                     });
                 },
             )
         };
-        let output = frame(vec![]);
-        let mut positions = output.shapes.iter().filter_map(|shape| {
-            if let egui::Shape::Rect(rect) = &shape.shape {
-                (rect.rect.size() == vec2(27., 26.) && rect.fill != egui::Color32::TRANSPARENT)
-                    .then_some(rect.rect.center())
-            } else {
-                None
-            }
-        });
-        let duplicate = positions.next().unwrap();
-        let remove = positions.next().unwrap();
-        for pos in [duplicate, remove] {
-            for pressed in [true, false] {
-                frame(vec![
-                    egui::Event::PointerMoved(pos),
-                    egui::Event::PointerButton {
-                        pos,
-                        button: egui::PointerButton::Primary,
-                        pressed,
-                        modifiers: egui::Modifiers::NONE,
-                    },
-                ]);
-            }
+        for tool in [Tool::Duplicate, Tool::Delete] {
+            crate::diagram_tools::ask(&ctx, id, tool);
+            frame(vec![]);
+            frame(vec![]);
         }
         assert_eq!(design.widgets.len(), 1);
         assert_eq!(design.widgets[0].x, 20);

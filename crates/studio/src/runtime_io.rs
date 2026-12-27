@@ -252,37 +252,77 @@ impl Config {
         }
     }
 }
-pub fn show(ui: &mut eframe::egui::Ui, config: &mut Option<Config>) -> Option<String> {
-    let mut message = None;
-    eframe::egui::CollapsingHeader::new(crate::i18n::tr("Runtime I/O in builds")).default_open(false).show(ui,|ui| {
-        ui.weak(crate::i18n::tr("Explicit runtime-owned Modbus TCP BOOL and read-only FC03/FC04 INT and FC03 DINT configuration. Import and editing do not contact devices; upload and start activate it."));
-        if ui.button(crate::i18n::tr("Import Modbus configuration...")).clicked() {
-            if let Some(path)=rfd::FileDialog::new().add_filter("JSON", &["json"]).pick_file() {
-                let result=std::fs::metadata(&path).map_err(|e|e.to_string()).and_then(|m|if m.len()>256*1024 {Err("Configuration is too large".into())} else {std::fs::read_to_string(&path).map_err(|e|e.to_string())}).and_then(Config::import);
-                match result {Ok(value)=>{*config=Some(value);message=Some("Runtime I/O imported; enable inclusion and rebuild to use it".into());},Err(error)=>message=Some(error)}
+/// The button that takes a finished configuration from a file.
+pub fn import_button(ui: &mut eframe::egui::Ui, config: &mut Option<Config>) -> Option<String> {
+    if !ui
+        .button(crate::i18n::tr("Import Modbus configuration…"))
+        .on_hover_text(crate::i18n::tr("Explicit runtime-owned Modbus TCP BOOL and read-only FC03/FC04 INT and FC03 DINT configuration. Import and editing do not contact devices; upload and start activate it."))
+        .clicked()
+    {
+        return None;
+    }
+    let path = rfd::FileDialog::new()
+        .add_filter("JSON", &["json"])
+        .pick_file()?;
+    let result = std::fs::metadata(&path)
+        .map_err(|e| e.to_string())
+        .and_then(|m| {
+            if m.len() > 256 * 1024 {
+                Err(crate::i18n::tr("Configuration is too large").into())
+            } else {
+                std::fs::read_to_string(&path).map_err(|e| e.to_string())
             }
+        })
+        .and_then(Config::import);
+    Some(match result {
+        Ok(value) => {
+            *config = Some(value);
+            crate::i18n::tr("Runtime I/O imported; enable inclusion and rebuild to use it").into()
         }
-        let mut remove=false;
-        if let Some(value)=config {
-            ui.checkbox(&mut value.enabled,crate::i18n::tr("Include Modbus configuration in program uploads"));
-            ui.label(value.summary());
-            ui.weak(crate::i18n::tr("This runtime setup includes all Modbus peers on this PLC, including external data services."));
-            ui.weak(crate::i18n::tr("Project channel mappings remain drafts; this explicit configuration defines the runtime exchange."));
-            if let Ok(devices) = value.devices() {
-                for device in devices {
-                    for point in device.config.io_points.iter().filter(|point| matches!(point.fc,3|4)) {
-                        let kind=point_location(&point.iec_location).expect("Validated location").1;
-                        ui.label(crate::i18n::format("{} · FC{} · {} · {} {} / {} registers · {} ms", &[&device.name.to_string(), &format!("{:02}", point.fc), &point.iec_location.to_string(), &point.len.to_string(), (point_datatype(kind)), &(u32::from(point.len) * if kind=='D'{2}else{1}).to_string(), &point.cycle_time_ms.to_string()]));
-                    }
+        Err(error) => error,
+    })
+}
+
+/// Whether the configuration goes with the program, what is in it, and removing it.
+pub fn show(ui: &mut eframe::egui::Ui, config: &mut Option<Config>) {
+    let mut remove = false;
+    if let Some(value) = config {
+        ui.horizontal_wrapped(|ui| {
+            ui.checkbox(
+                &mut value.enabled,
+                crate::i18n::tr("Include Modbus configuration in program uploads"),
+            )
+            .on_hover_text(crate::i18n::tr("This runtime setup includes all Modbus peers on this PLC, including external data services."));
+            crate::theme::note(ui, value.summary());
+            ui.menu_button(crate::i18n::tr("Details"), |ui| {
+                ui.monospace(&value.json);
+            });
+            remove = crate::page::danger(
+                ui,
+                true,
+                crate::i18n::tr("Remove all runtime I/O configuration"),
+            )
+            .clicked();
+        });
+        if let Ok(devices) = value.devices() {
+            for device in devices {
+                for point in device
+                    .config
+                    .io_points
+                    .iter()
+                    .filter(|point| matches!(point.fc, 3 | 4))
+                {
+                    let kind = point_location(&point.iec_location)
+                        .expect("Validated location")
+                        .1;
+                    crate::theme::note(ui, crate::i18n::format("{} · FC{} · {} · {} {} / {} registers · {} ms", &[&device.name.to_string(), &format!("{:02}", point.fc), &point.iec_location.to_string(), &point.len.to_string(), (point_datatype(kind)), &(u32::from(point.len) * if kind=='D'{2}else{1}).to_string(), &point.cycle_time_ms.to_string()]));
                 }
             }
-            ui.weak(crate::i18n::tr("DINT reads use low-word-first order. Keep-last-value requires a heartbeat watchdog in the PLC program. DINT points are imported; the channel editor edits BOOL points only."));
-            ui.menu_button(crate::i18n::tr("Details"),|ui| {ui.monospace(&value.json);});
-            remove=ui.button(crate::i18n::tr("Remove all runtime I/O configuration")).clicked();
-        } else {ui.weak(crate::i18n::tr("No runtime I/O configuration included."));}
-        if remove {*config=None;}
-    });
-    message
+        }
+    }
+    if remove {
+        *config = None;
+    }
 }
 #[path = "runtime_io_details.rs"]
 mod details;
@@ -436,8 +476,8 @@ impl Config {
             .data_mut(|data| data.get_temp::<String>(search_id).unwrap_or_default());
         ui.horizontal(|ui| {
             ui.add(
-                egui::TextEdit::singleline(&mut query)
-                    .hint_text(crate::i18n::tr("Search peers, variables, PLC or Modbus addresses…"))
+                crate::theme::field(&mut query)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Search peers, variables, PLC or Modbus addresses…")))
                     .desired_width(420.),
             );
             if !query.is_empty() && ui.button(crate::i18n::tr("Clear")).clicked() {
@@ -463,22 +503,22 @@ impl Config {
                         query.split_whitespace().all(|word| text.contains(word))
                     })
                     .collect::<Vec<_>>();
-                ui.small(crate::i18n::format("{} / {} connections · {}", &[&(visible.len()).to_string(), &(rows.len()).to_string(), (if self.enabled {
-                        "Included in next build"
+                crate::theme::note(ui, crate::i18n::format("{} / {} connections · {}", &[&(visible.len()).to_string(), &(rows.len()).to_string(), (if self.enabled {
+                        crate::i18n::tr("Included in next build")
                     } else {
-                        "Excluded from builds"
+                        crate::i18n::tr("Excluded from builds")
                     })]));
-                ui.weak(crate::i18n::tr("Project configuration only; this does not confirm live values or deployment. Double-click a row to open its ST declaration."));
+                crate::theme::note(ui, crate::i18n::tr("Project configuration only; this does not confirm live values or deployment. Double-click a row to open its ST declaration."));
                 let widths = [0.16, 0.18, 0.19, 0.10, 0.07, 0.23, 0.07];
                 crate::theme::table_row(
                     ui,
                     &[
-                        "Peer",
+                        crate::i18n::tr("Peer"),
                         crate::i18n::tr("Endpoint"),
-                        "ST variable",
+                        crate::i18n::tr("ST variable"),
                         crate::i18n::tr("PLC address"),
                         crate::i18n::tr("Type"),
-                        "Modbus (zero-based)",
+                        crate::i18n::tr("Modbus (zero-based)"),
                         crate::i18n::tr("Poll"),
                     ],
                     &widths,
@@ -492,7 +532,7 @@ impl Config {
                         let declaration=declarations.get(&row.plc);
                         let response=crate::theme::table_row(ui,&[&row.peer,&row.endpoint,&row.variable,&row.plc,row.datatype,&row.remote,&row.interval],&widths,i,selected.as_deref()==Some(row.plc.as_str()),false);
                         if response.clicked() {details::select(ui,self,source,&row.plc,false);}
-                        let response=response.on_hover_text(format!("{}\n{}\n{} · {} · {}\n{} · {}\n{}",row.peer,row.endpoint,row.variable,row.plc,row.datatype,row.remote,row.interval,if declaration.is_some() {"Double-click or right-click to open the ST declaration."} else {"No unique declaration with the matching datatype. Resolve missing, wrong-type or duplicate AT declarations first."}));
+                        let response=response.on_hover_text(format!("{}\n{}\n{} · {} · {}\n{} · {}\n{}",row.peer,row.endpoint,row.variable,row.plc,row.datatype,row.remote,row.interval,if declaration.is_some() {crate::i18n::tr("Double-click or right-click to open the ST declaration.")} else {crate::i18n::tr("No unique declaration with the matching datatype. Resolve missing, wrong-type or duplicate AT declarations first.")}));
                         let mut reveal=response.double_clicked() && declaration.is_some();
                         response.context_menu(|ui| {
                             if row.datatype=="DINT" {
@@ -525,7 +565,7 @@ impl Config {
                     let single=selected.as_deref().and_then(|address|self.declaration_request(source,address,false));
                     let block=selected.as_deref().and_then(|address|self.declaration_request(source,address,true));
                     ui.add_enabled_ui(single.is_some(),|ui| {
-                        ui.menu_button(crate::i18n::tr("Declarations …"),|ui| {
+                        ui.menu_button(crate::i18n::tr("Declarations…"),|ui| {
                             if ui.button(crate::i18n::tr("Declare this DINT…")).clicked() {declare_request=single;ui.close_menu();}
                             if ui.button(crate::i18n::tr("Declare DINT block…")).clicked() {declare_request=block;ui.close_menu();}
                         });
@@ -854,7 +894,7 @@ impl Config {
                                     (
                                         m.slot,
                                         ch.id,
-                                        format!("Slot {} · {} · {}", m.slot, m.model, ch.name),
+                                        crate::i18n::format("Slot {} · {} · {}", &[&m.slot.to_string(), &m.model, &ch.name]),
                                     )
                                 })
                             })
@@ -904,7 +944,7 @@ impl Config {
         let mut selected = None;
         let mut edit = false;
         eframe::egui::CollapsingHeader::new(crate::i18n::tr("PLC / Modbus connections")).id_salt(("runtime-connections",coupler.id)).default_open(true).show(ui,|ui| {
-            ui.weak(if self.enabled {crate::i18n::tr("Included in next build/upload. This does not confirm the configuration currently running.")} else {"Excluded from builds. Enable under Runtime connections > Runtime I/O in builds."});
+            ui.weak(if self.enabled {crate::i18n::tr("Included in next build/upload. This does not confirm the configuration currently running.")} else {crate::i18n::tr("Excluded from builds. Turn it on under Runtime connections above.")});
             match self.connections(coupler,source) {
                 Err(error)=>{ui.colored_label(crate::theme::error(),error);}
                 Ok(rows)=>{
@@ -912,13 +952,13 @@ impl Config {
                     else {
                         ui.horizontal(|ui| {edit=ui.button(crate::i18n::tr("Edit connections…")).clicked();ui.weak(crate::i18n::tr("Double-click a row to open its ST declaration."));});
                         let visible=rows.iter().filter(|row|row.matches(query)).collect::<Vec<_>>();
-                        if !query.trim().is_empty() {ui.small(crate::i18n::format("{} / {} connections shown", &[&(visible.len()).to_string(), &(rows.len()).to_string()]));}
+                        if !query.trim().is_empty() {crate::theme::note(ui, crate::i18n::format("{} / {} connections shown", &[&(visible.len()).to_string(), &(rows.len()).to_string()]));}
                         if visible.is_empty() {ui.weak(crate::i18n::tr("No connections match this search."));}
                         let widths=[0.25,0.17,0.22,0.36];
                         crate::theme::table_row(ui,&[crate::i18n::tr("ST variable"),crate::i18n::tr("PLC address"),crate::i18n::tr("Modbus (zero-based)"),crate::i18n::tr("Configured module / channel")],&widths,0,false,true);
                         eframe::egui::ScrollArea::vertical().id_salt(("runtime-connection-rows",coupler.id)).max_height(160.).show(ui,|ui| {
                             for (i,row) in visible.iter().enumerate() {
-                                let channel=if row.plc.starts_with("%ID"){"DINT input · no physical channel association".into()} else if row.channels.is_empty(){"No matching configured channel".into()} else {row.channels.iter().map(|(_,_,label)|label.as_str()).collect::<Vec<_>>().join(" / ")};
+                                let channel=if row.plc.starts_with("%ID"){crate::i18n::tr("DINT input · no physical channel association").into()} else if row.channels.is_empty(){crate::i18n::tr("No matching configured channel").into()} else {row.channels.iter().map(|(_,_,label)|label.as_str()).collect::<Vec<_>>().join(" / ")};
                                 let response=crate::theme::table_row(ui,&[&row.variable,&row.plc,&row.remote,&channel],&widths,i,false,false);
                                 let response=response.on_hover_text(crate::i18n::tr("PLC addresses are declared with AT in ST. Modbus addresses come from the project runtime configuration. Module matches use configured channel read addresses; they do not verify physical terminals. Click a unique module match to select it. Double-click or right-click to open a unique AT declaration."));
                                 if response.clicked() && row.channels.len()==1 {selected=Some(ConnectionAction::Module(row.channels[0].0));}
@@ -930,7 +970,7 @@ impl Config {
                                 if reveal {if let Some(diagnostic)=declaration {selected=Some(ConnectionAction::Source(crate::runtime_io_source::Request {source:declarations.source.clone(),diagnostic:diagnostic.clone()}));}}
                             }
                         });
-                        if coupler.definition=="org.procerion.wago-750-362" {ui.small(crate::i18n::tr("Read FC01 at 512/513 is output feedback on WAGO 750-362; %IX does not imply a physical input."));}
+                        if coupler.definition=="org.procerion.wago-750-362" {crate::theme::note(ui, crate::i18n::tr("Read FC01 at 512/513 is output feedback on WAGO 750-362; %IX does not imply a physical input."));}
                     }
                 }
             }
@@ -1088,12 +1128,12 @@ impl Config {
                     }
                 }
                 let state = if self.enabled {
-                    "included in builds"
+                    crate::i18n::tr("included in builds")
                 } else {
-                    "excluded from builds"
+                    crate::i18n::tr("excluded from builds")
                 };
                 let text = if lines.is_empty() {
-                    "Runtime build: no connection for this channel".into()
+                    crate::i18n::tr("Runtime build: no connection for this channel").into()
                 } else {
                     format!("Runtime · {state}\n{}", lines.join("\n"))
                 };

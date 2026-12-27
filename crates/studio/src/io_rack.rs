@@ -65,26 +65,22 @@ impl Rack {
         selected: &mut u16,
     ) -> bool {
         let mut setup = false;
+        ui.add_space(6.);
         ui.horizontal_wrapped(|ui| {
-            if ui.button(if self.hidden {crate::i18n::tr("Show overview")} else {"Hide"}).on_hover_text(crate::i18n::tr("Hide the rack or table to leave more room for channels and values. Selection and readings are kept.")).clicked() { self.hidden = !self.hidden; self.revealed = None; }
+            if ui.button(if self.hidden {crate::i18n::tr("Show overview")} else {crate::i18n::tr("Hide overview")}).on_hover_text(crate::i18n::tr("Hide the rack or table to leave more room for channels and values. Selection and readings are kept.")).clicked() { self.hidden = !self.hidden; self.revealed = None; }
             if self.hidden {
                 let current = modules.iter().find(|module| module.slot == *selected);
-                let label = current.map_or_else(|| format!("Slot {}", *selected), |module|format!("Slot {} - {}",module.slot,module.model));
+                let label = current.map_or_else(|| crate::i18n::format("Slot {} · {}", &[&selected.to_string(), crate::i18n::tr("Not configured")]), |module|crate::i18n::format("Slot {} · {}", &[&module.slot.to_string(), &module.model]));
                 egui::ComboBox::from_id_salt("compact-module-picker").selected_text(label).width(160.).show_ui(ui, |ui| {
                     for slot in visible {
-                        let model=modules.iter().find(|module| module.slot == *slot).map_or("Not configured", |module|module.model.as_str());
-                        ui.selectable_value(selected, *slot, crate::i18n::format("Slot {} - {}", &[&slot.to_string(), model]));
+                        let model=modules.iter().find(|module| module.slot == *slot).map_or(crate::i18n::tr("Not configured"), |module|module.model.as_str());
+                        ui.selectable_value(selected, *slot, crate::i18n::format("Slot {} · {}", &[&slot.to_string(), model]));
                     }
                     if visible.is_empty() {ui.weak(crate::i18n::tr("No modules match this search."));}
                 });
             } else {
-            for (list, label) in [(false, "Rack"), (true, "List")] {
-                let selected = self.list == list;
-                let button = egui::Button::new(label)
-                    .min_size(Vec2::new(48., 24.))
-                    .fill(if selected {crate::theme::selection()} else {crate::theme::toolbar()})
-                    .stroke(Stroke::new(1_f32, if selected {crate::theme::wire()} else {crate::theme::border()}));
-                if ui.add(button).on_hover_text(if list {crate::i18n::tr("Show the same modules as a table")} else {"Show the same modules as a graphical rack"}).clicked() {self.list = list;}
+            for (list, label) in [(false, crate::i18n::tr("As a rack")), (true, crate::i18n::tr("As a list"))] {
+                if ui.selectable_label(self.list == list, label).on_hover_text(if list {crate::i18n::tr("Show the same modules as a table")} else {crate::i18n::tr("Show the same modules as a graphical rack")}).clicked() {self.list = list;}
             }
             if !self.list {
                 ui.label(crate::i18n::tr("Size"));
@@ -96,8 +92,9 @@ impl Rack {
             }
             let previous = adjacent(visible, *selected, false);
             let next = adjacent(visible, *selected, true);
-            if ui.add_enabled(previous.is_some(), egui::Button::new(crate::i18n::tr("Previous module"))).clicked() { *selected = previous.unwrap(); }
-            if ui.add_enabled(next.is_some(), egui::Button::new(crate::i18n::tr("Next module"))).clicked() { *selected = next.unwrap(); }
+            ui.separator();
+            if crate::icons::tool(ui, previous.is_some(), "disclosure-left", "Previous module").clicked() { *selected = previous.unwrap(); }
+            if crate::icons::tool(ui, next.is_some(), "disclosure-right", "Next module").clicked() { *selected = next.unwrap(); }
             let unmapped = next_unmapped(modules, visible, *selected);
             if ui.add_enabled(unmapped.is_some(), egui::Button::new(crate::i18n::tr("Next unmapped"))).on_hover_text(crate::i18n::tr("Go to the next visible module with an unassigned channel; wraps at the end. No mappings are changed.")).clicked() { *selected = unmapped.unwrap(); }
         });
@@ -133,21 +130,18 @@ impl Rack {
                         visible.contains(slot),
                     );
                     let description = module.map_or_else(
-                        || "Reported slot · exact module not configured".into(),
+                        || crate::i18n::tr("Reported slot · exact module not configured").into(),
                         |module| {
-                            format!(
+                            let count = |keep: fn(&&crate::io_mapping::Channel) -> bool| {
+                                module.channels.iter().filter(keep).count().to_string()
+                            };
+                            crate::i18n::format(
                                 "{} channels · {} mapped · {} addresses checked",
-                                module.channels.len(),
-                                module
-                                    .channels
-                                    .iter()
-                                    .filter(|c| c.target.is_some())
-                                    .count(),
-                                module
-                                    .channels
-                                    .iter()
-                                    .filter(|c| c.address_confirmed)
-                                    .count()
+                                &[
+                                    &module.channels.len().to_string(),
+                                    &count(|c| c.target.is_some()),
+                                    &count(|c| c.address_confirmed),
+                                ],
                             )
                         },
                     );
@@ -207,7 +201,7 @@ impl Rack {
             if slot == 0 {
                 crate::i18n::tr("Coupler").into()
             } else {
-                format!("Slot {slot}")
+                crate::i18n::format("Slot {}", &[&slot.to_string()])
             },
             egui::FontId::proportional(12.),
             text,
@@ -269,13 +263,13 @@ impl Rack {
         });
         let total = module.map_or(0, |module| module.channels.len());
         let footer = if !matched {
-            "Filtered".into()
+            crate::i18n::tr("Filtered out").into()
         } else if slot == 0 {
-            "Illustration".into()
+            crate::i18n::tr("Illustration").into()
         } else if total == 0 {
-            "No channels".into()
+            crate::i18n::tr("No channels").into()
         } else {
-            format!("{mapped}/{total} mapped")
+            crate::i18n::format("{}/{} mapped", &[&mapped.to_string(), &total.to_string()])
         };
         if total > 0 {
             let bar = Rect::from_min_size(

@@ -181,7 +181,7 @@ pub fn device_selection(
                 if !limitations.is_empty() {
                     ui.colored_label(theme::warning(), limitations);
                 }
-                ui.small(format!("{} / {}", hardware.package, hardware.model));
+                crate::theme::note(ui, format!("{} / {}", hardware.package, hardware.model));
                 if selected && installed.is_none() {
                     ui.colored_label(
                         crate::theme::warning(),

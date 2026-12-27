@@ -49,6 +49,7 @@ pub(super) fn scroll_to(ctx: &egui::Context, key: &str) -> bool {
 }
 pub(super) fn toolbar(
     ui: &mut egui::Ui,
+    beside: egui::Rect,
     keys: &[String],
     shown: usize,
     total: usize,
@@ -63,18 +64,27 @@ pub(super) fn toolbar(
     ui.ctx()
         .data_mut(|data| data.insert_temp(id(), state.clone()));
     let mut chosen = None;
-    ui.horizontal_wrapped(|ui| {
-        ui.small(crate::i18n::format("Showing {} of {} messages", &[&shown.to_string(), &total.to_string()]));
-        if ui
-            .add_enabled(!keys.is_empty(), egui::Button::new(crate::i18n::tr("Previous issue")))
+    let showing = crate::i18n::format("Showing {} of {} messages", &[&shown.to_string(), &total.to_string()]);
+    // At the right end of the filters' row when it has room, else on a line of its own. In a
+    // narrow pane only the arrows, with the counts in their help.
+    let pane = ui.max_rect();
+    let room = egui::Rect::from_x_y_ranges(beside.right() + 8.0..=pane.right(), beside.y_range());
+    let beside_filters = room.width() >= 62.0 && beside.height() < 40.0;
+    let narrow = beside_filters && room.width() < 265.0;
+    let mut contents = |ui: &mut egui::Ui| {
+        if !narrow {
+            crate::theme::note(ui, &showing);
+        }
+        if crate::icons::tool(ui, !keys.is_empty(), "move-up", crate::i18n::tr("Previous issue"))
             .on_hover_text(crate::i18n::tr("Open the previous visible error or warning; wraps to the last issue."))
+            .on_hover_text(&showing)
             .clicked()
         {
             chosen = destination(keys, state.key.as_deref(), true);
         }
-        if ui
-            .add_enabled(!keys.is_empty(), egui::Button::new(crate::i18n::tr("Next issue")))
+        if crate::icons::tool(ui, !keys.is_empty(), "move-down", crate::i18n::tr("Next issue"))
             .on_hover_text(crate::i18n::tr("Open the next visible error or warning; wraps to the first issue."))
+            .on_hover_text(&showing)
             .clicked()
         {
             chosen = destination(keys, state.key.as_deref(), false);
@@ -84,8 +94,19 @@ pub(super) fn toolbar(
             .as_ref()
             .and_then(|selected| keys.iter().position(|key| key == selected))
             .map_or(0, |index| index + 1);
+        if narrow {
+            return;
+        }
         ui.weak(crate::i18n::format("{} / {} issues", &[&position.to_string(), &(keys.len()).to_string()]));
-    });
+    };
+    if beside_filters {
+        let builder = egui::UiBuilder::new()
+            .max_rect(room)
+            .layout(egui::Layout::left_to_right(egui::Align::Center));
+        contents(&mut ui.new_child(builder));
+    } else {
+        ui.horizontal_wrapped(contents);
+    }
     chosen
 }
 
@@ -154,25 +175,10 @@ mod tests {
                 },
             )
         };
-        fn position(shape: &egui::epaint::Shape, text: &str) -> Option<egui::Pos2> {
-            match shape {
-                egui::epaint::Shape::Text(value) if value.galley.text() == text => {
-                    Some(value.pos + value.galley.size() / 2.)
-                }
-                egui::epaint::Shape::Vec(shapes) => {
-                    shapes.iter().find_map(|shape| position(shape, text))
-                }
-                _ => None,
-            }
-        }
         let click = |studio: &mut Studio, label: &str| {
             let _ = render(studio, vec![]);
-            let output = render(studio, vec![]);
-            let target = output
-                .shapes
-                .iter()
-                .find_map(|shape| position(&shape.shape, label))
-                .unwrap();
+            let _ = render(studio, vec![]);
+            let target = crate::icons::tool_position(&ctx, label).unwrap();
             for pressed in [true, false] {
                 let _ = render(
                     studio,

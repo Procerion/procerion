@@ -7,7 +7,7 @@ Une visualisation est un panneau opérateur avec son propre design. Un projet pe
 
 ## Créer et dessiner
 
-- Projet → Nouvelle visualisation … en crée une. Elle apparaît sous Visualisations dans l’arborescence du projet, avec un ID HMI qui ne change pas quand vous la renommez.
+- Insérer → Nouvelle visualisation … en crée une. Elle apparaît sous Visualisations dans l’arborescence du projet, avec un ID HMI qui ne change pas quand vous la renommez.
 - Cliquez sur la visualisation pour ouvrir le Visu Designer. Choisissez des composants dans la palette, placez-les sur le canevas et réglez les propriétés du composant sélectionné.
 - Liez les composants aux variables avec Parcourir les variables automate. La liste vient de la dernière compilation ; avant compilation, Studio affiche les chemins tirés des déclarations.
 - Ajouter une alarme lie une alarme à un signal BOOL. Elle est listée tant que le signal est actif.
@@ -16,7 +16,7 @@ Une visualisation est un panneau opérateur avec son propre design. Un projet pe
 - Un composant Numeric peut laisser l’opérateur régler sa variable (Bindings → Saisie opérateur), entre un minimum et un maximum en option. Dans le HMI, un crayon le signale ; un clic sur la valeur en demande une nouvelle, et la passerelle ne l’écrit que comme un nombre dans les limites.
 - Un composant Numeric peut afficher une unité après la valeur (Bindings → Unité) et la colorer selon des limites (Bindings → Limites) : au-delà d’une limite d’avertissement en jaune, au-delà d’une limite d’alarme en rouge.
 - La saisie opérateur peut afficher un pavé numérique pour écrans tactiles, être un mot de passe ou un PIN (saisi comme ●●●●, jamais affiché, publié ni journalisé) et n’autoriser que certains caractères, comme 0123456789. Un PIN est écrit dans une variable entière que le programme vérifie ; les zéros initiaux sont perdus. Le champ Unité propose une liste d’unités courantes comme °C.
-- Chaque design choisit comment afficher les nombres, 17.9 ou 17,9 (le sélecteur à côté de la taille d’écran) ; les opérateurs peuvent saisir un point ou une virgule, et le pavé affiche le séparateur du design.
+- Chaque design choisit comment afficher les nombres, 17.9 ou 17,9 (Signe décimal dans l’onglet Visu) ; les opérateurs peuvent saisir un point ou une virgule, et le pavé affiche le séparateur du design.
 - La saisie opérateur peut proposer des choix nommés (Bindings → Saisie opérateur → Choix), comme Auto = 0, Manuel = 1, Arrêt = 2 : le composant affiche le nom de la valeur actuelle, un clic montre un bouton par choix, et seules leurs valeurs sont écrites.
 - Tout composant peut n’être affiché que tant qu’un signal est actif (Bindings → Visibilité → Visible quand, un BOOL), par exemple un symbole d’alarme ; dans l’éditeur et avec des données d’exemple, il est toujours affiché. Gauge, Bar, Progress et Tank acceptent des limites comme Numeric : le remplissage devient jaune en avertissement et rouge en alarme.
 - Une vanne liée à un nombre 0–100 affiche sa position en barre et en pourcentage. Un tuyau avec Pleine vitesse à (Bindings) va plus ou moins vite selon la valeur, à pleine vitesse à cette valeur.
@@ -62,7 +62,7 @@ Ajouter un objet → Alarm Configuration … sous un automate crée les alarmes 
 
 ## Connexion opérateur
 
-Cochez Les opérateurs se connectent pour écrire sous le cadenas de la barre d’outils du Visu Designer pour que seuls les opérateurs connectés puissent écrire et acquitter sur les panneaux. Ils se connectent avec Log in sur le panneau (page web et procerion-visu) comme utilisateur du runtime (Utilisateurs et rôles) et reçoivent son rôle.
+Cochez Les opérateurs se connectent pour écrire sous Connexion opérateur dans l’onglet Visu du ruban (le cadenas) pour que seuls les opérateurs connectés puissent écrire et acquitter sur les panneaux. Ils se connectent avec Log in sur le panneau (page web et procerion-visu) comme utilisateur du runtime (Utilisateurs et rôles) et reçoivent son rôle.
 
 - Le rôle choisi s’applique à chaque écriture ; un bouton, une valeur ou une ligne d’une liste de paramètres peut avoir le sien sous Rôle, par exemple ingénieur pour une réinitialisation.
 - Déconnecter après : l’opérateur est déconnecté après cette durée sans écriture ni acquittement (0 : jusqu’à Log out).

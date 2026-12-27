@@ -852,7 +852,7 @@ impl Studio {
                         let mut remove = false;
                         egui::Grid::new("test-head").num_columns(4).show(ui, |ui| {
                             ui.label(tr("Navn"));
-                            ui.add(egui::TextEdit::singleline(&mut case.name).desired_width(200.0));
+                            ui.add(crate::theme::field(&mut case.name).desired_width(200.0));
                             ui.label("POU");
                             egui::ComboBox::from_id_salt("test-pou").selected_text(&case.pou).show_ui(ui, |ui| {
                                 for (name, _) in &testable {
@@ -866,7 +866,7 @@ impl Studio {
                             ui.label(tr("Syklus"));
                             ui.add(egui::DragValue::new(&mut case.cycle_ms).range(1..=60_000).suffix(" ms"));
                             ui.label(tr("Beskrivelse"));
-                            ui.add(egui::TextEdit::singleline(&mut case.description).desired_width(260.0));
+                            ui.add(crate::theme::field(&mut case.description).desired_width(260.0));
                             ui.end_row();
                         });
                         let interface = interfaces.get(&case.pou.to_ascii_lowercase());
@@ -944,9 +944,11 @@ impl Studio {
                             .filter_map(|c| interface.pin(c))
                             .collect();
                         let mut delete_row = None;
-                        egui::ScrollArea::both().id_salt("test-table").show(ui, |ui| {
+                        let height = ui.available_height();
+                        crate::wide_table::scroll(ui, "test-table", height, |ui| {
+                            let mut times = crate::wide_table::Pinned::new(72.);
                             egui::Grid::new("test-rows").striped(true).num_columns(pins.len() + 2).show(ui, |ui| {
-                                ui.strong(tr("Tid (ms)"));
+                                times.cell(ui);
                                 for pin in &pins {
                                     let arrow = if pin.direction == Direction::Input { "→" } else { "✓" };
                                     ui.strong(format!("{arrow} {}", pin.name)).on_hover_text(&pin.datatype);
@@ -954,7 +956,7 @@ impl Studio {
                                 ui.label("");
                                 ui.end_row();
                                 for (row, values) in case.rows.iter_mut().enumerate() {
-                                    ui.add(egui::DragValue::new(&mut values.at_ms).speed(case.cycle_ms as f64));
+                                    times.cell(ui);
                                     for pin in &pins {
                                         let key = values
                                             .values
@@ -965,7 +967,7 @@ impl Studio {
                                         let cell = values.values.entry(key.clone()).or_default();
                                         let result = results.get(&(row, pin.name.to_ascii_lowercase()));
                                         ui.horizontal(|ui| {
-                                            let mut edit = egui::TextEdit::singleline(cell).desired_width(90.0);
+                                            let mut edit = crate::theme::field(cell).desired_width(90.0);
                                             if let Some(result) = result {
                                                 let color = if result.ok { egui::Color32::from_rgb(60, 160, 80) } else { crate::theme::error() };
                                                 edit = edit.text_color(color);
@@ -986,6 +988,13 @@ impl Studio {
                                         delete_row = Some(row);
                                     }
                                     ui.end_row();
+                                }
+                            });
+                            times.show(ui, |ui, row| {
+                                if let Some(at) = row.checked_sub(1) {
+                                    ui.add(egui::DragValue::new(&mut case.rows[at].at_ms).speed(case.cycle_ms as f64));
+                                } else {
+                                    crate::theme::column(ui, tr("Tid (ms)"));
                                 }
                             });
                         });

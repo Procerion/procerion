@@ -1586,7 +1586,7 @@ impl Studio {
                         .id(input_id)
                         .desired_rows(3)
                         .desired_width(f32::INFINITY)
-                        .hint_text(crate::i18n::tr("Skriv et spørsmål … (Enter sender, Shift+Enter gir ny linje)")),
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Skriv et spørsmål … (Enter sender, Shift+Enter gir ny linje)"))),
                 );
                 ui.horizontal(|ui| {
                     if self.assistant.busy() {
@@ -1643,7 +1643,7 @@ impl Studio {
         if assistant.service == Service::Ollama {
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Adresse"));
-                ui.add(egui::TextEdit::singleline(&mut assistant.ollama_url).desired_width(200.0));
+                ui.add(crate::theme::field(&mut assistant.ollama_url).desired_width(200.0));
                 if ui.small_button(crate::i18n::tr("Hent modeller")).clicked() {
                     assistant.ollama_models = None;
                     assistant.list_ollama_models(ui.ctx());
@@ -1758,7 +1758,7 @@ impl Studio {
                 ui.label(crate::i18n::tr("API-nøkkel fra Anthropic (console.anthropic.com):"));
                 ui.horizontal(|ui| {
                     ui.add(
-                        egui::TextEdit::singleline(&mut assistant.key_input)
+                        crate::theme::field(&mut assistant.key_input)
                             .password(true)
                             .desired_width(220.0),
                     );

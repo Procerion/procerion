@@ -928,37 +928,6 @@ impl Studio {
         self.message_tab = 1;
         self.show_messages = true;
     }
-    /// The small menu beside the toolbar's Build button: build only, or build and upload.
-    pub(super) fn build_choices(&mut self, ui: &mut egui::Ui) {
-        let ready = self.current_runtime().can_build() && self.task_or_active_program();
-        let refusal = self.current_runtime().deploy_refusal();
-        let button = egui::Button::new("").min_size(egui::vec2(18., 29.));
-        let response = egui::menu::menu_custom_button(ui, button, |ui| {
-            if ui.add_enabled(ready, egui::Button::new(crate::i18n::tr("Bygg · F7"))).clicked() {
-                self.build_active_program();
-                ui.close_menu();
-            }
-            let deploy = ui
-                .add_enabled(ready && refusal.is_none(), egui::Button::new(crate::i18n::tr("Bygg og last opp til PLS-en · Ctrl+F7")))
-                .on_hover_text(crate::i18n::tr("Bygger programmet og laster det opp til den tilkoblede PLS-en, som kjører det."));
-            let deploy = match &refusal {
-                Some(refusal) => deploy.on_disabled_hover_text(refusal.as_str()),
-                None => deploy,
-            };
-            if deploy.clicked() {
-                self.build_and_deploy_active_program();
-                ui.close_menu();
-            }
-        })
-        .response
-        .on_hover_text(crate::i18n::tr("Bygg eller bygg og last opp"));
-        let rect = egui::Rect::from_center_size(response.rect.center(), egui::vec2(8., 8.));
-        let color = ui.style().interact(&response).text_color();
-        let point = |x: f32, y: f32| rect.left_top() + egui::vec2(rect.width() * x, rect.height() * y);
-        let stroke = egui::Stroke::new(1.5_f32, color);
-        ui.painter().line_segment([point(0.1, 0.3), point(0.5, 0.75)], stroke);
-        ui.painter().line_segment([point(0.5, 0.75), point(0.9, 0.3)], stroke);
-    }
     /// Builds the active program and uploads it to the connected PLC (Studio 0.999.323).
     pub(super) fn build_and_deploy_active_program(&mut self) {
         if !self.current_runtime().can_build() {

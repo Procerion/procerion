@@ -524,8 +524,8 @@ fn history_ui(ui: &mut egui::Ui, runtime: &mut crate::runtime::RuntimePanel, dev
             history.ask_now();
         }
         ui.add(
-            egui::TextEdit::singleline(&mut history.filter)
-                .hint_text(tr("Filter"))
+            crate::theme::field(&mut history.filter)
+                .hint_text(crate::theme::hint(tr("Filter")))
                 .desired_width(160.),
         );
         let complete = history.complete();
@@ -591,9 +591,8 @@ fn history_ui(ui: &mut egui::Ui, runtime: &mut crate::runtime::RuntimePanel, dev
                     "The {} events kept on {} are deleted for good. One event says who erased the history and when, and the alarms on now stay in it. Export a CSV first to keep them.",
                     &[&events.to_string(), device_name],
                 ));
-                ui.horizontal(|ui| {
-                    if ui
-                        .add(egui::Button::new(egui::RichText::new(tr("Erase")).color(crate::theme::error())))
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, true, tr("Erase"))
                         .clicked()
                     {
                         erase = true;
@@ -823,6 +822,8 @@ impl Studio {
         };
         let (mut keep, mut decided) = (true, false);
         egui::Window::new(tr("Delete the alarm configuration"))
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.screen_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut keep)
@@ -830,8 +831,8 @@ impl Studio {
                 ui.label(tr(
                     "The alarms leave the program at the next build and upload.",
                 ));
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Slett")).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, true, tr("Slett")).clicked() {
                         if let Some(device) = self.instances.iter_mut().find(|d| d.id == id) {
                             device.runtime.alarms = None;
                         }
@@ -866,8 +867,16 @@ impl Studio {
         let device_name = self.instances[index].name.clone();
         let runtime = &mut self.instances[index].runtime;
         let Some(mut settings) = runtime.alarms.clone() else {
-            ui.label(tr("This PLC has no alarm configuration. Add one with Add object → Alarm Configuration …"));
             self.alarm_view = view;
+            if crate::page::empty(
+                ui,
+                crate::icons::Icon::Alarm,
+                tr("No alarms yet"),
+                tr("The PLC evaluates the alarms itself, and the HMI shows and acknowledges them."),
+                Some(tr("Add alarm configuration")),
+            ) {
+                self.begin_alarm_configuration(self.active_device);
+            }
             return;
         };
         let calls = runtime.task.entries();
@@ -902,8 +911,14 @@ impl Studio {
         };
         let mut acknowledge: Vec<String> = Vec::new();
 
-        ui.heading(format!("{} · {device_name}", tr("Alarm Configuration")));
-        ui.weak(tr("The alarms are evaluated in the PLC program: Studio writes them into the program at build, after its declarations, and they run at the start of each of its scans. Each alarm gives the program Alarm_<Name>_Active, _Unacked, _Ack (write TRUE to acknowledge) and _Count; Alarms_Active, Alarms_Unacked, Alarms_Highest (0–4) and Alarms_AckAll count them all."));
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Alarm,
+            tr("Alarm Configuration"),
+            &device_name,
+            tr("The alarms are evaluated in the PLC program: Studio writes them into the program at build, after its declarations, and they run at the start of each of its scans. Each alarm gives the program Alarm_<Name>_Active, _Unacked, _Ack (write TRUE to acknowledge) and _Count; Alarms_Active, Alarms_Unacked, Alarms_Highest (0–4) and Alarms_AckAll count them all."),
+            |_| (),
+        );
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Program"));
             let shown = if settings.program.trim().is_empty() {
@@ -1009,9 +1024,9 @@ impl Studio {
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.add(
-                        egui::TextEdit::singleline(&mut view.language)
+                        crate::theme::field(&mut view.language)
                             .desired_width(70.)
-                            .hint_text("sv, pt-BR"),
+                            .hint_text(crate::theme::hint("sv, pt-BR")),
                     );
                     if ui
                         .add_enabled(valid_language(view.language.trim()), egui::Button::new(tr("Add")))
@@ -1077,9 +1092,9 @@ impl Studio {
                 ui.horizontal(|ui| {
                     ui.label(format("Variable for {}", &[&settings.alarms[row].name]));
                     ui.add(
-                        egui::TextEdit::singleline(&mut view.filter)
+                        crate::theme::field(&mut view.filter)
                             .desired_width(200.)
-                            .hint_text(tr("Path or type")),
+                            .hint_text(crate::theme::hint(tr("Path or type"))),
                     );
                     if ui.button("×").on_hover_text(tr("Lukk")).clicked() {
                         view.pick = None;
@@ -1143,7 +1158,7 @@ impl Studio {
                 ui.label(text);
             }
             if ui
-                .button(tr("Open the black box …"))
+                .button(tr("Open the black box…"))
                 .on_hover_text(tr("The black box is set up in the scope: the channels to record, the window, and «Save when an alarm comes». The alarms of this configuration save it with Procerion runtime v0.45.0 or newer."))
                 .clicked()
             {
@@ -1155,219 +1170,230 @@ impl Studio {
         if view.history {
             history_ui(ui, runtime, &device_name);
         } else {
-            egui::ScrollArea::both()
-                .id_salt("alarm-table")
-                .show(ui, |ui| {
-                    egui::Grid::new("alarm-grid")
-                        .striped(true)
-                        .min_col_width(40.)
-                        .show(ui, |ui| {
-                            // A grid gives each cell the width its column had: the headings hold the
-                            // fields' widths, else the text fields shrink to the heading's (Studio
-                            // 0.999.275: «Mash» for «MashTooHot»).
-                            let head = |ui: &mut egui::Ui, text: &str, width: f32| {
-                                ui.horizontal(|ui| {
-                                    ui.set_min_width(width);
-                                    ui.strong(text);
-                                });
-                            };
+            // The code under the table keeps its place: the table takes what is left above it.
+            let code_id = ui.make_persistent_id("alarm-st");
+            let code_open = egui::collapsing_header::CollapsingState::load(ui.ctx(), code_id)
+                .is_some_and(|state| state.is_open());
+            let room = ui.available_height();
+            let height = (room - if code_open { room * 0.5 } else { 34. }).max(120.);
+            crate::wide_table::scroll(ui, "alarm-table", height, |ui| {
+                let mut names = crate::wide_table::Pinned::new(154.);
+                let mut wrong_rows = Vec::new();
+                egui::Grid::new("alarm-grid")
+                    .striped(true)
+                    .min_col_width(40.)
+                    .show(ui, |ui| {
+                        // A grid gives each cell the width its column had: the headings hold the
+                        // fields' widths, else the text fields shrink to the heading's (Studio
+                        // 0.999.275: «Mash» for «MashTooHot»).
+                        let head = |ui: &mut egui::Ui, text: &str, width: f32| {
+                            ui.horizontal(|ui| {
+                                ui.set_min_width(width);
+                                crate::theme::column(ui, text);
+                            });
+                        };
+                        names.cell(ui);
+                        if live.is_some() {
+                            head(ui, tr("State"), 0.);
+                        }
+                        head(ui, tr("Message"), 180.);
+                        for code in &settings.languages {
+                            head(ui, &format("Message ({})", &[code]), 160.);
+                        }
+                        for (heading, width) in [
+                            ("Severity", 0.),
+                            ("Condition", 0.),
+                            ("Variable or expression", 250.),
+                            ("Limit", 70.),
+                            ("Hysteresis", 60.),
+                            ("Delay", 70.),
+                            ("Acknowledge", 0.),
+                        ] {
+                            head(ui, tr(heading), width);
+                        }
+                        ui.label("");
+                        ui.end_row();
+                        let languages = settings.languages.clone();
+                        for (row, alarm) in settings.alarms.iter_mut().enumerate() {
+                            names.cell(ui);
+                            wrong_rows.push(problems.iter().any(|(at, _)| *at == Some(row)));
                             if live.is_some() {
-                                head(ui, tr("State"), 0.);
-                            }
-                            head(ui, tr("Name"), 140.);
-                            head(ui, tr("Message"), 180.);
-                            for code in &settings.languages {
-                                head(ui, &format("Message ({})", &[code]), 160.);
-                            }
-                            for (heading, width) in [
-                                ("Severity", 0.),
-                                ("Condition", 0.),
-                                ("Variable or expression", 250.),
-                                ("Limit", 70.),
-                                ("Hysteresis", 60.),
-                                ("Delay", 70.),
-                                ("Acknowledge", 0.),
-                            ] {
-                                head(ui, tr(heading), width);
-                            }
-                            ui.label("");
-                            ui.end_row();
-                            let languages = settings.languages.clone();
-                            for (row, alarm) in settings.alarms.iter_mut().enumerate() {
-                                let wrong = problems.iter().any(|(at, _)| *at == Some(row));
-                                if live.is_some() {
-                                    let on = |part: &str| {
-                                        value(alarm.id(part).to_ascii_uppercase())
-                                            .is_some_and(|v| v.eq_ignore_ascii_case("TRUE"))
-                                    };
-                                    let count = value(alarm.id("Count").to_ascii_uppercase())
-                                        .unwrap_or_default();
-                                    ui.horizontal(|ui| {
-                                        let (text, color) = match (on("Active"), on("Unacked")) {
-                                            (true, true) => (
-                                                tr("Active, not acknowledged"),
-                                                crate::theme::error(),
-                                            ),
-                                            (true, false) => {
-                                                (tr("Active"), crate::theme::warning())
-                                            }
-                                            (false, true) => (
-                                                tr("Cleared, not acknowledged"),
-                                                crate::theme::warning(),
-                                            ),
-                                            (false, false) => {
-                                                (tr("Normal"), ui.visuals().weak_text_color())
-                                            }
-                                        };
-                                        ui.colored_label(color, format!("● {text}"))
-                                            .on_hover_text(format("Raised {} times", &[&count]));
-                                        if on("Unacked")
-                                            && ui.small_button(tr("Acknowledge")).clicked()
-                                        {
-                                            if let Some(instance) = &instance {
-                                                acknowledge.push(format!(
-                                                    "{instance}.{}",
-                                                    alarm.id("Ack")
-                                                ));
-                                            }
-                                        }
-                                    });
-                                }
-                                let name = egui::TextEdit::singleline(&mut alarm.name)
-                                    .desired_width(140.)
-                                    .id_salt(("alarm-name", row));
-                                ui.add(if wrong {
-                                    name.text_color(crate::theme::error())
-                                } else {
-                                    name
-                                });
-                                ui.add(
-                                    egui::TextEdit::singleline(&mut alarm.message)
-                                        .desired_width(180.)
-                                        .hint_text(tr("Text for the operator"))
-                                        .id_salt(("alarm-message", row)),
-                                );
-                                for code in &languages {
-                                    let mut text =
-                                        alarm.messages.get(code).cloned().unwrap_or_default();
-                                    let hint = if alarm.message.trim().is_empty() {
-                                        alarm.name.trim()
-                                    } else {
-                                        alarm.message.trim()
-                                    };
-                                    if ui
-                                        .add(
-                                            egui::TextEdit::singleline(&mut text)
-                                                .desired_width(160.)
-                                                .hint_text(hint)
-                                                .id_salt(("alarm-message-in", row, code.as_str())),
-                                        )
-                                        .changed()
-                                    {
-                                        if text.is_empty() {
-                                            alarm.messages.remove(code);
-                                        } else {
-                                            alarm.messages.insert(code.clone(), text);
-                                        }
-                                    }
-                                }
-                                egui::ComboBox::from_id_salt(("alarm-severity", row))
-                                    .selected_text(tr(alarm.severity.label()))
-                                    .show_ui(ui, |ui| {
-                                        for severity in Severity::ALL {
-                                            ui.selectable_value(
-                                                &mut alarm.severity,
-                                                severity,
-                                                tr(severity.label()),
-                                            );
-                                        }
-                                    });
-                                egui::ComboBox::from_id_salt(("alarm-condition", row))
-                                    .selected_text(alarm.condition.label())
-                                    .show_ui(ui, |ui| {
-                                        for condition in Condition::ALL {
-                                            ui.selectable_value(
-                                                &mut alarm.condition,
-                                                condition,
-                                                condition.label(),
-                                            );
-                                        }
-                                    });
-                                ui.horizontal(|ui| {
-                                    ui.add(
-                                        egui::TextEdit::singleline(&mut alarm.variable)
-                                            .desired_width(
-                                                if alarm.condition == Condition::Expression {
-                                                    220.
-                                                } else {
-                                                    150.
-                                                },
-                                            )
-                                            .font(egui::TextStyle::Monospace)
-                                            .id_salt(("alarm-variable", row)),
-                                    );
-                                    if alarm.condition != Condition::Expression
-                                        && ui
-                                            .small_button("…")
-                                            .on_hover_text(tr("Choose from the build's variables"))
-                                            .clicked()
-                                    {
-                                        view.pick = Some(row);
-                                    }
-                                });
-                                let limits = alarm.condition.has_limit();
-                                ui.add_enabled(
-                                    limits,
-                                    egui::TextEdit::singleline(&mut alarm.limit)
-                                        .desired_width(70.)
-                                        .id_salt(("alarm-limit", row)),
-                                );
-                                ui.add_enabled(
-                                    limits,
-                                    egui::TextEdit::singleline(&mut alarm.hysteresis)
-                                        .desired_width(60.)
-                                        .id_salt(("alarm-hysteresis", row)),
-                                );
-                                let mut delay = if alarm.delay_ms == 0 {
-                                    String::new()
-                                } else {
-                                    plc_studio::visu_design::time_text(i64::from(alarm.delay_ms))
+                                let on = |part: &str| {
+                                    value(alarm.id(part).to_ascii_uppercase())
+                                        .is_some_and(|v| v.eq_ignore_ascii_case("TRUE"))
                                 };
-                                let response = ui.add(
-                                    egui::TextEdit::singleline(&mut delay)
-                                        .desired_width(70.)
-                                        .hint_text("0s")
-                                        .id_salt(("alarm-delay", row)),
-                                );
-                                if response.changed() {
-                                    if delay.trim().is_empty() {
-                                        alarm.delay_ms = 0;
-                                    } else if let Some(ms) =
-                                        plc_studio::visu_design::parse_time_ms(&delay)
-                                            .filter(|ms| (0..=86_400_000).contains(ms))
+                                let count = value(alarm.id("Count").to_ascii_uppercase())
+                                    .unwrap_or_default();
+                                ui.horizontal(|ui| {
+                                    let (text, color) = match (on("Active"), on("Unacked")) {
+                                        (true, true) => {
+                                            (tr("Active, not acknowledged"), crate::theme::error())
+                                        }
+                                        (true, false) => (tr("Active"), crate::theme::warning()),
+                                        (false, true) => (
+                                            tr("Cleared, not acknowledged"),
+                                            crate::theme::warning(),
+                                        ),
+                                        (false, false) => {
+                                            (tr("Normal"), ui.visuals().weak_text_color())
+                                        }
+                                    };
+                                    ui.colored_label(color, format!("● {text}"))
+                                        .on_hover_text(format("Raised {} times", &[&count]));
+                                    if on("Unacked") && ui.small_button(tr("Acknowledge")).clicked()
                                     {
-                                        alarm.delay_ms = ms as u32;
+                                        if let Some(instance) = &instance {
+                                            acknowledge
+                                                .push(format!("{instance}.{}", alarm.id("Ack")));
+                                        }
+                                    }
+                                });
+                            }
+                            ui.add(
+                                crate::theme::field(&mut alarm.message)
+                                    .desired_width(180.)
+                                    .hint_text(crate::theme::hint(tr("Text for the operator")))
+                                    .id_salt(("alarm-message", row)),
+                            );
+                            for code in &languages {
+                                let mut text =
+                                    alarm.messages.get(code).cloned().unwrap_or_default();
+                                let hint = if alarm.message.trim().is_empty() {
+                                    alarm.name.trim()
+                                } else {
+                                    alarm.message.trim()
+                                };
+                                if ui
+                                    .add(
+                                        crate::theme::field(&mut text)
+                                            .desired_width(160.)
+                                            .hint_text(crate::theme::hint(hint))
+                                            .id_salt(("alarm-message-in", row, code.as_str())),
+                                    )
+                                    .changed()
+                                {
+                                    if text.is_empty() {
+                                        alarm.messages.remove(code);
+                                    } else {
+                                        alarm.messages.insert(code.clone(), text);
                                     }
                                 }
-                                response.on_hover_text(tr(
+                            }
+                            egui::ComboBox::from_id_salt(("alarm-severity", row))
+                                .selected_text(tr(alarm.severity.label()))
+                                .show_ui(ui, |ui| {
+                                    for severity in Severity::ALL {
+                                        ui.selectable_value(
+                                            &mut alarm.severity,
+                                            severity,
+                                            tr(severity.label()),
+                                        );
+                                    }
+                                });
+                            egui::ComboBox::from_id_salt(("alarm-condition", row))
+                                .selected_text(alarm.condition.label())
+                                .show_ui(ui, |ui| {
+                                    for condition in Condition::ALL {
+                                        ui.selectable_value(
+                                            &mut alarm.condition,
+                                            condition,
+                                            condition.label(),
+                                        );
+                                    }
+                                });
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    crate::theme::field(&mut alarm.variable)
+                                        .desired_width(
+                                            if alarm.condition == Condition::Expression {
+                                                220.
+                                            } else {
+                                                150.
+                                            },
+                                        )
+                                        .font(egui::TextStyle::Monospace)
+                                        .id_salt(("alarm-variable", row)),
+                                );
+                                if alarm.condition != Condition::Expression
+                                    && ui
+                                        .small_button("…")
+                                        .on_hover_text(tr("Choose from the build's variables"))
+                                        .clicked()
+                                {
+                                    view.pick = Some(row);
+                                }
+                            });
+                            let limits = alarm.condition.has_limit();
+                            ui.add_enabled(
+                                limits,
+                                crate::theme::field(&mut alarm.limit)
+                                    .desired_width(70.)
+                                    .id_salt(("alarm-limit", row)),
+                            );
+                            ui.add_enabled(
+                                limits,
+                                crate::theme::field(&mut alarm.hysteresis)
+                                    .desired_width(60.)
+                                    .id_salt(("alarm-hysteresis", row)),
+                            );
+                            let mut delay = if alarm.delay_ms == 0 {
+                                String::new()
+                            } else {
+                                plc_studio::visu_design::time_text(i64::from(alarm.delay_ms))
+                            };
+                            let response = ui.add(
+                                crate::theme::field(&mut delay)
+                                    .desired_width(70.)
+                                    .hint_text(crate::theme::hint("0s"))
+                                    .id_salt(("alarm-delay", row)),
+                            );
+                            if response.changed() {
+                                if delay.trim().is_empty() {
+                                    alarm.delay_ms = 0;
+                                } else if let Some(ms) =
+                                    plc_studio::visu_design::parse_time_ms(&delay)
+                                        .filter(|ms| (0..=86_400_000).contains(ms))
+                                {
+                                    alarm.delay_ms = ms as u32;
+                                }
+                            }
+                            response.on_hover_text(tr(
                                 "On delay: the condition must hold this long (30s, 2m, T#1m30s)",
                             ));
-                                ui.checkbox(&mut alarm.acknowledge, "");
-                                if ui
-                                    .small_button("×")
-                                    .on_hover_text(tr("Delete the alarm"))
-                                    .clicked()
-                                {
-                                    remove = Some(row);
-                                }
-                                ui.end_row();
+                            ui.checkbox(&mut alarm.acknowledge, "");
+                            if ui
+                                .small_button("×")
+                                .on_hover_text(tr("Delete the alarm"))
+                                .clicked()
+                            {
+                                remove = Some(row);
                             }
-                        });
-                    if settings.alarms.is_empty() {
-                        ui.weak(tr("Add the PLC's alarms with «Add alarm»."));
-                    }
-                    egui::CollapsingHeader::new(tr("Generated ST"))
-                        .id_salt("alarm-st")
+                            ui.end_row();
+                        }
+                    });
+                names.show(ui, |ui, row| {
+                    let Some(at) = row.checked_sub(1) else {
+                        crate::theme::column(ui, tr("Name"));
+                        return;
+                    };
+                    let name = crate::theme::field(&mut settings.alarms[at].name)
+                        .desired_width(140.)
+                        .id_salt(("alarm-name", at));
+                    ui.add(if wrong_rows[at] {
+                        name.text_color(crate::theme::error())
+                    } else {
+                        name
+                    });
+                });
+                if settings.alarms.is_empty() {
+                    ui.weak(tr("Add the PLC's alarms with «Add alarm»."));
+                }
+            });
+            egui::CollapsingHeader::new(tr("Generated ST"))
+                .id_salt("alarm-st")
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .id_salt("alarm-st-code")
                         .show(ui, |ui| match settings.generate() {
                             Ok((declarations, code)) => {
                                 let mut text =

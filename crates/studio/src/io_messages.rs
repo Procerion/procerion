@@ -154,7 +154,7 @@ impl Studio {
         for (row, message) in messages.iter().enumerate() {
             let key = message.key();
             let active = crate::message_navigation::selected(ui.ctx(), &key);
-            let response=theme::table_row(ui,&[if message.is_error() {"Error"} else {"Warning"},&message.report.issues[message.index],&message.report.label],&[1.,7.,2.],offset+row,active,false).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(crate::i18n::tr("Open runtime I/O setup. This checks project declarations and topology; it does not read or change the running PLC."));
+            let response=theme::table_row(ui,&[if message.is_error() {crate::i18n::tr("Error")} else {crate::i18n::tr("Warning")},&message.report.issues[message.index],&message.report.label],&[1.,7.,2.],offset+row,active,false).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(crate::i18n::tr("Open runtime I/O setup. This checks project declarations and topology; it does not read or change the running PLC."));
             if crate::message_navigation::scroll_to(ui.ctx(), &key) {
                 ui.scroll_to_rect(response.rect, Some(egui::Align::Center));
             }

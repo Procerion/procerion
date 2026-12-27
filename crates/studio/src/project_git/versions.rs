@@ -166,7 +166,7 @@ impl Panel {
                     None if info.remotes.is_empty() => {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(egui::RichText::new(crate::i18n::tr("Only on this PC.")).small().color(crate::theme::muted()));
-                            if ui.small_button(crate::i18n::tr("Connect a server …")).clicked() {
+                            if ui.small_button(crate::i18n::tr("Connect a server…")).clicked() {
                                 intent = Some(Intent::Server);
                             }
                         });
@@ -180,10 +180,10 @@ impl Panel {
                     ui.label(crate::i18n::tr("Who saves the versions? The name and email are stored with each version on this PC."));
                     egui::Grid::new("versions-author").num_columns(2).show(ui, |ui| {
                         ui.label(crate::i18n::tr("Name"));
-                        ui.add(egui::TextEdit::singleline(&mut self.author_name).desired_width(260.0));
+                        ui.add(crate::theme::field(&mut self.author_name).desired_width(260.0));
                         ui.end_row();
                         ui.label(crate::i18n::tr("Email"));
-                        ui.add(egui::TextEdit::singleline(&mut self.author_email).desired_width(260.0));
+                        ui.add(crate::theme::field(&mut self.author_email).desired_width(260.0));
                         ui.end_row();
                     });
                     ui.horizontal(|ui| {
@@ -199,7 +199,7 @@ impl Panel {
                     ui.label(crate::i18n::tr("What has changed?"));
                     let response = ui.add(
                         egui::TextEdit::multiline(&mut self.message)
-                            .hint_text(crate::i18n::tr("For example: alarm for low pressure added"))
+                            .hint_text(crate::theme::hint(crate::i18n::tr("For example: alarm for low pressure added")))
                             .desired_rows(2)
                             .desired_width(f32::INFINITY),
                     );
@@ -224,7 +224,7 @@ impl Panel {
                 } else {
                     ui.horizontal_wrapped(|ui| {
                         let can_commit = changed && !conflict && info.status != "!!" && !busy;
-                        if ui.add_enabled(can_commit, primary(crate::i18n::tr("Save as version …"))).clicked() {
+                        if ui.add_enabled(can_commit, primary(crate::i18n::tr("Save as version…"))).clicked() {
                             self.composing = true;
                             self.compose_focus = true;
                             self.message.clear();
@@ -249,7 +249,7 @@ impl Panel {
                 if self.syncing {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label(crate::i18n::tr("Synchronizing with the server …"));
+                        ui.label(crate::i18n::tr("Synchronizing with the server…"));
                     });
                 }
                 if let Some(Synced::Diverged { ahead, behind, .. }) = &self.synced {

@@ -68,8 +68,8 @@ pub(super) fn show(ui: &mut egui::Ui, entries: &[Entry], selected: &mut String, 
                 }
             });
         ui.add(
-            egui::TextEdit::singleline(&mut query)
-                .hint_text(crate::i18n::tr("Search changed elements…"))
+            crate::theme::field(&mut query)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Search changed elements…")))
                 .char_limit(256)
                 .desired_width(260.),
         );

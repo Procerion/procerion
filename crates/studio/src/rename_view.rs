@@ -158,8 +158,8 @@ impl Studio {
             .open(&mut open).collapsible(false).default_width(620.).show(ctx, |ui| {
                 ui.label(format!("{}: {}", preview.symbol.location.source, preview.symbol.name));
                 ui.label(crate::i18n::tr("Nytt variabelnavn"));
-                ui.text_edit_singleline(&mut preview.name);
-                ui.small(crate::i18n::tr("Forh\u{00e5}ndsvisning: bare lokale variabler i ett ST-program. Kommentarer og tekststrenger endres ikke."));
+                ui.add(crate::theme::field(&mut preview.name));
+                crate::theme::note(ui, crate::i18n::tr("Forh\u{00e5}ndsvisning: bare lokale variabler i ett ST-program. Kommentarer og tekststrenger endres ikke."));
                 let plan = self.rename_plan(&preview);
                 match &plan {
                     Ok(plan) => {

@@ -304,10 +304,10 @@ impl Studio {
         let Some(id) = self.symbol_remove else { return };
         let mut keep = true;
         let mut decided = false;
-        egui::Window::new(tr("Delete the symbol configuration")).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
+        egui::Window::new(tr("Delete the symbol configuration")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
             ui.label(tr("Without a symbol configuration the HMI gateway on the PLC reaches every variable again, from the next upload."));
-            ui.horizontal(|ui| {
-                if ui.button(tr("Slett")).clicked() {
+            crate::page::dialog_buttons(ui, |ui| {
+                if crate::page::danger(ui, true, tr("Slett")).clicked() {
                     if let Some(device) = self.instances.iter_mut().find(|d| d.id == id) {
                         device.runtime.symbols = None;
                     }
@@ -352,8 +352,16 @@ impl Studio {
         let device_name = self.instances[index].name.clone();
         let runtime = &mut self.instances[index].runtime;
         let Some(mut settings) = runtime.symbols.clone() else {
-            ui.label(tr("This PLC has no symbol configuration. Add one with Add object → Symbol Configuration …"));
             self.symbol_view = view;
+            if crate::page::empty(
+                ui,
+                crate::icons::Icon::Symbols,
+                tr("No symbol configuration"),
+                tr("Without one, the HMI on the PLC reaches every variable. With one, only those you list."),
+                Some(tr("Add symbol configuration")),
+            ) {
+                self.begin_symbol_configuration(self.active_device);
+            }
             return;
         };
         let version = runtime.connected_version().map(str::to_owned);
@@ -366,8 +374,14 @@ impl Studio {
             .built_variables()
             .map(|(_, v)| v.iter().map(|v| (v.path.clone(), v.kind.clone())).collect())
             .unwrap_or_default();
-        ui.heading(format!("{} · {device_name}", tr("Symbol Configuration")));
-        ui.weak(tr("The HMI gateway on the PLC may read only the variables listed here, and write only those marked «Read and write». Studio itself always reaches every variable. A structure or function block instance covers its members. Sent with the next upload (Procerion runtime v0.42.0 or newer)."));
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Symbols,
+            tr("Symbol Configuration"),
+            &device_name,
+            tr("The HMI gateway on the PLC may read only the variables listed here, and write only those marked «Read and write». Studio itself always reaches every variable. A structure or function block instance covers its members. Sent with the next upload (Procerion runtime v0.42.0 or newer)."),
+            |_| (),
+        );
         if let Some(version) = version.filter(|v| !supported(v)) {
             ui.colored_label(crate::theme::warning(), crate::i18n::format("The connected runtime ({}) cannot take a symbol configuration; update it to v0.42.0 or newer.", &[&version]));
         }
@@ -445,9 +459,9 @@ impl Studio {
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Filter"));
             ui.add(
-                egui::TextEdit::singleline(&mut view.filter)
+                crate::theme::field(&mut view.filter)
                     .desired_width(200.)
-                    .hint_text(tr("Path or type")),
+                    .hint_text(crate::theme::hint(tr("Path or type"))),
             );
             ui.checkbox(&mut view.only_listed, tr("Only listed"));
             ui.separator();
@@ -458,9 +472,9 @@ impl Studio {
         });
         ui.horizontal_wrapped(|ui| {
             ui.add(
-                egui::TextEdit::singleline(&mut view.new_path)
-                    .desired_width(260.)
-                    .hint_text(tr("A path, for example MAININSTANCE.PUMP")),
+                crate::theme::field(&mut view.new_path)
+                    .desired_width(340.)
+                    .hint_text(crate::theme::hint(tr("A path, for example MAININSTANCE.PUMP"))),
             );
             let problem = path_problem(&view.new_path);
             if ui

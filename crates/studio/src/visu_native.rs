@@ -14,6 +14,19 @@ pub struct Colors {
     pub muted: Color32,
 }
 
+impl Colors {
+    /// The colours of the HMI: the same in Visu Designer, procerion-visu and the web page,
+    /// whatever theme Studio or Windows has, so a design looks as it was drawn.
+    pub const HMI: Self = Self {
+        toolbar: Color32::from_rgb(0x1c, 0x2a, 0x38),
+        accent: Color32::from_rgb(0xf7, 0xab, 0x38),
+        border: Color32::from_rgb(0x46, 0x60, 0x78),
+        text: Color32::from_rgb(0xe8, 0xed, 0xf3),
+        editor: Color32::from_rgb(0x15, 0x1f, 0x2a),
+        muted: Color32::from_rgb(0xae, 0xbd, 0xcb),
+    };
+}
+
 impl From<&egui::Visuals> for Colors {
     fn from(visuals: &egui::Visuals) -> Self {
         Self {
@@ -1222,13 +1235,8 @@ pub fn paint_widget(
                     label,
                 );
             }
-            let bottom = if widget.preset.binding.is_empty() || kind.frameless() || signals.live() {
-                inset
-            } else {
-                20.
-            };
             let min = rect.min + vec2(inset, top) * scale;
-            let body = Rect::from_min_max(min, (rect.max - vec2(inset, bottom) * scale).max(min));
+            let body = Rect::from_min_max(min, (rect.max - vec2(inset, inset) * scale).max(min));
             let series = match signal {
                 WidgetSignal::Series(values) => Some(values),
                 WidgetSignal::Sample => None,
@@ -1286,16 +1294,6 @@ pub fn paint_widget(
                 );
             }
         }
-    }
-    // The binding is shown while designing; an operator sees only the value.
-    if !widget.preset.binding.is_empty() && !kind.frameless() && !signals.live() {
-        painter.text(
-            rect.left_bottom() + vec2(12., -5.) * scale,
-            egui::Align2::LEFT_BOTTOM,
-            &widget.preset.binding,
-            font(11.),
-            colors.muted,
-        );
     }
 }
 

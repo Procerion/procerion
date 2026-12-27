@@ -295,7 +295,7 @@ impl Inspector {
             if let Err(reason)=&plan {button.clone().on_disabled_hover_text(reason);}
             if button.clicked() {match plan {Ok(batch)=>{self.batch=Some(batch);self.advance_channel_batch();},Err(reason)=>error=Some(reason)}}
             if let Some(batch)=&mut self.batch {
-                ui.small(crate::i18n::format("{}/{} channels read", &[&batch.completed.to_string(), &(batch.total()).to_string()]));
+                crate::theme::note(ui, crate::i18n::format("{}/{} channels read", &[&batch.completed.to_string(), &(batch.total()).to_string()]));
                 if batch.active {
                     if ui.button(crate::i18n::tr("Cancel round")).on_hover_text(crate::i18n::tr("Stop queued reads. The current request may finish within its timeout.")).clicked() {batch.cancel("Cancelled");}
                 } else if !batch.message.is_empty() {ui.weak(&batch.message);}
@@ -475,7 +475,6 @@ impl Inspector {
     }
     pub fn show(&mut self, ui: &mut egui::Ui) {
         self.poll();
-        ui.heading(i18n::tr("Direkte Modbus TCP-lesing"));
         ui.label(i18n::tr(
             "Les råverdier direkte fra en enhet uten å koble til OpenPLC.",
         ));
@@ -487,7 +486,7 @@ impl Inspector {
                 .num_columns(2)
                 .show(ui, |ui| {
                     ui.label(i18n::tr("Adresse"));
-                    ui.add(egui::TextEdit::singleline(&mut self.endpoint).hint_text("IP:PORT"));
+                    ui.add(crate::theme::field(&mut self.endpoint).hint_text(crate::theme::hint("IP:PORT")));
                     ui.end_row();
                     ui.label("Unit ID");
                     ui.add(egui::DragValue::new(&mut self.unit).range(0..=255));
@@ -630,7 +629,7 @@ impl Inspector {
                         self.export_message="Channel samples copied as CSV.".into();
                         ui.close_menu();
                     }
-                    if ui.button(crate::i18n::tr("Save all channel samples CSV...")).clicked() {
+                    if ui.button(crate::i18n::tr("Save all channel samples CSV…")).clicked() {
                         if let Some(path)=rfd::FileDialog::new().add_filter("CSV", &["csv"]).set_file_name("channel-samples.csv").save_file() {
                             self.export_message=match crate::project_backup::write(&path,&self.channel_history_csv()) {
                                 Ok(())=>format!("CSV saved: {}",path.display()),
@@ -663,11 +662,11 @@ impl Inspector {
             } else {
                 "CSV copied"
             };
-            ui.small(label).on_hover_text(&self.export_message);
+            crate::theme::note(ui, label).on_hover_text(&self.export_message);
         }
         if let Some(snapshot) = &self.snapshot {
             ui.horizontal_wrapped(|ui| {
-                ui.small(crate::i18n::format("{} · Unit {} · FC{} · start {}", &[&snapshot.endpoint.to_string(), &snapshot.request.unit.to_string(), &format!("{:02}", snapshot.request.function as u8), &snapshot.request.address.to_string()]));
+                crate::theme::note(ui, crate::i18n::format("{} · Unit {} · FC{} · start {}", &[&snapshot.endpoint.to_string(), &snapshot.request.unit.to_string(), &format!("{:02}", snapshot.request.function as u8), &snapshot.request.address.to_string()]));
                 ui.weak(crate::i18n::format("Historical · {} s ago", &[&format!("{:.1}", snapshot.at.elapsed().as_secs_f32())]))
                 .on_hover_text(crate::i18n::format("Successful sample Unix time: {}\nRequested values: {}", &[&snapshot.timestamp.to_string(), &snapshot.request.count.to_string()]));
             });
@@ -691,7 +690,7 @@ impl Inspector {
                     .filter(|index| old.raw(*index) != snapshot.raw(*index))
                     .count()
             });
-            ui.small(crate::i18n::format("{} / {} shown · {}", &[&(rows.len()).to_string(), &snapshot.request.count.to_string(), &(changed.map_or_else(||"No comparison yet".into(),|count|format!("{count} changed"))).to_string()]))
+            crate::theme::note(ui, crate::i18n::format("{} / {} shown · {}", &[&(rows.len()).to_string(), &snapshot.request.count.to_string(), &(changed.map_or_else(||"No comparison yet".into(),|count|format!("{count} changed"))).to_string()]))
                 .on_hover_text(previous.map_or_else(||crate::i18n::tr("Read this same area again to compare values.").into(),|old|format!("Compared with successful sample Unix {}. Only identical sources and address areas are compared.",old.timestamp)));
             if let Some(bit) = snapshot.selected_bit {
                 let value = snapshot.bit_value(0).map_or("unavailable", |value| {

@@ -82,12 +82,23 @@ fn paint_texture(ui: &egui::Ui, texture: &egui::TextureHandle, rect: egui::Rect,
 }
 
 /// A small rounded label on a template card.
+/// The window width from which the recent projects stand at the right.
+const RECENT_FROM: f32 = 1060.0;
+
 fn badge(ui: &mut egui::Ui, text: &str) {
+    // A wrapping row does not know a frame's width beforehand: break the line here.
+    let font = egui::TextStyle::Small.resolve(ui.style());
+    let width = ui.painter().layout_no_wrap(text.to_owned(), font, theme::accent()).size().x + 12.0;
+    if width > ui.available_size_before_wrap().x {
+        ui.end_row();
+    }
     egui::Frame::new()
         .fill(theme::toolbar())
         .corner_radius(8)
         .inner_margin(egui::Margin::symmetric(6, 1))
-        .show(ui, |ui| ui.label(RichText::new(text).small().color(theme::accent())));
+        .show(ui, |ui| {
+            ui.add(egui::Label::new(RichText::new(text).small().color(theme::accent())).extend())
+        });
 }
 
 /// A five-pointed star, filled or as an outline.
@@ -159,43 +170,56 @@ impl StartScreen {
             );
             ui.painter().image(image.id(), rect, uv, Color32::WHITE);
             ui.painter()
-                .rect_filled(rect, 0, if theme::light() { Color32::from_white_alpha(225) } else { Color32::from_black_alpha(22) });
+                .rect_filled(rect, 0, theme::panel().gamma_multiply(if theme::light() { 0.96 } else { 0.84 }));
         }
     }
+    /// A flat row as in the project tree: the text, and a count at the right.
     fn navigation_button(
         ui: &mut egui::Ui,
         text: &str,
+        count: Option<usize>,
         selected: bool,
         enabled: bool,
     ) -> egui::Response {
-        let response = ui.add_enabled(
-            enabled,
-            egui::Button::new(text)
-                .selected(selected)
-                .min_size(egui::vec2(ui.available_width(), 34.0)),
-        );
-        if response.hovered() {
-            ui.painter().rect_stroke(
-                response.rect,
-                3,
-                Stroke::new(
-                    1.0_f32,
-                    if selected {
-                        theme::accent()
-                    } else {
-                        Color32::from_rgb(109, 132, 153)
-                    },
-                ),
-                egui::StrokeKind::Inside,
-            );
-        }
-        response.on_hover_cursor(egui::CursorIcon::PointingHand)
+        ui.add_enabled_ui(enabled, |ui| {
+            let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::click());
+            response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, selected, text));
+            if selected {
+                ui.painter().rect_filled(rect, 4, theme::selection());
+                let bar = egui::Rect::from_min_size(rect.min, egui::vec2(3.0, rect.height()));
+                ui.painter().rect_filled(bar, 1, theme::accent());
+            } else if response.hovered() || response.has_focus() {
+                ui.painter().rect_filled(rect, 4, theme::text().gamma_multiply(0.08));
+            }
+            let mut room = rect.width() - 20.0;
+            if let Some(count) = count {
+                let count = ui.painter().text(
+                    egui::pos2(rect.right() - 10.0, rect.center().y),
+                    egui::Align2::RIGHT_CENTER,
+                    count,
+                    egui::FontId::proportional(12.0),
+                    theme::muted(),
+                );
+                room -= count.width() + 8.0;
+            }
+            let mut job = egui::text::LayoutJob::simple(text.to_owned(), egui::FontId::proportional(14.0), theme::text(), room);
+            job.wrap.max_rows = 1;
+            job.wrap.break_anywhere = true;
+            let galley = ui.fonts(|fonts| fonts.layout_job(job));
+            let cut = galley.elided;
+            ui.painter().galley(egui::pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, theme::text());
+            let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+            if cut { response.on_hover_text(text) } else { response }
+        })
+        .inner
     }
     fn primary_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
-        let response = ui.add(
-            egui::Button::new(RichText::new(crate::i18n::tr(text)).color(theme::on_accent()).strong())
-                .fill(theme::accent())
-                .min_size(egui::vec2(180.0, 34.0)),
+        // `add_sized` centres the text, which a least size alone does not.
+        let label = crate::i18n::tr(text);
+        let width = ui.painter().layout_no_wrap(label.to_owned(), egui::TextStyle::Button.resolve(ui.style()), theme::text()).size().x;
+        let response = ui.add_sized(
+            [width + 28.0, 34.0],
+            egui::Button::new(RichText::new(label).color(theme::on_accent()).strong()).fill(theme::accent()),
         );
         if response.hovered() || response.has_focus() {
             ui.painter().rect_stroke(
@@ -491,8 +515,8 @@ impl StartScreen {
                         ui.add_space(10.0);
                         if self.step.is_none() && !self.show_details {
                             ui.add(
-                                egui::TextEdit::singleline(&mut self.search)
-                                    .hint_text(crate::i18n::tr("Search templates"))
+                                crate::theme::field(&mut self.search)
+                                    .hint_text(crate::theme::hint(crate::i18n::tr("Search templates")))
                                     .desired_width(240.0),
                             );
                         }
@@ -508,7 +532,7 @@ impl StartScreen {
             )
             .show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.small(concat!("Procerion Logic Studio · v", env!("CARGO_PKG_VERSION")));
+                    crate::theme::note(ui, concat!("Procerion Logic Studio · v", env!("CARGO_PKG_VERSION")));
                     if !project_message.is_empty() {
                         ui.separator();
                         ui.add(egui::Label::new(RichText::new(project_message).small()).truncate())
@@ -517,7 +541,7 @@ impl StartScreen {
                 });
             });
         egui::SidePanel::left("start-navigation")
-            .exact_width(200.0)
+            .exact_width(224.0)
             .resizable(false)
             .frame(egui::Frame::NONE)
             .show_inside(ui, |ui| {
@@ -525,10 +549,10 @@ impl StartScreen {
                 egui::ScrollArea::vertical().id_salt("start-navigation-scroll").show(ui, |ui| {
                     egui::Frame::new()
                         .inner_margin(10)
-                        .show(ui, |ui| self.navigation(ui, &ctx, can_continue, action));
+                        .show(ui, |ui| self.navigation(ui, &ctx, can_continue, width >= RECENT_FROM, action));
                 });
             });
-        if width >= 1060.0 {
+        if width >= RECENT_FROM {
             egui::SidePanel::right("start-recent")
                 .exact_width(270.0)
                 .resizable(false)
@@ -585,14 +609,17 @@ impl StartScreen {
         ui: &mut egui::Ui,
         ctx: &egui::Context,
         can_continue: bool,
+        recent_shown: bool,
         action: &mut Action,
     ) {
-        ui.visuals_mut().widgets.inactive.bg_fill = if theme::light() {
-            theme::toolbar()
-        } else {
-            Color32::from_rgba_unmultiplied(15, 31, 46, 210)
+        ui.spacing_mut().item_spacing.y = 2.0;
+        let caption = |ui: &mut egui::Ui, text: &str| {
+            ui.horizontal(|ui| {
+                ui.add_space(10.0);
+                theme::note(ui, crate::i18n::tr(text));
+            });
         };
-        ui.add_space(4.0);
+        caption(ui, "Templates");
         let favorites = self.favorite_ids().to_vec();
         let mine = self.templates.iter().filter(|t| t.origin == project_templates::Origin::User).count();
         let mut entries = vec![
@@ -617,28 +644,29 @@ impl StartScreen {
         }
         for (filter, label, count) in entries {
             let selected = self.filter == filter && self.step.is_none() && !self.show_details;
-            if Self::navigation_button(ui, &format!("{label}  ·  {count}"), selected, self.loaded).clicked() {
+            if Self::navigation_button(ui, &label, Some(count), selected, self.loaded).clicked() {
                 self.filter = filter;
                 self.step = None;
                 self.show_details = false;
             }
         }
-        ui.add_space(8.0);
-        ui.separator();
-        ui.add_space(4.0);
-        if Self::navigation_button(ui, crate::i18n::tr("Open project …"), false, true).clicked() {
+        ui.add_space(14.0);
+        caption(ui, "Project");
+        // Beside the recent projects there is a button for it already.
+        if !recent_shown && Self::navigation_button(ui, crate::i18n::tr("Open project…"), None, false, true).clicked() {
             *action = Action::Open;
         }
         if can_continue
-            && Self::navigation_button(ui, crate::i18n::tr("Back to workspace"), false, true).clicked()
+            && Self::navigation_button(ui, crate::i18n::tr("Back to workspace"), None, false, true).clicked()
         {
             *action = Action::Continue;
         }
-        if Self::navigation_button(ui, crate::i18n::tr("Enhetsbeskrivelser"), false, true).clicked() {
+        if Self::navigation_button(ui, crate::i18n::tr("Enhetsbeskrivelser"), None, false, true).clicked() {
             *action = Action::Library;
         }
-        ui.add_space(8.0);
-        if Self::navigation_button(ui, crate::i18n::tr("Load template…"), false, self.loaded)
+        ui.add_space(14.0);
+        caption(ui, "Template files");
+        if Self::navigation_button(ui, crate::i18n::tr("Load template…"), None, false, self.loaded)
             .on_hover_text(crate::i18n::tr("Select a template.toml file; resources stay in its folder"))
             .clicked()
         {
@@ -664,17 +692,17 @@ impl StartScreen {
                 }
             }
         }
-        if Self::navigation_button(ui, crate::i18n::tr("Install template …"), false, self.loaded)
+        if Self::navigation_button(ui, crate::i18n::tr("Install template…"), None, false, self.loaded)
             .on_hover_text(crate::i18n::tr("Install a template package (.procerion-template) into your template folder"))
             .clicked()
         {
             self.choose_package();
         }
-        if Self::navigation_button(ui, crate::i18n::tr("Reload templates"), false, true).clicked() {
+        if Self::navigation_button(ui, crate::i18n::tr("Reload templates"), None, false, true).clicked() {
             self.begin_loading(ctx);
         }
         if let Some(folder) = crate::user_templates::folder() {
-            if Self::navigation_button(ui, crate::i18n::tr("My template folder"), false, true)
+            if Self::navigation_button(ui, crate::i18n::tr("My template folder"), None, false, true)
                 .on_hover_text(folder.display().to_string())
                 .clicked()
             {
@@ -814,7 +842,7 @@ impl StartScreen {
         let manifest = &template.manifest;
         ui.painter().rect_filled(rect, 12, theme::panel());
         let picture = if wide {
-            egui::Rect::from_min_size(rect.min, egui::vec2((width * 0.5).min(540.0), height))
+            egui::Rect::from_min_size(rect.min, egui::vec2((width * 0.42).min(540.0), height))
         } else {
             egui::Rect::from_min_size(rect.min, egui::vec2(width, 160.0))
         };
@@ -864,7 +892,7 @@ impl StartScreen {
         child.add_space(10.0);
         let id = manifest.id.clone();
         let favorite = self.favorite_ids().contains(&id);
-        child.horizontal(|ui| {
+        child.horizontal_wrapped(|ui| {
             if Self::primary_button(ui, crate::i18n::tr("Start with this template ›")).clicked() {
                 self.start_template(index, models, action);
             }
@@ -1030,14 +1058,14 @@ impl StartScreen {
                     if m.steps.is_empty() { *action = Action::Create; } else { self.step = Some(0); }
                 }
             }
-            ui.small(crate::i18n::tr("Library sources are copied into the project and saved with it. Device packages must already be installed."));
+            crate::theme::note(ui, crate::i18n::tr("Library sources are copied into the project and saved with it. Device packages must already be installed."));
             ui.add_space(8.0);
             ui.horizontal_wrapped(|ui| {
                 let favorite = self.favorite_ids().contains(&m.id);
                 if Self::star_button(ui, favorite).clicked() {
                     self.toggle_favorite(&m.id);
                 }
-                if ui.button(crate::i18n::tr("Export template …"))
+                if ui.button(crate::i18n::tr("Export template…"))
                     .on_hover_text(crate::i18n::tr("Save the template as one file (.procerion-template) to send to another Procerion user"))
                     .clicked()
                 {
@@ -1049,7 +1077,7 @@ impl StartScreen {
                             self.message = error;
                         }
                     }
-                    if ui.button(crate::i18n::tr("Delete template …")).clicked() {
+                    if ui.button(crate::i18n::tr("Delete template…")).clicked() {
                         self.delete = Some(self.selected);
                     }
                 }
@@ -1172,16 +1200,16 @@ impl StartScreen {
                     ui.set_max_width(460.0);
                     ui.colored_label(theme::accent(), RichText::new(&seen.name).size(19.0).strong());
                     if !seen.category.is_empty() {
-                        ui.small(crate::i18n::tr(&seen.category));
+                        crate::theme::note(ui, crate::i18n::tr(&seen.category));
                     }
                     ui.label(&seen.description);
                     ui.add_space(6.0);
-                    ui.small(crate::i18n::format("{} files, {} · {}", &[
+                    crate::theme::note(ui, crate::i18n::format("{} files, {} · {}", &[
                         &seen.files.to_string(),
                         &size_text(seen.bytes),
                         crate::i18n::tr(if seen.project { "Complete project" } else { "ST sources" }),
                     ]));
-                    ui.small(format!("{} · {}", seen.id, path.display()));
+                    crate::theme::note(ui, format!("{} · {}", seen.id, path.display()));
                     ui.add_space(6.0);
                     ui.label(crate::i18n::tr("Nothing in the template runs when it is installed. Its programs run on the PLC only when you build and upload them: look through them before you use them on a real plant."));
                     if seen.built_in {
@@ -1190,9 +1218,9 @@ impl StartScreen {
                         ui.colored_label(theme::warning(), crate::i18n::tr("You already have this template. Installing replaces it."));
                     }
                     ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    crate::page::dialog_buttons(ui, |ui| {
                         let label = if seen.replaces.is_some() { "Replace" } else { "Install" };
-                        if ui.add_enabled(!seen.built_in, egui::Button::new(crate::i18n::tr(label))).clicked() {
+                        if crate::page::primary(ui, !seen.built_in, crate::i18n::tr(label)).clicked() {
                             decided = Some(true);
                         }
                         if ui.button(crate::i18n::tr("Cancel")).clicked() {
@@ -1234,11 +1262,12 @@ impl StartScreen {
             let mut decided = None;
             let shown = egui::Modal::new(egui::Id::new("start-delete-template")).show(ctx, |ui| {
                     ui.heading(crate::i18n::tr("Delete template"));
+                    ui.set_max_width(460.0);
                     ui.label(crate::i18n::format("Delete the template {} and its folder? Projects made from it are not changed.", &[&template.manifest.name]));
-                    ui.small(template.root.display().to_string());
+                    crate::theme::note(ui, template.root.display().to_string());
                     ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        if ui.button(crate::i18n::tr("Delete")).clicked() {
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::danger(ui, true, crate::i18n::tr("Delete")).clicked() {
                             decided = Some(true);
                         }
                         if ui.button(crate::i18n::tr("Cancel")).clicked() {
@@ -1311,7 +1340,7 @@ impl StartScreen {
                         .on_hover_text(crate::i18n::tr(if favorite { "Remove from favorites" } else { "Add to favorites" }));
                     if favorite || response.hovered() || star_response.hovered() {
                         ui.painter().circle_filled(star.center(), 14.0, Color32::from_black_alpha(if star_response.hovered() { 210 } else { 150 }));
-                        paint_star(ui.painter(), star.center(), 8.0, favorite, if favorite { theme::accent() } else { Color32::WHITE });
+                        paint_star(ui.painter(), star.center(), 8.0, favorite, if favorite { theme::brand() } else { Color32::WHITE });
                     }
                     if star_response.clicked() {
                         self.toggle_favorite(&template.manifest.id);

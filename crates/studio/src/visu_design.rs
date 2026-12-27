@@ -116,7 +116,7 @@ pub enum Target {
     NativeRust,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
     Text,
@@ -892,31 +892,31 @@ impl Input {
                 .iter()
                 .find(|option| option.value.trim() == value.replace(',', ".") || option.value.trim() == value)
                 .map(|option| option.value.trim().replace(',', "."))
-                .ok_or_else(|| "The value is not one of the choices.".to_owned());
+                .ok_or_else(|| procerion_i18n::tr("The value is not one of the choices.").to_owned());
         }
         if self.time {
             return self.check_time(value);
         }
         // A secret is never repeated in a message.
-        let shown = if self.password { "The value" } else { value };
+        let shown = if self.password { procerion_i18n::tr("The value") } else { value };
         if !self.allowed.is_empty() && value.chars().any(|c| !self.allows(c)) {
-            return Err(format!("{shown} has characters that are not allowed ({}).", self.allowed));
+            return Err(procerion_i18n::format("{} has characters that are not allowed ({}).", &[shown, &self.allowed]));
         }
         // A decimal comma is a decimal point: the PLC gets 17.9 for 17,9.
         let value = value.replace(',', ".");
         let value = value.as_str();
-        let number = parse_number(value).ok_or_else(|| format!("{shown} is not a number."))?;
+        let number = parse_number(value).ok_or_else(|| procerion_i18n::format("{} is not a number.", &[shown]))?;
         // Limits that are not numbers refuse every value rather than allow any.
-        let invalid = || "The HMI's limits for this value are invalid.".to_owned();
+        let invalid = || procerion_i18n::tr("The HMI's limits for this value are invalid.").to_owned();
         let (min, max) = (self.limit(&self.min).map_err(|()| invalid())?, self.limit(&self.max).map_err(|()| invalid())?);
         if min.zip(max).is_some_and(|(min, max)| min > max) {
             return Err(invalid());
         }
         if min.is_some_and(|min| number < min) {
-            return Err(format!("{shown} is below the minimum {}.", self.min.trim()));
+            return Err(procerion_i18n::format("{} is below the minimum {}.", &[shown, self.min.trim()]));
         }
         if max.is_some_and(|max| number > max) {
-            return Err(format!("{shown} is above the maximum {}.", self.max.trim()));
+            return Err(procerion_i18n::format("{} is above the maximum {}.", &[shown, self.max.trim()]));
         }
         Ok(value.to_owned())
     }
@@ -924,17 +924,17 @@ impl Input {
     /// A TIME the operator typed, within the limits, as T#<ms>ms.
     fn check_time(&self, value: &str) -> Result<String, String> {
         let ms = parse_time_ms(value)
-            .ok_or_else(|| format!("{value} is not a time (for example 30s, 2m or T#1m30s)."))?;
-        let invalid = || "The HMI's limits for this value are invalid.".to_owned();
+            .ok_or_else(|| procerion_i18n::format("{} is not a time (for example 30s, 2m or T#1m30s).", &[value]))?;
+        let invalid = || procerion_i18n::tr("The HMI's limits for this value are invalid.").to_owned();
         let (min, max) = (self.limit(&self.min).map_err(|()| invalid())?, self.limit(&self.max).map_err(|()| invalid())?);
         if min.zip(max).is_some_and(|(min, max)| min > max) {
             return Err(invalid());
         }
         if min.is_some_and(|min| (ms as f64) < min) {
-            return Err(format!("{value} is below the minimum {}.", self.min.trim()));
+            return Err(procerion_i18n::format("{} is below the minimum {}.", &[value, self.min.trim()]));
         }
         if max.is_some_and(|max| (ms as f64) > max) {
-            return Err(format!("{value} is above the maximum {}.", self.max.trim()));
+            return Err(procerion_i18n::format("{} is above the maximum {}.", &[value, self.max.trim()]));
         }
         Ok(format!("T#{ms}ms"))
     }

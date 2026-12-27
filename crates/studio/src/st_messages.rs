@@ -469,7 +469,7 @@ impl Studio {
             .id(egui::Id::new("generated-diagnostic-view")).open(&mut open).default_width(800.).resizable(true)
             .show(ctx, |ui| {
                 ui.colored_label(if view.message.warning { theme::accent() } else { crate::theme::error() }, &view.message.issue.message);
-                ui.small(view.message.location());
+                crate::theme::note(ui, view.message.location());
                 if !view.message.suggestion.is_empty() { ui.label(&view.message.suggestion); }
                 if current { ui.weak(crate::i18n::tr("Read-only generated source. This finding has no unique diagram target.")); }
                 else { ui.colored_label(theme::accent(), crate::i18n::tr("Historical snapshot: source or analysis changed. Open a current message to review the updated program.")); }
@@ -924,11 +924,7 @@ mod tests {
             .shapes
             .iter()
             .any(|s| position(&s.shape, "Warning").is_some()));
-        let target = output
-            .shapes
-            .iter()
-            .find_map(|s| position(&s.shape, "Next issue"))
-            .unwrap();
+        let target = crate::icons::tool_position(&ctx, "Next issue").unwrap();
         for pressed in [true, false] {
             let _ = render(
                 &mut studio,

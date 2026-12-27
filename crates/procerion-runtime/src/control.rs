@@ -42,7 +42,11 @@ pub const MAX_SYMBOLS: usize = 512;
 pub const MIN_INTERVAL_MS: u32 = 10;
 /// Subscriptions per connection.
 pub const MAX_SUBSCRIPTIONS: usize = 8;
-const MAX_CONNECTIONS: usize = 4;
+/// Connections from other machines: Studio, mostly.
+const MAX_CONNECTIONS: usize = 8;
+/// Connections from this machine: the HMI gateway, the OPC UA server and the extensions, each
+/// of which holds one. Counted apart, so they never keep Studio out.
+const MAX_LOCAL_CONNECTIONS: usize = 32;
 /// Failed logins before the connection is closed; each failure also waits a second.
 const MAX_LOGIN_FAILURES: u32 = 3;
 /// A connection that has not logged in by then is closed.
@@ -3483,7 +3487,8 @@ fn accept(
     credentials: Arc<Credentials>,
     stop: Arc<AtomicBool>,
 ) {
-    let open = Arc::new(AtomicUsize::new(0));
+    let remote = Arc::new(AtomicUsize::new(0));
+    let local = Arc::new(AtomicUsize::new(0));
     let next_session = std::sync::atomic::AtomicU64::new(1);
     let mut connections = Vec::new();
     let mut expiry_checked = Instant::now();
@@ -3508,8 +3513,10 @@ fn accept(
                 continue;
             }
         };
-        if open.load(Ordering::Relaxed) >= MAX_CONNECTIONS {
-            eprintln!("control: refused {peer}: {MAX_CONNECTIONS} connections are open");
+        let own = tcp.local_addr().is_ok_and(|own| from_this_machine(peer.ip(), own.ip()));
+        let (open, most) = if own { (&local, MAX_LOCAL_CONNECTIONS) } else { (&remote, MAX_CONNECTIONS) };
+        if open.load(Ordering::Relaxed) >= most {
+            eprintln!("control: refused {peer}: {most} connections are open");
             continue;
         }
         open.fetch_add(1, Ordering::Relaxed);
@@ -3553,10 +3560,47 @@ fn accept(
     }
 }
 
+/// Whether a connection comes from the machine the runtime runs on: over loopback, or over the
+/// address its certificate names.
+fn from_this_machine(peer: std::net::IpAddr, own: std::net::IpAddr) -> bool {
+    peer.to_canonical().is_loopback() || peer.to_canonical() == own.to_canonical()
+}
+
+/// Lets the system find out that the other end is gone without a word (Wi-Fi lost, cable out,
+/// PC asleep), so its connection ends within about a minute instead of staying open for good.
+#[cfg(target_os = "linux")]
+fn notice_a_dead_peer(tcp: &TcpStream) {
+    use std::os::fd::AsRawFd;
+    let options = [
+        (libc::SOL_SOCKET, libc::SO_KEEPALIVE, 1),
+        (libc::IPPROTO_TCP, libc::TCP_KEEPIDLE, 20),
+        (libc::IPPROTO_TCP, libc::TCP_KEEPINTVL, 10),
+        (libc::IPPROTO_TCP, libc::TCP_KEEPCNT, 3),
+        (libc::IPPROTO_TCP, libc::TCP_USER_TIMEOUT, 45_000),
+    ];
+    for (level, name, value) in options {
+        let value: libc::c_int = value;
+        // SAFETY: the descriptor is open, and the option is an int of the size given.
+        unsafe {
+            libc::setsockopt(
+                tcp.as_raw_fd(),
+                level,
+                name,
+                (&value as *const libc::c_int).cast(),
+                std::mem::size_of::<libc::c_int>() as libc::socklen_t,
+            )
+        };
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn notice_a_dead_peer(_tcp: &TcpStream) {}
+
 /// Finishes the TLS handshake, within ten seconds.
 fn connect(tcp: TcpStream, tls: Option<Arc<rustls::ServerConfig>>) -> io::Result<Stream> {
     tcp.set_nonblocking(false)?;
     tcp.set_nodelay(true)?;
+    notice_a_dead_peer(&tcp);
     let Some(config) = tls else {
         return Ok(Stream::Plain(tcp));
     };
@@ -3587,6 +3631,15 @@ impl crate::datasources::Program for Controller {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_plcs_own_services_are_told_from_other_machines() {
+        let ip = |text: &str| text.parse().unwrap();
+        assert!(from_this_machine(ip("127.0.0.1"), ip("127.0.0.1")));
+        assert!(from_this_machine(ip("192.168.10.90"), ip("192.168.10.90")));
+        assert!(from_this_machine(ip("::ffff:192.168.10.90"), ip("192.168.10.90")));
+        assert!(!from_this_machine(ip("192.168.10.20"), ip("192.168.10.90")));
+    }
 
     /// An extension's successful writes are one log line at first and then a count at most every
     /// ten minutes.

@@ -401,9 +401,9 @@ impl Forces {
                     ));
                     ui.horizontal(|ui| {
                         ui.label(crate::i18n::tr("Ny verdi"));
-                        ui.text_edit_singleline(&mut draft.input);
+                        ui.add(crate::theme::field(&mut draft.input));
                     });
-                    ui.small(hint(&draft.symbol.kind));
+                    crate::theme::note(ui, hint(&draft.symbol.kind));
                     if !draft.error.is_empty() {
                         ui.colored_label(crate::theme::error(), &draft.error);
                     }
@@ -413,9 +413,8 @@ impl Forces {
                             "Runtime låser variabelen til denne verdien til du frigir den.",
                         ),
                     );
-                    ui.horizontal(|ui| {
-                        if ui
-                            .add_enabled(can_send, egui::Button::new(crate::i18n::tr("Force")))
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::primary(ui, can_send, crate::i18n::tr("Force"))
                             .clicked()
                         {
                             match parse(&draft.symbol.kind, &draft.input) {

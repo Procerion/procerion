@@ -22,6 +22,8 @@ struct Report {
     /// The modules of the selected device the check saw: a block that takes a module as
     /// port is checked again when they change (they are empty until a project is open).
     ports: Vec<crate::module_ports::Port>,
+    /// The language the messages were made in.
+    language: usize,
     issues: Vec<Issue>,
 }
 #[derive(Clone, Default)]
@@ -76,6 +78,7 @@ pub(super) fn for_object(
                 && report.declarations.as_ref() == object.declarations.as_str()
                 && report.name == object.name
                 && report.ports == ports
+                && report.language == crate::i18n::index()
         });
         if !current {
             let document = &object.fbd.document;
@@ -83,7 +86,7 @@ pub(super) fn for_object(
             if let Err(message) = document.validate() {
                 issues.push(Issue {
                     message,
-                    source: format!("{} · Diagram", object.name),
+                    source: crate::i18n::format("{} · Diagram", &[&object.name.to_string()]),
                     target: Target::Diagram,
                 });
             } else {
@@ -93,7 +96,7 @@ pub(super) fn for_object(
                 ) {
                     issues.push(Issue {
                         message: issue.message.clone(),
-                        source: format!("{} · Declarations · Line {}", object.name, issue.line),
+                        source: crate::i18n::format("{} · Declarations · Line {}", &[&object.name.to_string(), &issue.line.to_string()]),
                         target: Target::Declaration(issue),
                     });
                 }
@@ -124,7 +127,7 @@ pub(super) fn for_object(
                         ) {
                             issues.push(Issue {
                                 message,
-                                source: format!("{} · Diagram / declarations", object.name),
+                                source: crate::i18n::format("{} · Diagram / declarations", &[&object.name.to_string()]),
                                 target: Target::Diagram,
                             });
                         }
@@ -136,6 +139,7 @@ pub(super) fn for_object(
                 declarations: Arc::from(object.declarations.as_str()),
                 name: object.name.clone(),
                 ports,
+                language: crate::i18n::index(),
                 issues,
             }));
         }
@@ -169,6 +173,7 @@ impl Studio {
                 declarations: Arc::from(object.declarations.as_str()),
                 name: object.name.clone(),
                 ports: Vec::new(),
+                language: crate::i18n::index(),
                 issues: vec![],
             });
             for finding in findings {
@@ -232,7 +237,7 @@ impl Studio {
         for (row, message) in messages.iter().enumerate() {
             let key = message.key();
             let active = crate::message_navigation::selected(ui.ctx(), &key);
-            let response=theme::table_row(ui,&["Error",&message.issue.message,&message.issue.source],&[1.,7.,2.],offset+row,active,false).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(crate::i18n::format("{}\n{}\nClick to open the source. Local FBD checks; compiler checks are still required.", &[&message.issue.source.to_string(), &message.issue.message.to_string()]));
+            let response=theme::table_row(ui,&[crate::i18n::tr("Error"),&message.issue.message,&message.issue.source],&[1.,7.,2.],offset+row,active,false).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(crate::i18n::format("{}\n{}\nClick to open the source. Local FBD checks; compiler checks are still required.", &[&message.issue.source.to_string(), &message.issue.message.to_string()]));
             if crate::message_navigation::scroll_to(ui.ctx(), &key) {
                 ui.scroll_to_rect(response.rect, Some(egui::Align::Center));
             }

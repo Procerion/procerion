@@ -507,7 +507,7 @@ fn inspect_field(
             ui.add(egui::Label::new(scope).truncate())
                 .on_hover_text(scope);
             ui.horizontal_wrapped(|ui|{
-                ui.add(egui::TextEdit::singleline(query).hint_text(crate::i18n::tr("Find a field or before/after value…")).desired_width(ui.available_width().min(460.)).char_limit(256));
+                ui.add(crate::theme::field(query).hint_text(crate::theme::hint(crate::i18n::tr("Find a field or before/after value…"))).desired_width(ui.available_width().min(460.)).char_limit(256));
                 if ui.add_enabled(!query.is_empty(),egui::Button::new(crate::i18n::tr("Clear search"))).clicked(){query.clear();}
             });
             let matching=matching_fields(fields,query);
@@ -635,8 +635,8 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change]) {
         .data_mut(|data| data.get_temp::<String>(search_id).unwrap_or_default());
     ui.horizontal_wrapped(|ui| {
         ui.add(
-            egui::TextEdit::singleline(&mut query)
-                .hint_text(crate::i18n::tr("Find a section, controller or changed field…"))
+            crate::theme::field(&mut query)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Find a section, controller or changed field…")))
                 .desired_width(ui.available_width().min(500.))
                 .char_limit(256),
         );
@@ -716,8 +716,8 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change]) {
                 .data_mut(|data| data.get_temp::<String>(field_search_id).unwrap_or_default());
             ui.horizontal_wrapped(|ui| {
                 ui.add(
-                    egui::TextEdit::singleline(&mut field_query)
-                        .hint_text(crate::i18n::tr("Find a field or before/after value…"))
+                    crate::theme::field(&mut field_query)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Find a field or before/after value…")))
                         .desired_width(ui.available_width().min(500.))
                         .char_limit(256),
                 );

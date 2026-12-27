@@ -18,16 +18,16 @@ impl Symbols {
         stale: bool,
     ) -> Option<crate::build_diagnostics::Diagnostic> {
         ui.add(
-            egui::TextEdit::singleline(&mut self.filter)
-                .hint_text(crate::i18n::tr("Søk i symboler ..."))
+            crate::theme::field(&mut self.filter)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Søk i symboler …")))
                 .desired_width(f32::INFINITY),
         );
         crate::theme::panel_header(
             ui,
-            "Analyzed application",
+            crate::i18n::tr("Analyzed application"),
             &format!("({})", report.symbol_total),
         );
-        ui.small(&report.engine);
+        crate::theme::note(ui, &report.engine);
         if stale {
             ui.colored_label(
                 crate::theme::accent(),
@@ -40,7 +40,7 @@ impl Symbols {
             );
         }
         if report.symbol_total > 1000 {
-            ui.small(crate::i18n::tr("Showing the first 1000 symbols"));
+            crate::theme::note(ui, crate::i18n::tr("Showing the first 1000 symbols"));
         }
         let filter = self.filter.to_lowercase();
         let mut target = None;
@@ -52,9 +52,9 @@ impl Symbols {
                     .striped(true)
                     .spacing([14., 7.])
                     .show(ui, |ui| {
-                        ui.strong(crate::i18n::tr("Navn"));
-                        ui.strong(crate::i18n::tr("Type"));
-                        ui.strong(crate::i18n::tr("Scope"));
+                        crate::theme::column(ui, crate::i18n::tr("Navn"));
+                        crate::theme::column(ui, crate::i18n::tr("Type"));
+                        crate::theme::column(ui, crate::i18n::tr("Scope"));
                         ui.end_row();
                         for item in report.symbols.iter().filter(|s| {
                             filter.is_empty()
@@ -118,11 +118,11 @@ impl Symbols {
                     });
             });
         if report.symbols.is_empty() {
-            ui.small(crate::i18n::tr("No source symbols available in this analysis."));
+            crate::theme::note(ui, crate::i18n::tr("No source symbols available in this analysis."));
         }
-        ui.small(crate::i18n::tr("Semantic declarations, not runtime values."));
+        crate::theme::note(ui, crate::i18n::tr("Semantic declarations, not runtime values."));
         if report.symbols.iter().any(|symbol| symbol.external) {
-            ui.small(crate::i18n::tr("External IEC library declarations have no editable project source."));
+            crate::theme::note(ui, crate::i18n::tr("External IEC library declarations have no editable project source."));
         }
         target
     }
@@ -145,8 +145,8 @@ impl Symbols {
             ));
         }
         ui.add(
-            egui::TextEdit::singleline(&mut self.filter)
-                .hint_text(crate::i18n::tr("Søk i symboler ..."))
+            crate::theme::field(&mut self.filter)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Søk i symboler …")))
                 .desired_width(f32::INFINITY),
         );
         ui.add_space(6.);
@@ -164,10 +164,11 @@ impl Symbols {
             .show(ui, |ui| {
                 egui::Grid::new("local-symbols-table")
                     .striped(true)
-                    .spacing([18., 8.])
+                    .spacing([12., 3.])
+                    .min_col_width((ui.available_width() - 12.) / 2.)
                     .show(ui, |ui| {
-                        ui.strong(crate::i18n::tr("Navn"));
-                        ui.strong(crate::i18n::tr("Type"));
+                        crate::theme::column(ui, crate::i18n::tr("Navn"));
+                        crate::theme::column(ui, crate::i18n::tr("Type"));
                         ui.end_row();
                         for item in items.iter().filter(|item| {
                             filter.is_empty()
@@ -198,10 +199,10 @@ impl Symbols {
                     });
             });
         if items.is_empty() {
-            ui.small(crate::i18n::tr("Ingen lokale variabler i dette området"));
+            crate::theme::note(ui, crate::i18n::tr("Ingen lokale variabler i dette området"));
         }
         ui.add_space(8.);
-        ui.small(crate::i18n::tr(
+        crate::theme::note(ui, crate::i18n::tr(
             "Deklarasjoner fra kildekoden. Runtime-verdier vises i Watch.",
         ));
         target

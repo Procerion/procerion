@@ -1081,8 +1081,60 @@ Studio 0.999.206: menyen åpnes også med innstillingsknappen (glidebryterne) ve
   `scan.rs` (`note_overrun`), `crates/studio/src/scope.rs` (`trigger_row`, `level_step`,
   nivålinjen i `plot_time`).
 
+## Egne visninger og analyser fra pakker (Studio 0.999.357)
+
+«Kurver» er skopet som før. Ved siden av står brukerens egne visninger som faner:
+
+- **+ Visning** gir en tom visning, eller en som en installert analyse foreslår.
+- En visning har paneler: skopets egne (kanaler over tid, XY, FFT, spektrogram, kanaler og markører,
+  hendelser) og analysenes. **+ Panel** legger til. Dra et panel etter navnet for å dele, stable eller
+  flytte, dra i kantene, og × tar det bort. **Denne visningen** gir nytt navn, dupliserer og sletter.
+- **Kanaler og innstillinger**: kanalen til hver inngang og innstillingene. Kanaler foreslås ut fra
+  navnene (`UL1`, `Nett_U_L1`, `IL1` …), én gang per visning og kanalsett.
+- Opptaket, markørene og tiden i bildet er felles; en visning har sitt eget tidsvindu. Med A og B
+  regner analysen mellom dem, med bare A på øyeblikket ved A, ellers på det nyeste i bildet. Klikk i
+  analysens kurver over tid setter A.
+- Lagres per PLS i prosjektet (`[[devices.scope_views]]`), og en trace husker visningen den ble lagret i
+  (`view.board`). En trace importert fra en mal tar med visningen.
+
+**Kraftanalyse** (`org.procerion.power`) foreslår visningene *Fasorer* og *Effektkvalitet*: fasordiagram,
+pluss-, minus- og nullsekvens i egne skalaer, fasestørrelser (grunnharmonisk), sekvenskomponenter,
+usymmetri og frekvens, effekt og forvrengning, overharmoniske med grensene fra EN 50160, og kurvene.
+Grunnharmonisk tilpasses med minste kvadraters metode over hele perioder, og frekvensen måles.
+
+- Tasken avgjør hva som kan ses: 1 ms gir 20 samplinger per periode ved 50 Hz og overharmoniske til
+  omtrent 9. orden. Inngangskortet må være like raskt; mange kort filtrerer bort 50 Hz.
+- Med en effektmålemodul velges *Kanalene holder: RMS-verdier*, og RMS-verdiene, eventuelt fasevinklene
+  og frekvensen, gis som kanaler.
+- Visningen gjelder ett øyeblikk. EN 50160 gjelder snitt på ti minutter over en uke, så dette er en
+  pekepinn, ikke en verifisering.
+- Uten maskinvare: `examples/st/PowerSignals.st` i en task på 1 ms.
+
+Analysene er egne programmer i pakker; Studio tegner bare det de gir, se
+[WRITING-AN-EXTENSION.nb.md](WRITING-AN-EXTENSION.nb.md#en-analyse-for-skopet). Kode: `scope_views.rs`,
+`scope_analysis.rs` (prosessen), `scope_panels.rs` (tegningen), `extensions/power`.
+
+## Hendelser og sammenligning (Studio 0.999.358)
+
+**+ Visning → Hendelser og sammenligning** legger opptak av samme hendelse på én tidsakse: COMTRADE fra vern og
+feilskrivere, lagrede skopopptak og det skopet har nå. Høyst åtte, og de lagres ikke i prosjektet.
+
+- **COMTRADE:** revisjon 1991, 1999 og 2013, `.cfg` med `.dat` eller én `.cff`, ASCII, BINARY, BINARY32 og FLOAT32,
+  primærverdier etter omsetningsforholdet i fila.
+- **Justering** mot det første opptaket: etter klokkene (UTC når fila oppgir sonen), triggerne, kurveformen (endringen
+  siden forrige periode først, så hele kurvene; likheten i %; krever samme faser og minst åtte samplinger per periode)
+  eller for hånd.
+- **Hendelsesrekkefølgen** samler triggere, digitale endringer, skopets hendelser og øyeblikk der RMS over én periode
+  passerer grensene (standard U under 70 %, I over 200 %). Søk, hopp og CSV.
+- **Åpne i skopet** viser et vernopptak som skopets eget, så markører, FFT og Kraftanalyse virker på det.
+- PLS-ens opptak har ingen klokkeslett, og justeres med trigger, kurveform eller for hånd.
+
+Kode: `comtrade.rs`, `records.rs`, `records_ui.rs`. Ekte filer: `real_records_are_read` (`PROCERION_COMTRADE`).
+
 ## Videre (plan)
 
+- **Sammenligning, videre:** PLS-ens klokkeslett i opptakene, så de kan justeres etter klokka mot vern, og eksport til
+  COMTRADE.
 - **Svart boks, videre:** eksport av et opptak fra PLS-en rett til fil, og lagring bare for alarmer
   med en viss alvorlighet.
 - **Hendelser, videre:** notater som kan endres også på PLS-en, og alarmer fra `procerion-visu` uten

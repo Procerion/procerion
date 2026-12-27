@@ -180,7 +180,7 @@ pub fn module_port<'a>(
         return Ok(None);
     }
     let Some(definition) = &block.user_fb else {
-        return Err("Only project FBs take a module.".into());
+        return Err(procerion_i18n::tr("Only project FBs take a module.").into());
     };
     let bytes = definition.module_bytes().ok_or_else(|| {
         procerion_i18n::format(
@@ -252,17 +252,10 @@ pub fn with_ports(
             name.eq_ignore_ascii_case(&block.binding)
                 && crate::fbd_types::SignalType::parse(kind) == block.binding_type()
         }) {
-            return Err(format!(
-                "Binding '{}' is not a declared {} variable.",
-                block.binding,
-                block.signal_type.name()
-            ));
+            return Err(procerion_i18n::format("Binding '{}' is not a declared {} variable.", &[&block.binding.to_string(), block.signal_type.name()]));
         }
         if block.kind == BlockKind::Output && !writers.insert(block.binding.to_uppercase()) {
-            return Err(format!(
-                "Multiple outputs write variable '{}'.",
-                block.binding
-            ));
+            return Err(procerion_i18n::format("Multiple outputs write variable '{}'.", &[&block.binding.to_string()]));
         }
     }
     // A project FB's variable-bound ports: each binding names a declared variable of the
@@ -275,13 +268,13 @@ pub fn with_ports(
     {
         let Some(definition) = &block.user_fb else {
             if !block.port_bindings.is_empty() {
-                return Err(format!("{} / {}: only project FBs have bound ports.", network.name, block.name));
+                return Err(procerion_i18n::format("{} / {}: only project FBs have bound ports.", &[&network.name.to_string(), &block.name.to_string()]));
             }
             continue;
         };
         for (port, variable) in &block.port_bindings {
             let Some(bound) = definition.bound.iter().find(|p| &p.name == port) else {
-                return Err(format!("{} / {}: {port} is not a variable-bound port of {}.", network.name, block.name, definition.type_name));
+                return Err(procerion_i18n::format("{} / {}: {} is not a variable-bound port of {}.", &[&network.name.to_string(), &block.name.to_string(), &port.to_string(), &definition.type_name.to_string()]));
             };
             // A port that takes another block (a device block's Master).
             if variable.starts_with('@') {
@@ -306,12 +299,7 @@ pub fn with_ports(
                 .find(|(name, _)| name.eq_ignore_ascii_case(variable))
                 .map(|(_, kind)| crate::user_fb::type_key(kind));
             if declared.as_deref() != Some(bound.datatype.as_str()) {
-                return Err(format!(
-                    "{} / {}: {port} needs a declared variable of type {}; '{variable}' is not one.",
-                    network.name,
-                    block.name,
-                    crate::user_fb::type_text(&bound.datatype)
-                ));
+                return Err(procerion_i18n::format("{} / {}: {} needs a declared variable of type {}; '{}' is not one.", &[&network.name.to_string(), &block.name.to_string(), &port.to_string(), &(crate::user_fb::type_text(&bound.datatype)).to_string(), &variable.to_string()]));
             }
         }
         let module = module_port(block, ports)
@@ -355,14 +343,7 @@ pub fn with_ports(
                     )
                 ));
             }
-            return Err(format!(
-                "{} / {}: bind {} ({}, {}) to a declared variable in the block's properties.",
-                network.name,
-                block.name,
-                missing.name,
-                missing.direction.keyword(),
-                crate::user_fb::type_text(&missing.datatype)
-            ));
+            return Err(procerion_i18n::format("{} / {}: bind {} ({}, {}) to a declared variable in the block's properties.", &[&network.name.to_string(), &block.name.to_string(), &missing.name.to_string(), missing.direction.keyword(), &(crate::user_fb::type_text(&missing.datatype)).to_string()]));
         }
     }
     // Pin values: each input value is a literal or declared variable of the pin's type, and
@@ -568,7 +549,7 @@ pub fn with_ports(
                     let definition = block
                         .user_fb
                         .as_ref()
-                        .ok_or("Missing project FB interface.")?;
+                        .ok_or(procerion_i18n::tr("Missing project FB interface."))?;
                     let bound = |direction: crate::user_fb::Direction| {
                         definition.bound.iter().filter(move |port| port.direction == direction).filter_map(|port| {
                             block.port_bindings.get(&port.name).map(|variable| (port, variable))
@@ -927,7 +908,7 @@ pub fn with_ports(
         }
     }
     if count == 0 {
-        return Err("No enabled FBD network contains blocks.".into());
+        return Err(procerion_i18n::tr("No enabled FBD network contains blocks.").into());
     }
     // Jumps and returns: guards, or a loop on a program counter when a jump goes back.
     let segments: Vec<crate::program_flow::Segment> = starts
@@ -960,10 +941,10 @@ pub fn jumps(document: &Document) -> Result<Vec<(usize, usize, String)>, String>
             continue;
         }
         if label.len() > 64 || !matches!(crate::lex::lex(label, crate::lex::Dialect::Portable).as_slice(), [token] if token.kind == crate::lex::Kind::Identifier) {
-            return Err(format!("{}: the label '{label}' must be a name (letters, digits, _).", network.name));
+            return Err(procerion_i18n::format("{}: the label '{}' must be a name (letters, digits, _).", &[&network.name.to_string(), label]));
         }
         if labels.iter().any(|(other, _)| other.eq_ignore_ascii_case(label)) {
-            return Err(format!("{}: the label '{label}' is used twice.", network.name));
+            return Err(procerion_i18n::format("{}: the label '{}' is used twice.", &[&network.name.to_string(), label]));
         }
         labels.push((label, index));
     }
@@ -979,7 +960,7 @@ pub fn jumps(document: &Document) -> Result<Vec<(usize, usize, String)>, String>
             let (_, to) = labels
                 .iter()
                 .find(|(label, _)| label.eq_ignore_ascii_case(target))
-                .ok_or_else(|| format!("{} / {}: no network has the label '{target}'.", network.name, block.name))?;
+                .ok_or_else(|| procerion_i18n::format("{} / {}: no network has the label '{}'.", &[&network.name.to_string(), &block.name.to_string(), target]))?;
             jumps.push((index, *to, flag));
         }
     }

@@ -1,4 +1,4 @@
-use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextStyle};
+use eframe::egui::{self, Color32, FontId, Stroke};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Theme { #[default] Dark, Red, Green, Teal }
@@ -88,109 +88,34 @@ pub fn menu(ui: &mut egui::Ui) {
 }
 
 pub fn apply(ctx: &egui::Context) {
-    // Use the installed system UI font; never redistribute proprietary font files.
-    #[cfg(windows)]
-    if let Some(font) = std::env::var_os("WINDIR").and_then(|root| {
-        std::fs::read(std::path::PathBuf::from(root).join("Fonts/segoeui.ttf")).ok()
-    }) {
-        let mut fonts = egui::FontDefinitions::default();
-        fonts
-            .font_data
-            .insert("system-ui".into(), egui::FontData::from_owned(font).into());
-        fonts
-            .families
-            .entry(FontFamily::Proportional)
-            .or_default()
-            .insert(0, "system-ui".into());
-        ctx.set_fonts(fonts);
-    }
+    procerion_ui::font(ctx);
     crate::branding::clear();CURRENT.set(Theme::Dark);
     apply_style(ctx);
 }
+/// The colours of the chosen theme, for `procerion_ui`'s widgets and the tools Studio starts.
+pub fn palette() -> procerion_ui::Palette {
+    procerion_ui::Palette {
+        light: light(),
+        toolbar: toolbar(),
+        panel: panel(),
+        editor: editor(),
+        accent: accent(),
+        muted: muted(),
+        text: text(),
+        border: border(),
+        selection: selection(),
+        error: error(),
+        warning: warning(),
+        success: success(),
+        on_accent: on_accent(),
+    }
+}
 fn apply_style(ctx: &egui::Context) {
-    let mut style = egui::Style {
-        visuals: egui::Visuals::dark(),
-        ..Default::default()
-    };
-    style.visuals.override_text_color = Some(Color32::from_rgb(222, 231, 239));
-    style.visuals.panel_fill = panel();
-    style.visuals.window_fill = panel();
-    style.visuals.extreme_bg_color = Color32::from_rgb(28, 38, 50);
-    style.visuals.faint_bg_color = Color32::from_rgb(29, 37, 46);
-    style.visuals.selection.bg_fill = Color32::from_rgb(81, 61, 30);
-    style.visuals.selection.stroke = Stroke::new(1.0_f32, accent());
-    style.visuals.widgets.inactive.bg_stroke =
-        Stroke::new(1.0_f32, Color32::from_rgb(86, 105, 124));
-    style.visuals.widgets.hovered.bg_stroke =
-        Stroke::new(1.0_f32, Color32::from_rgb(112, 136, 157));
-    style.visuals.widgets.active.bg_stroke = Stroke::new(1.0_f32, accent());
-    style.visuals.widgets.noninteractive.weak_bg_fill = Color32::from_rgb(27, 35, 44);
-    style.visuals.widgets.inactive.bg_fill = Color32::from_rgb(43, 54, 66);
-    style.visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(31, 40, 50);
-    style.visuals.widgets.hovered.bg_fill = Color32::from_rgb(40, 57, 73);
-    style.visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(34, 48, 62);
-    style.visuals.widgets.active.bg_fill = Color32::from_rgb(93, 66, 30);
-    style.visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
-    style.visuals.interact_cursor = Some(egui::CursorIcon::PointingHand);
-    style.visuals.widgets.active.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
-    style.visuals.widgets.noninteractive.bg_stroke =
-        Stroke::new(1.0_f32, Color32::from_rgb(43, 54, 66));
-    style.visuals.window_corner_radius = egui::CornerRadius::same(4);
-    style.visuals.menu_corner_radius = egui::CornerRadius::same(3);
-    for widget in [
-        &mut style.visuals.widgets.inactive,
-        &mut style.visuals.widgets.hovered,
-        &mut style.visuals.widgets.active,
-    ] {
-        widget.corner_radius = egui::CornerRadius::same(3);
-    }
-    if light() {
-        style.visuals = egui::Visuals::light();
-        style.visuals.override_text_color = Some(text());
-        style.visuals.panel_fill = panel();style.visuals.window_fill = panel();
-        style.visuals.extreme_bg_color = editor();style.visuals.faint_bg_color = toolbar();
-        style.visuals.selection.bg_fill = selection();style.visuals.selection.stroke = Stroke::new(1_f32, accent());
-        style.visuals.hyperlink_color = accent();style.visuals.warn_fg_color = warning();style.visuals.error_fg_color = error();
-        style.visuals.widgets.noninteractive.fg_stroke = Stroke::new(1_f32, text());
-        style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(1_f32, border());
-        style.visuals.widgets.inactive.bg_fill = Color32::WHITE;
-        style.visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(234, 238, 242);
-        style.visuals.widgets.inactive.bg_stroke = Stroke::new(1_f32, border());
-        style.visuals.widgets.inactive.fg_stroke = Stroke::new(1_f32, text());
-        style.visuals.widgets.hovered.bg_fill = selection();style.visuals.widgets.hovered.weak_bg_fill = selection();
-        style.visuals.widgets.hovered.bg_stroke = Stroke::new(1_f32, accent());style.visuals.widgets.hovered.fg_stroke = Stroke::new(1_f32, text());
-        style.visuals.widgets.active.bg_fill = selection();style.visuals.widgets.active.weak_bg_fill = selection();
-        style.visuals.widgets.active.bg_stroke = Stroke::new(1.5_f32, accent());style.visuals.widgets.active.fg_stroke = Stroke::new(1_f32, text());
-        style.visuals.interact_cursor = Some(egui::CursorIcon::PointingHand);
-    }
-    style.spacing.item_spacing = egui::vec2(6.0, 5.0);
-    style.spacing.button_padding = egui::vec2(9.0, 4.0);
-    style.spacing.interact_size.y = 23.0;
-    style.spacing.indent = 16.0;
-    style
-        .text_styles
-        .insert(TextStyle::Body, FontId::new(14.0, FontFamily::Proportional));
-    style.text_styles.insert(
-        TextStyle::Button,
-        FontId::new(14.0, FontFamily::Proportional),
-    );
-    style.text_styles.insert(
-        TextStyle::Small,
-        FontId::new(12.0, FontFamily::Proportional),
-    );
-    style.text_styles.insert(
-        TextStyle::Heading,
-        FontId::new(17.0, FontFamily::Proportional),
-    );
-    style.visuals.override_text_color=Some(text());style.visuals.panel_fill=panel();style.visuals.window_fill=panel();
-    style.visuals.extreme_bg_color=editor();style.visuals.faint_bg_color=toolbar();style.visuals.selection.bg_fill=selection();
-    style.visuals.selection.stroke=Stroke::new(1_f32,accent());style.visuals.hyperlink_color=accent();style.visuals.warn_fg_color=warning();style.visuals.error_fg_color=error();
-    ctx.set_style(style);
+    procerion_ui::set(ctx, palette());
 }
 
 pub fn panel_header(ui: &mut egui::Ui, title: &str, subtitle: &str) {
     ui.horizontal_wrapped(|ui| {
-        ui.colored_label(accent(), "•");
         ui.strong(title);
         if !subtitle.is_empty() {
             ui.label(egui::RichText::new(subtitle).small().color(muted()));
@@ -214,7 +139,7 @@ pub fn table_row(
     selected: bool,
     header: bool,
 ) -> egui::Response {
-    let height = if header { 30. } else { 28. };
+    let height = if header { 28. } else { 26. };
     let (rect, response) = ui.allocate_exact_size(
         egui::vec2(
             ui.available_width().min(ui.clip_rect().width()).max(1.),
@@ -258,7 +183,7 @@ pub fn table_row(
                 cell_text,
                 FontId::proportional(13.),
                 if header {
-                    text()
+                    muted()
                 } else {
                     match cell_text.to_ascii_lowercase().as_str() {
                         "error" => error(),
@@ -269,9 +194,9 @@ pub fn table_row(
                     }
                 },
             );
-        if index > 0 {
+        if header && index > 0 {
             ui.painter().line_segment(
-                [cell.left_top(), cell.left_bottom()],
+                [cell.left_top() + egui::vec2(0., 7.), cell.left_bottom() - egui::vec2(0., 7.)],
                 Stroke::new(1.0_f32, grid),
             );
         }
@@ -279,7 +204,7 @@ pub fn table_row(
     }
     ui.painter().line_segment(
         [rect.left_bottom(), rect.right_bottom()],
-        Stroke::new(1.0_f32, grid),
+        Stroke::new(1.0_f32, if header { grid } else { grid.gamma_multiply(0.35) }),
     );
     if selected {
         ui.painter().rect_filled(
@@ -291,25 +216,41 @@ pub fn table_row(
     response.on_hover_text(cells.join("\n"))
 }
 
-/// Bordered panel tabs share the editor's amber active marker.
+/// The height of a tab in a strip, and of the document tabs' row.
+pub const TAB: f32 = 30.0;
+
+/// A flat tab as the ribbon's: dimmed until chosen, then with the accent line under it.
 pub fn panel_tab(ui: &mut egui::Ui, selected: bool, label: &str) -> egui::Response {
-    let response = ui.add(
-        egui::Button::new(label)
-            .selected(selected)
-            .min_size(egui::vec2(75., 30.)),
-    );
-    let rect = response.rect;
-    ui.painter().vline(
-        rect.right(),
-        rect.y_range(),
-        Stroke::new(1_f32, border()),
-    );
-    if selected {
-        ui.painter()
-            .hline(rect.x_range(), rect.top(), Stroke::new(2_f32, accent()));
+    let galley = ui.painter().layout_no_wrap(label.to_owned(), FontId::proportional(13.5), Color32::PLACEHOLDER);
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(galley.size().x + 20., TAB), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label));
+    let hot = response.hovered() || response.has_focus();
+    if hot && !selected {
+        ui.painter().rect_filled(rect.shrink2(egui::vec2(1., 3.)), 4., text().gamma_multiply(0.07));
     }
+    if selected {
+        ui.painter().hline(rect.shrink2(egui::vec2(6., 0.)).x_range(), rect.bottom() - 1., Stroke::new(2_f32, accent()));
+    }
+    let color = if selected || hot { text() } else { muted() };
+    ui.painter().galley(rect.center() - galley.size() / 2., galley, color);
     response
 }
+
+/// A row of `panel_tab`s with a hairline under it across the pane. The tabs wrap in a narrow one.
+pub fn tab_strip<R>(ui: &mut egui::Ui, tabs: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let line = ui.painter().add(egui::Shape::Noop);
+    let inner = ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(2., 0.);
+        tabs(ui)
+    });
+    let y = inner.response.rect.bottom() - 0.5;
+    let x = ui.max_rect().x_range();
+    ui.painter().set(line, egui::Shape::line_segment([egui::pos2(x.min, y), egui::pos2(x.max, y)], Stroke::new(1_f32, border().gamma_multiply(0.7))));
+    ui.add_space(3.);
+    inner.inner
+}
+
+pub use procerion_ui::{column, field, flat, hint, note, pill};
 
 /// Full-width network insertion target, shared by LD and FBD. No icon-font dependency.
 pub fn add_network(ui: &mut egui::Ui, enabled: bool) -> egui::Response {
@@ -363,69 +304,54 @@ pub fn add_network(ui: &mut egui::Ui, enabled: bool) -> egui::Response {
 
 // Keep all peer views visible as one tab strip within the coupler page.
 pub fn view_tabs(ui: &mut eframe::egui::Ui, selected: &mut usize, labels: &[&str], help: &str) {
-    use eframe::egui::{self, Stroke};
-    egui::Frame::new()
-        .fill(crate::theme::header())
-        .stroke(Stroke::new(1_f32, border()))
-        .inner_margin(6)
-        .corner_radius(4)
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing.x = 3.;
-                for (view, label) in labels.iter().enumerate() {
-                    let active = *selected == view;
-                    let button =
-                        egui::Button::new(egui::RichText::new(crate::i18n::tr(label)).strong().color(if active {
-                            crate::theme::accent()
-                        } else {
-                            text()
-                        }))
-                        .min_size(egui::vec2(100., 34.))
-                        .fill(if active {
-                            selection()
-                        } else {
-                            crate::theme::toolbar()
-                        })
-                        .stroke(Stroke::new(
-                            1_f32,
-                            if active {
-                                crate::theme::accent()
-                            } else {
-                                border()
-                            },
-                        ));
-                    let response = ui.add(button).on_hover_text(crate::i18n::format("Show {}", &[label]));
-                    if active {
-                        let rect = response.rect;
-                        ui.painter().line_segment(
-                            [
-                                rect.left_top() + egui::vec2(3., 1.5),
-                                rect.right_top() + egui::vec2(-3., 1.5),
-                            ],
-                            Stroke::new(3_f32, crate::theme::accent()),
-                        );
-                    }
-                    if response.clicked() {
-                        *selected = view;
-                    }
-                }
-                ui.small_button("?").on_hover_text(help);
-            });
-        });
+    tab_strip(ui, |ui| {
+        for (view, label) in labels.iter().enumerate() {
+            let response = panel_tab(ui, *selected == view, crate::i18n::tr(label))
+                .on_hover_text(crate::i18n::format("Show {}", &[label]));
+            if response.clicked() {
+                *selected = view;
+            }
+        }
+        ui.small_button("?").on_hover_text(help);
+    });
 }
 
 /// The look of the dockable panes: Studio's header, panel and accent colours.
 pub fn dock_style(ctx: &egui::Context) -> egui_dock::Style {
     let mut style = egui_dock::Style::from_egui(ctx.style().as_ref());
     style.tab_bar.bg_fill = header();
-    style.tab_bar.height = 26.;
+    style.tab_bar.height = TAB;
+    style.tab_bar.corner_radius = egui::CornerRadius::ZERO;
+    style.tab_bar.hline_color = border().gamma_multiply(0.7);
     style.tab.tab_body.bg_fill = panel();
     style.tab.tab_body.inner_margin = egui::Margin::ZERO;
-    style.tab.focused.outline_color = accent();
-    style.tab.hline_below_active_tab_name = true;
+    style.tab.tab_body.stroke = Stroke::NONE;
+    style.tab.tab_body.corner_radius = egui::CornerRadius::ZERO;
+    // Flat tabs: the front one shares its pane's colour, and only the focused one is lit.
+    for (tab, fill, color) in [
+        (&mut style.tab.active, panel(), text()),
+        (&mut style.tab.focused, panel(), accent()),
+        (&mut style.tab.inactive, header(), muted()),
+        (&mut style.tab.hovered, toolbar(), text()),
+        (&mut style.tab.inactive_with_kb_focus, toolbar(), text()),
+        (&mut style.tab.active_with_kb_focus, panel(), accent()),
+        (&mut style.tab.focused_with_kb_focus, panel(), accent()),
+    ] {
+        tab.bg_fill = fill;
+        tab.text_color = color;
+        tab.outline_color = Color32::TRANSPARENT;
+        tab.corner_radius = egui::CornerRadius::ZERO;
+    }
+    style.tab.hline_below_active_tab_name = false;
+    style.buttons.close_tab_color = muted();
+    style.buttons.close_tab_active_color = text();
+    style.buttons.close_tab_bg_fill = text().gamma_multiply(0.1);
     style.overlay.selection_color = accent().gamma_multiply(0.35);
     style.separator.width = 2.;
+    style.separator.extra_interact_width = 6.;
+    style.separator.color_idle = border().gamma_multiply(0.6);
+    style.separator.color_hovered = accent().gamma_multiply(0.6);
+    style.separator.color_dragged = accent();
     style
 }
 
@@ -463,5 +389,60 @@ mod tests {
         for theme in [Theme::Dark, Theme::Red, Theme::Green, Theme::Teal] { assert_eq!(Theme::parse(theme.key()), Some(theme)); }
         for invalid in ["", "system", "light-green/new", "<script>", "LIGHT-RED"] { assert_eq!(Theme::parse(invalid), None); }
         for (old, theme) in [("abb", Theme::Red), ("wago", Theme::Green), ("phoenix-contact", Theme::Teal)] { assert_eq!(Theme::parse(old), Some(theme)); }
+    }
+}
+
+#[cfg(test)]
+mod field_tests {
+    use super::*;
+
+    /// Every field goes through `field` and `hint`: a plain hint is drawn as strong as content.
+    #[test]
+    fn fields_and_their_hints_look_the_same_everywhere() {
+        fn walk(dir: &std::path::Path, wrong: &mut Vec<String>) {
+            for entry in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    // The programs beside Studio have no Studio theme.
+                    if !path.ends_with("bin") {
+                        walk(&path, wrong);
+                    }
+                    continue;
+                }
+                if path.extension().is_none_or(|e| e != "rs") || path.ends_with("theme.rs") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(&path).unwrap();
+                for (i, line) in text.lines().enumerate() {
+                    let plain = line.contains("TextEdit::singleline(")
+                        || line.contains("text_edit_singleline(")
+                        || (line.contains(".hint_text(") && !line.contains("theme::hint(") && !line.trim_end().ends_with(".hint_text("));
+                    if plain {
+                        wrong.push(format!("{}:{}", path.display(), i + 1));
+                    }
+                }
+            }
+        }
+        let mut wrong = Vec::new();
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut wrong);
+        assert!(wrong.is_empty(), "use theme::field and theme::hint: {wrong:#?}");
+    }
+
+    #[test]
+    fn a_field_is_as_high_as_the_button_beside_it() {
+        let ctx = egui::Context::default();
+        apply_style(&ctx);
+        let mut text = String::new();
+        let (mut field_height, mut button_height) = (0., 1.);
+        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    // egui answers with the text's own rectangle, without the margin.
+                    field_height = ui.add(field(&mut text)).rect.height() + 8.;
+                    button_height = ui.button("Ok").rect.height();
+                });
+            });
+        });
+        assert!((field_height - button_height).abs() < 1.5, "{field_height} {button_height}");
     }
 }

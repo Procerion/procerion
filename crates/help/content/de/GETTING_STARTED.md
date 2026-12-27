@@ -11,7 +11,7 @@ Vom leeren Projekt zum Programm, das auf der Steuerung läuft: Programm schreibe
 - Öffnen Sie `Main (PRG)` im Projektbaum und schreiben Sie das Programm in Strukturiertem Text. Weitere Programme, Funktionsbausteine, FBD und Ladder kommen mit Objekt hinzufügen dazu.
 - ST prüfen kontrolliert Syntax und Typen, ohne zu erstellen. Fehler und Warnungen stehen unter Meldungen und werden im Editor markiert.
 - Verbinden Sie sich auf der Runtime-Seite des Geräts mit der Steuerung (Adresse, Benutzer und Passwort). Das Passwort wird nicht in der Projektdatei gespeichert.
-- Erstellen übersetzt das Programm für die Steuerung. Build übertragen und starten sendet und startet es. Der kleine Pfeil neben Erstellen bietet Erstellen und auf die SPS übertragen (Strg+F7), das beides in einem Schritt erledigt, wenn eine SPS verbunden ist.
+- Erstellen übersetzt das Programm für die Steuerung. Build übertragen und starten sendet und startet es. Erstellen und übertragen (Strg+F7) erledigt beides in einem Schritt, wenn eine SPS verbunden ist.
 - Öffnen Sie Watch, um die Werte zu sehen: Live-Werte lesen (nur Lesen) oder Einmal lesen.
 
 ## Hinweise

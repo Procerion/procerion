@@ -30,6 +30,15 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 - Le bouton de réglages sur la carte de la voie (les curseurs à côté de ×), ou clic droit sur le nom de la voie : fréquence et RMS dans le temps, puissance avec une voie de courant, THD dans le temps, papillotement et Limites (haute et basse).
 - En FFT : puissance par harmonique, barres et limites de l’EN 50160 et de l’IEC 61000.
 
+## Vos propres vues
+
+- Choisissez + Vue au-dessus de la barre d’outils pour une vue vide, ou une vue d’une analyse installée. Courbes est l’oscilloscope habituel.
+- + Panneau ajoute un panneau. Faites-le glisser par son nom pour diviser, empiler ou déplacer ; × l’enlève. Cette vue renomme, duplique et supprime.
+- Le paquet Analyse de réseau donne phaseurs, composantes symétriques, déséquilibre, puissance et harmoniques de trois tensions et courants. Choisissez les voies sous Voies et paramètres ; Studio les propose d’après des noms comme UL1 et IL1.
+- Placez seulement le curseur A pour voir un instant, ou A et B pour les échantillons entre eux.
+- Les courbes demandent une tâche et une entrée rapides : 1 ms donne 20 échantillons par période à 50 Hz. Avec un module de mesure, les voies contiennent plutôt des valeurs efficaces.
+- + Vue → Événements et comparaison place les enregistrements de protections (COMTRADE), les enregistrements sauvegardés et celui-ci sur un axe de temps, alignés par les horloges, les déclenchements, les formes d’onde ou à la main, avec une liste de tous les événements. Ouvrir dans l’oscilloscope permet d’utiliser curseurs, FFT et Analyse de réseau sur un tel enregistrement.
+
 ## Échelle et lissage
 
 - Le bouton de réglages sur la carte de la voie → Mettre à l’échelle dans une unité : deux points (brut → affiché) et une unité, par exemple 0 → 0 ppm et 32760 → 2000 ppm. Valeurs, curseurs, statistiques, voies calculées et niveau de déclenchement sont alors dans l’unité.

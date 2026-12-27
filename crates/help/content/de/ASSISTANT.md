@@ -7,7 +7,7 @@ Der Assistent ist ein Chat in Studio, der Sie durch das ganze Projekt begleitet:
 
 ## Erste Schritte
 
-- Öffnen Sie ihn mit Hilfe → Assistenten fragen … oder Ansicht → Assistent.
+- Öffnen Sie ihn mit Ansicht → Assistent oder Assistenten fragen … im selben Register.
 - Drücken Sie Einstellungen im Bereich und fügen Sie einen API-Schlüssel von Anthropic ein. Er wird im Schlüsselbund des Systems gespeichert, nie im Projekt. Die Umgebungsvariable ANTHROPIC_API_KEY wird verwendet, wenn sie gesetzt ist.
 - Soll nichts den Rechner verlassen, wählen Sie in Einstellungen Dienst → Ollama (lokales Modell) und ein Modell mit Werkzeugen, zum Beispiel qwen3:14b. Ollama braucht keinen Schlüssel.
 - Geben Sie eine Frage ein und drücken Sie Enter. Umschalt+Enter fügt eine Zeile ein.

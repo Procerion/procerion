@@ -817,15 +817,18 @@ impl crate::Studio {
         let device_name = self.instances[index].name.clone();
         let mut view = std::mem::take(&mut self.knx_view);
         let device = &mut self.instances[index];
-        ui.heading(crate::i18n::format("KNX · {}", &[&device_name]));
-        ui.label(crate::i18n::tr(
+        let about = crate::i18n::tr(
             "Gruppeadresser blir signaler på signalbussen gjennom KNX-gatewayen (KNXnet/IP). Inn: KNX → PLS. Ut: PLS → KNX.",
-        ));
+        );
+        crate::page::header(ui, crate::icons::Icon::Link, "KNX", &device_name, about, |_| ());
         if device.runtime.knx.is_none() {
-            if ui
-                .button(crate::i18n::tr("Slå på KNX for denne enheten"))
-                .clicked()
-            {
+            if crate::page::empty(
+                ui,
+                crate::icons::Icon::Link,
+                crate::i18n::tr("KNX er ikke i bruk"),
+                about,
+                Some(crate::i18n::tr("Slå på KNX for denne enheten")),
+            ) {
                 device.runtime.knx = Some(Config::default());
             }
             self.knx_view = view;
@@ -901,16 +904,16 @@ impl crate::Studio {
                 Mode::Tunnel => {
                     ui.label(crate::i18n::tr("IP-interface"));
                     ui.add(
-                        egui::TextEdit::singleline(&mut config.host)
-                            .hint_text("192.168.1.50")
+                        crate::theme::field(&mut config.host)
+                            .hint_text(crate::theme::hint("192.168.1.50"))
                             .desired_width(180.),
                     );
                 }
                 Mode::Routing => {
                     ui.label(crate::i18n::tr("Nettverksgrensesnitt"));
                     ui.add(
-                        egui::TextEdit::singleline(&mut config.interface)
-                            .hint_text("0.0.0.0")
+                        crate::theme::field(&mut config.interface)
+                            .hint_text(crate::theme::hint("0.0.0.0"))
                             .desired_width(180.),
                     );
                 }
@@ -918,7 +921,7 @@ impl crate::Studio {
             ui.end_row();
             ui.label(crate::i18n::tr("Inngruppe (gatewayen eier)"));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut config.input_group).desired_width(120.));
+                ui.add(crate::theme::field(&mut config.input_group).desired_width(120.));
                 ui.add(
                     egui::DragValue::new(&mut config.input_period_ms)
                         .range(10..=86_400_000)
@@ -928,7 +931,7 @@ impl crate::Studio {
             ui.end_row();
             ui.label(crate::i18n::tr("Utgruppe (runtimen eier)"));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut config.output_group).desired_width(120.));
+                ui.add(crate::theme::field(&mut config.output_group).desired_width(120.));
                 ui.add(
                     egui::DragValue::new(&mut config.output_period_ms)
                         .range(10..=86_400_000)
@@ -1016,7 +1019,7 @@ impl crate::Studio {
             ui.label(&view.message);
         }
         for note in &view.notes {
-            ui.small(note);
+            crate::theme::note(ui, note);
         }
         ui.separator();
         let mut remove = None;
@@ -1038,17 +1041,17 @@ impl crate::Studio {
                             "Beskrivelse",
                             "",
                         ] {
-                            ui.strong(crate::i18n::tr(title));
+                            crate::theme::column(ui, crate::i18n::tr(title));
                         }
                         ui.end_row();
                         for (i, point) in config.points.iter_mut().enumerate() {
-                            ui.add(egui::TextEdit::singleline(&mut point.name).desired_width(150.));
+                            ui.add(crate::theme::field(&mut point.name).desired_width(150.));
                             ui.add(
-                                egui::TextEdit::singleline(&mut point.address).desired_width(80.),
+                                crate::theme::field(&mut point.address).desired_width(80.),
                             );
                             ui.horizontal(|ui| {
                                 ui.add(
-                                    egui::TextEdit::singleline(&mut point.dpt).desired_width(60.),
+                                    crate::theme::field(&mut point.dpt).desired_width(60.),
                                 );
                                 egui::ComboBox::from_id_salt(("knx-dpt", i))
                                     .selected_text("")
@@ -1112,7 +1115,7 @@ impl crate::Studio {
                                 }
                             });
                             ui.add(
-                                egui::TextEdit::singleline(&mut point.description)
+                                crate::theme::field(&mut point.description)
                                     .desired_width(160.),
                             );
                             if ui

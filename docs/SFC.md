@@ -70,17 +70,19 @@ pending SD or SL.
   - Transitions back are drawn as jumps ("→ Step").
   - Several transitions from the same row are shifted down, so the conditions do
     not collide.
-- **Column view** (a choice beside "Diagram"):
+- **Column view** ("Column" in the ribbon's SFC tab):
   - Each step is a box; the initial step has a double frame.
   - The actions stand to the right of the step.
   - Below the step stand the transitions leaving it, with condition and target
     ("→ Step", "‖" for several). These are jumps as in CODESYS, so the chart
     needs no crossing lines.
-- **Tool bar:**
-  - "+ Step" adds a step and a transition to it from the selected step.
-  - "+ Transition" adds a transition from the selected step.
+- **The ribbon's SFC tab**, there while a chart is open:
+  - "New step" adds a step and a transition to it from the selected step.
+  - "New transition" adds a transition from the selected step.
   - Move up/down changes the order of the steps, or swaps a transition's
     priority with the next branch from the same step.
+  - "New action" adds an action to the selected step.
+  - "Auto layout" puts dragged steps back, and "Open macro step" shows the steps inside one.
   - Delete removes the selected step or transition.
 - **Properties panel:**
   - For a step: name, initial step, comment and actions (qualifier, variable or

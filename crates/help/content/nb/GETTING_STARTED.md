@@ -11,7 +11,7 @@ Fra et tomt prosjekt til et program som kjører på kontrolleren: skriv programm
 - Åpne `Main (PRG)` i prosjekttreet og skriv programmet i strukturert tekst. Flere programmer, funksjonsblokker, FBD og Ladder legges til med Legg til objekt.
 - Kontroller ST sjekker syntaks og typer uten å bygge. Feil og advarsler vises under Meldinger og markeres i editoren.
 - Koble til kontrolleren på enhetens runtime-side (adresse, bruker og passord). Passordet lagres ikke i prosjektfilen.
-- Bygg kompilerer programmet for kontrolleren. Last opp bygg og start sender det og starter det. Den lille pilen ved siden av Bygg gir Bygg og last opp til PLS-en (Ctrl+F7), som gjør begge deler på én gang når en PLS er tilkoblet.
+- Bygg kompilerer programmet for kontrolleren. Last opp bygg og start sender det og starter det. Bygg og last opp (Ctrl+F7) gjør begge deler på én gang når en PLS er tilkoblet.
 - Åpne Watch for å se verdiene: Les verdier løpende (bare lesing) eller Les én gang.
 
 ## Merknader

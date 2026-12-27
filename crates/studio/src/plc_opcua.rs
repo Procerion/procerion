@@ -163,7 +163,7 @@ pub fn show(
         ui.label(crate::i18n::tr("Clients connect to"));
         ui.monospace(endpoint(settings, runtime_endpoint));
     });
-    ui.small(crate::i18n::tr("A client's certificate must be trusted under Certificates before it can connect; a new client lands among the refused."));
+    crate::theme::note(ui, crate::i18n::tr("A client's certificate must be trusted under Certificates before it can connect; a new client lands among the refused."));
     match &connected {
         Some(runtime) if !supported(runtime.version) => {
             ui.colored_label(crate::theme::warning(), crate::i18n::format("The connected runtime ({}) has no OPC UA server: update it to v0.73.0 or newer.", &[runtime.version]));
@@ -186,7 +186,7 @@ pub fn show(
             &[state, &service.restarts.to_string()],
         ));
         if !service.message.is_empty() {
-            ui.small(&service.message);
+            crate::theme::note(ui, &service.message);
         }
     }
 }

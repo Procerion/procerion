@@ -191,9 +191,9 @@ impl UsersView {
         // In a narrow pane the buttons are icons, so the table stays inside the card.
         let narrow = ui.available_width() < 480.;
         egui::Grid::new("runtime-users").striped(true).num_columns(4).show(ui, |ui| {
-            ui.strong(tr("Bruker"));
-            ui.strong(tr("Rolle"));
-            ui.strong(tr("Status"));
+            crate::theme::column(ui, tr("Bruker"));
+            crate::theme::column(ui, tr("Rolle"));
+            crate::theme::column(ui, tr("Status"));
             ui.label("");
             ui.end_row();
             for user in &list.device {
@@ -299,7 +299,7 @@ impl UsersView {
                     .show(ui, |ui| {
                         ui.label(tr("Brukernavn"));
                         if editor.new {
-                            ui.text_edit_singleline(&mut editor.name);
+                            ui.add(crate::theme::field(&mut editor.name));
                         } else {
                             ui.strong(&editor.name);
                         }
@@ -323,15 +323,15 @@ impl UsersView {
                         } else {
                             tr("Nytt passord")
                         });
-                        ui.add(egui::TextEdit::singleline(&mut editor.password).password(true));
+                        ui.add(crate::theme::field(&mut editor.password).password(true));
                         ui.end_row();
                         ui.label(tr("Gjenta passordet"));
-                        ui.add(egui::TextEdit::singleline(&mut editor.repeat).password(true));
+                        ui.add(crate::theme::field(&mut editor.repeat).password(true));
                         ui.end_row();
                         if pins {
                             ui.label(tr("PIN for berøringspanel"));
                             ui.add(
-                                egui::TextEdit::singleline(&mut editor.pin)
+                                crate::theme::field(&mut editor.pin)
                                     .password(true)
                                     .char_limit(plc_runtime_client::users::MAX_PIN),
                             )
@@ -439,13 +439,13 @@ impl UsersView {
                     .num_columns(2)
                     .show(ui, |ui| {
                         ui.label(tr("Nåværende passord"));
-                        ui.add(egui::TextEdit::singleline(&mut own.old).password(true));
+                        ui.add(crate::theme::field(&mut own.old).password(true));
                         ui.end_row();
                         ui.label(tr("Nytt passord"));
-                        ui.add(egui::TextEdit::singleline(&mut own.new).password(true));
+                        ui.add(crate::theme::field(&mut own.new).password(true));
                         ui.end_row();
                         ui.label(tr("Gjenta passordet"));
-                        ui.add(egui::TextEdit::singleline(&mut own.repeat).password(true));
+                        ui.add(crate::theme::field(&mut own.repeat).password(true));
                         ui.end_row();
                     });
                 let problem = if own.old.is_empty() {

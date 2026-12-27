@@ -400,7 +400,7 @@ impl Studio {
                 ui.label(crate::i18n::tr("First %ID"));ui.add(egui::DragValue::new(&mut draft.first).range(0..=1023));
                 ui.label(crate::i18n::tr("Count"));ui.add(egui::DragValue::new(&mut draft.count).range(1..=62));
             });
-            ui.horizontal(|ui| {ui.label(crate::i18n::tr("Name prefix"));ui.text_edit_singleline(&mut draft.prefix);ui.weak(crate::i18n::tr("Index is appended, e.g. Input_ID100"));});
+            ui.horizontal(|ui| {ui.label(crate::i18n::tr("Name prefix"));ui.add(crate::theme::field(&mut draft.prefix));ui.weak(crate::i18n::tr("Index is appended, e.g. Input_ID100"));});
             let planned=propose_dints(&draft.targets[draft.selected],&draft.context,draft.first,draft.count,&draft.prefix);
             let current=draft.matches(self);
             if !current {ui.colored_label(crate::theme::error(),crate::i18n::tr("Device source or runtime configuration changed. Close and reopen the dialog."));}
@@ -408,8 +408,8 @@ impl Studio {
                 Ok((after,_))=>{ui.label(crate::i18n::tr("Proposed source"));egui::ScrollArea::both().max_height(220.).show(ui,|ui| {ui.monospace(after);});}
                 Err(error)=>{ui.colored_label(crate::theme::warning(),error);}
             }
-            ui.horizontal(|ui| {
-                if ui.add_enabled(current && planned.is_ok(),egui::Button::new(crate::i18n::tr("Add missing declarations and open ST"))).clicked() {if let Ok((after,selection))=planned {result=Some(Plan {owner:draft.owner,context:draft.context.clone(),target:draft.targets[draft.selected].clone(),after,selection});close=true;}}
+            crate::page::dialog_buttons(ui, |ui| {
+                if crate::page::primary(ui, current && planned.is_ok(), crate::i18n::tr("Add missing declarations and open ST")).clicked() {if let Ok((after,selection))=planned {result=Some(Plan {owner:draft.owner,context:draft.context.clone(),target:draft.targets[draft.selected].clone(),after,selection});close=true;}}
                 if ui.button(crate::i18n::tr("Cancel")).clicked() {close=true;}
             });
         });
@@ -456,7 +456,7 @@ impl Studio {
             ui.set_width(650.);ui.heading(crate::i18n::tr("Declare located BOOL"));
             ui.weak(crate::i18n::tr("Adds an ST declaration only. Review Runtime… or Edit connections… afterward. The running PLC is unchanged."));
             egui::ComboBox::from_id_salt(id.with("target")).width(400.).selected_text(&draft.targets[draft.selected].name).show_ui(ui,|ui| {for (index,target) in draft.targets.iter().enumerate() {ui.selectable_value(&mut draft.selected,index,&target.name);}});
-            ui.horizontal(|ui| {ui.label(crate::i18n::tr("Variable name"));ui.text_edit_singleline(&mut draft.name);});
+            ui.horizontal(|ui| {ui.label(crate::i18n::tr("Variable name"));ui.add(crate::theme::field(&mut draft.name));});
             ui.horizontal(|ui| {ui.selectable_value(&mut draft.output,false,crate::i18n::tr("Input / feedback · %IX"));ui.selectable_value(&mut draft.output,true,crate::i18n::tr("Output · %QX"));});
             ui.horizontal(|ui| {ui.label("Byte");ui.add(egui::DragValue::new(&mut draft.byte).range(0..=1023));ui.label("Bit");ui.add(egui::DragValue::new(&mut draft.bit).range(0..=7));});
             if ui.button(crate::i18n::tr("Use first free address")).clicked() {let declarations=crate::runtime_io_source::parse(&draft.context);if let Some(bit)=(0..8192u16).find(|bit|!declarations.contains(&format!("%{}X{}.{}",if draft.output {'Q'} else {'I'},bit/8,bit%8))) {draft.byte=bit/8;draft.bit=(bit%8) as u8;}}
@@ -465,8 +465,8 @@ impl Studio {
             let current=self.active_device==draft.owner && self.io_declaration_context()==draft.context.as_ref();
             if !current {ui.colored_label(crate::theme::error(),crate::i18n::tr("Device source changed. Close and reopen the dialog."));}
             if let Err(error)=&planned {ui.label(error);}
-            ui.horizontal(|ui| {
-                if ui.add_enabled(current && planned.is_ok(),egui::Button::new(crate::i18n::tr("Add declaration and open ST"))).clicked() {if let Ok((after,selection))=planned {result=Some(Plan {owner:draft.owner,context:draft.context.clone(),target:draft.targets[draft.selected].clone(),after,selection});close=true;}}
+            crate::page::dialog_buttons(ui, |ui| {
+                if crate::page::primary(ui, current && planned.is_ok(), crate::i18n::tr("Add declaration and open ST")).clicked() {if let Ok((after,selection))=planned {result=Some(Plan {owner:draft.owner,context:draft.context.clone(),target:draft.targets[draft.selected].clone(),after,selection});close=true;}}
                 if ui.button(crate::i18n::tr("Cancel")).clicked() {close=true;}
             });
         });

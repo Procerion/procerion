@@ -1183,60 +1183,62 @@ fn row(html: &mut String, label: &str, value: &str) {
 }
 impl Studio {
     pub(super) fn project_report_menu(&mut self, ui: &mut egui::Ui) {
-        ui.menu_button(crate::i18n::tr("Export report…"), |ui| {
-            ui.weak(crate::i18n::tr("Project information from the current in-memory project."));
-            ui.weak(crate::i18n::tr("CSV: one row per configured channel, semicolon-separated UTF-8. JSON preserves exact field text."));
-            for (label, extension, include_source) in [("HTML report…", "html", false), ("JSON snapshot…", "json", false), ("Markdown inventory…", "md", false), ("I/O addresses CSV…", "csv", false), ("I/O mapping CSV…", "csv", false), ("PDF report…", "pdf", false), ("PDF with source and diagrams…", "pdf", true), ("HTML with source and diagrams…", "html", true), ("JSON with source and diagrams…", "json", true)] {
-                if ui.add_enabled(extension != "pdf" || !self.report_pdf.busy(), egui::Button::new(crate::i18n::tr(label))).clicked() {
-                    ui.close_menu();
-                    match Snapshot::capture(self).and_then(|mut snapshot| {
-                        if include_source { snapshot.include_sources(self)?; }
-                        let text = if matches!(extension, "html" | "pdf") {
-                            snapshot.html()
-                        } else if extension == "md" {
-                            snapshot.markdown()?
-                        } else if label == "I/O addresses CSV…" {
-                            snapshot.io_csv()
-                        } else if extension == "csv" {
-                            snapshot.mapping_csv()
-                        } else {
-                            serde_json::to_string_pretty(&snapshot).map_err(|e| e.to_string())?
-                        };
-                        let Some(path) = rfd::FileDialog::new()
-                            .add_filter("Project information report", &[extension])
-                            .set_file_name(if label == "I/O addresses CSV…" { "io-addresses.csv".into() } else if extension == "csv" { "io-mapping.csv".into() } else { format!("project-information.{extension}") })
-                            .save_file()
-                        else {
-                            return Ok(None);
-                        };
-                        if path.extension().and_then(|value| value.to_str()) != Some(extension) {
-                            return Err(format!("Choose a .{extension} file"));
-                        }
-                        if self
-                            .project_path
-                            .as_ref()
-                            .is_some_and(|project| project == &path)
-                        {
-                            return Err("Choose a different path from the project file".into());
-                        }
-                        if extension == "pdf" {
-                            self.report_pdf.start(text, path, snapshot.project_name.clone())?;
-                            return Ok(None);
-                        }
-                        std::fs::write(&path, text).map_err(|e| e.to_string())?;
-                        Ok(Some(path))
-                    }) {
-                        Ok(Some(path)) => {
-                            self.project_message = format!("Report exported: {}", path.display())
-                        }
-                        Ok(None) => {}
-                        Err(error) => {
-                            self.project_message = format!("Report export failed: {error}")
-                        }
+        ui.menu_button(crate::i18n::tr("Export report…"), |ui| self.project_report_items(ui));
+    }
+    /// The report formats, also in the ribbon's Reports menu.
+    pub(super) fn project_report_items(&mut self, ui: &mut egui::Ui) {
+        ui.weak(crate::i18n::tr("Project information from the current in-memory project."));
+        ui.weak(crate::i18n::tr("CSV: one row per configured channel, semicolon-separated UTF-8. JSON preserves exact field text."));
+        for (label, extension, include_source) in [("HTML report…", "html", false), ("JSON snapshot…", "json", false), ("Markdown inventory…", "md", false), ("I/O addresses CSV…", "csv", false), ("I/O mapping CSV…", "csv", false), ("PDF report…", "pdf", false), ("PDF with source and diagrams…", "pdf", true), ("HTML with source and diagrams…", "html", true), ("JSON with source and diagrams…", "json", true)] {
+            if ui.add_enabled(extension != "pdf" || !self.report_pdf.busy(), egui::Button::new(crate::i18n::tr(label))).clicked() {
+                ui.close_menu();
+                match Snapshot::capture(self).and_then(|mut snapshot| {
+                    if include_source { snapshot.include_sources(self)?; }
+                    let text = if matches!(extension, "html" | "pdf") {
+                        snapshot.html()
+                    } else if extension == "md" {
+                        snapshot.markdown()?
+                    } else if label == "I/O addresses CSV…" {
+                        snapshot.io_csv()
+                    } else if extension == "csv" {
+                        snapshot.mapping_csv()
+                    } else {
+                        serde_json::to_string_pretty(&snapshot).map_err(|e| e.to_string())?
+                    };
+                    let Some(path) = rfd::FileDialog::new()
+                        .add_filter("Project information report", &[extension])
+                        .set_file_name(if label == "I/O addresses CSV…" { "io-addresses.csv".into() } else if extension == "csv" { "io-mapping.csv".into() } else { format!("project-information.{extension}") })
+                        .save_file()
+                    else {
+                        return Ok(None);
+                    };
+                    if path.extension().and_then(|value| value.to_str()) != Some(extension) {
+                        return Err(format!("Choose a .{extension} file"));
+                    }
+                    if self
+                        .project_path
+                        .as_ref()
+                        .is_some_and(|project| project == &path)
+                    {
+                        return Err("Choose a different path from the project file".into());
+                    }
+                    if extension == "pdf" {
+                        self.report_pdf.start(text, path, snapshot.project_name.clone())?;
+                        return Ok(None);
+                    }
+                    std::fs::write(&path, text).map_err(|e| e.to_string())?;
+                    Ok(Some(path))
+                }) {
+                    Ok(Some(path)) => {
+                        self.project_message = format!("Report exported: {}", path.display())
+                    }
+                    Ok(None) => {}
+                    Err(error) => {
+                        self.project_message = format!("Report export failed: {error}")
                     }
                 }
             }
-        });
+        }
     }
 }
 #[cfg(test)]

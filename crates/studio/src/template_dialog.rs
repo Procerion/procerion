@@ -72,7 +72,7 @@ impl Studio {
                 egui::Grid::new("save-as-template").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     ui.label(crate::i18n::tr("Name"));
                     ui.add(
-                        egui::TextEdit::singleline(&mut dialog.details.name)
+                        crate::theme::field(&mut dialog.details.name)
                             .char_limit(user_templates::MAX_NAME)
                             .desired_width(f32::INFINITY),
                     );
@@ -98,9 +98,9 @@ impl Studio {
                                 }
                             });
                         ui.add(
-                            egui::TextEdit::singleline(&mut dialog.details.category)
+                            crate::theme::field(&mut dialog.details.category)
                                 .char_limit(user_templates::MAX_CATEGORY)
-                                .hint_text(crate::i18n::tr("e.g. Application example"))
+                                .hint_text(crate::theme::hint(crate::i18n::tr("e.g. Application example")))
                                 .desired_width(f32::INFINITY),
                         );
                     });
@@ -108,7 +108,7 @@ impl Studio {
                     ui.label(crate::i18n::tr("Highlights"));
                     ui.add(
                         egui::TextEdit::multiline(&mut dialog.highlights)
-                            .hint_text(crate::i18n::tr("One line each, at most 12"))
+                            .hint_text(crate::theme::hint(crate::i18n::tr("One line each, at most 12")))
                             .desired_rows(4)
                             .desired_width(f32::INFINITY),
                     );
@@ -123,7 +123,7 @@ impl Studio {
                             .map(|name| name.to_string_lossy().into_owned())
                             .unwrap_or_else(|| crate::i18n::tr("None (the built-in illustration)").to_owned());
                         ui.label(shown);
-                        if ui.button(crate::i18n::tr("Choose PNG …")).clicked() {
+                        if ui.button(crate::i18n::tr("Choose PNG…")).clicked() {
                             if let Some(path) = rfd::FileDialog::new().add_filter("PNG", &["png"]).pick_file() {
                                 dialog.details.cover = Some(path);
                             }
@@ -139,11 +139,11 @@ impl Studio {
                     &mut dialog.keep_information,
                     crate::i18n::tr("Include the project information (customer, site, responsible, contact, notes and documents)"),
                 );
-                ui.small(crate::i18n::tr(
+                crate::theme::note(ui, crate::i18n::tr(
                     "Connections (address, user and certificate) are never included, and passwords are never saved in a project.",
                 ));
                 if let Some(folder) = &folder {
-                    ui.small(crate::i18n::format("Saved in {}", &[&folder.display().to_string()]));
+                    crate::theme::note(ui, crate::i18n::format("Saved in {}", &[&folder.display().to_string()]));
                 }
                 dialog.details.highlights = dialog.highlights.lines().map(str::to_owned).collect();
                 let problem = dialog.details.problem();
@@ -151,8 +151,8 @@ impl Studio {
                     ui.colored_label(theme::error(), problem);
                 }
                 ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(problem.is_none() && folder.is_some(), egui::Button::new(crate::i18n::tr("Save template"))).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, problem.is_none() && folder.is_some(), crate::i18n::tr("Save template")).clicked() {
                         save = true;
                     }
                     if ui.button(crate::i18n::tr("Cancel")).clicked() {

@@ -638,8 +638,7 @@ impl Studio {
                 let view = &mut self.cross_reference;
                 ui.horizontal(|ui| {
                     ui.label(tr("Variabel"));
-                    let response =
-                        ui.add(egui::TextEdit::singleline(&mut view.name).desired_width(220.0));
+                    let response = ui.add(crate::theme::field(&mut view.name).desired_width(220.0));
                     if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         refresh = true;
                     }
@@ -681,8 +680,8 @@ impl Studio {
                         }
                     }
                     ui.add(
-                        egui::TextEdit::singleline(&mut view.filter)
-                            .hint_text(tr("Filtrer …"))
+                        crate::theme::field(&mut view.filter)
+                            .hint_text(crate::theme::hint(tr("Filtrer …")))
                             .desired_width(160.0),
                     );
                 });

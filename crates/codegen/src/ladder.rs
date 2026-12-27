@@ -50,7 +50,7 @@ impl Contact {
         let mut found = Vec::new();
         for (number, branch) in self.parallel.iter().enumerate() {
             for (index, contact) in branch.iter().enumerate() {
-                let place = format!("parallel {}, contact {}", number + 1, index + 1);
+                let place = procerion_i18n::format("parallel {}, contact {}", &[&(number + 1).to_string(), &(index + 1).to_string()]);
                 found.push((place.clone(), contact));
                 found.extend(contact.nested().into_iter().map(|(below, inner)| (format!("{place}, {below}"), inner)));
             }
@@ -64,7 +64,7 @@ impl Contact {
         let mut found = vec![(String::new(), variable)];
         for (number, branch) in parallel.iter_mut().enumerate() {
             for (index, contact) in branch.iter_mut().enumerate() {
-                let place = format!("parallel {}, contact {}", number + 1, index + 1);
+                let place = procerion_i18n::format("parallel {}, contact {}", &[&(number + 1).to_string(), &(index + 1).to_string()]);
                 for (below, value) in contact.variables_mut() {
                     found.push((if below.is_empty() { place.clone() } else { format!("{place}, {below}") }, value));
                 }
@@ -102,7 +102,7 @@ impl Contact {
     pub fn for_each_nested_mut(&mut self, visit: &mut dyn FnMut(&str, &mut Contact) -> Result<(), String>) -> Result<(), String> {
         for (number, branch) in self.parallel.iter_mut().enumerate() {
             for (index, contact) in branch.iter_mut().enumerate() {
-                let place = format!("parallel {}, contact {}", number + 1, index + 1);
+                let place = procerion_i18n::format("parallel {}, contact {}", &[&(number + 1).to_string(), &(index + 1).to_string()]);
                 visit(&place, contact)?;
                 contact.for_each_nested_mut(&mut |below, inner| visit(&format!("{place}, {below}"), inner))?;
             }
@@ -115,23 +115,23 @@ pub fn check_nesting(contacts: &[Contact], depth: usize) -> Result<(), String> {
     for (index, contact) in contacts.iter().enumerate() {
         if contact.parallel.is_empty() {
             if contact.bridges != 0 {
-                return Err("Only a contact with parallel branches can go round the contacts after it.".into());
+                return Err(procerion_i18n::tr("Only a contact with parallel branches can go round the contacts after it.").into());
             }
             continue;
         }
         if depth >= MAX_NESTING || contact.parallel.len() > MAX_NESTED_BRANCHES {
-            return Err(format!("Parallel connections nest at most {MAX_NESTING} deep, with at most {MAX_NESTED_BRANCHES} branches each."));
+            return Err(procerion_i18n::format("Parallel connections nest at most {} deep, with at most {} branches each.", &[&MAX_NESTING.to_string(), &MAX_NESTED_BRANCHES.to_string()]));
         }
         let end = index + contact.bridges;
         if end >= contacts.len() {
-            return Err("A parallel connection goes round more contacts than follow it.".into());
+            return Err(procerion_i18n::tr("A parallel connection goes round more contacts than follow it.").into());
         }
         if contacts[index + 1..=end].iter().enumerate().any(|(offset, inner)| index + 1 + offset + inner.bridges > end && !inner.parallel.is_empty()) {
-            return Err("Parallel connections must lie inside each other, not overlap.".into());
+            return Err(procerion_i18n::tr("Parallel connections must lie inside each other, not overlap.").into());
         }
         for branch in &contact.parallel {
             if branch.is_empty() || branch.len() > 32 {
-                return Err("A parallel branch has 1–32 contacts.".into());
+                return Err(procerion_i18n::tr("A parallel branch has 1–32 contacts.").into());
             }
             check_nesting(branch, depth + 1)?;
         }
@@ -361,11 +361,11 @@ pub fn int_operand(
         return literal
             .parse::<i16>()
             .map(|value| value.to_string())
-            .map_err(|_| "INT constant must be between -32768 and 32767.".into());
+            .map_err(|_| procerion_i18n::tr("INT constant must be between -32768 and 32767.").into());
     }
-    if typed { return Err("INT# requires a signed decimal constant between -32768 and 32767.".into()); }
+    if typed { return Err(procerion_i18n::tr("INT# requires a signed decimal constant between -32768 and 32767.").into()); }
     binding_name(variables, value, "INT")
-        .ok_or_else(|| format!("'{value}' must be a declared INT variable or an integer constant."))
+        .ok_or_else(|| procerion_i18n::format("'{}' must be a declared INT variable or an integer constant.", &[value]))
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -407,6 +407,8 @@ pub struct ParallelCoil {
 }
 /// The most coils in parallel with the first.
 pub const MAX_PARALLEL_COILS: usize = 7;
+/// The newest Ladder schema.
+pub const MAX_SCHEMA: u32 = 14;
 impl Rung {
     /// Every coil of the rung as (variable or label, kind), the first coil first.
     pub fn all_coils(&self) -> impl Iterator<Item = (&str, Coil)> {
@@ -632,52 +634,52 @@ pub fn series_terms(
 }
 impl Document {
     pub fn validate(&self) -> Result<(), String> {
-        if !(1..=14).contains(&self.schema_version) || self.rungs.len() > 128 {
-            return Err("Unsupported Ladder schema or too many networks".into());
+        if !(1..=MAX_SCHEMA).contains(&self.schema_version) || self.rungs.len() > 128 {
+            return Err(procerion_i18n::tr("Unsupported Ladder schema or too many networks").into());
         }
         for rung in &self.rungs {
             if (rung.coil.needs_schema_10() || !rung.label.is_empty()) && self.schema_version < 10 {
-                return Err("Edge coils, jumps, returns and labels require Ladder schema 10.".into());
+                return Err(procerion_i18n::tr("Edge coils, jumps, returns and labels require Ladder schema 10.").into());
             }
             if rung.label.len() > 64 {
-                return Err("A label is at most 64 characters.".into());
+                return Err(procerion_i18n::tr("A label is at most 64 characters.").into());
             }
             if !rung.coils.is_empty() && self.schema_version < 11 {
-                return Err("Parallel coils require Ladder schema 11.".into());
+                return Err(procerion_i18n::tr("Parallel coils require Ladder schema 11.").into());
             }
             if rung.block.is_some() {
                 if self.schema_version < 13 {
-                    return Err("Function blocks in Ladder require Ladder schema 13.".into());
+                    return Err(procerion_i18n::tr("Function blocks in Ladder require Ladder schema 13.").into());
                 }
                 if rung.timer.is_some() || rung.counter.is_some() {
-                    return Err("A network has a function block, a timer or a counter, not more than one.".into());
+                    return Err(procerion_i18n::tr("A network has a function block, a timer or a counter, not more than one.").into());
                 }
                 if !rung.more_blocks.is_empty() && self.schema_version < 14 {
-                    return Err("More function blocks in one network require Ladder schema 14.".into());
+                    return Err(procerion_i18n::tr("More function blocks in one network require Ladder schema 14.").into());
                 }
                 if rung.more_blocks.len() + 1 > crate::ladder_blocks::MAX_BOXES {
-                    return Err(format!("A network has at most {} function blocks.", crate::ladder_blocks::MAX_BOXES));
+                    return Err(procerion_i18n::format("A network has at most {} function blocks.", &[&(crate::ladder_blocks::MAX_BOXES).to_string()]));
                 }
                 for block in rung.boxes() {
                     if block.type_name.len() > 128 || block.instance.len() > 128 || block.inputs.len() + block.outputs.len() > 64 || block.inputs.values().chain(block.outputs.values()).any(|value| value.len() > 256) {
-                        return Err("A function block box has at most 64 pin values of at most 256 characters.".into());
+                        return Err(procerion_i18n::tr("A function block box has at most 64 pin values of at most 256 characters.").into());
                     }
                 }
                 let declared: Vec<String> = rung.boxes().map(|block| block.instance.trim().to_ascii_uppercase()).filter(|instance| !instance.is_empty()).collect();
                 if declared.iter().collect::<std::collections::BTreeSet<_>>().len() != declared.len() {
-                    return Err("Two boxes of a network call the same instance.".into());
+                    return Err(procerion_i18n::tr("Two boxes of a network call the same instance.").into());
                 }
             } else if !rung.more_blocks.is_empty() {
-                return Err("More function blocks follow the network's first one.".into());
+                return Err(procerion_i18n::tr("More function blocks follow the network's first one.").into());
             }
             if rung.nests() && self.schema_version < 12 {
-                return Err("Nested parallel connections require Ladder schema 12.".into());
+                return Err(procerion_i18n::tr("Nested parallel connections require Ladder schema 12.").into());
             }
             for branch in &rung.branches {
                 check_nesting(branch, 0)?;
             }
             if rung.coils.len() > MAX_PARALLEL_COILS || rung.coils.iter().any(|coil| !coil.coil.writes() || coil.output.len() > 128) {
-                return Err(format!("A network has at most {} parallel coils, and each writes a variable (no jump or return).", MAX_PARALLEL_COILS));
+                return Err(procerion_i18n::format("A network has at most {} parallel coils, and each writes a variable (no jump or return).", &[&MAX_PARALLEL_COILS.to_string()]));
             }
             if rung.comparison.as_ref().is_some_and(|comparison| {
                 self.schema_version < 8
@@ -685,7 +687,7 @@ impl Document {
                     || comparison.right.len() > 128
             }) {
                 return Err(
-                    "INT comparisons require Ladder schema 8 and operands of at most 128 bytes."
+                    procerion_i18n::tr("INT comparisons require Ladder schema 8 and operands of at most 128 bytes.")
                         .into(),
                 );
             }
@@ -703,7 +705,7 @@ impl Document {
                             || counter.lower_output))
             }) {
                 return Err(
-                    "Counters require schema 4 (CTUD: 5), preset 1..32767 and valid bindings"
+                    procerion_i18n::tr("Counters require schema 4 (CTUD: 5), preset 1..32767 and valid bindings")
                         .into(),
                 );
             }
@@ -713,7 +715,7 @@ impl Document {
                     || timer.elapsed.len() > 128
                     || (!timer.elapsed.is_empty() && self.schema_version < 6)
             }) {
-                return Err("Timers require schema 3 (ET binding: 6), preset 1..3600000 ms and valid binding length".into());
+                return Err(procerion_i18n::tr("Timers require schema 3 (ET binding: 6), preset 1..3600000 ms and valid binding length").into());
             }
             if rung
                 .contacts()
@@ -724,14 +726,14 @@ impl Document {
                 })
             {
                 return Err(
-                    "Edge contacts require Ladder schema 2 (initial pulse: 9) and cannot be normally closed".into(),
+                    procerion_i18n::tr("Edge contacts require Ladder schema 2 (initial pulse: 9) and cannot be normally closed").into(),
                 );
             }
             if rung.comment.chars().count() > 4096
                 || (!rung.comment.is_empty() && self.schema_version < 7)
             {
                 return Err(
-                    "Network comments require Ladder schema 7 and at most 4096 characters".into(),
+                    procerion_i18n::tr("Network comments require Ladder schema 7 and at most 4096 characters").into(),
                 );
             }
             if rung.name.len() > 128
@@ -742,7 +744,7 @@ impl Document {
                 || rung.contacts().len() > 256
                 || rung.contacts().iter().any(|contact| contact.variable.len() > 128)
             {
-                return Err("Invalid Ladder network size".into());
+                return Err(procerion_i18n::tr("Invalid Ladder network size").into());
             }
         }
         Ok(())
@@ -760,7 +762,7 @@ impl Document {
             .any(|name| name.to_ascii_lowercase().starts_with("procerionldstate_"))
         {
             return Err(
-                "Names beginning ProcerionLdState_ are reserved for generated Ladder state".into(),
+                procerion_i18n::tr("Names beginning ProcerionLdState_ are reserved for generated Ladder state").into(),
             );
         }
         let mut source = format!("PROGRAM {name}\n{declarations}\n");
@@ -826,7 +828,7 @@ impl Document {
             .filter(|(_, rung)| rung.enabled)
         {
             let output = if rung.coil.writes() {
-                symbol(&rung.output).map_err(|error| format!("Network {}: {error}", index + 1))?
+                symbol(&rung.output).map_err(|error| procerion_i18n::format("Network {}: {}", &[&(index + 1).to_string(), &error.to_string()]))?
             } else {
                 String::new()
             };
@@ -835,7 +837,7 @@ impl Document {
             let mut samples = String::new();
             for (branch_index, branch) in rung.branches.iter().enumerate() {
                 let series = series_terms(&branch_base(index, branch_index), branch, 0, branch.len(), &symbol, &mut samples)
-                    .map_err(|error| format!("Network {}: {error}", index + 1))?;
+                    .map_err(|error| procerion_i18n::format("Network {}: {}", &[&(index + 1).to_string(), &error.to_string()]))?;
                 branches.push(if series.is_empty() {
                     "TRUE".into()
                 } else {
@@ -845,9 +847,9 @@ impl Document {
             let mut condition = format!("({})", branches.join(" OR "));
             if let Some(comparison) = &rung.comparison {
                 let left = int_operand(&variables, &comparison.left)
-                    .map_err(|error| format!("Network {}: Comparison IN1: {error}", index + 1))?;
+                    .map_err(|error| procerion_i18n::format("Network {}: Comparison IN1: {}", &[&(index + 1).to_string(), &error.to_string()]))?;
                 let right = int_operand(&variables, &comparison.right)
-                    .map_err(|error| format!("Network {}: Comparison IN2: {error}", index + 1))?;
+                    .map_err(|error| procerion_i18n::format("Network {}: Comparison IN2: {}", &[&(index + 1).to_string(), &error.to_string()]))?;
                 condition = format!(
                     "({condition} AND ({left} {} {right}))",
                     comparison.operator.symbol()
@@ -868,7 +870,7 @@ impl Document {
                     } else if name.eq_ignore_ascii_case("TRUE") {
                         Ok("TRUE".into())
                     } else {
-                        symbol(name).map_err(|error| format!("Network {}: {error}", index + 1))
+                        symbol(name).map_err(|error| procerion_i18n::format("Network {}: {}", &[&(index + 1).to_string(), &error.to_string()]))
                     }
                 };
                 let control = bool_input(&counter.control)?;
@@ -896,11 +898,7 @@ impl Document {
                         })
                         .map(|(name, _)| name)
                         .ok_or_else(|| {
-                            format!(
-                                "Network {}: '{}' must reference a declared INT variable",
-                                index + 1,
-                                counter.value
-                            )
+                            procerion_i18n::format("Network {}: '{}' must reference a declared INT variable", &[&(index + 1).to_string(), &counter.value.to_string()])
                         })?;
                     source.push_str(&format!("{value} := {instance}.CV;\n"));
                 }
@@ -915,11 +913,7 @@ impl Document {
                 if !timer.elapsed.trim().is_empty() {
                     let elapsed =
                         binding_name(&variables, &timer.elapsed, "TIME").ok_or_else(|| {
-                            format!(
-                                "Network {}: '{}' must reference a declared TIME variable",
-                                index + 1,
-                                timer.elapsed
-                            )
+                            procerion_i18n::format("Network {}: '{}' must reference a declared TIME variable", &[&(index + 1).to_string(), &timer.elapsed.to_string()])
                         })?;
                     source.push_str(&format!("{elapsed} := {instance}.ET;\n"));
                 }
@@ -928,13 +922,13 @@ impl Document {
             for (position, block) in rung.boxes().enumerate() {
                 let (code, after) = block
                     .statements(index, position, &condition, &variables)
-                    .map_err(|error| format!("Network {}: {} {error}", index + 1, block.type_name.trim()))?;
+                    .map_err(|error| procerion_i18n::format("Network {}: {} {}", &[&(index + 1).to_string(), block.type_name.trim(), &error.to_string()]))?;
                 source.push_str(&code);
                 condition = after;
             }
             source.push_str(&coil_statement(rung.coil, &output, &coil_state(index, 0), &condition, &jump_name(index)));
             for (number, coil) in rung.coils.iter().enumerate() {
-                let output = symbol(&coil.output).map_err(|error| format!("Network {}: Coil {}: {error}", index + 1, number + 2))?;
+                let output = symbol(&coil.output).map_err(|error| procerion_i18n::format("Network {}: Coil {}: {}", &[&(index + 1).to_string(), &(number + 2).to_string(), &error.to_string()]))?;
                 source.push_str(&coil_statement(coil.coil, &output, &coil_state(index, number + 1), &condition, &jump_name(index)));
             }
             body_of.push((index, start));
@@ -963,10 +957,10 @@ impl Document {
         for (index, rung) in self.rungs.iter().enumerate().filter(|(_, rung)| !rung.label.trim().is_empty()) {
             let label = rung.label.trim();
             if !matches!(crate::lex::lex(label, crate::lex::Dialect::Portable).as_slice(), [token] if token.kind == crate::lex::Kind::Identifier) {
-                return Err(format!("Network {}: the label '{label}' must be a name (letters, digits, _).", index + 1));
+                return Err(procerion_i18n::format("Network {}: the label '{}' must be a name (letters, digits, _).", &[&(index + 1).to_string(), label]));
             }
             if labels.iter().any(|(other, _)| other.eq_ignore_ascii_case(label)) {
-                return Err(format!("Network {}: the label '{label}' is used twice.", index + 1));
+                return Err(procerion_i18n::format("Network {}: the label '{}' is used twice.", &[&(index + 1).to_string(), label]));
             }
             labels.push((label.to_owned(), index));
         }
@@ -979,7 +973,7 @@ impl Document {
                     let (_, to) = labels
                         .iter()
                         .find(|(label, _)| label.eq_ignore_ascii_case(target))
-                        .ok_or_else(|| format!("Network {}: no network has the label '{target}'.", index + 1))?;
+                        .ok_or_else(|| procerion_i18n::format("Network {}: no network has the label '{}'.", &[&(index + 1).to_string(), target]))?;
                     jumps.push((index, *to));
                 }
                 _ => {}

@@ -113,14 +113,14 @@ impl Definition {
         crate::check_name(&self.object_name)?;
         crate::check_name(&self.type_name)?;
         if self.inputs.len() > 16 {
-            return Err("Project FB supports at most 16 inputs.".into());
+            return Err(procerion_i18n::tr("Project FB supports at most 16 inputs.").into());
         }
         let mut names = Vec::new();
         if self.additional_outputs.len() >= 16 {
-            return Err("Project FB supports at most 16 outputs.".into());
+            return Err(procerion_i18n::tr("Project FB supports at most 16 outputs.").into());
         }
         if self.bound.len() > 32 {
-            return Err("Project FB supports at most 32 variable-bound ports.".into());
+            return Err(procerion_i18n::tr("Project FB supports at most 32 variable-bound ports.").into());
         }
         let bound = self.bound.iter().map(|port| &port.name);
         for name in self.inputs.iter().chain(self.outputs()).map(|port| &port.name).chain(bound) {

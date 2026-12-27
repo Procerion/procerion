@@ -123,7 +123,7 @@ pub struct RackSnapshot {
 }
 
 /// The local rack's stored sizes from a slot map, in slot order.
-fn sizes_of(overrides: &Overrides) -> Vec<Size> {
+pub(crate) fn sizes_of(overrides: &Overrides) -> Vec<Size> {
     let mut sizes: Vec<Size> = overrides
         .iter()
         .map(|(slot, (input, output))| Size {
@@ -1114,7 +1114,7 @@ pub fn runtime_bus_for<'a>(
 }
 
 /// The bit offset of an address: `%IX12.3` → 99, `%IW6` → 96, `%QB8` → 64.
-fn bit_offset(address: &str) -> Option<usize> {
+pub(crate) fn bit_offset(address: &str) -> Option<usize> {
     let rest = address.get(2..)?;
     let (width, number) = rest.split_at(1);
     match width {
@@ -1125,6 +1125,7 @@ fn bit_offset(address: &str) -> Option<usize> {
         "B" => Some(number.parse::<usize>().ok()? * 8),
         "W" => Some(number.parse::<usize>().ok()? * 16),
         "D" => Some(number.parse::<usize>().ok()? * 32),
+        "L" => Some(number.parse::<usize>().ok()? * 64),
         _ => None,
     }
 }
@@ -2385,7 +2386,7 @@ impl crate::Studio {
             return;
         };
         let (mut open, mut confirmed, mut cancelled) = (true, false, false);
-        egui::Window::new(tr("Fjern enheten"))
+        egui::Window::new(tr("Fjern enheten")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut open)
@@ -2395,8 +2396,8 @@ impl crate::Studio {
                     &[&coupler.name, &coupler.product()],
                 ));
                 ui.weak(tr("Modulene, adresseområdet og innstillingene forsvinner med enheten. Variabler i programmet som står på adressene, blir stående. «Angre fjerning» i enhetsvisningen tar den tilbake."));
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Fjern enheten")).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, true, tr("Fjern enheten")).clicked() {
                         confirmed = true;
                     }
                     if ui.button(tr("Avbryt")).clicked() {
@@ -2419,7 +2420,7 @@ impl crate::Studio {
         ui.label(tr("Seriellport"));
         let text = self.device_view.endpoints.entry(id).or_insert_with(|| coupler.endpoint.clone());
         let response = ui
-            .add(egui::TextEdit::singleline(text).hint_text("/dev/ttyO0").desired_width(130.0))
+            .add(crate::theme::field(text).hint_text(crate::theme::hint("/dev/ttyO0")).desired_width(130.0))
             .on_hover_text(tr("Porten på PLS-en: /dev/ttyO0 for PFC200-ens serielle grensesnitt (RS-485 velges i WBM), /dev/ttyUSB0 for en USB-adapter, COM3 på Windows."));
         let valid = text.is_empty() || crate::io_topology::valid_serial_port(text);
         if response.changed() && valid {
@@ -2738,7 +2739,7 @@ fn network_lines(
 }
 
 /// Draws the networks: the controller on top, one line per network below it with its devices.
-/// Returns the station that was clicked, and each line's "+ Device …" box with its protocol.
+/// Returns the station that was clicked, and each line's "+ Device…" box with its protocol.
 fn network_ui(
     ui: &mut eframe::egui::Ui,
     controller: &NetworkBox,
@@ -3116,11 +3117,14 @@ impl super::Studio {
                 self.device_view.bus_devices = None;
             }
         }
-        ui.heading(format!(
-            "{} – {}",
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Io,
             tr("Enhetsvisning"),
-            self.instances[index].name
-        ));
+            &self.instances[index].name,
+            "",
+            |_| (),
+        );
         // The addresses are the Procerion runtime's process image. OpenPLC maps remote I/O
         // through its own Modbus slave devices, with other addresses.
         let procerion = self.instances[index].entry.package.id == "org.procerion.runtime";
@@ -3295,7 +3299,7 @@ impl super::Studio {
                 station = clicked;
                 network = false;
             }
-            // "+ Device …" on a line: the catalog's devices for that network.
+            // "+ Device…" on a line: the catalog's devices for that network.
             let next = self.instances[index].remote_io.iter().map(|c| c.id).max().unwrap_or(0) + 1;
             let mut chosen: Option<crate::io_topology::Coupler> = None;
             for (protocol, response) in adds {
@@ -3346,8 +3350,13 @@ impl super::Studio {
         let (modules, overrides) = match station {
             Station::Local => {
                 let Some(rack) = self.instances[index].local_io.clone() else {
-                    ui.label(tr("Har PLS-en egne I/O-moduler (for eksempel en WAGO PFC200 med K-bus), legg dem inn her. Runtimen leser dem direkte."));
-                    if ui.button(tr("Legg til lokale moduler (K-bus)")).clicked() {
+                    if crate::page::empty(
+                        ui,
+                        crate::icons::Icon::Io,
+                        tr("Ingen lokale moduler"),
+                        tr("Har PLS-en egne I/O-moduler (for eksempel en WAGO PFC200 med K-bus), legg dem inn her. Runtimen leser dem direkte."),
+                        Some(tr("Legg til lokale moduler (K-bus)")),
+                    ) {
                         self.instances[index].local_io = Some(LocalRack {
                             head: "750-8212".into(),
                             ..Default::default()
@@ -3361,7 +3370,7 @@ impl super::Studio {
                     ui.label(tr("Kontroller:"));
                     let mut head = rack.head.clone();
                     if ui
-                        .add(egui::TextEdit::singleline(&mut head).desired_width(120.0))
+                        .add(crate::theme::field(&mut head).desired_width(120.0))
                         .changed()
                         && !head.trim().is_empty()
                     {
@@ -3389,7 +3398,7 @@ impl super::Studio {
                     ui.label(tr("Navn:"));
                     let mut name = coupler.name.clone();
                     if ui
-                        .add(egui::TextEdit::singleline(&mut name).desired_width(150.0))
+                        .add(crate::theme::field(&mut name).desired_width(150.0))
                         .changed()
                         && crate::add_device::valid_name(&name, &[]).is_ok()
                     {
@@ -3425,8 +3434,8 @@ impl super::Studio {
                         ui.label(tr("Nettverksgrensesnitt"));
                         let mut interface = coupler.endpoint.clone();
                         let response = ui.add(
-                            egui::TextEdit::singleline(&mut interface)
-                                .hint_text("eth1")
+                            crate::theme::field(&mut interface)
+                                .hint_text(crate::theme::hint("eth1"))
                                 .desired_width(90.0),
                         )
                         .on_hover_text(tr("Nettverkskortet på PLS-en som EtherCAT-linjen er koblet til. Det må være et eget kort, ikke det PLS-en bruker til nettverket sitt."));
@@ -3445,8 +3454,8 @@ impl super::Studio {
                         .entry(id)
                         .or_insert_with(|| coupler.endpoint.clone());
                     let response = ui.add(
-                        egui::TextEdit::singleline(text)
-                            .hint_text("192.168.1.10:502")
+                        crate::theme::field(text)
+                            .hint_text(crate::theme::hint("192.168.1.10:502"))
                             .desired_width(150.0),
                     );
                     let valid = text.is_empty() || text.parse::<std::net::SocketAddr>().is_ok();
@@ -3762,7 +3771,7 @@ impl super::Studio {
                         ui.selectable_value(add, article, label);
                     }
                 });
-            ui.add(egui::TextEdit::singleline(add).desired_width(90.0))
+            ui.add(crate::theme::field(add).desired_width(90.0))
                 .on_hover_text(tr("Artikkelnummer. Moduler Studio ikke kjenner får et felt for størrelsen."));
             let model = add.trim().to_owned();
             // A change from the toolbar: what it does to the list, which old position each new
@@ -4230,7 +4239,7 @@ impl super::Studio {
                     .structs
                     .entry((device, station, selected))
                     .or_insert_with(|| format!("{name_prefix}S{selected}"));
-                ui.add(egui::TextEdit::singleline(name).desired_width(140.0));
+                ui.add(crate::theme::field(name).desired_width(140.0));
                 ui.weak(format!(": {}", struct_type_name(&model)));
                 apply_struct = ui
                     .add_enabled(procerion, egui::Button::new(tr("Sett inn som struktur")))
@@ -4400,7 +4409,7 @@ impl super::Studio {
                 });
             if let Target::Gvl(name) = &mut target {
                 if !gvls.iter().any(|(_, n)| n.eq_ignore_ascii_case(name)) {
-                    ui.add(egui::TextEdit::singleline(name).desired_width(120.0))
+                    ui.add(crate::theme::field(name).desired_width(120.0))
                         .on_hover_text(tr("Navnet på den nye GVL-en"));
                 }
             }
@@ -4431,7 +4440,7 @@ impl super::Studio {
                     .show(ui, |ui| {
                         for title in [crate::i18n::tr("Plass"), crate::i18n::tr("Modul"), crate::i18n::tr("Kanal"), crate::i18n::tr("Adresse"), crate::i18n::tr("Type"), crate::i18n::tr("Variabel"), ""]
                         {
-                            ui.strong(tr(title));
+                            crate::theme::column(ui, tr(title));
                         }
                         ui.end_row();
                         for item in &items {
@@ -4506,8 +4515,8 @@ impl super::Studio {
                                 ui.label(choice.kind.label());
                             }
                             ui.add(
-                                egui::TextEdit::singleline(&mut choice.name)
-                                    .hint_text(format!("{name_prefix}{}", item.default_name()))
+                                crate::theme::field(&mut choice.name)
+                                    .hint_text(crate::theme::hint(format!("{name_prefix}{}", item.default_name())))
                                     .desired_width(160.0),
                             );
                             match choice.kind {
@@ -5441,9 +5450,9 @@ impl super::Studio {
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("Adresse:"));
-                ui.add(egui::TextEdit::singleline(&mut settings.url).desired_width(380.0));
+                ui.add(crate::theme::field(&mut settings.url).desired_width(380.0));
                 ui.label(tr("Versjon:"));
-                ui.add(egui::TextEdit::singleline(&mut settings.version).desired_width(70.0));
+                ui.add(crate::theme::field(&mut settings.version).desired_width(70.0));
                 if ui
                     .add_enabled(!busy, egui::Button::new(tr("Hent katalog")))
                     .on_hover_text(tr("Henter katalogversjonen med Git, kontrollerer SHA-256 for hver fil og tar den i bruk. Katalogen er bare data; ingenting i den kjøres."))

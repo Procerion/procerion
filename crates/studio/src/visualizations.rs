@@ -99,79 +99,71 @@ impl Studio {
     pub(super) fn visualization_tree(&mut self, ui: &mut egui::Ui) {
         let tr = crate::i18n::tr;
         let count = self.visualization_list().len();
-        egui::collapsing_header::CollapsingState::load_with_default_open(
-            ui.ctx(),
-            ui.make_persistent_id("visualizations"),
+        let title = format!("{} ({count})", tr("Visualiseringer"));
+        crate::tree_view::branch(
+            ui,
+            "visualizations",
             true,
-        )
-        .show_header(ui, |ui| {
-            crate::icons::icon(ui, Icon::Catalog);
-            ui.label(format!("{} ({count})", tr("Visualiseringer")));
-        })
-        .body(|ui| {
-            for index in 0..count {
-                let (id, name, instances) = {
-                    let visualization = &self.visualization_list()[index];
-                    (
-                        visualization.id.clone(),
-                        visualization.name.clone(),
-                        visualization.instances.len(),
-                    )
-                };
-                let selected = self.active == Tab::Visu(index);
-                let label = if instances > 0 {
-                    format!("{name} ({} · {instances})", tr("mal"))
-                } else {
-                    name.clone()
-                };
-                let response = crate::icon_tree_row(ui, Icon::Catalog, &label, selected)
-                    .on_hover_text(format!("{}: {id}", tr("HMI-id")));
-                if response.clicked() {
-                    self.open(Tab::Visu(index));
-                }
-                response.context_menu(|ui| {
-                    if ui.button(tr("Gi nytt navn …")).clicked() {
-                        self.visu_dialogs.rename = Some((index, name.clone()));
-                        ui.close_menu();
-                    }
-                    if ui.button(tr("Instanser …")).clicked() {
-                        self.visu_dialogs.instances = Some(index);
-                        ui.close_menu();
-                    }
-                    if ui
-                        .add_enabled(
-                            count < MAX_VISUALIZATIONS,
-                            egui::Button::new(tr("Dupliser …")),
+            true,
+            crate::tree_view::Row::new(Icon::Catalog, &title),
+            |ui| {
+                for index in 0..count {
+                    let (id, name, instances) = {
+                        let visualization = &self.visualization_list()[index];
+                        (
+                            visualization.id.clone(),
+                            visualization.name.clone(),
+                            visualization.instances.len(),
                         )
-                        .clicked()
-                    {
-                        self.visu_dialogs.create = Some(Create {
-                            name: format!("{name} {}", tr("kopi")),
-                            canvas: Canvas::default(),
-                            copy_of: Some(index),
-                        });
-                        ui.close_menu();
+                    };
+                    let selected = self.active == Tab::Visu(index);
+                    let label = if instances > 0 {
+                        format!("{name} ({} · {instances})", tr("mal"))
+                    } else {
+                        name.clone()
+                    };
+                    let response = crate::icon_tree_row(ui, Icon::Catalog, &label, selected)
+                        .on_hover_text(format!("{}: {id}", tr("HMI-id")));
+                    if response.clicked() {
+                        self.open(Tab::Visu(index));
                     }
-                    ui.separator();
-                    if ui.button(tr("Slett …")).clicked() {
-                        self.visu_dialogs.remove = Some(index);
-                        ui.close_menu();
+                    response.context_menu(|ui| {
+                        if ui.button(tr("Gi nytt navn …")).clicked() {
+                            self.visu_dialogs.rename = Some((index, name.clone()));
+                            ui.close_menu();
+                        }
+                        if ui.button(tr("Instanser …")).clicked() {
+                            self.visu_dialogs.instances = Some(index);
+                            ui.close_menu();
+                        }
+                        if ui
+                            .add_enabled(
+                                count < MAX_VISUALIZATIONS,
+                                egui::Button::new(tr("Dupliser …")),
+                            )
+                            .clicked()
+                        {
+                            self.visu_dialogs.create = Some(Create {
+                                name: format!("{name} {}", tr("kopi")),
+                                canvas: Canvas::default(),
+                                copy_of: Some(index),
+                            });
+                            ui.close_menu();
+                        }
+                        ui.separator();
+                        if ui.button(tr("Slett …")).clicked() {
+                            self.visu_dialogs.remove = Some(index);
+                            ui.close_menu();
+                        }
+                    });
+                }
+                ui.add_enabled_ui(count < MAX_VISUALIZATIONS, |ui| {
+                    if crate::tree_view::action(ui, tr("Ny visualisering …")).clicked() {
+                        self.begin_new_visualization();
                     }
                 });
-            }
-            ui.horizontal(|ui| {
-                crate::icons::icon(ui, Icon::Plus);
-                if ui
-                    .add_enabled(
-                        count < MAX_VISUALIZATIONS,
-                        egui::Button::new(tr("Ny visualisering …")),
-                    )
-                    .clicked()
-                {
-                    self.begin_new_visualization();
-                }
-            });
-        });
+            },
+        );
     }
 
     pub(super) fn begin_new_visualization(&mut self) {
@@ -201,9 +193,9 @@ impl Studio {
                 .show(ctx, |ui| {
                     ui.label(tr("Navn"));
                     let response = ui.add(
-                        egui::TextEdit::singleline(&mut create.name)
+                        crate::theme::field(&mut create.name)
                             .char_limit(MAX_NAME_CHARS)
-                            .hint_text(tr("f.eks. Resepsjon eller Sone 1")),
+                            .hint_text(crate::theme::hint(tr("f.eks. Resepsjon eller Sone 1"))),
                     );
                     ui.weak(format!("{}: {id}", tr("HMI-id")));
                     if create.copy_of.is_none() {
@@ -249,7 +241,7 @@ impl Studio {
                 .open(&mut keep)
                 .show(ctx, |ui| {
                     let response =
-                        ui.add(egui::TextEdit::singleline(&mut name).char_limit(MAX_NAME_CHARS));
+                        ui.add(crate::theme::field(&mut name).char_limit(MAX_NAME_CHARS));
                     ui.weak(tr(
                         "HMI-id-en endres ikke, så HMI-adressene virker fortsatt.",
                     ));
@@ -285,6 +277,8 @@ impl Studio {
             let mut cancelled = false;
             let mut confirmed = false;
             egui::Window::new(tr("Slett visualisering"))
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.screen_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -294,8 +288,8 @@ impl Studio {
                         tr("Slette"),
                         tr("Designet fjernes fra prosjektet når det lagres.")
                     ));
-                    ui.horizontal(|ui| {
-                        confirmed = ui.button(tr("Slett")).clicked();
+                    crate::page::dialog_buttons(ui, |ui| {
+                        confirmed = crate::page::danger(ui, true, tr("Slett")).clicked();
                         cancelled = ui.button(tr("Avbryt")).clicked();
                     });
                 });
@@ -435,8 +429,8 @@ impl Studio {
                 ui.horizontal(|ui| {
                     ui.label(tr("Ny parameter"));
                     ui.add(
-                        egui::TextEdit::singleline(draft)
-                            .hint_text("zone")
+                        crate::theme::field(draft)
+                            .hint_text(crate::theme::hint("zone"))
                             .desired_width(120.)
                             .char_limit(32),
                     );
@@ -465,8 +459,8 @@ impl Studio {
                         .striped(true)
                         .spacing([8., 4.])
                         .show(ui, |ui| {
-                            ui.strong(tr("Navn"));
-                            ui.strong(tr("HMI-id"));
+                            crate::theme::column(ui, tr("Navn"));
+                            crate::theme::column(ui, tr("HMI-id"));
                             for parameter in &parameters {
                                 ui.strong(format!("{{{parameter}}}"));
                             }
@@ -475,7 +469,7 @@ impl Studio {
                             for (row, instance) in visualization.instances.iter_mut().enumerate() {
                                 changed |= ui
                                     .add(
-                                        egui::TextEdit::singleline(&mut instance.name)
+                                        crate::theme::field(&mut instance.name)
                                             .desired_width(140.)
                                             .char_limit(MAX_NAME_CHARS),
                                     )
@@ -486,7 +480,7 @@ impl Studio {
                                         instance.values.get(parameter).cloned().unwrap_or_default();
                                     let bad = !value.is_empty() && !visu_template::valid_value(&value);
                                     let response = ui.add(
-                                        egui::TextEdit::singleline(&mut value)
+                                        crate::theme::field(&mut value)
                                             .desired_width(110.)
                                             .char_limit(64)
                                             .text_color_opt(

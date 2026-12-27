@@ -1195,7 +1195,7 @@ impl Panel {
                                         if let Some((_,url))=expected.remotes.iter().find(|(n,_)|n==name){ui.label(crate::i18n::format("Destination: {}", &[&(remote::display(url)).to_string()]));}
                                         ui.label(crate::i18n::format("Commit to publish: {}", &[(expected.head.as_deref().unwrap_or("No commit"))]));
                                         ui.label(crate::i18n::tr("Target branch on server"));
-                                        ui.add(egui::TextEdit::singleline(branch).char_limit(256));
+                                        ui.add(crate::theme::field(branch).char_limit(256));
                                         ui.label(crate::i18n::tr("This publishes committed history for the whole repository, including other files in those commits. Unsaved, staged and uncommitted changes are excluded."));
                                         ui.weak(crate::i18n::tr("Normal push only: creates a branch or advances it by fast-forward. No force, tags, merge, deployment or upstream changes. Uses the destination above, not a separate push URL. Local pre-push and server hooks apply. Each network step has a 30-second limit."));
                                         ui.checkbox(fetch_after,crate::i18n::tr("Fetch remote history after successful push")).on_hover_text(crate::i18n::tr("Downloads branch references after confirmed push success so the branch list and comparison use an updated server snapshot. Does not merge or checkout."));
@@ -1215,7 +1215,7 @@ impl Panel {
                                         if let Some((_,url))=expected.remotes.iter().find(|(n,_)|n==name){ui.label(remote::display(url));}
                                         ui.label(crate::i18n::format("Local commit: {}", &[(expected.head.as_deref().unwrap_or("No commit"))]));
                                         ui.label(crate::i18n::tr("Target branch on server"));
-                                        ui.add(egui::TextEdit::singleline(branch).char_limit(256));
+                                        ui.add(crate::theme::field(branch).char_limit(256));
                                         ui.weak(crate::i18n::tr("Repository-wide committed history is checked. Unsaved, staged and uncommitted changes are excluded. This dry run does not upload commits or update server branches; server hooks and final acceptance are not tested. It does not use a separately configured push URL."));
                                         let error=push_check::validate_branch(branch).err();
                                         if let Some(error)=&error{ui.weak(error);}
@@ -1260,7 +1260,7 @@ impl Panel {
                                         ui.strong(crate::i18n::format("Change URL for {}", &[&name.to_string()]));
                                         if let Some((_,old))=expected.remotes.iter().find(|(n,_)|n==name){ui.label(crate::i18n::format("Current: {}", &[&(remote::display(old)).to_string()]));}
                                         ui.label(crate::i18n::tr("New repository URL"));
-                                        ui.add(egui::TextEdit::singleline(url).desired_width(f32::INFINITY).char_limit(2048));
+                                        ui.add(crate::theme::field(url).desired_width(f32::INFINITY).char_limit(2048));
                                         ui.weak(crate::i18n::tr("Review the current and new address before applying. This changes local Git configuration only; no fetch, push or login is performed."));
                                         let error=remote::validate(name,url).err().or_else(||expected.remotes.iter().any(|(n,u)|n==name&&u==url.trim()).then(||"Enter a different repository URL.".into()));
                                         if !url.is_empty(){if let Some(error)=&error{ui.weak(error);}}
@@ -1280,9 +1280,9 @@ impl Panel {
                                 egui::CollapsingHeader::new(crate::i18n::tr("+ Add server connection")).id_salt("add-git-remote").default_open(info.remotes.is_empty()).show(ui,|ui|{
                                 if self.remote_name.is_empty(){self.remote_name="origin".into();}
                                 ui.label(crate::i18n::tr("Connection name (for example origin)"));
-                                ui.add(egui::TextEdit::singleline(&mut self.remote_name).char_limit(64));
+                                ui.add(crate::theme::field(&mut self.remote_name).char_limit(64));
                                 ui.label(crate::i18n::tr("Repository URL (HTTPS or SSH)"));
-                                ui.add(egui::TextEdit::singleline(&mut self.remote_url).desired_width(f32::INFINITY).char_limit(2048));
+                                ui.add(crate::theme::field(&mut self.remote_url).desired_width(f32::INFINITY).char_limit(2048));
                                 ui.weak(crate::i18n::tr("Adds a new remote locally. Existing remotes are preserved. No fetch, push or login is performed. Use your Git credential manager; do not put passwords or tokens in this field."));
                                 let remote_error=remote::validate(&self.remote_name,&self.remote_url).err().or_else(|| info.remotes.iter().any(|(n,_)|n==self.remote_name.trim()).then(||"This remote name already exists.".into()));
                                 if !self.remote_url.is_empty(){if let Some(error)=&remote_error{ui.weak(error);}}
@@ -1291,8 +1291,8 @@ impl Panel {
                                 ui.separator();ui.strong(crate::i18n::tr("Commit author"));
                                 ui.label(crate::i18n::format("Effective author: {} <{}>", &[&info.author_name.to_string(), &info.author_email.to_string()]));
                                 egui::CollapsingHeader::new(crate::i18n::tr("Edit commit author…")).id_salt("edit-git-author").default_open(info.author_name.is_empty()||info.author_email.is_empty()).show(ui,|ui|{
-                                ui.label(crate::i18n::tr("Name"));ui.add(egui::TextEdit::singleline(&mut self.author_name).desired_width(f32::INFINITY).char_limit(256));
-                                ui.label(crate::i18n::tr("Email"));ui.add(egui::TextEdit::singleline(&mut self.author_email).desired_width(f32::INFINITY).char_limit(256));
+                                ui.label(crate::i18n::tr("Name"));ui.add(crate::theme::field(&mut self.author_name).desired_width(f32::INFINITY).char_limit(256));
+                                ui.label(crate::i18n::tr("Email"));ui.add(crate::theme::field(&mut self.author_email).desired_width(f32::INFINITY).char_limit(256));
                                 ui.weak(crate::i18n::tr("Save for this repository only. Global Git settings stay unchanged."));
                                 if let Err(error)=validate_identity(&self.author_name,&self.author_email){ui.weak(error);}
                                 if ui.add_enabled(!busy&&validate_identity(&self.author_name,&self.author_email).is_ok(),egui::Button::new(crate::i18n::tr("Save author for this repository"))).clicked(){request_action=Some(Action::Identity(info.clone(),self.author_name.clone(),self.author_email.clone()));}
@@ -1312,7 +1312,7 @@ impl Panel {
                         Some(Err(error))=>{ui.colored_label(crate::theme::error(),error);},
                         None if self.path.is_none()=>{
                             ui.label(crate::i18n::tr("Save the project to keep versions of it."));
-                            if ui.button(crate::i18n::tr("Save project …")).clicked(){request_save=true;}
+                            if ui.button(crate::i18n::tr("Save project…")).clicked(){request_save=true;}
                         },
                         None if self.receiver.is_none()=>{ui.label(crate::i18n::tr("Project changed. Refresh to inspect it."));},
                         _=>{},

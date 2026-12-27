@@ -188,6 +188,7 @@ crates/st-language/       ST lexer, structure checks, completion
 crates/catalog/           package and device catalog
 crates/help/              help pages in four languages and their examples
 crates/i18n/              translation catalogues
+crates/ui/                the look Studio shares with setup tools and Visu
 crates/bus/               shared-memory signal bus
 crates/driver/            contract for fieldbus driver processes
 crates/knx, knx-gateway/  KNXnet/IP library and gateway

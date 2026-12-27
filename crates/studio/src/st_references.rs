@@ -58,9 +58,10 @@ impl References {
                     ));
                     return;
                 }
-                ui.small(crate::i18n::tr(
-                    "Lokalt tekstbasert oppslag, inkludert deklarasjonen",
-                ));
+                crate::theme::note(
+                    ui,
+                    crate::i18n::tr("Lokalt tekstbasert oppslag, inkludert deklarasjonen"),
+                );
                 ui.label(format!("{}: {}", crate::i18n::tr("Treff"), self.total));
                 if self.total == 0 {
                     ui.label(crate::i18n::tr(
@@ -68,8 +69,8 @@ impl References {
                     ));
                 }
                 ui.add(
-                    egui::TextEdit::singleline(&mut self.filter)
-                        .hint_text(crate::i18n::tr("Filtrer referanser ...")),
+                    crate::theme::field(&mut self.filter)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Filtrer referanser …"))),
                 );
                 let filter = self.filter.to_lowercase();
                 if ui
@@ -94,7 +95,7 @@ impl References {
                         }
                     });
                 if self.total > 2000 {
-                    ui.small(crate::i18n::tr("Viser de første 2000 treffene"));
+                    crate::theme::note(ui, crate::i18n::tr("Viser de første 2000 treffene"));
                 }
             });
         self.open = open && chosen.is_none();

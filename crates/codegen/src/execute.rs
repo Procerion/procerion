@@ -3,13 +3,13 @@
 //! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
 pub fn validate(source: &str) -> Result<(), String> {
     if source.trim().is_empty() {
-        return Err("Execute: enter ST statements.".into());
+        return Err(procerion_i18n::tr("Execute: enter ST statements.").into());
     }
     if source.len() > 16_384 {
-        return Err("Execute: ST code exceeds 16 KiB.".into());
+        return Err(procerion_i18n::tr("Execute: ST code exceeds 16 KiB.").into());
     }
     if source.contains("@procerion-") {
-        return Err("Execute: reserved source marker.".into());
+        return Err(procerion_i18n::tr("Execute: reserved source marker.").into());
     }
     let guarded = format!("{source}\n__PROC_EXEC_SENTINEL");
     let tokens = crate::lex::lex(&guarded, crate::lex::Dialect::Portable);
@@ -17,7 +17,7 @@ pub fn validate(source: &str) -> Result<(), String> {
         token.kind == crate::lex::Kind::Identifier
             && &guarded[token.bytes.clone()] == "__PROC_EXEC_SENTINEL"
     }) {
-        return Err("Execute: unterminated comment or string.".into());
+        return Err(procerion_i18n::tr("Execute: unterminated comment or string.").into());
     }
     let mut depth = 0usize;
     for token in crate::lex::lex(source, crate::lex::Dialect::Portable) {
@@ -28,18 +28,18 @@ pub fn validate(source: &str) -> Result<(), String> {
                 "END_IF" if depth > 0 => depth -= 1,
                 "ELSE" | "ELSIF" if depth > 0 => {},
                 "THEN" | "AND" | "OR" | "XOR" | "NOT" | "MOD" => {},
-                _ => return Err(format!("Execute: '{word}' is outside the supported statement subset (assignments, calls and IF).")),
+                _ => return Err(procerion_i18n::format("Execute: '{}' is outside the supported statement subset (assignments, calls and IF).", &[word])),
             }
         }
         // A pragma is lexed as a comment from 0.999.167; a lone brace is still an operator.
         if (token.kind == crate::lex::Kind::Comment && word.starts_with('{'))
             || (token.kind == crate::lex::Kind::Operator && matches!(word, "{" | "}"))
         {
-            return Err("Execute: compiler pragmas are not supported.".into());
+            return Err(procerion_i18n::tr("Execute: compiler pragmas are not supported.").into());
         }
     }
     if depth != 0 {
-        return Err("Execute: missing END_IF;".into());
+        return Err(procerion_i18n::tr("Execute: missing END_IF;").into());
     }
     Ok(())
 }

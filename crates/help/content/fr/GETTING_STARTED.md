@@ -11,7 +11,7 @@ D’un projet vide à un programme qui tourne sur l’automate : écrire le prog
 - Ouvrez `Main (PRG)` dans l’arborescence du projet et écrivez le programme en texte structuré. D’autres programmes, blocs fonctionnels, FBD et Ladder s’ajoutent avec Ajouter un objet.
 - Vérifier ST contrôle la syntaxe et les types sans compiler. Les erreurs et avertissements s’affichent sous Messages et sont marqués dans l’éditeur.
 - Connectez-vous à l’automate sur la page runtime de l’appareil (adresse, utilisateur et mot de passe). Le mot de passe n’est pas enregistré dans le fichier du projet.
-- Compiler traduit le programme pour l’automate. Transférer et démarrer l’envoie et le démarre. La petite flèche à côté de Compiler propose Compiler et charger dans l’automate (Ctrl+F7), qui fait les deux d’un coup quand un automate est connecté.
+- Compiler traduit le programme pour l’automate. Transférer et démarrer l’envoie et le démarre. Compiler et charger (Ctrl+F7) fait les deux d’un coup quand un automate est connecté.
 - Ouvrez Watch pour voir les valeurs : Lire les valeurs en continu (lecture seule) ou Lire une fois.
 
 ## Remarques

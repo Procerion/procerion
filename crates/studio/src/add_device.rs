@@ -20,6 +20,8 @@ pub struct ProjectDevice {
     pub remote_io: Vec<crate::io_topology::Coupler>,
     /// The controller's own K-bus modules (device view, schema 15).
     pub local_io: Option<crate::device_view::LocalRack>,
+    /// What the last import of an electrical design became here (Studio 0.999.349).
+    pub design: Option<crate::electrical_plan::Link>,
     pub main: String,
     pub main_editor: super::editor::StEditor,
     pub id: u64,
@@ -35,6 +37,7 @@ impl ProjectDevice {
         Self {
             remote_io: Vec::new(),
             local_io: None,
+            design: None,
             main: String::new(),
             main_editor: super::editor::StEditor::default(),
             id,
@@ -136,12 +139,12 @@ impl DevicePicker {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(crate::i18n::tr("Navn"));
-                    if ui.add(egui::TextEdit::singleline(&mut self.name).hint_text(crate::i18n::tr("Velg en modell eller skriv et enhetsnavn")).desired_width(f32::INFINITY)).changed() { self.custom_name = true; }
+                    if ui.add(crate::theme::field(&mut self.name).hint_text(crate::theme::hint(crate::i18n::tr("Velg en modell eller skriv et enhetsnavn"))).desired_width(f32::INFINITY)).changed() { self.custom_name = true; }
                 });
                 ui.horizontal(|ui| { icons::icon(ui,Icon::Plus); ui.label(crate::i18n::format("Legg til under {}", &[project])); });
                 ui.separator();
                 ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(crate::i18n::tr("Søk etter modell, navn eller leverandør …")).desired_width(380.0));
+                    ui.add(crate::theme::field(&mut self.search).hint_text(crate::theme::hint(crate::i18n::tr("Søk etter modell, navn eller leverandør …"))).desired_width(380.0));
                     ui.label(crate::i18n::tr("Leverandør"));
                     let vendors: std::collections::BTreeSet<_> = models.iter().map(|m| m.model.vendor.as_str()).collect();
                     egui::ComboBox::from_id_salt("model-vendor").selected_text(if self.vendor.is_empty() { crate::i18n::tr("Alle leverandører") } else { &self.vendor }).show_ui(ui, |ui| {
@@ -159,9 +162,9 @@ impl DevicePicker {
                     ui.horizontal(|ui| {
                         let indent = if self.grouped { ui.spacing().indent } else { 0.0 } + ICON_CELL + ui.spacing().item_spacing.x;
                         ui.add_space(indent);
-                        cell(ui, MODEL_CELL, |ui| { ui.strong(crate::i18n::tr("Modell")); });
-                        cell(ui, VENDOR_CELL, |ui| { ui.strong(crate::i18n::tr("Leverandør")); });
-                        ui.strong(crate::i18n::tr("Versjon / støtte"));
+                        cell(ui, MODEL_CELL, |ui| { crate::theme::column(ui, crate::i18n::tr("Modell")); });
+                        cell(ui, VENDOR_CELL, |ui| { crate::theme::column(ui, crate::i18n::tr("Leverandør")); });
+                        crate::theme::column(ui, crate::i18n::tr("Versjon / støtte"));
                     }); ui.separator();
                     egui::ScrollArea::vertical().id_salt("device-model-list").max_height(270.0).min_scrolled_height(180.0).show(ui, |ui| {
                         if self.grouped {
@@ -181,21 +184,19 @@ impl DevicePicker {
                     ui.set_min_width(ui.available_width()); ui.set_min_height(100.0);
                     if let Some(model) = selected {
                         ui.strong(model.model.name_in(crate::i18n::code())); ui.label(model.model.description_in(crate::i18n::code()));
-                        ui.small(crate::i18n::format("{} · {} · pakke {} @ {}", &[&model.model.vendor.to_string(), &model.model.version.to_string(), &model.package.id.to_string(), &model.package.version.to_string()]));
-                        ui.small(support(model));
+                        crate::theme::note(ui, crate::i18n::format("{} · {} · pakke {} @ {}", &[&model.model.vendor.to_string(), &model.model.version.to_string(), &model.package.id.to_string(), &model.package.version.to_string()]));
+                        crate::theme::note(ui, support(model));
                         if let Err(error) = model.package.executable() { ui.colored_label(ui.visuals().warn_fg_color,crate::i18n::format("Kan legges til offline. {}", &[&error.to_string()])); }
                     } else { ui.label(crate::i18n::tr("Velg en modell fra listen for å se detaljer.")); }
                 });
                 let validation = valid_name(&self.name, existing);
                 if selected.is_some() { if let Err(error) = validation { ui.colored_label(ui.visuals().warn_fg_color,error); } }
-                ui.small(crate::i18n::tr("Å legge til en enhet starter ingen adapter eller runtime. Enheten lagres i prosjektfila når du lagrer prosjektet."));
-                ui.horizontal(|ui| {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(crate::i18n::tr("Lukk")).clicked() { close = true; }
-                        if ui.add_enabled(selected.is_some() && validation.is_ok(),egui::Button::new(crate::i18n::tr("Legg til enhet"))).clicked() {
-                            result = Some(DeviceSelection { name:self.name.trim().into(),entry:selected.unwrap().clone() }); close = true;
-                        }
-                    });
+                crate::theme::note(ui, crate::i18n::tr("Å legge til en enhet starter ingen adapter eller runtime. Enheten lagres i prosjektfila når du lagrer prosjektet."));
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, selected.is_some() && validation.is_ok(), crate::i18n::tr("Legg til enhet")).clicked() {
+                        result = Some(DeviceSelection { name:self.name.trim().into(),entry:selected.unwrap().clone() }); close = true;
+                    }
+                    if ui.button(crate::i18n::tr("Lukk")).clicked() { close = true; }
                 });
             });
         self.open = open && !close;
@@ -258,12 +259,12 @@ pub fn editor_capability_text(model: &plc_catalog::DeviceModel) -> String {
 pub fn editor_capabilities(ui: &mut eframe::egui::Ui, model: &plc_catalog::DeviceModel) {
     let editor = &model.editor;
     if editor.languages.is_empty() {
-        ui.small(crate::i18n::tr("No editor languages declared by this profile."));
+        crate::theme::note(ui, crate::i18n::tr("No editor languages declared by this profile."));
     } else {
-        ui.small(crate::i18n::format("Editor languages: {}", &[&editor.languages.join(", ").to_uppercase()]));
+        crate::theme::note(ui, crate::i18n::format("Editor languages: {}", &[&editor.languages.join(", ").to_uppercase()]));
     }
     if !editor.objects.is_empty() {
-        ui.small(crate::i18n::format("IEC objects: {}", &[&editor.objects.join(", ").to_uppercase()]));
+        crate::theme::note(ui, crate::i18n::format("IEC objects: {}", &[&editor.objects.join(", ").to_uppercase()]));
     }
     if editor.development_only {
         ui.colored_label(crate::theme::warning(), crate::i18n::tr("Development profile"));

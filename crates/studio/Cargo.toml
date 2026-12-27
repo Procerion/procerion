@@ -1,6 +1,6 @@
 [package]
 name = "plc-studio"
-version = "0.999.341"
+version = "0.999.358"
 edition = "2021"
 default-run = "plc-studio"
 license = "LicenseRef-Sustainable-Use-1.0"
@@ -12,7 +12,7 @@ publish = false
 #   cargo build --release --no-default-features --bin procerion-hmi-gateway
 [features]
 default = ["gui"]
-gui = ["dep:eframe", "dep:egui_dock", "dep:rfd", "dep:keyring"]
+gui = ["dep:eframe", "dep:procerion-ui", "dep:egui_dock", "dep:rfd", "dep:keyring"]
 
 [[bin]]
 name = "plc-studio"
@@ -31,6 +31,7 @@ path = "src/bin/procerion-hmi-gateway.rs"
 [workspace]
 [dependencies]
 procerion-i18n = { path = "../i18n", features = ["egui"] }
+procerion-ui = { path = "../ui", optional = true }
 procerion-help = { path = "../help" }
 procerion-mcp = { path = "../mcp" }
 procerion-modbus = { path = "../modbus" }
@@ -68,6 +69,7 @@ keyring = { version = "=3.6.3", features = ["apple-native"], optional = true }
 keyring = { version = "=3.6.3", features = ["linux-native-sync-persistent", "crypto-rust"], optional = true }
 
 [dev-dependencies]
+procerion-ui = { path = "../ui", features = ["preview"] }
 rcgen = { version = "=0.13.2", default-features = false, features = ["crypto", "pem", "ring"] }
 procerion-bus = { path = "../bus" }
 procerion-knx-gateway = { path = "../knx-gateway" }

@@ -380,13 +380,13 @@ impl LdBlock {
     /// The problems that stop a build, without the block's interface.
     pub fn check(&self, variables: &BTreeMap<String, String>) -> Result<(), String> {
         if !identifier(self.type_name.trim()) {
-            return Err("choose the function block of the box".into());
+            return Err(procerion_i18n::tr("choose the function block of the box").into());
         }
         let instance = self.instance.trim();
         if !instance.is_empty() && self.function().is_some() {
-            return Err(format!(
+            return Err(procerion_i18n::format(
                 "{} is a function; it has no instance",
-                self.type_name.trim()
+                &[self.type_name.trim()],
             ));
         }
         if !instance.is_empty() {
@@ -396,12 +396,17 @@ impl LdBlock {
             {
                 Some((_, kind)) if kind.trim().eq_ignore_ascii_case(self.type_name.trim()) => {}
                 Some((_, kind)) => {
-                    return Err(format!(
-                        "the instance '{instance}' is {kind}, not {}",
-                        self.type_name.trim()
+                    return Err(procerion_i18n::format(
+                        "the instance '{}' is {}, not {}",
+                        &[instance, &kind.to_string(), self.type_name.trim()],
                     ))
                 }
-                None => return Err(format!("the instance '{instance}' is not declared")),
+                None => {
+                    return Err(procerion_i18n::format(
+                        "the instance '{}' is not declared",
+                        &[instance],
+                    ))
+                }
             }
         }
         for pin in [&self.power_in, &self.power_out]
@@ -410,7 +415,10 @@ impl LdBlock {
             .chain(self.outputs.keys())
         {
             if !pin.is_empty() && !identifier(pin) {
-                return Err(format!("'{pin}' is not a pin name"));
+                return Err(procerion_i18n::format(
+                    "'{}' is not a pin name",
+                    &[&pin.to_string()],
+                ));
             }
         }
         if self
@@ -418,23 +426,27 @@ impl LdBlock {
             .keys()
             .any(|pin| pin.eq_ignore_ascii_case(&self.power_in))
         {
-            return Err(format!(
+            return Err(procerion_i18n::format(
                 "the power goes to {}; it cannot have a value too",
-                self.power_in
+                &[&self.power_in.to_string()],
             ));
         }
         for (pin, value) in &self.inputs {
             let value = value.trim();
             if !value.is_empty() && !literal(value) && variable(variables, value).is_none() {
-                return Err(format!(
-                    "{pin}: '{value}' must be a declared variable or a constant"
+                return Err(procerion_i18n::format(
+                    "{}: '{}' must be a declared variable or a constant",
+                    &[&pin.to_string(), value],
                 ));
             }
         }
         for (pin, value) in &self.outputs {
             let value = value.trim();
             if !value.is_empty() && variable(variables, value).is_none() {
-                return Err(format!("{pin}: '{value}' must be a declared variable"));
+                return Err(procerion_i18n::format(
+                    "{}: '{}' must be a declared variable",
+                    &[&pin.to_string(), value],
+                ));
             }
         }
         Ok(())
@@ -513,7 +525,9 @@ impl LdBlock {
                 .find(|(name, _)| name.eq_ignore_ascii_case(&pin.name))
                 .map(|(_, value)| value.trim())
                 .filter(|value| !value.is_empty())
-                .ok_or_else(|| format!("the input {} needs a value", pin.name))?;
+                .ok_or_else(|| {
+                    procerion_i18n::format("the input {} needs a value", &[&pin.name.to_string()])
+                })?;
             arguments.push(if literal(value) {
                 value.to_owned()
             } else {
@@ -682,16 +696,16 @@ pub fn pin_problems(
 ) -> Vec<String> {
     let mut problems: Vec<String> = stale_pins(block, interface)
         .into_iter()
-        .map(|pin| format!("the block has no pin {pin}"))
+        .map(|pin| procerion_i18n::format("the block has no pin {}", &[&pin.to_string()]))
         .collect();
     for pin in [block.power_in.trim(), block.power_out.trim()] {
         if let Some(found) = interface
             .pin(pin)
             .filter(|found| !found.datatype.eq_ignore_ascii_case("BOOL"))
         {
-            problems.push(format!(
+            problems.push(procerion_i18n::format(
                 "the power pin {} is {}, not BOOL",
-                found.name, found.datatype
+                &[&found.name.to_string(), &found.datatype.to_string()],
             ));
         }
     }
@@ -707,7 +721,10 @@ pub fn pin_problems(
             .map(|(_, value)| value.trim())
             .unwrap_or("");
         if value.is_empty() || literal(value) {
-            problems.push(format!("the VAR_IN_OUT pin {} needs a variable", pin.name));
+            problems.push(procerion_i18n::format(
+                "the VAR_IN_OUT pin {} needs a variable",
+                &[&pin.name.to_string()],
+            ));
         }
     }
     if interface.is_function() {
@@ -718,7 +735,10 @@ pub fn pin_problems(
             if !block.inputs.iter().any(|(name, value)| {
                 name.eq_ignore_ascii_case(&pin.name) && !value.trim().is_empty()
             }) {
-                problems.push(format!("the input {} needs a value", pin.name));
+                problems.push(procerion_i18n::format(
+                    "the input {} needs a value",
+                    &[&pin.name.to_string()],
+                ));
             }
         }
     }
@@ -733,10 +753,14 @@ pub fn pin_problems(
             continue;
         };
         if !kind.trim().eq_ignore_ascii_case(&pin.datatype) {
-            problems.push(format!(
-                "{name}: '{value}' is {}, the pin is {}",
-                kind.trim(),
-                pin.datatype
+            problems.push(procerion_i18n::format(
+                "{}: '{}' is {}, the pin is {}",
+                &[
+                    &name.to_string(),
+                    value,
+                    kind.trim(),
+                    &pin.datatype.to_string(),
+                ],
             ));
         }
     }

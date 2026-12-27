@@ -180,8 +180,8 @@ impl Palette {
             let enter =
                 ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
             let search = ui.add(
-                egui::TextEdit::singleline(&mut self.query)
-                    .hint_text(crate::i18n::tr("Search commands…"))
+                crate::theme::field(&mut self.query)
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Search commands…")))
                     .char_limit(100)
                     .desired_width(f32::INFINITY),
             );

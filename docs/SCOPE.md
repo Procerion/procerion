@@ -556,8 +556,80 @@ current_limits = "a"
 U and I are stored as paths, so the choice holds when channels are moved or
 added. A frequency band upside down is read as no band.
 
+## Views of your own (0.999.357)
+
+"Plots" is the scope as described above. Beside it stand the user's own views, as tabs:
+
+- **+ View** makes an empty view, or one an installed analysis suggests.
+- A view has panels: the scope's own (channels over time, XY, FFT, spectrogram, channels and
+  cursors, events) and those of analyses. **+ Panel** adds one. Drag a panel by its name to split,
+  stack or move it, drag the borders, and × takes it away.
+- **This view** renames, duplicates and deletes the view.
+- **Channels and settings** chooses the channel of each input of the analysis and its settings.
+  Channels are proposed from their names (`UL1`, `Grid_U_L1`, `IL1` …).
+- The recording, the cursors and the time in view are shared by all views; a view keeps its own
+  time window. With cursors A and B the analysis takes the samples between them; with only A it
+  shows the moment at A; otherwise the newest in view. A click in an analysis' curves over time
+  places A.
+- The views are kept per PLC in the project (`[[devices.scope_views]]`), and a trace remembers
+  which view it was saved in. A trace imported from a template brings its view.
+
+### Power analysis (package org.procerion.power)
+
+Two suggested views, *Phasors* and *Power quality*, with these panels: phasor diagram, positive,
+negative and zero sequence (each to its own scale), phase quantities (fundamental), sequence
+components, unbalance and frequency, power and distortion (P, Q, S, power factor, THD), highest
+distortion, harmonics of the voltages and currents with the limits of EN 50160, and the voltage
+and current curves.
+
+- The fundamental is fitted by least squares to whole periods, so the period need not be a whole
+  number of samples and the frequency is measured.
+- **The task decides what can be seen.** 1 ms gives 20 samples per 50 Hz period and harmonics to
+  about the 9th; the view says how far it reaches. The analogue input must be as fast: many
+  cards filter 50 Hz away.
+- With a power measurement module, choose *The channels hold: RMS values* and give the RMS values,
+  and optionally the phase angles and the frequency.
+- One moment is shown. EN 50160 is about ten-minute means over a week, so the view is an
+  indication, not a verification.
+- To try it without hardware: `examples/st/PowerSignals.st` in a task of 1 ms.
+
+Analyses are programs of their own in packages; Studio only draws what they give. See
+[WRITING-AN-EXTENSION.md](WRITING-AN-EXTENSION.md#an-analysis-for-the-scope).
+Code: `scope_views.rs`, `scope_analysis.rs` (the process), `scope_panels.rs` (drawing),
+`extensions/power`.
+
+## Events and comparison (0.999.358)
+
+**+ View → Events and comparison** puts records of the same event on one time axis: COMTRADE from
+protection relays and fault recorders, saved scope recordings (`.pscope`, black box) and what the
+scope holds now ("+ This recording"). At most eight; they are not kept in the project.
+
+- **COMTRADE** (IEEE C37.111 / IEC 60255-24): revisions 1991, 1999 and 2013, `.cfg` with its `.dat`
+  or one `.cff`, data as ASCII, BINARY, BINARY32 and FLOAT32. Primary values by the record's ratio.
+- **Records** lists clock, sampling, length, format and missing values, and lines the records up
+  with the first one:
+  - by the clocks (UTC when the file tells the zone, with the clock's quality when it tells that),
+  - by the triggers,
+  - by the waveforms: the change since one period earlier is matched first, so a whole period is not
+    taken for another, then the whole waves; the likeness is shown in %. It needs voltages or
+    currents of the same phases, sampled at least eight times a period,
+  - by hand, in ms.
+- **Compared records** draws voltages and currents by phase (the first record whole, the others
+  dashed) and the states that change. The wheel zooms, a drag moves, a double click shows
+  everything, a click places the marker, and "Marker is 0" counts from it.
+- **Sequence of events** merges the triggers, every change of state, the scope's own events and the
+  moments where one period's RMS passes a limit (voltage under 70 %, current over 200 % of the
+  record's first period; both can be set). Search, click to go there, export CSV.
+- **Open in the scope** (or Open recording… with a `.cfg`/`.cff`) shows a record as the scope's own
+  recording, so cursors, FFT and the power analysis work on it.
+
+A recording of the PLC has no wall clock: it is lined up by its trigger, the waveforms or by hand.
+Code: `comtrade.rs`, `records.rs`, `records_ui.rs`.
+
 ## Tested
 
+- COMTRADE: every data type, two rates, time stamps only, one-file records and broken files in unit
+  tests, and the sample files of the open python-comtrade project (`real_records_are_read`, ignored).
 - Runtime `scope::tests`: the ring buffer, every n-th run, numbers from values,
   rising edges with two windows and lost windows, a single falling edge, an early
   trigger with shorter history, events belonging to the right sample and
@@ -605,6 +677,8 @@ added. A frequency band upside down is read as no band.
 
 ## Next (plan)
 
+- **Comparison:** the PLC's wall clock in its recordings, so they line up with relays by the clock,
+  and export to COMTRADE.
 - **Black box:** export of a recording from the PLC straight to a file, and saving
   only for alarms of a given severity.
 - **Events:** notes that can be changed on the PLC too, and alarms from

@@ -7,7 +7,7 @@ En visualisering er et operatørpanel med eget design. Et prosjekt kan ha flere,
 
 ## Lage og tegne
 
-- Prosjekt → Ny visualisering … lager en ny. Den vises under Visualiseringer i prosjekttreet med en HMI-id som ikke endres når du gir den nytt navn.
+- Sett inn → Ny visualisering … lager en ny. Den vises under Visualiseringer i prosjekttreet med en HMI-id som ikke endres når du gir den nytt navn.
 - Klikk visualiseringen for å åpne Visu Designer. Velg komponenter fra paletten, plasser dem på lerretet og sett egenskapene for valgt komponent.
 - Bind komponenter til variabler med Bla i PLS-variabler. Listen kommer fra siste bygg; før bygging viser Studio stiene fra deklarasjonene.
 - Legg til alarm binder en alarm til et BOOL-signal. Den står i alarmlisten mens signalet er på.
@@ -16,7 +16,7 @@ En visualisering er et operatørpanel med eget design. Et prosjekt kan ha flere,
 - En Numeric-komponent kan la operatøren sette variabelen sin (Bindings → Operatørinndata), eventuelt innenfor en minimums- og maksimumsverdi. I HMI-et markerer en blyant det; et klikk på verdien ber om en ny, og gatewayen skriver den bare som et tall innenfor grensene.
 - En Numeric-komponent kan vise en enhet etter verdien (Bindings → Enhet) og farge den etter grenser (Bindings → Grenser): over en varselgrense gul, over en alarmgrense rød.
 - Operatørinndata kan vise et numerisk tastatur for berøringspaneler, være passord eller PIN (tastes som ●●●●, vises, publiseres og logges aldri) og bare tillate visse tegn, for eksempel 0123456789. En PIN skrives til en heltallsvariabel som programmet sjekker; ledende nuller forsvinner. Enhet-feltet har en liste med vanlige enheter som °C.
-- Hvert design velger hvordan tall vises, 17.9 eller 17,9 (valget ved siden av skjermstørrelsen); operatører kan taste både punktum og komma, og tastaturet viser designets desimaltegn.
+- Hvert design velger hvordan tall vises, 17.9 eller 17,9 (Desimaltegn i fanen Visu); operatører kan taste både punktum og komma, og tastaturet viser designets desimaltegn.
 - Operatørinndata kan ha navngitte valg (Bindings → Operatørinndata → Valgmuligheter), for eksempel Auto = 0, Manuell = 1, Av = 2: komponenten viser navnet på nåverdien, et klikk viser én knapp per valg, og bare valgenes verdier skrives.
 - Enhver komponent kan vises bare mens et signal er på (Bindings → Synlighet → Synlig når, en BOOL), for eksempel et alarmsymbol; i redigering og med eksempeldata vises den alltid. Gauge, Bar, Progress og Tank tar grenser som Numeric: fyllingen blir gul ved varsel og rød ved alarm.
 - En ventil bundet til et tall 0–100 viser stillingen som stolpe og prosent. Et rør med Full fart ved (Bindings) går raskere eller saktere etter verdien, med full fart ved den verdien.
@@ -62,7 +62,7 @@ Legg til objekt → Alarm Configuration … under en PLS gir PLS-ens alarmer. De
 
 ## Operatørpålogging
 
-Kryss av Operatører logger inn for å skrive under hengelåsen i verktøylinjen i Visu Designer, så bare påloggede operatører kan skrive og kvittere på panelene. De logger inn med Log in på panelet (nettsiden og procerion-visu) som en bruker i runtimen (Brukere og roller) og får rollen til den brukeren.
+Kryss av Operatører logger inn for å skrive under Operatørpålogging i båndets fane Visu (hengelåsen), så bare påloggede operatører kan skrive og kvittere på panelene. De logger inn med Log in på panelet (nettsiden og procerion-visu) som en bruker i runtimen (Brukere og roller) og får rollen til den brukeren.
 
 - Rollen som velges der, gjelder all skriving; en knapp, verdi eller rad i en parameterliste kan ha sin egen under Rolle, for eksempel ingeniør for en tilbakestilling.
 - Logg ut etter: operatøren logges ut etter så lang tid uten skriving eller kvittering (0: til Log out).

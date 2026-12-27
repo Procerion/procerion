@@ -357,7 +357,7 @@ fn documents_ui(
                 });
                 ui.label(crate::i18n::tr("Title"));
                 ui.add(
-                    egui::TextEdit::singleline(&mut document.title)
+                    crate::theme::field(&mut document.title)
                         .char_limit(256)
                         .desired_width(f32::INFINITY),
                 );
@@ -378,7 +378,7 @@ fn documents_ui(
                                 message = Some(error);
                             }
                         }
-                        if ui.button(crate::i18n::tr("Save as …")).clicked() {
+                        if ui.button(crate::i18n::tr("Save as…")).clicked() {
                             if let Some(path) = rfd::FileDialog::new()
                                 .set_file_name(&document.path)
                                 .save_file()
@@ -415,14 +415,14 @@ fn documents_ui(
                 }
                 ui.label(crate::i18n::tr("File path"));
                 ui.add(
-                    egui::TextEdit::singleline(&mut document.path)
+                    crate::theme::field(&mut document.path)
                         .char_limit(4096)
                         .desired_width(f32::INFINITY),
                 );
                 ui.horizontal_wrapped(|ui| {
                     ui.colored_label(egui::Color32::from_rgb(220, 140, 40), crate::i18n::tr("Not embedded"))
                         .on_hover_text(crate::i18n::tr("The project only points to this file. It is missing on other computers until you embed it."));
-                    if ui.button(crate::i18n::tr("Browse …")).clicked() {
+                    if ui.button(crate::i18n::tr("Browse…")).clicked() {
                         if let Some(file) = rfd::FileDialog::new().pick_file() {
                             let selected = Document::selected(&file, project);
                             document.path = selected.path;
@@ -548,11 +548,16 @@ impl Studio {
         }
     }
     pub(super) fn project_information_ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.heading(crate::i18n::tr("Project information"));
+        crate::page::header(
+            ui,
+            crate::icons::Icon::Project,
+            crate::i18n::tr("Project information"),
+            "",
+            crate::i18n::tr("Project details are saved with the project. Use Ctrl+S to save your changes."),
+            |ui| {
             self.project_report_menu(ui);
             if ui
-                .button(crate::i18n::tr("Versions …"))
+                .button(crate::i18n::tr("Versions…"))
                 .on_hover_text(crate::i18n::tr("Saved versions of the project, compare, synchronize with a server"))
                 .clicked()
             {
@@ -563,7 +568,6 @@ impl Studio {
         if self.project_message.starts_with("Report") {
             ui.label(&self.project_message);
         }
-        ui.weak(crate::i18n::tr("Project details are saved with the project. Use Ctrl+S to save your changes."));
         ui.separator();
         if self.project_info.is_none() {
             ui.label(crate::i18n::tr("Add a project identity and details for documentation and future reports."));
@@ -595,17 +599,18 @@ impl Studio {
                         ("Status", &mut info.status, 128),
                     ] {
                         ui.label(crate::i18n::tr(label));
-                        ui.add(egui::TextEdit::singleline(value).char_limit(limit).desired_width(field_width));
+                        ui.add(crate::theme::field(value).char_limit(limit).desired_width(field_width));
                         ui.end_row();
                     }
                 });
+                ui.add_space(4.0);
+                crate::theme::note(ui, crate::i18n::tr("The revision is your own label, for drawings and reports. Saved versions of the project are under «Versions…» above."));
                 ui.add_space(12.0);
                 ui.label(crate::i18n::tr("Description"));
                 ui.add(egui::TextEdit::multiline(&mut info.description).char_limit(8192).desired_rows(3).desired_width(f32::INFINITY));
                 ui.add_space(8.0);
                 ui.label(crate::i18n::tr("Notes"));
                 ui.add(egui::TextEdit::multiline(&mut info.notes).char_limit(16384).desired_rows(3).desired_width(f32::INFINITY));
-                ui.weak(crate::i18n::tr("Revision is your project revision. It is independent of the Studio version and is not linked to Git yet."));
                 documents_ui(ui, &mut info.documents, project_path.as_deref());
             });
     }

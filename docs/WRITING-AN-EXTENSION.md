@@ -21,6 +21,8 @@ process.
 | Runtime adapter (role `runtime`) | Connects to a PLC runtime, starts and stops it, uploads programs, reads, writes and forces variables. | Own process, started by Studio |
 | Compiler (role `compiler`) | Builds the ST that Studio generates into a program for your runtime. | The runtime adapter's process |
 | Tool | A program with its own window for settings Studio does not cover, started from Studio with the device's address. | Own process |
+| Import from a design tool (`scope = "design"`) | Reads the I/O cards and channels of an electrical design for the device view. | Own process, started for each import |
+| Analysis for the scope (`scope = "analysis"`) | Works out something from the scope's samples; Studio draws it as panels in the user's views. | Own process, started when a view uses it |
 | Help pages | Pages in Studio's help under *Extensions*, opened with F1 on their keys. | Read by Studio |
 | Bus driver | Drives a fieldbus for the Procerion Runtime on the PLC. | Own process on the PLC, see [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md) |
 | Service for the PLC (`kind = "service"`) | A program the Procerion Runtime runs beside itself on the PLC, with the variables the program gives it, for example an integration with another system. | Own process on the PLC, see below |
@@ -117,6 +119,12 @@ linux = "bin/your-tool"
   (see [PAKKER-OG-APP-STORE.md](PAKKER-OG-APP-STORE.md)).
 - `{endpoint}`, `{device}`, `{project}` and `{language}` are the only
   placeholders in tool arguments. Studio never passes a password to a tool.
+- A tool with a window can look like the Studio that starts it: the environment
+  variable `PROCERION_THEME` (Studio 0.999.356 or later) holds the colours of the
+  chosen theme, `light` or `dark` and then `;name=#rrggbb` for `toolbar`, `panel`,
+  `editor`, `accent`, `muted`, `text`, `border`, `selection`, `error`, `warning`,
+  `success` and `on_accent`. Ignore names you do not know. This holds for tools of a
+  device, setup tools and tools for the project.
 - Help pages: `help/<language>/<ID>.md` with `title`, `category: extensions`
   and `keys`; English should always be there. See "Help pages in an extension"
   in [INTEGRASJONER.md](INTEGRASJONER.md).
@@ -322,6 +330,77 @@ executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc" }
 The tool closes when the folder is gone: Studio removes it when the project closes. Studio
 never reads the data itself. A template can start a project with the tool:
 `tools = ["<package>/<tool>"]` in template.toml.
+
+## An import from an electrical design tool
+
+A tool with `scope = "design"` (Studio 0.999.349, also in a package of `kind = "tools"`)
+reads the project file of an electrical design tool and gives Studio its PLC part. The package
+`org.procerion.openecraft` does it for OpenECraft; another ECAD tool needs only a package of
+its own, Studio is not changed.
+
+~~~toml
+[[tools]]
+id = "import"
+name = "OpenECraft"
+scope = "design"
+files = ["oec", "oecproj"]
+folders = ["oecproj"]
+arguments = ["--input", "{input}", "--output", "{output}", "--language", "{language}"]
+executables = { windows = "bin/windows-x86_64/procerion-openecraft.exe" }
+~~~
+
+`files` are the file extensions offered in **Import electrical design…**. Studio starts the
+program without a window with the chosen file as `{input}` and waits at most two minutes. The
+program only reads that file and writes `{output}`, a `Design` as JSON
+(`plc_runtime_client::electrical`, MIT, format 1): stations with their I/O cards in slot order,
+and per card its order number, tag and channels (direction, number on the card, name, function
+text). It exits with 0; on an error it writes one sentence to stderr, which Studio shows.
+
+Studio also looks for these files in the project folder, and runs the program again when the
+file was saved, to tell the user that the PLC part changed (Studio 0.999.351). `folders`
+(optional) names those of `files` whose design is the whole folder the file stands in: every
+file there then counts, except hidden ones.
+
+The IDs are the design tool's own and must stay the same from one export to the next: the
+project remembers which module and variable each became, and the next import shows only what
+changed. Studio computes the addresses from the modules; the design's address is only shown.
+A `.json` file in this format can be chosen without any package.
+
+## An analysis for the scope
+
+A tool with `scope = "analysis"` (Studio 0.999.357, also in a package of `kind = "tools"`) works
+out something from the samples of the scope. It has no window: Studio starts it, sends samples and
+draws the answer in its own theme, as panels the user places in a view. The package
+`org.procerion.power` (`extensions/power`) is one: phasors, sequence components and power quality.
+
+~~~toml
+[[tools]]
+id = "power"
+name = "Power analysis"
+scope = "analysis"
+arguments = ["--language", "{language}"]
+executables = { windows = "bin/power.exe", linux = "bin/power" }
+~~~
+
+Studio writes one JSON object per line to stdin and reads one per line from stdout
+(`plc_runtime_client::analysis`, MIT, format 1); stderr is free for messages while developing.
+
+- `{"describe":{"format":1,"language":"en"}}` is answered with `{"description":{…}}`: the
+  `inputs` (`id`, `name`, `hint`, `required` and `usual_names`, lower-case letters and digits,
+  from which Studio proposes channels), the `settings` (`choices`, or a number with a `range`),
+  the `panels` (`id`, `name`) and the `views` it suggests, each with a layout of its own panels and
+  the scope's (`scope.time`, `scope.xy`, `scope.fft`, `scope.spectrogram`, `scope.channels`,
+  `scope.events`, `scope.compare`, `scope.records`, `scope.sequence`). `max_samples` says how many samples it wants at most.
+- `{"analyse":{"id":7,"language":"en","settings":{…},"at_s":1.2,"times_s":[…],"inputs":{"u1":{"name":"Main.UL1","values":[…]}}}}`
+  is answered with `{"report":{"id":7,"message":"…","panels":{…}}}`, or
+  `{"error":{"id":7,"text":"…"}}` with a sentence for the user. A missing value is `null`.
+
+A panel is one of these kinds: `phasors` (vectors with size, angle and scale), `table`, `bars`
+(with limits per category), `lines` (over time or anything else), `values` (large figures with a
+level: normal, good, warning, error) and `text`. Colours are numbers in the scope's palette.
+
+Studio sends one request at a time and the newest samples after the answer; an answer that takes
+more than 15 seconds ends the process. In Rust, implement the `Analysis` trait and call `serve`.
 
 ## Distribute
 

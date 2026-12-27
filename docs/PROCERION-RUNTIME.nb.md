@@ -710,7 +710,7 @@ scan.
   holder bare SHA-256 av dem og sammenligner i konstant tid.
 - Passordet logges aldri. Feil innlogging venter ett sekund, og etter tre feil lukkes
   tilkoblingen.
-- En tilkobling som ikke har logget inn innen 30 s, lukkes, og runtimen tar maks 4 tilkoblinger
+- En tilkobling som ikke har logget inn innen 30 s, lukkes, og runtimen tar maks 8 tilkoblinger fra andre maskiner (4 før v0.95.0; PLS-ens egne tjenester telles for seg, og en død forbindelse lukkes innen omtrent et minutt)
   samtidig.
 - `runtime.createFirstUser` støttes ikke: brukeren fra miljøet eller enhetens brukere finnes
   alltid, så runtimen kan alltid nås.

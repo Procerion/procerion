@@ -1680,7 +1680,7 @@ impl Studio {
             .objects
             .get(dialog.index)
             .is_some_and(|object| object.kind == objects::Kind::FunctionBlock);
-        egui::Window::new(if dialog.delete { crate::i18n::tr("Delete project object") } else { "Rename project object" })
+        egui::Window::new(if dialog.delete { crate::i18n::tr("Delete project object") } else { "Rename project object" }).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
             .id(egui::Id::new("project-object-action")).default_width(720.0).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
                 if dialog.delete {
                     ui.label(crate::i18n::format("Delete '{}' from the project?", &[&dialog.name.to_string()]));
@@ -1709,7 +1709,7 @@ impl Studio {
 
                 } else {
                     ui.label(crate::i18n::tr("New object name"));
-                    let response = ui.text_edit_singleline(&mut dialog.name);
+                    let response = ui.add(crate::theme::field(&mut dialog.name));
                     if dialog.focus { response.request_focus(); dialog.focus = false; }
                     if response.changed() { dialog.preview = None; dialog.program = None; dialog.gvl = None; dialog.function = None; dialog.error.clear(); }
                     if is_function {
@@ -1808,8 +1808,14 @@ impl Studio {
                     }
                 }
                 if !dialog.error.is_empty() { ui.colored_label(crate::theme::error(), &dialog.error); }
-                ui.horizontal(|ui| {
-                    apply = ui.add_enabled(dialog.delete || (if is_function { dialog.function.is_some() } else if is_gvl { dialog.gvl.is_some() } else if is_program { dialog.program.is_some() } else if is_type { dialog.preview.is_some() } else { true }), egui::Button::new(if dialog.delete { crate::i18n::tr("Delete object") } else if is_type || is_program || is_gvl || is_function { "Apply rename" } else { "Rename" })).clicked();
+                crate::page::dialog_buttons(ui, |ui| {
+                    let ready = dialog.delete || (if is_function { dialog.function.is_some() } else if is_gvl { dialog.gvl.is_some() } else if is_program { dialog.program.is_some() } else if is_type { dialog.preview.is_some() } else { true });
+                    apply = if dialog.delete {
+                        crate::page::danger(ui, ready, crate::i18n::tr("Delete object"))
+                    } else {
+                        crate::page::primary(ui, ready, crate::i18n::tr("Rename"))
+                    }
+                    .clicked();
                     cancel = ui.button(crate::i18n::tr("Cancel")).clicked();
                 });
             });

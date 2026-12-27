@@ -110,14 +110,14 @@ impl Extensions {
             }
         });
         ui.separator();
-        ui.small(crate::i18n::tr("Velg package.toml i en egen pakkemappe. Alle filene i mappen følger med (maks. 512 filer / 64 MiB). Arkivpakker støttes senere."));
+        crate::theme::note(ui, crate::i18n::tr("Velg package.toml i en egen pakkemappe. Alle filene i mappen følger med (maks. 512 filer / 64 MiB). Arkivpakker støttes senere."));
         ui.horizontal(|ui| {
             let width = (ui.available_width() - 240.).max(100.);
             if ui
                 .add_enabled(
                     self.job.is_none(),
-                    egui::TextEdit::singleline(&mut self.path)
-                        .hint_text(crate::i18n::tr("Sti til package.toml"))
+                    crate::theme::field(&mut self.path)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Sti til package.toml")))
                         .desired_width(width),
                 )
                 .changed()
@@ -176,8 +176,8 @@ impl Extensions {
             .show_inside(ui, |ui| {
                 ui.strong(crate::i18n::tr("Installert / tilgjengelig lokalt"));
                 ui.add(
-                    egui::TextEdit::singleline(&mut self.filter)
-                        .hint_text(crate::i18n::tr("Søk etter pakke …"))
+                    crate::theme::field(&mut self.filter)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Søk etter pakke …")))
                         .desired_width(ui.available_width()),
                 );
                 ui.separator();
@@ -204,7 +204,7 @@ impl Extensions {
                                     self.trusted = false;
                                 }
                             });
-                            ui.small(format!("{} · {}", package.version, status(&package.status)));
+                            crate::theme::note(ui, format!("{} · {}", package.version, status(&package.status)));
                             ui.separator();
                         }
                     });
@@ -217,7 +217,7 @@ impl Extensions {
                     package_details(ui, &candidate.package);
                     ui.separator();
                     ui.label(crate::i18n::format("{} filer · {} MiB", &[&(candidate.file_count()).to_string(), &format!("{:.1}", candidate.total_bytes as f64 / (1024. * 1024.))]));
-                    ui.small(crate::i18n::format("Kilde: {}", &[&(candidate.source.display()).to_string()]));
+                    crate::theme::note(ui, crate::i18n::format("Kilde: {}", &[&(candidate.source.display()).to_string()]));
                     egui::CollapsingHeader::new(crate::i18n::tr("Filer som installeres")).show(ui, |ui| { for path in candidate.paths() { ui.monospace(path.display().to_string()); } });
                     if let Err(error) = &candidate.executable_ready { ui.label(crate::i18n::format("Adapter på denne maskinen: {}", &[&error.to_string()])); }
                     let duplicate = catalog.packages.iter().any(|p| p.id == candidate.package.id);
@@ -227,7 +227,7 @@ impl Extensions {
                         ui.label(crate::i18n::tr("Pakken inneholder en ekstern adapter. Signaturkontroll er ikke implementert."));
                         ui.checkbox(&mut self.trusted, crate::i18n::tr("Jeg stoler på kilden til denne pakken"));
                     }
-                    ui.small(crate::i18n::format("Installing copies the package to {}. No program is started.", &[&crate::packages::install_root().display().to_string()]));
+                    crate::theme::note(ui, crate::i18n::format("Installing copies the package to {}. No program is started.", &[&crate::packages::install_root().display().to_string()]));
                     if ui.add_enabled(self.job.is_none() && !duplicate && (!native || self.trusted), egui::Button::new(crate::i18n::tr("Installer pakke"))).clicked() {
                         let (sender, receiver) = mpsc::channel(); let ctx = ui.ctx().clone();
                         self.message = "Installerer pakken …".into();
@@ -277,22 +277,22 @@ fn package_details(ui: &mut egui::Ui, package: &RuntimePackage) {
     ui.heading(package.name_in(crate::i18n::code()));
     ui.label(format!("{} · {}", package.id, package.version));
     ui.label(crate::i18n::format("Pakkestatus: {}", &[(status(&package.status))]));
-    ui.small(crate::i18n::format("Mappe: {}", &[&(package.directory.display()).to_string()]));
-    ui.small(if crate::packages::installed_by_user(package) {
+    crate::theme::note(ui, crate::i18n::format("Mappe: {}", &[&(package.directory.display()).to_string()]));
+    crate::theme::note(ui, if crate::packages::installed_by_user(package) {
         crate::i18n::tr("Installed by you")
     } else {
         crate::i18n::tr("Comes with Studio")
     });
     ui.separator();
     ui.strong(crate::i18n::tr("Enhetsmodeller og editorfunksjoner"));
-    ui.small(crate::i18n::tr("Dette er pakkens erklæringer. Editorstøtte bekrefter ikke kompilering, deploy eller PLC-debugging."));
+    crate::theme::note(ui, crate::i18n::tr("Dette er pakkens erklæringer. Editorstøtte bekrefter ikke kompilering, deploy eller PLC-debugging."));
     if package.devices.is_empty() {
         ui.label(crate::i18n::tr("Ingen enhetsmodeller er deklarert"));
     }
     for device in &package.devices {
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.strong(format!("{} · {}", device.vendor, device.name_in(crate::i18n::code())));
-            ui.small(format!(
+            crate::theme::note(ui, format!(
                 "{} · {} · {}",
                 device.id,
                 device.category_in(crate::i18n::code()),
@@ -332,7 +332,7 @@ fn package_details(ui: &mut egui::Ui, package: &RuntimePackage) {
         ui.label(format!("{os}: {executable}"));
     }
     if package.libraries.is_empty() {
-        ui.small(crate::i18n::tr("Ingen bibliotekpakker deklarert"));
+        crate::theme::note(ui, crate::i18n::tr("Ingen bibliotekpakker deklarert"));
     } else {
         ui.label(crate::i18n::format("Biblioteker: {}", &[&(package.libraries.join(", ")).to_string()]));
     }

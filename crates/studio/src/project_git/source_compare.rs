@@ -787,8 +787,8 @@ pub(super) fn show(
         .data_mut(|data| data.get_temp::<String>(search_id).unwrap_or_default());
     ui.horizontal_wrapped(|ui| {
         ui.add(
-            egui::TextEdit::singleline(&mut query)
-                .hint_text(crate::i18n::tr("Find a source, scope or change type…"))
+            crate::theme::field(&mut query)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Find a source, scope or change type…")))
                 .desired_width(ui.available_width().min(500.))
                 .char_limit(256),
         );
@@ -1191,7 +1191,7 @@ mod tests {
         for _ in 0..2 {
             let _ = ctx.run(Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
-                    ui.text_edit_singleline(&mut text).request_focus();
+                    ui.add(crate::theme::field(&mut text)).request_focus();
                 });
             });
         }

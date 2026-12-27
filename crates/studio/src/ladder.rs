@@ -1,4 +1,5 @@
 //! Ladder editor: ordered Boolean rungs, parallel branches, timers and counters.
+use crate::diagram_tools::{Tool, Tools};
 use eframe::egui::{self, Color32, Pos2, Sense, Stroke, Vec2};
 pub use procerion_codegen::ladder::*;
 #[derive(Clone, Copy)]
@@ -196,7 +197,7 @@ impl RungBindings for Rung {
         if self.coil.writes() {
             check(
                 BindingTarget::Coil,
-                "Coil".into(),
+                crate::i18n::tr("Coil").to_owned(),
                 BindingMode::RequiredBool,
                 &self.output,
             );
@@ -204,7 +205,7 @@ impl RungBindings for Rung {
         for (number, coil) in self.coils.iter().enumerate() {
             check(
                 BindingTarget::Coil,
-                format!("Coil {}", number + 2),
+                crate::i18n::format("Coil {}", &[&(number + 2).to_string()]),
                 BindingMode::RequiredBool,
                 &coil.output,
             );
@@ -213,7 +214,7 @@ impl RungBindings for Rung {
             for (index, contact) in contacts.iter().enumerate() {
                 check(
                     BindingTarget::Contact { branch, index },
-                    format!("Branch {} · Contact {}", branch + 1, index + 1),
+                    crate::i18n::format("Branch {} · Contact {}", &[&(branch + 1).to_string(), &(index + 1).to_string()]),
                     BindingMode::RequiredBool,
                     &contact.variable,
                 );
@@ -221,7 +222,7 @@ impl RungBindings for Rung {
                 for (place, inner) in contact.nested() {
                     check(
                         BindingTarget::Contact { branch, index },
-                        format!("Branch {} · Contact {} · {place}", branch + 1, index + 1),
+                        crate::i18n::format("Branch {} · Contact {} · {}", &[&(branch + 1).to_string(), &(index + 1).to_string(), &place.to_string()]),
                         BindingMode::RequiredBool,
                         &inner.variable,
                     );
@@ -231,13 +232,13 @@ impl RungBindings for Rung {
         if let Some(comparison) = &self.comparison {
             check(
                 BindingTarget::ComparisonLeft,
-                "Comparison IN1".into(),
+                crate::i18n::tr("Comparison IN1").to_owned(),
                 BindingMode::IntOperand,
                 &comparison.left,
             );
             check(
                 BindingTarget::ComparisonRight,
-                "Comparison IN2".into(),
+                crate::i18n::tr("Comparison IN2").to_owned(),
                 BindingMode::IntOperand,
                 &comparison.right,
             );
@@ -245,31 +246,26 @@ impl RungBindings for Rung {
         if let Some(counter) = &self.counter {
             check(
                 BindingTarget::Counter,
-                if counter.kind == CounterKind::Ctd {
-                    "Counter LD"
-                } else {
-                    "Counter R"
-                }
-                .into(),
+                if counter.kind == CounterKind::Ctd { crate::i18n::tr("Counter LD") } else { crate::i18n::tr("Counter R") }.to_owned(),
                 BindingMode::Control,
                 &counter.control,
             );
             check(
                 BindingTarget::Counter,
-                "Counter CV".into(),
+                crate::i18n::tr("Counter CV").to_owned(),
                 BindingMode::OptionalInt,
                 &counter.value,
             );
             if counter.kind == CounterKind::Ctud {
                 check(
                     BindingTarget::Counter,
-                    "Counter CD".into(),
+                    crate::i18n::tr("Counter CD").to_owned(),
                     BindingMode::Control,
                     &counter.down,
                 );
                 check(
                     BindingTarget::Counter,
-                    "Counter LD".into(),
+                    crate::i18n::tr("Counter LD").to_owned(),
                     BindingMode::Control,
                     &counter.load,
                 );
@@ -278,21 +274,21 @@ impl RungBindings for Rung {
         if let Some(timer) = &self.timer {
             check(
                 BindingTarget::Timer,
-                "Timer ET".into(),
+                crate::i18n::tr("Timer ET").to_owned(),
                 BindingMode::OptionalTime,
                 &timer.elapsed,
             );
         }
         // Each box against its values and, when the block is known, its interface.
         for (position, block) in self.boxes().enumerate() {
-            let label = format!("Function block {} {}", position + 1, block.type_name.trim());
+            let label = crate::i18n::format("Function block {} {}", &[&(position + 1).to_string(), block.type_name.trim()]);
             let mut problems = Vec::new();
             if let Err(error) = block.check(variables) {
                 problems.push(error);
             }
             match crate::ladder_blocks::find(&block.type_name) {
                 Some(interface) => problems.extend(crate::ladder_blocks::pin_problems(block, &interface, variables)),
-                None => problems.push("the function block is not in the project".into()),
+                None => problems.push(crate::i18n::tr("the function block is not in the project").into()),
             }
             issues.extend(problems.into_iter().map(|problem| (BindingTarget::Block(position), format!("{label}: {problem}"))));
         }
@@ -736,41 +732,44 @@ impl LocalIssue {
             return format!(
                 "{name} · {}",
                 if self.declaration_error {
-                    "Declarations"
+                    crate::i18n::tr("Declarations")
                 } else {
-                    "Structure"
+                    crate::i18n::tr("Structure")
                 }
             );
         };
         let element = match self.target {
             Some(BindingTarget::Contact { branch, index }) => {
-                format!("B{} · Contact {}", branch + 1, index + 1)
+                crate::i18n::format("B{} · Contact {}", &[&(branch + 1).to_string(), &(index + 1).to_string()])
             }
-            Some(BindingTarget::Coil) => "Coil".into(),
-            Some(BindingTarget::Block(position)) => format!("Function block {}", position + 1),
-            Some(BindingTarget::Counter) => "Counter".into(),
-            Some(BindingTarget::Timer) => "Timer".into(),
-            Some(BindingTarget::ComparisonLeft) => "Comparison IN1".into(),
-            Some(BindingTarget::ComparisonRight) => "Comparison IN2".into(),
-            None => "Network".into(),
+            Some(BindingTarget::Coil) => crate::i18n::tr("Coil").to_owned(),
+            Some(BindingTarget::Block(position)) => crate::i18n::format("Function block {}", &[&(position + 1).to_string()]),
+            Some(BindingTarget::Counter) => crate::i18n::tr("Counter").to_owned(),
+            Some(BindingTarget::Timer) => crate::i18n::tr("Timer").to_owned(),
+            Some(BindingTarget::ComparisonLeft) => crate::i18n::tr("Comparison IN1").to_owned(),
+            Some(BindingTarget::ComparisonRight) => crate::i18n::tr("Comparison IN2").to_owned(),
+            None => crate::i18n::tr("Network").to_owned(),
         };
-        format!("{name} · Network {} · {element}", network + 1)
+        crate::i18n::format("{} · Network {} · {}", &[name, &(network + 1).to_string(), &element])
     }
 }
 #[derive(Clone, Default)]
 struct BindingCache {
     document: Option<Document>,
     declarations: String,
+    /// The language the messages were made in.
+    language: usize,
     report: BindingReport,
 }
 impl BindingCache {
     fn refresh(&mut self, document: &Document, declarations: &str) -> bool {
-        if self.document.as_ref() == Some(document) && self.declarations == declarations {
+        if self.document.as_ref() == Some(document) && self.declarations == declarations && self.language == crate::i18n::index() {
             return false;
         }
         self.report = document.binding_report(declarations);
         self.document = Some(document.clone());
         self.declarations = declarations.into();
+        self.language = crate::i18n::index();
         true
     }
 }
@@ -925,7 +924,7 @@ impl LadderEditor for Document {
             .enumerate()
             .flat_map(|(network, issues)| {
                 issues.into_iter().map(move |(target, message)| LocalIssue {
-                    message: format!("Network {} · {message}", network + 1),
+                    message: crate::i18n::format("Network {} · {}", &[&(network + 1).to_string(), &message.to_string()]),
                     network: Some(network),
                     target: Some(target),
                     declaration_error: false,
@@ -1069,7 +1068,7 @@ impl LadderEditor for Document {
             ui.add_enabled_ui(editable && !bindings.is_empty(), |ui| {
                 ui.menu_button(crate::i18n::tr("Rebind variable"),|ui| {
                     for variable in &bindings {
-                        if ui.button(crate::i18n::format("Replace {}...", &[&variable.to_string()])).clicked() {
+                        if ui.button(crate::i18n::format("Replace {}…", &[&variable.to_string()])).clicked() {
                             ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-rebind"),RebindState {open:true,source:variable.clone(),include_disabled:true,..Default::default()}));
                             ui.close_menu();
                         }
@@ -1095,14 +1094,14 @@ impl LadderEditor for Document {
             ui.add_enabled_ui(editable, |ui| {
                     if part==InspectorPart::Network && selection.2.is_none() {
                         ui.label(crate::i18n::tr("Network name"));
-                        let response=ui.add(egui::TextEdit::singleline(&mut rung.name).desired_width(f32::INFINITY));
+                        let response=ui.add(crate::theme::field(&mut rung.name).desired_width(f32::INFINITY));
                         if response.has_focus() {editing=Some(response.id);}
                         ui.checkbox(&mut rung.enabled,crate::i18n::tr("Enabled for generation"));
                         ui.label(crate::i18n::tr("Label (where a jump goes)"));
-                        let response=ui.add(egui::TextEdit::singleline(&mut rung.label).desired_width(f32::INFINITY).char_limit(64).hint_text(crate::i18n::tr("None")));
+                        let response=ui.add(crate::theme::field(&mut rung.label).desired_width(f32::INFINITY).char_limit(64).hint_text(crate::theme::hint(crate::i18n::tr("None"))));
                         if response.has_focus() {editing=Some(response.id);}
                         ui.label(crate::i18n::tr("Comment"));
-                        let response=ui.add(egui::TextEdit::multiline(&mut rung.comment).desired_width(f32::INFINITY).desired_rows(3).char_limit(4096).hint_text(crate::i18n::tr("Purpose, conditions and operating notes...")));
+                        let response=ui.add(egui::TextEdit::multiline(&mut rung.comment).desired_width(f32::INFINITY).desired_rows(3).char_limit(4096).hint_text(crate::theme::hint(crate::i18n::tr("Purpose, conditions and operating notes…"))));
                         if response.has_focus() {editing=Some(response.id);}
                         ui.separator();
                     }
@@ -1115,8 +1114,8 @@ impl LadderEditor for Document {
                             });
                             editing=binding_field_with_focus(ui,crate::i18n::tr("IN1 (INT variable or integer)"),&mut comparison.left,declarations,BindingMode::IntOperand,comparison_focus==Some((selection.0,0))).or(editing);
                             editing=binding_field_with_focus(ui,crate::i18n::tr("IN2 (INT variable or integer)"),&mut comparison.right,declarations,BindingMode::IntOperand,comparison_focus==Some((selection.0,1))).or(editing);
-                            ui.small(crate::i18n::tr("Contact branches AND comparison form the input to the counter, timer or coil."));
-                            ui.small(crate::i18n::tr("Examples: Measured, -15, INT#100 (16-bit decimal)."));
+                            crate::theme::note(ui, crate::i18n::tr("Contact branches AND comparison form the input to the counter, timer or coil."));
+                            crate::theme::note(ui, crate::i18n::tr("Examples: Measured, -15, INT#100 (16-bit decimal)."));
                         }
                         ui.separator();
                     }
@@ -1187,7 +1186,7 @@ impl LadderEditor for Document {
                         match rung.coil {
                             Coil::Jump => {
                                 ui.label(crate::i18n::tr("Jump to the network labelled"));
-                                let response=ui.add(egui::TextEdit::singleline(&mut rung.output).desired_width(f32::INFINITY).hint_text(crate::i18n::tr("Label")));
+                                let response=ui.add(crate::theme::field(&mut rung.output).desired_width(f32::INFINITY).hint_text(crate::theme::hint(crate::i18n::tr("Label"))));
                                 if response.has_focus() {editing=Some(response.id);}
                             }
                             Coil::Return => { ui.weak(crate::i18n::tr("Skips the rest of the program in this scan when the network conducts.")); }
@@ -1512,7 +1511,7 @@ impl LadderEditor for Document {
                             ui.ctx(),
                             editor_id,
                             selection.0,
-                            format!("Branch {} · Contact {}", selection.1 + 1, index + 1),
+                            crate::i18n::format("Branch {} · Contact {}", &[&(selection.1 + 1).to_string(), &(index + 1).to_string()]),
                         );
                     } else {
                         ui.ctx().data_mut(|data| {
@@ -1606,137 +1605,145 @@ impl LadderEditor for Document {
             .ctx()
             .data_mut(|data| data.get_temp::<bool>(st_dialog_id))
             .unwrap_or(false);
-        let folded = crate::toolbar_fold::folded(ui, "ladder");
-        ui.horizontal_wrapped(|ui| {
-            crate::toolbar_fold::toggle(ui, "ladder", folded);
-            if folded && ui.add(crate::icons::ToolButton::new("find",crate::i18n::tr("Find in Ladder - Ctrl+F"))).clicked() {find_requested=true;}
-            // Folded, only find, undo, redo and Insert stay; the shortcuts work either way.
-            if !folded {
-            if ui.button("ST").on_hover_text(crate::i18n::tr("View generated Structured Text in a dialog")).clicked() { st_open=true; }
-            ui.label("i").on_hover_text(crate::i18n::tr("Offline Ladder editor. No live power-flow monitoring. Select an element to edit its bindings in Properties."));
-            if ui.add(crate::icons::ToolButton::new("find",crate::i18n::tr("Find in Ladder - Ctrl+F"))).clicked() {find_requested=true;}
-            if ui.add(crate::icons::ToolButton::new("collapse",crate::i18n::tr("Collapse all networks"))).clicked() {
-                folds.set_all(true);selection.2=None;inspector_part=InspectorPart::Network;
-                ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Network));
+        // The other tools are in the ribbon's Ladder tab, which asks for them by this name.
+        let mut tools = Tools::begin(ui.ctx(), editor_id);
+        let mut navigated = None;
+        ui.horizontal(|ui| {
+            crate::theme::flat(ui);
+            let can_undo = editable && history.can_undo(self);
+            let undo = ui.add_enabled(can_undo, crate::icons::ToolButton::new("undo", crate::i18n::tr("Undo Ladder · Ctrl+Z")));
+            if undo.clicked() | tools.offer(Tool::Undo, can_undo) {
+                history.undo(self);
+                before = self.clone();
+                selection = (0, 0, None);
             }
-            if ui.add(crate::icons::ToolButton::new("expand",crate::i18n::tr("Expand all networks"))).clicked() {folds.set_all(false);}
-            if ui.add_enabled(selection.0<self.rungs.len(),crate::icons::ToolButton::new("copy",crate::i18n::tr("Copy selected network to the Procerion clipboard (also works in read-only view)"))).clicked() {
-                match self.copy_network(selection.0) {
-                    Ok(copied)=> {clipboard=Some(copied.clone());ui.ctx().data_mut(|data|data.insert_temp(network_clipboard_id(),copied));clipboard_error=None;}
-                    Err(error)=>clipboard_error=Some(error),
-                }
+            let can_redo = editable && !history.redo.is_empty();
+            let redo = ui.add_enabled(can_redo, crate::icons::ToolButton::new("redo", crate::i18n::tr("Redo Ladder · Ctrl+Shift+Z / Ctrl+Y")));
+            if redo.clicked() | tools.offer(Tool::Redo, can_redo) {
+                history.redo(self);
+                before = self.clone();
+                selection = (0, 0, None);
             }
-            ui.menu_button(crate::i18n::tr("Contact"),|ui| {
-                if ui.add_enabled(self.copy_contact(selection).is_some(),egui::Button::new(crate::i18n::tr("Copy contact · Ctrl+C"))).clicked() {
-                    contact_clipboard=self.copy_contact(selection);ui.close_menu();
-                }
-                if ui.add_enabled(editable && self.copy_contact(selection).is_some(),egui::Button::new(crate::i18n::tr("Cut contact · Ctrl+X"))).on_hover_text(crate::i18n::tr("Moves this contact to the Procerion clipboard. Removing the last contact leaves a direct TRUE branch. Declarations stay in the source program.")).clicked() {cut_contact_target=Some(selection);ui.close_menu();}
-                let allowed=editable && contact_clipboard.is_some() && self.rungs.get(selection.0).and_then(|rung|rung.branches.get(selection.1)).is_some_and(|branch|branch.len()<32);
-                if ui.add_enabled(allowed,egui::Button::new(crate::i18n::tr("Paste contact after · Ctrl+V"))).clicked() {paste_contact_target=Some((selection,false));ui.close_menu();}
-                if ui.add_enabled(allowed && selection.2.is_some(),egui::Button::new(crate::i18n::tr("Paste contact before"))).clicked() {paste_contact_target=Some((selection,true));ui.close_menu();}
-                if let Some(contact)=&contact_clipboard {
-                    let kind=match contact.edge {Edge::Level=>if contact.normally_closed {"NC"}else{"NO"},Edge::Rising=>crate::i18n::tr("Rising edge"),Edge::Falling=>crate::i18n::tr("Falling edge"),Edge::FallingInitialPulse=>crate::i18n::tr("Falling edge (initial pulse)")};
-                    ui.weak(crate::i18n::format("Procerion clipboard: {} · {}",&[if contact.variable.is_empty(){crate::i18n::tr("(unbound)")}else{&contact.variable},kind]));
-                }
-                ui.weak(crate::i18n::tr("Copies a contact and its binding. Declarations are not copied."));
-            });
-            ui.menu_button(crate::i18n::tr("Branch"),|ui| {
-                let rung=self.rungs.get(selection.0);
-                let source=rung.and_then(|rung|rung.branches.get(selection.1));
-                if branch_clipboard_menu(ui,editable,source,&mut branch_clipboard,rung.is_some_and(|rung|rung.branches.len()<16) && source.is_some()) {paste_branch_target=Some((selection.0,selection.1));}
-            });
-            }
-            ui.add_enabled_ui(editable, |ui| {
-                let hint=clipboard.as_ref().map_or_else(||crate::i18n::tr("Paste network: copy a network first").into(),|clipboard|crate::i18n::format("Paste network: {}. Bindings are kept; check declarations in the destination program.",&[&clipboard.rung.name.to_string()]));
-                if !folded && ui.add_enabled(clipboard.is_some()&&self.rungs.len()<128,crate::icons::ToolButton::new("paste",&hint)).clicked() {paste_rung=clipboard.clone();}
-                if ui
-                    .add_enabled(
-                        history.can_undo(self),
-                        crate::icons::ToolButton::new("undo", crate::i18n::tr("Undo Ladder · Ctrl+Z")),
-                    )
-                    .clicked()
-                {
-                    history.undo(self);
-                    before = self.clone();
-                    selection = (0, 0, None);
-                }
-                if ui
-                    .add_enabled(
-                        !history.redo.is_empty(),
-                        crate::icons::ToolButton::new(
-                            "redo",
-                            crate::i18n::tr("Redo Ladder · Ctrl+Shift+Z / Ctrl+Y"),
-                        ),
-                    )
-                    .clicked()
-                {
-                    history.redo(self);
-                    before = self.clone();
-                    selection = (0, 0, None);
-                }
-                ui.separator();
-                ui.menu_button(crate::i18n::tr("Insert"), |ui| {
-                if ui
-                    .add_enabled(self.rungs.len() < 128, egui::Button::new(crate::i18n::tr("+ Network")))
-                    .clicked()
-                {
-                    insert_rung = Some(self.rungs.len());
-                }
-                ui.add_enabled_ui(self.rungs.len() < 128 && selection.0 < self.rungs.len(), |ui| {
-                    ui.menu_button(crate::i18n::tr("Insert network"), |ui| {
-                        if ui.button(crate::i18n::tr("Insert before selected")).clicked() { insert_rung=Some(selection.0); ui.close_menu(); }
-                        if ui.button(crate::i18n::tr("Insert after selected")).clicked() { insert_rung=Some(selection.0+1); ui.close_menu(); }
-                    });
-                });
-                if let Some(rung) = self.rungs.get_mut(selection.0) {
-                    ui.menu_button(crate::i18n::format("Branch {}",&[&(selection.1+1).to_string()]),|ui| {
-                        if let Some(command)=branch_menu(ui,selection.1,rung.branches.len()) { branch_action=Some((selection.0,selection.1,command)); }
-                    }).response.on_hover_text(crate::i18n::tr("Copy, reorder or remove the selected parallel branch. You can also right-click its numbered marker."));
-                    if ui
-                        .add_enabled(
-                            rung.branches.len() < 16,
-                            egui::Button::new(crate::i18n::tr("+ Parallel branch")),
-                        )
-                        .clicked()
-                    {
-                        rung.branches.push(
-                            vec![Contact { bridges: 0, parallel: Vec::new(),
-                                variable: "Enable".into(),
-                                normally_closed: false,
-                                edge: Default::default(),
-                            }]
-                            .into(),
-                        );
-                        selection.1 = rung.branches.len() - 1;
-                        selection.2 = None;
-                    }
-                    if let Some(branch) = rung.branches.get_mut(selection.1) {
-                        ui.label(crate::i18n::tr("Insert:")).on_hover_text(crate::i18n::tr("Select a contact to insert beside it. Without a selected contact, new contacts are appended to the selected branch."));
-                        ui.selectable_value(&mut insert_before, true, crate::i18n::tr("Before"));
-                        ui.selectable_value(&mut insert_before, false, crate::i18n::tr("After"));
-                        for (label, closed) in [(crate::i18n::tr("+ NO contact"), false), (crate::i18n::tr("+ NC contact"), true)] {
-                            if ui
-                                .add_enabled(branch.len() < 32, egui::Button::new(label))
-                                .clicked()
-                            {
-                                if let Some(index) = branch.insert_contact(
-                                    selection.2,
-                                    insert_before,
-                                    Contact { bridges: 0, parallel: Vec::new(),
-                                        variable: "Enable".into(),
-                                        normally_closed: closed,
-                                        edge: Default::default(),
-                                    },
-                                ) {
-                                    selection.2 = Some(index);
-                                }
-                            }
-                        }
-                    }
-                }
-                });
-            });
+            let find = ui.add(crate::icons::ToolButton::new("find", crate::i18n::tr("Find in Ladder - Ctrl+F")));
+            find_requested |= find.clicked() | tools.offer(Tool::Find, true);
+            ui.separator();
+            navigated = self.network_navigation(ui, editor_id, selection.0);
         });
+        st_open |= tools.offer_state(Tool::GeneratedSt, true, st_open);
+        if tools.offer(Tool::CollapseAll, true) {
+            folds.set_all(true);
+            selection.2 = None;
+            inspector_part = InspectorPart::Network;
+            ui.ctx().data_mut(|data| data.insert_temp(editor_id.with("ladder-part"), InspectorPart::Network));
+        }
+        if tools.offer(Tool::ExpandAll, true) {
+            folds.set_all(false);
+        }
+        let network = selection.0 < self.rungs.len();
+        let room = editable && self.rungs.len() < 128;
+        if tools.offer(Tool::CopyNetwork, network) {
+            match self.copy_network(selection.0) {
+                Ok(copied) => {
+                    clipboard = Some(copied.clone());
+                    ui.ctx().data_mut(|data| data.insert_temp(network_clipboard_id(), copied));
+                    clipboard_error = None;
+                }
+                Err(error) => clipboard_error = Some(error),
+            }
+        }
+        if tools.offer(Tool::PasteNetwork, room && clipboard.is_some()) {
+            paste_rung = clipboard.clone();
+        }
+        if tools.offer(Tool::DuplicateNetwork, room && network) {
+            duplicate_rung = Some(selection.0);
+        }
+        for (tool, enabled, position) in [
+            (Tool::AddNetwork, room, self.rungs.len()),
+            (Tool::NetworkBefore, room && network, selection.0),
+            (Tool::NetworkAfter, room && network, selection.0 + 1),
+        ] {
+            if tools.offer(tool, enabled) {
+                insert_rung = Some(position);
+            }
+        }
+        // The selected contact.
+        let contact = self.copy_contact(selection);
+        let branch = self.rungs.get(selection.0).and_then(|rung| rung.branches.get(selection.1)).cloned();
+        let branches = self.rungs.get(selection.0).map_or(0, |rung| rung.branches.len());
+        let free = editable && branch.as_ref().is_some_and(|branch| branch.len() < 32);
+        if tools.offer(Tool::Copy, contact.is_some()) {
+            contact_clipboard = contact.clone();
+        }
+        if tools.offer(Tool::Cut, editable && contact.is_some()) {
+            cut_contact_target = Some(selection);
+        }
+        if tools.offer(Tool::Paste, free && contact_clipboard.is_some()) {
+            paste_contact_target = Some((selection, false));
+        }
+        if tools.offer(Tool::PasteBefore, free && contact_clipboard.is_some() && selection.2.is_some()) {
+            paste_contact_target = Some((selection, true));
+        }
+        for (tool, enabled, command) in [
+            (Tool::Duplicate, free && contact.is_some(), ContactCommand::Duplicate),
+            (Tool::Delete, editable && contact.is_some(), ContactCommand::Delete),
+        ] {
+            if tools.offer(tool, enabled) {
+                contact_action = selection.2.map(|index| (selection.0, selection.1, index, command));
+            }
+        }
+        // The selected branch.
+        if tools.offer(Tool::CopyBranch, branch.is_some()) {
+            branch_clipboard = branch.clone();
+        }
+        if tools.offer(Tool::PasteBranch, editable && branch.is_some() && branches < 16 && branch_clipboard.is_some()) {
+            paste_branch_target = Some((selection.0, selection.1));
+        }
+        for (tool, enabled, command) in [
+            (Tool::DuplicateBranch, branches < 16, BranchCommand::Duplicate),
+            (Tool::BranchUp, selection.1 > 0, BranchCommand::Move(-1)),
+            (Tool::BranchDown, selection.1 + 1 < branches, BranchCommand::Move(1)),
+            (Tool::RemoveBranch, branches > 1, BranchCommand::Delete),
+        ] {
+            if tools.offer(tool, editable && branch.is_some() && enabled) {
+                branch_action = Some((selection.0, selection.1, command));
+            }
+        }
+        if tools.offer(Tool::ParallelBranch, editable && network && branches < 16) {
+            if let Some(rung) = self.rungs.get_mut(selection.0) {
+                rung.branches.push(
+                    vec![Contact { bridges: 0, parallel: Vec::new(),
+                        variable: "Enable".into(),
+                        normally_closed: false,
+                        edge: Default::default(),
+                    }]
+                    .into(),
+                );
+                selection.1 = rung.branches.len() - 1;
+                selection.2 = None;
+            }
+        }
+        // The same instructions as in the toolbox, for the selected network.
+        tools.toggle(Tool::InsertBefore, editable, &mut insert_before);
+        for (tool, enabled, action) in [
+            (Tool::ContactNo, free, PaletteAction::Contact(false)),
+            (Tool::ContactNc, free, PaletteAction::Contact(true)),
+            (Tool::Comparison, editable && network, PaletteAction::Comparison),
+            (Tool::LadderTimer, editable && network, PaletteAction::Timer(TimerKind::Ton)),
+            (Tool::LadderCounter, editable && network, PaletteAction::Counter(CounterKind::Ctu)),
+            (Tool::LadderBlock, editable && network && !crate::ladder_blocks::available().is_empty(), PaletteAction::Block),
+        ] {
+            if tools.offer(tool, enabled) {
+                ui.ctx().data_mut(|data| data.insert_temp(editor_id.with("ladder-palette-action"), action));
+            }
+        }
+        if tools.offer(Tool::Declarations, true) {
+            ui.ctx().data_mut(|data| data.insert_temp(editor_id.with("ladder-declaration-dialog"), true));
+        }
+        if tools.offer(Tool::Toolbox, true) {
+            ui.ctx().data_mut(|data| data.insert_temp(editor_id.with("ladder-open-toolbox"), true));
+        }
+        tools.offer(Tool::LadderFile, true);
+        tools.end(ui.ctx(), editor_id);
         let action = ui.ctx().data_mut(|data| {
             data.get_temp::<PaletteAction>(editor_id.with("ladder-palette-action"))
         });
@@ -1754,7 +1761,7 @@ impl LadderEditor for Document {
                 }
             }
         }
-        if let Some(index) = self.network_navigation(ui, editor_id, selection.0) {
+        if let Some(index) = navigated {
             selection = (index, 0, None);
             inspector_part = InspectorPart::Network;
             scroll_to = Some(index);
@@ -1828,7 +1835,7 @@ impl LadderEditor for Document {
                 }
                 for (index, rung) in self.rungs.iter_mut().enumerate() {
                     let network_scope=ui.scope_builder(egui::UiBuilder::new().id_salt(("network-surface",index)).sense(Sense::click()),|ui| {
-                    egui::Frame::group(ui.style()).fill(if selection.0==index {crate::theme::selection()} else {crate::theme::editor()}).stroke(if selection.0==index {Stroke::new(2_f32,crate::theme::accent())}else{ui.visuals().widgets.noninteractive.bg_stroke}).show(ui, |ui| {
+                    egui::Frame::group(ui.style()).fill(crate::theme::editor()).stroke(if selection.0==index {Stroke::new(2_f32,crate::theme::accent())}else{ui.visuals().widgets.noninteractive.bg_stroke}).show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             let (grip, drag) = ui.allocate_exact_size(Vec2::new(18.,24.), if editable {Sense::drag()} else {Sense::hover()});
                             for x in [-3.,3.] { for y in [-6.,0.,6.] {
@@ -1859,15 +1866,20 @@ impl LadderEditor for Document {
                                     selection = (index, 0, None);
                                     ui.ctx().data_mut(|data| {data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Network);data.insert_temp(editor_id.with("ladder-open-properties"),true);});
                                 }
-                                let response = ui.add(egui::TextEdit::singleline(&mut rung.name).desired_width(150.));
+                                // The name takes what the buttons leave, so they stay on its row.
+                                let branch=crate::i18n::tr("+ Branch");
+                                let font=egui::TextStyle::Button.resolve(ui.style());
+                                let buttons=ui.painter().layout_no_wrap(branch.to_owned(),font,egui::Color32::WHITE).size().x+5.*36.+50.;
+                                let room=(ui.available_size_before_wrap().x-buttons).clamp(70.,280.);
+                                let response = ui.add(crate::theme::field(&mut rung.name).desired_width(room));
                                 if response.has_focus() {
                                     editing = Some(response.id);
                                 }
-                                if ui.add(egui::Button::new(crate::i18n::tr("Variables...")).selected(rung.output.trim().is_empty() || rung.branches.iter().flat_map(|branch|branch.iter()).any(|contact|contact.variable.trim().is_empty()))).on_hover_text(crate::i18n::tr("Choose or declare the variables used in this network")).clicked() {
+                                if crate::icons::tool_toggle(ui, ui.is_enabled(), rung.output.trim().is_empty() || rung.branches.iter().flat_map(|branch|branch.iter()).any(|contact|contact.variable.trim().is_empty()), "symbols", crate::i18n::tr("Choose or declare the variables used in this network")).clicked() {
                                     selection=(index,0,None);
                                     ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-network-variables"),index));
                                 }
-                                if ui.add_enabled(rung.branches.len()<16,egui::Button::new(crate::i18n::tr("+ Branch"))).on_hover_text(crate::i18n::tr("Add a parallel branch to this network")).clicked() {
+                                if ui.add_enabled(rung.branches.len()<16,egui::Button::new(branch)).on_hover_text(crate::i18n::tr("Add a parallel branch to this network")).clicked() {
                                     rung.branches.push(vec![Contact { bridges: 0, parallel: Vec::new(),variable:String::new(),normally_closed:false,edge:Edge::Level}].into());
                                     selection=(index,rung.branches.len()-1,Some(0));
                                     inspector_part=InspectorPart::Contact;
@@ -2045,9 +2057,9 @@ impl LadderEditor for Document {
                                     ui.ctx().data_mut(|data|data.insert_temp(properties_id,true));
                                     if let Some(focus)=ui.memory(|memory| memory.focused()) { ui.memory_mut(|memory| memory.surrender_focus(focus)); }
                                 }
-                                if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,format!("Branch {} · Contact {}",branch_index+1,contact_index+1));}
+                                if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,crate::i18n::format("Branch {} · Contact {}", &[&(branch_index+1).to_string(), &(contact_index+1).to_string()]));}
                                 response.context_menu(|ui| {
-                                    if ui.button(crate::i18n::tr("Variables / declaration...")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,format!("Branch {} · Contact {}",branch_index+1,contact_index+1));ui.close_menu();}
+                                    if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,crate::i18n::format("Branch {} · Contact {}", &[&(branch_index+1).to_string(), &(contact_index+1).to_string()]));ui.close_menu();}
                                     ui.label(&contact.variable);
                                     if ui.button(crate::i18n::tr("Copy contact · Ctrl+C")).clicked() {contact_clipboard=Some(contact.clone());ui.close_menu();}
                                     if ui.add_enabled(editable,egui::Button::new(crate::i18n::tr("Cut contact · Ctrl+X"))).on_hover_text(crate::i18n::tr("Removing the last contact leaves a direct TRUE branch. Declarations stay in the source program.")).clicked() {cut_contact_target=Some((index,branch_index,Some(contact_index)));ui.close_menu();}
@@ -2304,7 +2316,7 @@ impl LadderEditor for Document {
                         }
                         if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());}
                         response.context_menu(|ui| {
-                            if ui.button(crate::i18n::tr("Variables / declaration...")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());ui.close_menu();}
+                            if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());ui.close_menu();}
                             ui.label(&rung.output); ui.add_enabled_ui(editable,|ui| {
                             for coil in Coil::ALL {
                                 if ui.selectable_label(rung.coil==coil,crate::i18n::tr(coil.label())).clicked() { coil_action=Some((index,coil)); ui.close_menu(); }
@@ -2696,7 +2708,7 @@ impl LadderEditor for Document {
                         ui.ctx(),
                         editor_id,
                         network,
-                        format!("Branch {} · Contact {}", branch + 1, index + 1),
+                        crate::i18n::format("Branch {} · Contact {}", &[&(branch + 1).to_string(), &(index + 1).to_string()]),
                     );
                 }
             }
@@ -3073,13 +3085,13 @@ impl LadderInternals for Document {
     }
 
     fn copy_network(&self, index: usize) -> Result<NetworkClipboard, String> {
-        if !(1..=9).contains(&self.schema_version) {
-            return Err("Unsupported source Ladder schema".into());
+        if !(1..=MAX_SCHEMA).contains(&self.schema_version) {
+            return Err(crate::i18n::tr("Unsupported source Ladder schema").into());
         }
         let rung = self
             .rungs
             .get(index)
-            .ok_or("Select a network to copy")?
+            .ok_or(crate::i18n::tr("Select a network to copy"))?
             .clone();
         let mut snapshot = Document {
             schema_version: 1,
@@ -3097,15 +3109,15 @@ impl LadderInternals for Document {
         after: Option<usize>,
         clipboard: &NetworkClipboard,
     ) -> Result<usize, String> {
-        if !(1..=9).contains(&self.schema_version) {
-            return Err("Unsupported destination Ladder schema".into());
+        if !(1..=MAX_SCHEMA).contains(&self.schema_version) {
+            return Err(crate::i18n::tr("Unsupported destination Ladder schema").into());
         }
         if self.rungs.len() >= 128 {
-            return Err("A Ladder document can contain at most 128 networks".into());
+            return Err(crate::i18n::tr("A Ladder document can contain at most 128 networks").into());
         }
         let index = match after {
             Some(index) if index < self.rungs.len() => index + 1,
-            Some(_) => return Err("The selected destination network no longer exists".into()),
+            Some(_) => return Err(crate::i18n::tr("The selected destination network no longer exists").into()),
             None => self.rungs.len(),
         };
         let mut rung = clipboard.rung.clone();
@@ -3136,15 +3148,15 @@ impl LadderInternals for Document {
             || source.eq_ignore_ascii_case("TRUE")
             || source.eq_ignore_ascii_case("FALSE")
         {
-            return Err("Enter a variable name; constants cannot be rebound.".into());
+            return Err(crate::i18n::tr("Enter a variable name; constants cannot be rebound.").into());
         }
         let variables = crate::bindings::variables(declarations)?;
         let (destination, _) = variables
             .iter()
             .find(|(name, _)| name.eq_ignore_ascii_case(destination.trim()))
-            .ok_or_else(|| "Choose an existing declared destination variable.".to_owned())?;
+            .ok_or_else(|| crate::i18n::tr("Choose an existing declared destination variable.").to_owned())?;
         if source.eq_ignore_ascii_case(destination) {
-            return Err("Choose a different destination variable.".into());
+            return Err(crate::i18n::tr("Choose a different destination variable.").into());
         }
         let mut candidate = self.clone();
         let mut hits = vec![];
@@ -3161,7 +3173,7 @@ impl LadderInternals for Document {
                     return Ok(());
                 }
                 if let Some(error) = mode.error(&variables, destination) {
-                    return Err(format!("Network {} - {field}: {error}", network + 1));
+                    return Err(crate::i18n::format("Network {} - {}: {}", &[&(network + 1).to_string(), &field.to_string(), &error.to_string()]));
                 }
                 *value = destination.clone();
                 hits.push(RebindHit {
@@ -3175,7 +3187,7 @@ impl LadderInternals for Document {
                 replace(
                     &mut rung.output,
                     BindingMode::RequiredBool,
-                    "Output coil".into(),
+                    crate::i18n::tr("Output coil").to_owned(),
                     BindingTarget::Coil,
                 )?;
             }
@@ -3183,7 +3195,7 @@ impl LadderInternals for Document {
                 replace(
                     &mut coil.output,
                     BindingMode::RequiredBool,
-                    format!("Coil {}", number + 2),
+                    crate::i18n::format("Coil {}", &[&(number + 2).to_string()]),
                     BindingTarget::Coil,
                 )?;
             }
@@ -3192,7 +3204,7 @@ impl LadderInternals for Document {
                     replace(
                         &mut contact.variable,
                         BindingMode::RequiredBool,
-                        format!("Branch {}, contact {}", branch + 1, contact_index + 1),
+                        crate::i18n::format("Branch {}, contact {}", &[&(branch + 1).to_string(), &(contact_index + 1).to_string()]),
                         BindingTarget::Contact {
                             branch,
                             index: contact_index,
@@ -3202,7 +3214,7 @@ impl LadderInternals for Document {
                         replace(
                             &mut inner.variable,
                             BindingMode::RequiredBool,
-                            format!("Branch {}, contact {}, {place}", branch + 1, contact_index + 1),
+                            crate::i18n::format("Branch {}, contact {}, {}", &[&(branch + 1).to_string(), &(contact_index + 1).to_string(), place]),
                             BindingTarget::Contact { branch, index: contact_index },
                         )
                     })?;
@@ -3279,9 +3291,9 @@ impl LadderInternals for Document {
                     if !value.trim().eq_ignore_ascii_case(source) || crate::ladder_blocks::literal(value.trim()) {
                         continue;
                     }
-                    let field = format!("Function block {} {type_name}.{pin}", position + 1);
+                    let field = crate::i18n::format("Function block {} {}.{}", &[&(position + 1).to_string(), &type_name.to_string(), &pin.to_string()]);
                     if let Some(wanted) = wanted.filter(|wanted| !wanted.trim().eq_ignore_ascii_case(&destination_type)) {
-                        return Err(format!("Network {} - {field}: '{destination}' is {destination_type}, the pin takes {wanted}.", network + 1));
+                        return Err(crate::i18n::format("Network {} - {}: '{}' is {}, the pin takes {}.", &[&(network + 1).to_string(), &field.to_string(), &destination.to_string(), &destination_type.to_string(), &wanted.to_string()]));
                     }
                     *value = destination.clone();
                     hits.push(RebindHit { network, field, target: BindingTarget::Block(position) });
@@ -3309,10 +3321,10 @@ impl LadderInternals for Document {
         let mut open = true;
         let mut applied = false;
         let mut chosen = None;
-        egui::Window::new(crate::i18n::tr("Rebind Ladder variable")).id(id).open(&mut open).default_width(540.).resizable(true).show(ui.ctx(),|ui| {
+        egui::Window::new(crate::i18n::tr("Rebind Ladder variable")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(id).open(&mut open).default_width(540.).resizable(true).show(ui.ctx(),|ui| {
             ui.label(crate::i18n::tr("Replace exact variable bindings in this Ladder object. Declarations and ST code are unchanged."));
-            ui.label(crate::i18n::tr("Source variable"));ui.text_edit_singleline(&mut state.source);
-            ui.label(crate::i18n::tr("Destination variable"));ui.text_edit_singleline(&mut state.destination);
+            ui.label(crate::i18n::tr("Source variable"));ui.add(crate::theme::field(&mut state.source));
+            ui.label(crate::i18n::tr("Destination variable"));ui.add(crate::theme::field(&mut state.destination));
             ui.menu_button(crate::i18n::tr("Choose declared variable"),|ui| {
                 let variables=crate::bindings::variables(declarations).unwrap_or_default();
                 let query=state.destination.to_lowercase();
@@ -3324,23 +3336,28 @@ impl LadderInternals for Document {
                 });
             });
             ui.checkbox(&mut state.include_disabled,crate::i18n::tr("Include disabled networks"));
+            let mut ready=None;
             match self.preview_rebind(&state.source,&state.destination,declarations,state.include_disabled) {
                 Ok((candidate,hits))=> {
                     ui.label(crate::i18n::format("{} binding(s) will change",&[&hits.len().to_string()]));
                     egui::ScrollArea::vertical().max_height(220.).show(ui,|ui| {
                         for hit in &hits {
                             let disabled=if self.rungs[hit.network].enabled {""}else{crate::i18n::tr(" (disabled)")};
-                            if ui.link(format!("Network {} - {}{disabled}",hit.network+1,hit.field)).on_hover_text(crate::i18n::format("Show current binding: {}. Planned destination: {}. No changes are applied by this link.",&[&state.source.to_string(),&state.destination.to_string()])).clicked() {
+                            if ui.link(format!("{}{disabled}",crate::i18n::format("Network {} - {}",&[&(hit.network+1).to_string(),&hit.field]))).on_hover_text(crate::i18n::format("Show current binding: {}. Planned destination: {}. No changes are applied by this link.",&[&state.source.to_string(),&state.destination.to_string()])).clicked() {
                                 chosen=Some((hit.network,hit.target));
                             }
                         }
                     });
-                    if ui.add_enabled(editable && !hits.is_empty(),egui::Button::new(crate::i18n::tr("Apply binding changes"))).clicked() {*self=candidate;applied=true;}
+                    ready=Some((candidate,!hits.is_empty()));
                 }
                 Err(error)=> {ui.colored_label(crate::theme::error(),error);}
             }
             if !editable {ui.weak(crate::i18n::tr("Read-only target profile"));}
-            if ui.button(crate::i18n::tr("Cancel")).clicked() {applied=true;}
+            crate::page::dialog_buttons(ui,|ui| {
+                let can=editable && ready.as_ref().is_some_and(|(_,changes)|*changes);
+                if crate::page::primary(ui,can,crate::i18n::tr("Apply binding changes")).clicked() {if let Some((candidate,_))=ready {*self=candidate;applied=true;}}
+                if ui.button(crate::i18n::tr("Cancel")).clicked() {applied=true;}
+            });
         });
         if ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
             open = false;
@@ -3520,40 +3537,26 @@ impl LadderInternals for Document {
         editor_id: egui::Id,
         selected: usize,
     ) -> Option<usize> {
-        fn previous_next(folded: bool, glyph: &'static str, text: &'static str) -> impl egui::Widget {
-            move |ui: &mut egui::Ui| {
-                if folded {
-                    ui.add(crate::icons::ToolButton::new(glyph, crate::i18n::tr(text)))
-                } else {
-                    ui.add(egui::Button::new(crate::i18n::tr(text)))
-                }
-            }
-        }
         let mut target = None;
         let query_id = editor_id.with("ladder-network-query");
         let mut query = ui
             .ctx()
             .data_mut(|data| data.get_temp::<String>(query_id))
             .unwrap_or_default();
-        // With a folded toolbar the picker is narrower, without its label, and the arrows are icons.
-        let folded = crate::toolbar_fold::folded(ui, "ladder");
-        ui.horizontal_wrapped(|ui| {
-            if !folded {
-                ui.label(crate::i18n::tr("Go to network:"));
-            }
+        ui.horizontal(|ui| {
             let label = self.rungs.get(selected).map_or_else(
                 || crate::i18n::tr("No networks").into(),
                 |rung| format!("{} / {} - {}", selected + 1, self.rungs.len(), rung.name),
             );
             ui.add_enabled_ui(!self.rungs.is_empty(), |ui| {
                 egui::ComboBox::from_id_salt(editor_id.with("ladder-network-picker"))
-                    .width(if folded { 180. } else { 240. })
+                    .width(180.)
                     .truncate()
                     .selected_text(label)
                     .show_ui(ui, |ui| {
                         ui.add(
-                            egui::TextEdit::singleline(&mut query)
-                                .hint_text(crate::i18n::tr("Search networks..."))
+                            crate::theme::field(&mut query)
+                                .hint_text(crate::theme::hint(crate::i18n::tr("Search networks…")))
                                 .desired_width(260.),
                         );
                         let matches = self.network_matches(&query);
@@ -3586,9 +3589,8 @@ impl LadderInternals for Document {
             if ui
                 .add_enabled(
                     selected > 0 && selected < self.rungs.len(),
-                    previous_next(folded, "move-up", "Previous"),
+                    crate::icons::ToolButton::new("move-up", crate::i18n::tr("Go to the previous network; does not reorder networks")),
                 )
-                .on_hover_text(crate::i18n::tr("Go to the previous network; does not reorder networks"))
                 .clicked()
             {
                 target = Some(selected - 1);
@@ -3596,9 +3598,8 @@ impl LadderInternals for Document {
             if ui
                 .add_enabled(
                     selected.saturating_add(1) < self.rungs.len(),
-                    previous_next(folded, "move-down", "Next"),
+                    crate::icons::ToolButton::new("move-down", crate::i18n::tr("Go to the next network; does not reorder networks")),
                 )
-                .on_hover_text(crate::i18n::tr("Go to the next network; does not reorder networks"))
                 .clicked()
             {
                 target = Some(selected + 1);
@@ -3804,7 +3805,7 @@ impl LadderInternals for Document {
                 let navigation=if ui.memory(|memory|memory.focused())==Some(query_id) {
                     ui.input_mut(|input|isize::from(input.consume_key(egui::Modifiers::NONE,egui::Key::ArrowDown))-isize::from(input.consume_key(egui::Modifiers::NONE,egui::Key::ArrowUp)))
                 } else {0};
-                let response=ui.add(egui::TextEdit::singleline(&mut state.query).id(query_id).char_limit(256).hint_text(crate::i18n::tr("Search... (all words, case insensitive)")).desired_width(f32::INFINITY));
+                let response=ui.add(crate::theme::field(&mut state.query).id(query_id).char_limit(256).hint_text(crate::theme::hint(crate::i18n::tr("Search... (all words, case insensitive)"))).desired_width(f32::INFINITY));
                 if state.focus {response.request_focus();state.focus=false;}
                 let hits=self.search_filtered(&state.query,state.filter);
                 let results_changed=state.sync(&hits);
@@ -3813,7 +3814,7 @@ impl LadderInternals for Document {
                 else if state.query.trim().is_empty() && state.filter.part.is_none() {ui.weak(crate::i18n::tr("Type to find an element, or choose a type to browse. Up/Down selects a result; Enter opens it."));}
                 else if hits.is_empty() {ui.weak(crate::i18n::tr("No matches."));}
                 else {
-                    ui.small(if hits.len()==SEARCH_LIMIT {crate::i18n::format("First {} matches - refine the search for more specific results.",&[&SEARCH_LIMIT.to_string()])}else{crate::i18n::format("{} match(es)",&[&hits.len().to_string()])});
+                    crate::theme::note(ui, if hits.len()==SEARCH_LIMIT {crate::i18n::format("First {} matches - refine the search for more specific results.",&[&SEARCH_LIMIT.to_string()])}else{crate::i18n::format("{} match(es)",&[&hits.len().to_string()])});
                     if (response.has_focus()||response.lost_focus()) && enter_pressed {ui.input_mut(|input|input.consume_key(egui::Modifiers::NONE,egui::Key::Enter));chosen=hits.get(state.selected).cloned();}
                     egui::ScrollArea::vertical().id_salt("ladder-search-results").max_height(360.).show(ui,|ui| {
                         for (index,hit) in hits.into_iter().enumerate() {
@@ -3823,7 +3824,7 @@ impl LadderInternals for Document {
                         }
                     });
                 }
-                ui.small(crate::i18n::tr("Up/Down: select result | Enter: open | Esc: close"));
+                crate::theme::note(ui, crate::i18n::tr("Up/Down: select result | Enter: open | Esc: close"));
             });
             if ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
                 open = false;
@@ -3865,18 +3866,16 @@ impl LadderInternals for Document {
                 rungs: vec![rung.clone()],
             };
             if let Err(error) = single.compile("LadderBindingCheck", declarations) {
+                let place = crate::i18n::format("Network {}: {}", &["1", ""]);
+                let error = error.strip_prefix(&place).unwrap_or(&error);
                 report.targets[index] = Some(rung.binding_target(&variables));
                 if report.all[index].is_empty() {
                     report.all[index].push((
                         rung.binding_target(&variables),
-                        error.strip_prefix("Network 1: ").unwrap_or(&error).into(),
+                        error.to_owned(),
                     ));
                 }
-                report.networks[index] = Some(format!(
-                    "Network {}: {}",
-                    index + 1,
-                    error.strip_prefix("Network 1: ").unwrap_or(&error)
-                ));
+                report.networks[index] = Some(crate::i18n::format("Network {}: {}", &[&(index + 1).to_string(), error]));
             }
         }
         report
@@ -4024,8 +4023,8 @@ pub(crate) fn show_palette(ui: &mut egui::Ui, editor: egui::Id, editable: bool) 
         .data_mut(|data| data.get_temp::<String>(query_id))
         .unwrap_or_default();
     ui.add(
-        egui::TextEdit::singleline(&mut query)
-            .hint_text(crate::i18n::tr("Search instructions..."))
+        crate::theme::field(&mut query)
+            .hint_text(crate::theme::hint(crate::i18n::tr("Search instructions…")))
             .desired_width(f32::INFINITY),
     );
     ui.weak(crate::i18n::tr("Drag Network to insert between networks. Drag contacts into a branch and other instructions onto a network. Click also works."));
@@ -4377,28 +4376,30 @@ impl BindingMode {
             return None;
         }
         if value.is_empty() {
-            return Some(format!("A declared {datatype} variable is required."));
+            return Some(crate::i18n::format("A declared {} variable is required.", &[datatype]));
         }
         if let Some((name, ty)) = variables
             .iter()
             .find(|(name, _)| name.eq_ignore_ascii_case(value))
         {
-            Some(format!("Expected {datatype}; {name} is {ty}."))
+            Some(crate::i18n::format("Expected {}; {} is {}.", &[datatype, name, ty]))
         } else {
-            Some(format!("Unknown {datatype} variable: {value}"))
+            Some(crate::i18n::format("Unknown {} variable: {}", &[datatype, value]))
         }
     }
 }
 #[derive(Clone, Default)]
 struct DeclarationCache {
     source: Option<String>,
+    language: usize,
     variables: Option<Result<std::collections::BTreeMap<String, String>, String>>,
 }
 impl DeclarationCache {
     fn refresh(&mut self, source: &str) -> bool {
-        if self.source.as_deref() == Some(source) {
+        if self.source.as_deref() == Some(source) && self.language == crate::i18n::index() {
             return false;
         }
+        self.language = crate::i18n::index();
         self.source = Some(source.into());
         self.variables = Some(crate::bindings::variables(source));
         true
@@ -4476,7 +4477,7 @@ fn variable_picker_typed(
 ) -> Option<egui::Id> {
     let datatype = mode.datatype();
     let response = ui.add(
-        egui::TextEdit::singleline(variable)
+        crate::theme::field(variable)
             .desired_width((ui.available_width() - 150.).clamp(80., 320.)),
     );
     if focus && ui.is_enabled() {
@@ -4532,9 +4533,9 @@ fn variable_picker_typed(
                 ui.separator();
             }
             let query = ui.add(
-                egui::TextEdit::singleline(&mut search)
+                crate::theme::field(&mut search)
                     .id(query_id)
-                    .hint_text(crate::i18n::format("Search {} variables...", &[datatype])),
+                    .hint_text(crate::theme::hint(crate::i18n::format("Search {} variables…", &[datatype]))),
             );
             if !navigation.was_open {
                 query.request_focus();
@@ -4559,7 +4560,7 @@ fn variable_picker_typed(
                         }
                     }
                 });
-            ui.small(crate::i18n::tr("Up/Down: select variable | Enter: use | Esc: cancel"));
+            crate::theme::note(ui, crate::i18n::tr("Up/Down: select variable | Enter: use | Esc: cancel"));
             if enter && !escape {
                 chosen = variables.get(navigation.selected).cloned();
             }
@@ -6081,7 +6082,7 @@ END_VAR";
     }
 
     #[test]
-    fn branch_clipboard_menu_pastes_only_in_editable_view() {
+    fn a_branch_is_pasted_from_the_ribbon_only_in_an_editable_view() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
             let id = egui::Id::new("branch-paste-ui");
@@ -6115,35 +6116,9 @@ END_VAR";
                 )
             };
             let _ = render(&mut doc, &mut history, vec![]);
-            let output = render(&mut doc, &mut history, vec![]);
-            let find = |output: &egui::FullOutput, label| {
-                output
-                    .shapes
-                    .iter()
-                    .find_map(|s| polished_position(&s.shape, label))
-                    .unwrap()
-            };
-            let event = |pos, pressed| egui::Event::PointerButton {
-                pos,
-                button: egui::PointerButton::Primary,
-                pressed,
-                modifiers: Default::default(),
-            };
-            let menu = find(&output, "Branch");
-            let _ = render(
-                &mut doc,
-                &mut history,
-                vec![egui::Event::PointerMoved(menu), event(menu, true)],
-            );
-            let _ = render(&mut doc, &mut history, vec![event(menu, false)]);
-            let output = render(&mut doc, &mut history, vec![]);
-            let target = find(&output, "Paste branch after selected");
-            let _ = render(
-                &mut doc,
-                &mut history,
-                vec![egui::Event::PointerMoved(target), event(target, true)],
-            );
-            let _ = render(&mut doc, &mut history, vec![event(target, false)]);
+            crate::diagram_tools::ask(&ctx, id, Tool::PasteBranch);
+            let _ = render(&mut doc, &mut history, vec![]);
+            let _ = render(&mut doc, &mut history, vec![]);
             if editable {
                 assert_eq!(doc.rungs[0].branches[1], copied);
                 assert!(history.undo(&mut doc));
@@ -6408,7 +6383,7 @@ END_VAR";
                 },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
-                        ui.add(egui::TextEdit::singleline(text).id(text_id));
+                        ui.add(crate::theme::field(text).id(text_id));
                         doc.show_with_id(
                             ui,
                             true,
@@ -7028,12 +7003,12 @@ END_VAR";
             )
         };
         let _ = render(&mut doc, &mut history, vec![]);
-        let output = render(&mut doc, &mut history, vec![]);
-        let pos = output
-            .shapes
-            .iter()
-            .find_map(|s| polished_position(&s.shape, "Variables..."))
-            .unwrap();
+        let _ = render(&mut doc, &mut history, vec![]);
+        let pos = crate::icons::tool_position(
+            &ctx,
+            crate::i18n::tr("Choose or declare the variables used in this network"),
+        )
+        .unwrap();
         for pressed in [true, false] {
             let _ = render(
                 &mut doc,
@@ -8002,7 +7977,7 @@ END_VAR";
     }
 
     #[test]
-    fn insertion_menu_adds_before_selected_opens_properties_and_undoes_once() {
+    fn the_ribbon_adds_a_network_before_the_selected_opens_properties_and_undoes_once() {
         let ctx = egui::Context::default();
         ctx.style_mut(|style| style.animation_time = 0.);
         let id = egui::Id::new("insert-menu-test");
@@ -8028,16 +8003,7 @@ END_VAR";
                 });
             })
         };
-        fn position(shape: &egui::epaint::Shape, label: &str) -> Option<Pos2> {
-            match shape {
-                egui::epaint::Shape::Text(text) if text.galley.text() == label => {
-                    Some(text.pos + text.galley.size() / 2.)
-                }
-                egui::epaint::Shape::Vec(shapes) => shapes.iter().find_map(|s| position(s, label)),
-                _ => None,
-            }
-        }
-        let mut output = render(
+        let _ = render(
             &mut doc,
             &mut history,
             egui::RawInput {
@@ -8048,31 +8014,9 @@ END_VAR";
                 ..Default::default()
             },
         );
-        for label in ["Insert", "Insert network", "Insert before selected"] {
-            let pos = output
-                .shapes
-                .iter()
-                .find_map(|s| position(&s.shape, label))
-                .expect(label);
-            for pressed in [true, false] {
-                let _ = render(
-                    &mut doc,
-                    &mut history,
-                    egui::RawInput {
-                        events: vec![
-                            egui::Event::PointerMoved(pos),
-                            egui::Event::PointerButton {
-                                pos,
-                                button: egui::PointerButton::Primary,
-                                pressed,
-                                modifiers: Default::default(),
-                            },
-                        ],
-                        ..Default::default()
-                    },
-                );
-            }
-            output = render(&mut doc, &mut history, Default::default());
+        crate::diagram_tools::ask(&ctx, id, Tool::NetworkBefore);
+        for _ in 0..3 {
+            let _ = render(&mut doc, &mut history, Default::default());
         }
         assert_eq!(doc.rungs.len(), 2);
         assert!(doc.rungs[0].output.is_empty());
@@ -8813,7 +8757,7 @@ END_VAR";
                 });
             })
         };
-        let output = render(
+        let _ = render(
             &mut doc,
             &mut history,
             egui::RawInput {
@@ -8824,20 +8768,11 @@ END_VAR";
                 ..Default::default()
             },
         );
-        fn next_position(shape: &egui::epaint::Shape) -> Option<Pos2> {
-            match shape {
-                egui::epaint::Shape::Text(text) if text.galley.text() == "Next" => {
-                    Some(text.pos + text.galley.size() / 2.)
-                }
-                egui::epaint::Shape::Vec(shapes) => shapes.iter().find_map(next_position),
-                _ => None,
-            }
-        }
-        let pos = output
-            .shapes
-            .iter()
-            .find_map(|shape| next_position(&shape.shape))
-            .expect("Next navigation button");
+        let pos = crate::icons::tool_position(
+            &ctx,
+            "Go to the next network; does not reorder networks",
+        )
+        .expect("Next navigation button");
         for pressed in [true, false] {
             let _ = render(
                 &mut doc,
@@ -9152,6 +9087,22 @@ END_VAR";
         assert_eq!(doc.search("network").len(), SEARCH_LIMIT);
     }
     #[test]
+    fn a_network_with_function_blocks_in_series_can_be_copied() {
+        let mut source = Document::default();
+        let block = |instance: &str| crate::ladder_blocks::LdBlock {
+            type_name: "FB_Add".into(),
+            instance: instance.into(),
+            ..Default::default()
+        };
+        source.rungs[0].block = Some(block("A"));
+        source.rungs[0].more_blocks = vec![block("B")];
+        source.upgrade_schema();
+        assert_eq!(source.schema_version, MAX_SCHEMA);
+        let clipboard = source.copy_network(0).unwrap();
+        assert_eq!(source.paste_network(Some(0), &clipboard), Ok(1));
+        assert_eq!(source.rungs[1].more_blocks, source.rungs[0].more_blocks);
+    }
+    #[test]
     fn network_clipboard_pastes_across_programs_with_bindings_comments_and_undo() {
         let mut source = Document::default();
         source.rungs[0].comment = "Pump interlock".into();
@@ -9259,7 +9210,7 @@ END_VAR";
             fn position(shape: &egui::epaint::Shape) -> Option<Pos2> {
                 match shape {
                     egui::epaint::Shape::Text(text)
-                        if text.galley.text() == "Purpose, conditions and operating notes..." =>
+                        if text.galley.text() == "Purpose, conditions and operating notes…" =>
                     {
                         Some(text.pos + text.galley.size() / 2.)
                     }
@@ -11191,7 +11142,7 @@ END_VAR";
                             });
                         }
                         if focused {
-                            let response = ui.text_edit_singleline(&mut field);
+                            let response = ui.add(crate::theme::field(&mut field));
                             if phase == 0 {
                                 response.request_focus();
                             }

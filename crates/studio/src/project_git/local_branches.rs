@@ -556,7 +556,7 @@ impl Panel {
                     else {ui.label(crate::i18n::tr("Choose a branch to compare or open in this project."));}
                     let name_error=if self.create {name_problem(&self.new_name,branches)}else{None};
                     if self.create {
-                        let changed=ui.add(egui::TextEdit::singleline(&mut self.new_name).hint_text("feature/energy-control").char_limit(256)).changed();
+                        let changed=ui.add(crate::theme::field(&mut self.new_name).hint_text(crate::theme::hint("feature/energy-control")).char_limit(256)).changed();
                         // Evaluate below as well so feedback follows this frame's keystroke.
                         let problem=if changed {name_problem(&self.new_name,branches)}else{name_error};
                         if let Some(problem)=problem {if self.new_name.is_empty(){ui.weak(problem);}else{ui.colored_label(crate::theme::error(),problem);}}
@@ -564,7 +564,7 @@ impl Panel {
                         ui.weak(crate::i18n::tr("Your new branch starts with the same project files and commit as the current branch.")).on_hover_text(crate::i18n::tr("Names are checked without changing their case or trimming spaces. Names differing only by case are reserved for portable projects."));
                     }
                     else {
-                        ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(crate::i18n::tr("Search local branches or commit IDs…")).desired_width(ui.available_width()).char_limit(256));
+                        ui.add(crate::theme::field(&mut self.query).hint_text(crate::theme::hint(crate::i18n::tr("Search local branches or commit IDs…"))).desired_width(ui.available_width()).char_limit(256));
                         let matching:Vec<_>=branches.iter().filter(|b|matches_query(b,&self.query)).collect();
                         ui.weak(crate::i18n::format("{} of {} local branches", &[&(matching.len()).to_string(), &(branches.len()).to_string()]));
                         egui::ScrollArea::vertical().id_salt("local-branches-list").max_height(220.).show_rows(ui,ui.spacing().interact_size.y,matching.len(),|ui,range|{
@@ -639,7 +639,7 @@ impl Panel {
                                         }
                                     });
                                     ui.weak(crate::i18n::tr("Before = current branch · After = selected branch")).on_hover_text(crate::i18n::tr("All repository files are included. Renames appear as deletion/addition."));
-                                    ui.add(egui::TextEdit::singleline(&mut self.file_query).hint_text(crate::i18n::tr("Find a changed file…")).desired_width(ui.available_width()).char_limit(256));
+                                    ui.add(crate::theme::field(&mut self.file_query).hint_text(crate::theme::hint(crate::i18n::tr("Find a changed file…"))).desired_width(ui.available_width()).char_limit(256));
                                     let query=self.file_query.to_lowercase();
                                     let matching:Vec<_>=files.files.iter().filter(|(_,p)|query.split_whitespace().all(|word|p.to_lowercase().contains(word))).collect();
                                     ui.weak(crate::i18n::format("{} matching files", &[&(matching.len()).to_string()]));

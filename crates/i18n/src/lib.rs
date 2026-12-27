@@ -29,6 +29,7 @@ static CATALOGS: OnceLock<Vec<&'static str>> = OnceLock::new();
 pub fn install(catalogs: &[&'static str]) {
     if CATALOGS.get().is_none() {
         let _ = CATALOGS.set(catalogs.to_vec());
+        system_language(index());
     }
 }
 
@@ -60,7 +61,33 @@ pub fn index() -> usize {
 /// Selects a language by index into [`CODES`]; values past the end mean French.
 pub fn set_index(index: usize) {
     LANGUAGE.store(index.min(3), Ordering::Relaxed);
+    system_language(index.min(3));
 }
+
+/// Asks Windows for its own texts (`std::io::Error`, file dialogs) in the chosen language
+/// too, and in English where Windows lacks it. Other systems answer in their locale.
+#[cfg(windows)]
+fn system_language(index: usize) {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetProcessPreferredUILanguages(flags: u32, names: *const u16, count: *mut u32) -> i32;
+    }
+    const MUI_LANGUAGE_NAME: u32 = 8;
+    let names = [
+        "en-US\0\0",
+        "nb-NO\0en-US\0\0",
+        "de-DE\0en-US\0\0",
+        "fr-FR\0en-US\0\0",
+    ][index.min(3)];
+    let names: Vec<u16> = names.encode_utf16().collect();
+    let mut count = 0;
+    // SAFETY: `names` ends with the double null the function reads to, and both pointers
+    // outlive the call. A refusal keeps the system's language.
+    unsafe { SetProcessPreferredUILanguages(MUI_LANGUAGE_NAME, names.as_ptr(), &mut count) };
+}
+
+#[cfg(not(windows))]
+fn system_language(_index: usize) {}
 
 /// The current language as a code: `en`, `nb`, `de` or `fr`.
 pub fn code() -> &'static str {
@@ -256,6 +283,19 @@ mod tests {
     fn sample() -> &'static HashMap<&'static str, [&'static str; 4]> {
         static ROWS: OnceLock<HashMap<&'static str, [&'static str; 4]>> = OnceLock::new();
         ROWS.get_or_init(|| build(&[SAMPLE]))
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_own_texts_follow_the_language() {
+        let text = || std::io::Error::from_raw_os_error(10065).to_string();
+        // Not through the global language, which other tests change.
+        std::thread::spawn(move || {
+            system_language(0);
+            assert!(text().contains("unreachable host"), "{}", text());
+        })
+        .join()
+        .unwrap();
     }
 
     #[test]

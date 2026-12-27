@@ -7,7 +7,7 @@ The assistant is a chat in Studio that helps you through the whole project: plan
 
 ## Getting started
 
-- Open it with Help → Ask the assistant … or View → Assistant.
+- Open it with View → Assistant, or Ask the assistant … on the same tab.
 - Press Settings in the panel and paste an API key from Anthropic. It is stored in the system keyring, never in the project. The environment variable ANTHROPIC_API_KEY is used when it is set.
 - If nothing should leave the machine, choose Service → Ollama (local model) in Settings and a model that supports tools, for example qwen3:14b. Ollama needs no key.
 - Write a question and press Enter. Shift+Enter adds a line.

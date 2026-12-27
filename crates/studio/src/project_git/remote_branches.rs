@@ -62,8 +62,8 @@ pub(super) fn show(
         return None;
     }
     ui.add(
-        egui::TextEdit::singleline(query)
-            .hint_text(crate::i18n::tr("Search fetched branches…"))
+        crate::theme::field(query)
+            .hint_text(crate::theme::hint(crate::i18n::tr("Search fetched branches…")))
             .char_limit(256)
             .desired_width(300.),
     );

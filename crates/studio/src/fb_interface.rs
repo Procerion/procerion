@@ -24,16 +24,16 @@ pub(super) fn plan(
         .blocks
         .iter()
         .find(|block| block.id == block_id && block.kind == BlockKind::UserFb)
-        .ok_or("Select a project function block.")?;
+        .ok_or(crate::i18n::tr("Select a project function block."))?;
     let old = block
         .user_fb
         .as_ref()
-        .ok_or("Missing existing interface.")?;
+        .ok_or(crate::i18n::tr("Missing existing interface."))?;
     if !old
         .object_name
         .eq_ignore_ascii_case(&definition.object_name)
     {
-        return Err("The replacement belongs to another project block.".into());
+        return Err(crate::i18n::tr("The replacement belongs to another project block.").into());
     }
     let mut after = network.clone();
     let mut removed = Vec::new();
@@ -46,7 +46,7 @@ pub(super) fn plan(
         let mut ports = Vec::new();
         if wire.from == block_id {
             if let Some(port) = old.output_at(wire.from_pin) {
-                ports.push(format!("output {} ({})", port.name, port.kind.name()));
+                ports.push(crate::i18n::format("output {} ({})", &[&port.name, port.kind.name()]));
                 if let Some(pin) = definition.outputs().position(|new| {
                     new.name.eq_ignore_ascii_case(&port.name) && new.kind == port.kind
                 }) {
@@ -60,7 +60,7 @@ pub(super) fn plan(
         }
         if wire.to == block_id {
             if let Some(port) = old.inputs.get(wire.pin) {
-                ports.push(format!("input {} ({})", port.name, port.kind.name()));
+                ports.push(crate::i18n::format("input {} ({})", &[&port.name, port.kind.name()]));
                 if let Some(pin) = definition.inputs.iter().position(|new| {
                     new.name.eq_ignore_ascii_case(&port.name) && new.kind == port.kind
                 }) {
@@ -166,7 +166,7 @@ fn carry_values(
             notes.push(format!("{block} · {name} = {text} → {} = {time}", port.name));
             kept.insert(port.name.clone(), time);
         } else {
-            notes.push(format!("{block} · {name} = {text} removed (no matching port)"));
+            notes.push(crate::i18n::format("{} · {} = {} removed (no matching port)", &[block, &name, &text]));
         }
     }
     kept

@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "plc-studio"
-version = "0.999.341"
+version = "0.999.358"
 dependencies = [
  "eframe",
  "egui",
@@ -2833,6 +2833,7 @@ dependencies = [
  "procerion-knx-gateway",
  "procerion-mcp",
  "procerion-modbus",
+ "procerion-ui",
  "quick-xml 0.41.0",
  "rcgen",
  "regex",
@@ -2996,6 +2997,13 @@ dependencies = [
 [[package]]
 name = "procerion-modbus"
 version = "0.1.0"
+
+[[package]]
+name = "procerion-ui"
+version = "0.1.0"
+dependencies = [
+ "egui",
+]
 
 [[package]]
 name = "profiling"

@@ -1,233 +1,6 @@
-//! Headless previews of Studio's surfaces (tests only): a frame drawn by egui written as SVG,
-//! to look at a surface without a window and without screenshots of the user's screen, for
-//! example rasterised with Edge `--headless --screenshot`. Each shape is clipped to its clip
-//! rectangle, as on screen, and text is written a row at a time, a colour per row.
-use eframe::egui::{self, epaint, Color32, Pos2, Rect, Vec2};
-
-/// The colour without its alpha: egui's colours are premultiplied, and SVG takes the opacity
-/// apart, so a translucent colour written as it is would come out darkened twice.
-fn color(c: Color32) -> String {
-    let [r, g, b, _] = c.to_srgba_unmultiplied();
-    format!("rgb({r},{g},{b})")
-}
-
-fn opacity(c: Color32) -> String {
-    format!("{:.3}", c.a() as f32 / 255.)
-}
-
-fn escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
-}
-
-thread_local! {
-    /// The pictures loaded while rendering (not the fonts), so a mesh that shows one can be
-    /// drawn (0.999.150, the scope's spectrogram).
-    static IMAGES: std::cell::RefCell<std::collections::HashMap<egui::TextureId, std::sync::Arc<egui::ColorImage>>> = Default::default();
-}
-
-/// A picture as cells of colour, at most 240 × 120 of them.
-fn image(mesh: &epaint::Mesh, out: &mut String) {
-    let Some(picture) = IMAGES.with(|i| i.borrow().get(&mesh.texture_id).cloned()) else { return };
-    let bounds = mesh.vertices.iter().fold(Rect::NOTHING, |r, v| r.union(Rect::from_min_max(v.pos, v.pos)));
-    let [width, height] = picture.size;
-    if width == 0 || height == 0 || !bounds.is_positive() {
-        return;
-    }
-    let (cols, rows) = (width.min(240), height.min(120));
-    let (cw, ch) = (bounds.width() / cols as f32, bounds.height() / rows as f32);
-    for row in 0..rows {
-        for col in 0..cols {
-            let pixel = picture.pixels[(row * height / rows) * width + col * width / cols];
-            if pixel.a() == 0 {
-                continue;
-            }
-            out.push_str(&format!(
-                "<rect x='{}' y='{}' width='{}' height='{}' fill='{}'/>",
-                bounds.left() + col as f32 * cw,
-                bounds.top() + row as f32 * ch,
-                cw + 0.3,
-                ch + 0.3,
-                color(pixel)
-            ));
-        }
-    }
-}
-
-/// A picture painted as a textured rectangle (egui::Image), cropped to `uv`.
-fn textured(texture: egui::TextureId, rect: Rect, uv: Rect, out: &mut String) {
-    let Some(picture) = IMAGES.with(|i| i.borrow().get(&texture).cloned()) else { return };
-    let [width, height] = picture.size;
-    if width == 0 || height == 0 || !rect.is_positive() {
-        return;
-    }
-    let (cols, rows) = (160usize, 90usize);
-    let (cw, ch) = (rect.width() / cols as f32, rect.height() / rows as f32);
-    for row in 0..rows {
-        for col in 0..cols {
-            let u = uv.min.x + uv.width() * (col as f32 + 0.5) / cols as f32;
-            let v = uv.min.y + uv.height() * (row as f32 + 0.5) / rows as f32;
-            let x = ((u * width as f32) as usize).min(width - 1);
-            let y = ((v * height as f32) as usize).min(height - 1);
-            let pixel = picture.pixels[y * width + x];
-            if pixel.a() == 0 {
-                continue;
-            }
-            out.push_str(&format!(
-                "<rect x='{}' y='{}' width='{}' height='{}' fill='{}'/>",
-                rect.left() + col as f32 * cw,
-                rect.top() + row as f32 * ch,
-                cw + 0.3,
-                ch + 0.3,
-                color(pixel)
-            ));
-        }
-    }
-}
-
-fn shape(shape: &egui::Shape, out: &mut String) {
-    match shape {
-        egui::Shape::Mesh(mesh) => image(mesh, out),
-        egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| self::shape(s, out)),
-        egui::Shape::LineSegment { points, stroke } => out.push_str(&format!(
-            "<line x1='{}' y1='{}' x2='{}' y2='{}' stroke='{}' stroke-opacity='{}' stroke-width='{}'/>",
-            points[0].x, points[0].y, points[1].x, points[1].y, color(stroke.color), opacity(stroke.color), stroke.width
-        )),
-        egui::Shape::Rect(r) if r.brush.is_some() => {
-            let brush = r.brush.as_ref().unwrap();
-            textured(brush.fill_texture_id, r.rect, brush.uv, out);
-        }
-        egui::Shape::Rect(r) => {
-            let radius = r.corner_radius.nw as f32;
-            out.push_str(&format!(
-                "<rect x='{}' y='{}' width='{}' height='{}' rx='{radius}' fill='{}' fill-opacity='{}' stroke='{}' stroke-opacity='{}' stroke-width='{}'/>",
-                r.rect.min.x,
-                r.rect.min.y,
-                r.rect.width(),
-                r.rect.height(),
-                color(r.fill),
-                opacity(r.fill),
-                color(r.stroke.color),
-                opacity(r.stroke.color),
-                r.stroke.width
-            ));
-        }
-        egui::Shape::Circle(c) => out.push_str(&format!(
-            "<circle cx='{}' cy='{}' r='{}' fill='{}' fill-opacity='{}' stroke='{}' stroke-width='{}'/>",
-            c.center.x, c.center.y, c.radius, color(c.fill), opacity(c.fill), color(c.stroke.color), c.stroke.width
-        )),
-        egui::Shape::Path(p) => {
-            let points: Vec<String> = p.points.iter().map(|q| format!("{},{}", q.x, q.y)).collect();
-            let tag = if p.closed { "polygon" } else { "polyline" };
-            let stroke = match &p.stroke.color {
-                epaint::ColorMode::Solid(c) => color(*c),
-                _ => "none".into(),
-            };
-            out.push_str(&format!(
-                "<{tag} points='{}' fill='{}' fill-opacity='{}' stroke='{stroke}' stroke-width='{}'/>",
-                points.join(" "),
-                if p.closed { color(p.fill) } else { "none".into() },
-                opacity(p.fill),
-                p.stroke.width
-            ));
-        }
-        egui::Shape::Text(t) => {
-            // A scaled layer (the zoom of the Git comparison) scales the galley's rect but not
-            // its glyph positions or font size.
-            let laid = t.galley.rows.iter().fold(egui::Rect::NOTHING, |all, row| all.union(row.rect));
-            let scale = if laid.height() > 0. { t.galley.rect.height() / laid.height() } else { 1. };
-            for row in &t.galley.rows {
-                let Some(first) = row.glyphs.first() else { continue };
-                let text: String = row.glyphs.iter().map(|g| g.chr).collect();
-                if text.trim().is_empty() {
-                    continue;
-                }
-                let section = t.galley.job.sections.get(first.section_index as usize);
-                let size = section.map_or(13., |s| s.format.font_id.size);
-                let mut fill = section.map_or(Color32::WHITE, |s| s.format.color);
-                if fill == Color32::PLACEHOLDER {
-                    fill = t.fallback_color;
-                }
-                if let Some(over) = t.override_text_color {
-                    fill = over;
-                }
-                let family = match section.map(|s| &s.format.font_id.family) {
-                    Some(egui::FontFamily::Monospace) => "Consolas",
-                    _ => "Segoe UI",
-                };
-                out.push_str(&format!(
-                    "<text x='{}' y='{}' font-size='{}' font-family='{family}' fill='{}' xml:space='preserve'>{}</text>",
-                    t.pos.x + first.pos.x * scale,
-                    t.pos.y + first.pos.y * scale,
-                    size * scale,
-                    color(fill),
-                    escape(&text)
-                ));
-            }
-        }
-        _ => {}
-    }
-}
-
-/// The frame's shapes as an SVG of `size`, on `background`.
-pub fn svg(shapes: &[epaint::ClippedShape], size: Vec2, background: Color32) -> String {
-    let screen = Rect::from_min_size(Pos2::ZERO, size);
-    let mut out = format!(
-        "<svg xmlns='http://www.w3.org/2000/svg' width='{0}' height='{1}'><rect width='{0}' height='{1}' fill='{2}'/>",
-        size.x,
-        size.y,
-        color(background)
-    );
-    for (index, clipped) in shapes.iter().enumerate() {
-        let clip = clipped.clip_rect.intersect(screen);
-        if !clip.is_positive() {
-            continue;
-        }
-        let mut inner = String::new();
-        shape(&clipped.shape, &mut inner);
-        if inner.is_empty() {
-            continue;
-        }
-        if clip == screen {
-            out.push_str(&inner);
-        } else {
-            out.push_str(&format!(
-                "<clipPath id='c{index}'><rect x='{}' y='{}' width='{}' height='{}'/></clipPath><g clip-path='url(#c{index})'>{inner}</g>",
-                clip.min.x,
-                clip.min.y,
-                clip.width(),
-                clip.height()
-            ));
-        }
-    }
-    out.push_str("</svg>");
-    out
-}
-
-/// Runs `ui` for a few frames (layouts settle on the second) and returns the last as SVG.
-pub fn render(ctx: &egui::Context, size: Vec2, mut ui: impl FnMut(&egui::Context)) -> String {
-    let mut last = String::new();
-    // Windows fade in over a few frames; the preview shows them as they end up.
-    ctx.style_mut(|style| style.animation_time = 0.);
-    for _ in 0..3 {
-        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), ..Default::default() };
-        let output = ctx.run(input, &mut ui);
-        for (id, delta) in &output.textures_delta.set {
-            if let (epaint::ImageData::Color(picture), None) = (&delta.image, delta.pos) {
-                IMAGES.with(|i| i.borrow_mut().insert(*id, picture.clone()));
-            }
-        }
-        last = svg(&output.shapes, size, crate::theme::panel());
-    }
-    last
-}
-
-/// Where previews go: `PROCERION_UI_PREVIEW` (a folder), made if needed.
-pub fn folder() -> Option<std::path::PathBuf> {
-    // An empty value is no folder: the previews would land in the working directory.
-    let folder = std::path::PathBuf::from(std::env::var_os("PROCERION_UI_PREVIEW").filter(|v| !v.is_empty())?);
-    std::fs::create_dir_all(&folder).ok()?;
-    Some(folder)
-}
+//! Headless previews of Studio's surfaces (tests only), drawn as SVG by `procerion_ui::preview`.
+use eframe::egui;
+pub use procerion_ui::preview::{folder, render};
 
 /// The languages a review renders: PROCERION_UI_LANGUAGES (comma separated), else all four.
 pub fn languages() -> Vec<String> {
@@ -453,6 +226,8 @@ mod tests {
             ("libraries", Tab::Libraries),
             ("tasks", Tab::Tasks),
             ("io", Tab::Io),
+            ("io-empty", Tab::Io),
+            ("io-setup", Tab::Io),
             ("connection", Tab::Connection),
             ("knx", Tab::Knx),
             ("device-view", Tab::DeviceView),
@@ -478,9 +253,14 @@ mod tests {
                         if matches!(tab, Tab::Symbols) {
                             studio.begin_symbol_configuration(device);
                         }
+                        if matches!(*name, "io" | "io-setup") {
+                            io_configuration(&mut studio, *name == "io-setup");
+                        }
                         studio.open(*tab);
                         // As the window does on its first frame.
                         studio.layouts.set_width(size.x);
+                        // The coupler's channels lie far down the page.
+                        let size = if matches!(*name, "io" | "io-setup") { egui::vec2(size.x, 1900.) } else { size };
                         let svg = render(&ctx, size, |ctx| studio.dock(ctx, None));
                         std::fs::write(folder.join(format!("{name}-{language}-{theme_name}-{size_name}.svg")), svg).unwrap();
                     }
@@ -488,6 +268,36 @@ mod tests {
             }
         }
         procerion_i18n::set_code("en");
+    }
+
+    /// A coupler with three modules, its runtime connection and a data source beside it.
+    fn io_configuration(studio: &mut crate::Studio, setup: bool) {
+        let mut coupler = crate::io_topology::Coupler::wago(1);
+        coupler.name = "Pump room".into();
+        coupler.endpoint = "192.168.10.225:502".into();
+        for (slot, model, output) in [(1, "750-430", false), (2, "750-530", true), (3, "750-455", false)] {
+            let channels = (1..=2)
+                .map(|n| {
+                    let mut channel = crate::io_mapping::Channel::new(n);
+                    channel.name = format!("{}{n}", if output { "DO" } else { "DI" });
+                    channel.address = if output { 511 + n } else { n - 1 };
+                    if output {
+                        channel.direction = crate::io_mapping::Direction::Output;
+                        channel.function = 1;
+                    }
+                    channel
+                })
+                .collect();
+            coupler.modules.push(crate::io_topology::Module { submodule: String::new(), parameters: Vec::new(), slot, model: model.into(), version: "1".into(), source_hash: "a".repeat(64), channels });
+        }
+        let device = &mut studio.instances[0];
+        let owner = device.id;
+        device.remote_io.push(coupler);
+        device.runtime.runtime_io = Some(crate::runtime_io::tests::config());
+        studio.io_module_selection.insert((owner, 1), 2);
+        if setup {
+            studio.wago_scanners.entry((owner, 1)).or_default().view = 2;
+        }
     }
 
     /// The parameter windows of a WAGO 750-375 from the real catalog (a checkout of
@@ -622,9 +432,6 @@ mod tests {
                         }
                         let ctx = egui::Context::default();
                         crate::theme::set_for_test(&ctx, theme);
-                        for editor in ["fbd", "ladder"] {
-                            crate::toolbar_fold::set_for_test(&ctx, editor, name.ends_with("-folded").then_some(true));
-                        }
                         studio.layouts.set_width(size.x);
                         // The cards lie far down the connection page.
                         let size = if name == "cards" { egui::vec2(size.x, 1800.) } else { size };
@@ -644,12 +451,6 @@ mod tests {
                     if wanted("ladder") {
                         write("ladder", ladder(), &mut nothing);
                     }
-                    if wanted("fbd-folded") {
-                        write("fbd-folded", open(crate::template_ventilation::studio(), "Ahu"), &mut nothing);
-                    }
-                    if wanted("ladder-folded") {
-                        write("ladder-folded", ladder(), &mut nothing);
-                    }
                     if wanted("add-object") {
                         let mut studio = crate::template_brewing::studio();
                         let owner = studio.instances.first().map(|d| d.id);
@@ -658,6 +459,24 @@ mod tests {
                             let caps = studio.editor_capabilities(owner);
                             let names = studio.object_names(owner);
                             let _ = studio.object_picker.show(ctx, &caps, &names);
+                        });
+                    }
+                    // A dialog of each kind: something to delete, three answers, and one that asks to save.
+                    if wanted("dialog-delete") {
+                        let mut studio = crate::template_brewing::studio();
+                        let device = studio.instances[0].id;
+                        studio.trace_dialogs.ask_to_remove(device, 0);
+                        write("dialog-delete", studio, &mut |studio, ctx| studio.trace_dialog_windows(ctx));
+                    }
+                    if wanted("dialog-exit") {
+                        let mut studio = crate::template_brewing::studio();
+                        studio.pending_exit = true;
+                        write("dialog-exit", studio, &mut |studio, ctx| studio.exit_dialog(ctx));
+                    }
+                    if wanted("dialog-online") {
+                        let pending = crate::online_change::Pending { artifact: crate::scope::tests_artifact(), preview: None };
+                        write("dialog-online", crate::template_brewing::studio(), &mut |_, ctx| {
+                            let _ = crate::online_change::window(ctx, &pending);
                         });
                     }
                     if wanted("add-device") {

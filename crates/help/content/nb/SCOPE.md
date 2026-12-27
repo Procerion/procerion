@@ -30,6 +30,15 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 - Innstillingsknappen på kanalkortet (glidebryterne ved ×), eller høyreklikk på kanalnavnet: frekvens og RMS over tid, effekt med en strømkanal, THD over tid, flimmer og Grenser (øvre og nedre).
 - I FFT: effekt per overharmonisk, søyler og grenser fra EN 50160 og IEC 61000.
 
+## Egne visninger
+
+- Velg + Visning over verktøylinjen for en tom visning, eller en fra en installert analyse. Kurver er det vanlige skopet.
+- + Panel legger til et panel. Dra det etter navnet for å dele, stable eller flytte; × tar det bort. Denne visningen gir nytt navn, dupliserer og sletter.
+- Pakken Kraftanalyse gir fasorer, sekvenskomponenter, usymmetri, effekt og overharmoniske for tre spenninger og strømmer. Velg kanalene under Kanaler og innstillinger; Studio foreslår dem ut fra navn som UL1 og IL1.
+- Sett bare markør A for å se ett øyeblikk, eller A og B for samplingene mellom dem.
+- Kurver krever en rask task og en rask inngang: 1 ms gir 20 samplinger per periode ved 50 Hz. Med en målemodul lar du kanalene holde RMS-verdier i stedet.
+- + Visning → Hendelser og sammenligning legger opptak fra vern (COMTRADE), lagrede opptak og dette på én tidsakse, justert etter klokker, triggere, kurveform eller for hånd, med én liste over alle hendelser. Åpne i skopet lar markører, FFT og Kraftanalyse virke på et vernopptak.
+
 ## Skala og glatting
 
 - Innstillingsknappen på kanalkortet → Skaler til en enhet: to punkter (rå → vist) og en enhet, for eksempel 0 → 0 ppm og 32760 → 2000 ppm. Verdier, markører, statistikk, regnekanaler og triggernivået vises da i enheten.

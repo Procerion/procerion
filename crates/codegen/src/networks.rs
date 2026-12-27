@@ -107,7 +107,7 @@ impl Document {
     }
     pub fn add_network(&mut self) -> Result<u64, String> {
         if self.networks.len() >= 128 {
-            return Err("Maksimalt 128 networks".into());
+            return Err(procerion_i18n::tr("At most 128 networks").into());
         }
         let id = (1..=129)
             .find(|id| self.networks.iter().all(|n| n.id != *id))
@@ -135,7 +135,7 @@ impl Document {
     }
     pub fn insert_network(&mut self, target: u64, before: bool) -> Result<u64, String> {
         if !self.networks.iter().any(|n| n.id == target) {
-            return Err("Unknown network".into());
+            return Err(procerion_i18n::tr("Unknown network").into());
         }
         let id = self.add_network()?;
         self.reorder(id, target, before);
@@ -159,7 +159,7 @@ impl Document {
             .networks
             .iter()
             .find(|n| n.id == source)
-            .ok_or("Unknown network")?
+            .ok_or(procerion_i18n::tr("Unknown network"))?
             .clone();
         let mut candidate = self.clone();
         let id = candidate.add_network()?;
@@ -203,11 +203,11 @@ impl Document {
             .networks
             .iter_mut()
             .find(|n| n.id == network)
-            .ok_or("Select a network first")?
+            .ok_or(procerion_i18n::tr("Select a network first"))?
             .graph;
         let id = (1..=513)
             .find(|id| graph.blocks.iter().all(|b| b.id != *id))
-            .ok_or("Block limit reached")?;
+            .ok_or(procerion_i18n::tr("Block limit reached"))?;
         let mut block = source.clone();
         block.id = id;
         if !moving
@@ -243,7 +243,7 @@ impl Document {
                             || b.y + b.height() + 12. <= y
                     })
             })
-            .ok_or("No free space for the copied block")?;
+            .ok_or(procerion_i18n::tr("No free space for the copied block"))?;
         block.x = x;
         block.y = y;
         if !moving && block.kind == crate::fbd::BlockKind::Output {

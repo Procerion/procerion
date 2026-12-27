@@ -14,6 +14,14 @@ pub struct Dialogs {
     remove: Option<(u64, usize)>,
 }
 
+#[cfg(test)]
+impl Dialogs {
+    /// Opens the question before a trace is deleted.
+    pub(crate) fn ask_to_remove(&mut self, device: u64, trace: usize) {
+        self.remove = Some((device, trace));
+    }
+}
+
 struct Create {
     device: u64,
     name: String,
@@ -112,74 +120,71 @@ impl Studio {
         let tr = crate::i18n::tr;
         let device = self.instances[index].id;
         let count = self.instances[index].runtime.scope.traces.len();
-        egui::collapsing_header::CollapsingState::load_with_default_open(
-            ui.ctx(),
-            ui.make_persistent_id(("traces", device)),
+        let title = format!("{} ({count})", tr("Traces"));
+        crate::tree_view::branch(
+            ui,
+            ("traces", device),
             true,
-        )
-        .show_header(ui, |ui| {
-            crate::icons::icon(ui, Icon::Trace);
-            ui.label(format!("{} ({count})", tr("Traces")));
-        })
-        .body(|ui| {
-            for trace in 0..count {
-                let (name, channels, active) = {
-                    let scope = &self.instances[index].runtime.scope;
-                    (
-                        scope.traces[trace].name.clone(),
-                        scope.traces[trace].channels.len(),
-                        scope.active_trace == Some(trace),
-                    )
-                };
-                let selected =
-                    active && self.active == Tab::Scope && self.active_device == Some(device);
-                let response = crate::icon_tree_row(ui, Icon::Trace, &name, selected)
-                    .on_hover_text(crate::i18n::format(
-                        "{} channels · opens the scope set up as saved",
-                        &[&channels.to_string()],
-                    ));
-                if response.clicked() {
-                    self.open_trace(device, trace);
-                }
-                response.context_menu(|ui| {
-                    if ui.button(tr("Åpne")).clicked() {
+            true,
+            crate::tree_view::Row::new(Icon::Trace, &title),
+            |ui| {
+                for trace in 0..count {
+                    let (name, channels, active) = {
+                        let scope = &self.instances[index].runtime.scope;
+                        (
+                            scope.traces[trace].name.clone(),
+                            scope.traces[trace].channels.len(),
+                            scope.active_trace == Some(trace),
+                        )
+                    };
+                    let selected =
+                        active && self.active == Tab::Scope && self.active_device == Some(device);
+                    let response = crate::icon_tree_row(ui, Icon::Trace, &name, selected)
+                        .on_hover_text(crate::i18n::format(
+                            "{} channels · opens the scope set up as saved",
+                            &[&channels.to_string()],
+                        ));
+                    if response.clicked() {
                         self.open_trace(device, trace);
-                        ui.close_menu();
                     }
-                    if ui.button(tr("Gi nytt navn …")).clicked() {
-                        self.trace_dialogs.rename = Some((device, trace, name.clone()));
-                        ui.close_menu();
-                    }
-                    if ui
-                        .add_enabled(count < MAX_TRACES, egui::Button::new(tr("Dupliser")))
-                        .clicked()
-                    {
-                        let scope = &mut self.instances[index].runtime.scope;
-                        let mut copy = scope.traces[trace].clone();
-                        copy.name = free_name(&format!("{name} {}", tr("kopi")), &scope.traces);
-                        scope.traces.insert(trace + 1, copy);
-                        if let Some(active) = scope.active_trace.as_mut().filter(|a| **a > trace) {
-                            *active += 1;
+                    response.context_menu(|ui| {
+                        if ui.button(tr("Åpne")).clicked() {
+                            self.open_trace(device, trace);
+                            ui.close_menu();
                         }
-                        ui.close_menu();
-                    }
-                    ui.separator();
-                    if ui.button(tr("Slett …")).clicked() {
-                        self.trace_dialogs.remove = Some((device, trace));
-                        ui.close_menu();
+                        if ui.button(tr("Gi nytt navn …")).clicked() {
+                            self.trace_dialogs.rename = Some((device, trace, name.clone()));
+                            ui.close_menu();
+                        }
+                        if ui
+                            .add_enabled(count < MAX_TRACES, egui::Button::new(tr("Dupliser")))
+                            .clicked()
+                        {
+                            let scope = &mut self.instances[index].runtime.scope;
+                            let mut copy = scope.traces[trace].clone();
+                            copy.name = free_name(&format!("{name} {}", tr("kopi")), &scope.traces);
+                            scope.traces.insert(trace + 1, copy);
+                            if let Some(active) =
+                                scope.active_trace.as_mut().filter(|a| **a > trace)
+                            {
+                                *active += 1;
+                            }
+                            ui.close_menu();
+                        }
+                        ui.separator();
+                        if ui.button(tr("Slett …")).clicked() {
+                            self.trace_dialogs.remove = Some((device, trace));
+                            ui.close_menu();
+                        }
+                    });
+                }
+                ui.add_enabled_ui(count < MAX_TRACES, |ui| {
+                    if crate::tree_view::action(ui, tr("New trace…")).clicked() {
+                        self.begin_new_trace(Some(device));
                     }
                 });
-            }
-            ui.horizontal(|ui| {
-                crate::icons::icon(ui, Icon::Plus);
-                if ui
-                    .add_enabled(count < MAX_TRACES, egui::Button::new(tr("New trace …")))
-                    .clicked()
-                {
-                    self.begin_new_trace(Some(device));
-                }
-            });
-        });
+            },
+        );
     }
 
     pub(super) fn trace_dialog_windows(&mut self, ctx: &egui::Context) {
@@ -195,9 +200,9 @@ impl Studio {
                 None,
             );
             let has_channels = !self.instances[index].runtime.scope.channels.is_empty();
-            egui::Window::new(tr("Add Trace")).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
+            egui::Window::new(tr("Add Trace")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
                 ui.label(tr("Navn"));
-                let field = ui.text_edit_singleline(&mut create.name);
+                let field = ui.add(crate::theme::field(&mut create.name));
                 if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     confirmed = check.is_ok();
                 }
@@ -206,8 +211,8 @@ impl Studio {
                 if let Err(error) = check {
                     ui.colored_label(crate::theme::warning(), error);
                 }
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(check.is_ok(), egui::Button::new(tr("Add Trace"))).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::primary(ui, check.is_ok(), tr("Add Trace")).clicked() {
                         confirmed = true;
                     }
                     if ui.button(tr("Avbryt")).clicked() {
@@ -248,22 +253,21 @@ impl Studio {
                 Some(trace),
             );
             egui::Window::new(tr("Gi nytt navn"))
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.screen_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
                 .show(ctx, |ui| {
-                    let field = ui.text_edit_singleline(&mut name);
+                    let field = ui.add(crate::theme::field(&mut name));
                     if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         confirmed = check.is_ok();
                     }
                     if let Err(error) = check {
                         ui.colored_label(crate::theme::warning(), error);
                     }
-                    ui.horizontal(|ui| {
-                        if ui
-                            .add_enabled(check.is_ok(), egui::Button::new(tr("OK")))
-                            .clicked()
-                        {
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::primary(ui, check.is_ok(), tr("OK")).clicked() {
                             confirmed = true;
                         }
                         if ui.button(tr("Avbryt")).clicked() {
@@ -293,6 +297,8 @@ impl Studio {
                 .unwrap_or_default();
             let mut keep = true;
             egui::Window::new(tr("Slett trace"))
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.screen_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -301,8 +307,8 @@ impl Studio {
                         "Delete the trace {}? The recordings saved as files stay.",
                         &[&name],
                     ));
-                    ui.horizontal(|ui| {
-                        if ui.button(tr("Slett")).clicked() {
+                    crate::page::dialog_buttons(ui, |ui| {
+                        if crate::page::danger(ui, true, tr("Slett")).clicked() {
                             self.instances[index].runtime.scope.remove_trace(trace);
                             self.trace_dialogs.remove = None;
                         }
@@ -359,8 +365,21 @@ mod tests {
                 channel: 1,
                 ..Default::default()
             };
+            // A view of one's own, open when the trace is saved.
+            scope.boards.views = vec![crate::scope_views::View {
+                name: "Grid".into(),
+                seconds: Some(0.2),
+                layout: plc_runtime_client::analysis::Layout::tabs(["scope.time", "org.x/y:a"]),
+                analyses: vec![crate::scope_views::Use {
+                    tool: "org.x/y".into(),
+                    inputs: [("u1".to_owned(), "MAININSTANCE.FLOW".to_owned())].into(),
+                    ..Default::default()
+                }],
+            }];
+            scope.open_board(Some("Grid"));
             assert_eq!(scope.new_trace("Start").unwrap(), 0);
             assert!(!scope.trace_changed());
+            scope.open_board(None);
             // Another setup; the trace stays as saved, and differs.
             scope.every = 1;
             scope.add("MAININSTANCE.LEVEL", "INT");
@@ -384,8 +403,15 @@ mod tests {
                 .scope
                 .traces
         );
-        // Opening it sets the scope up again: two channels, the task, every third run, the trigger.
+        let boards = &opened.instances[index].runtime.scope.boards;
+        let saved = &studio.instances[studio.device_index(id).unwrap()].runtime;
+        assert_eq!(boards.views, saved.scope.boards.views);
+        assert_eq!(boards.active_name(), None);
+        // Opening it sets the scope up again: two channels, the task, every third run, the trigger,
+        // and the view it was saved in.
         opened.open_trace(id, 0);
+        let boards = &opened.instances[index].runtime.scope.boards;
+        assert_eq!(boards.active_name().as_deref(), Some("Grid"));
         let scope = &opened.instances[index].runtime.scope;
         assert_eq!(
             scope

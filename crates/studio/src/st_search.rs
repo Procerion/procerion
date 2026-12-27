@@ -310,10 +310,10 @@ impl Search {
         let mut changed = false;
         ui.horizontal_wrapped(|ui| {
             let response = ui.add(
-                egui::TextEdit::singleline(&mut self.query)
+                crate::theme::field(&mut self.query)
                     .id(query_id)
                     .char_limit(256)
-                    .hint_text(crate::i18n::tr("Søk i denne editoren …")),
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Søk i denne editoren …"))),
             );
             if focus {
                 response.request_focus();
@@ -376,10 +376,10 @@ impl Search {
         let mut preview_all = false;
         ui.horizontal_wrapped(|ui| {
             ui.add(
-                egui::TextEdit::singleline(&mut self.replacement)
+                crate::theme::field(&mut self.replacement)
                     .id_salt("st-replace-text")
                     .char_limit(1024)
-                    .hint_text(crate::i18n::tr("Erstatt med …")),
+                    .hint_text(crate::theme::hint(crate::i18n::tr("Erstatt med …"))),
             );
             let index = self.current.unwrap_or(0);
             let single = ui
@@ -411,7 +411,7 @@ impl Search {
             ui.colored_label(crate::theme::error(), &self.message);
         }
         if ranges.is_empty() {
-            ui.small(crate::i18n::tr("Ingen treff"));
+            crate::theme::note(ui, crate::i18n::tr("Ingen treff"));
             return None;
         }
         if step != 0 {
@@ -419,12 +419,15 @@ impl Search {
             self.current = Some((index + step).rem_euclid(ranges.len() as isize) as usize);
         }
         let index = self.current.unwrap_or(0);
-        ui.small(format!(
-            "{} / {}{}",
-            index + 1,
-            ranges.len(),
-            if ranges.len() == 10000 { "+" } else { "" }
-        ));
+        crate::theme::note(
+            ui,
+            format!(
+                "{} / {}{}",
+                index + 1,
+                ranges.len(),
+                if ranges.len() == 10000 { "+" } else { "" }
+            ),
+        );
         let found = if step != 0 || changed {
             Some(ranges[index].clone())
         } else {

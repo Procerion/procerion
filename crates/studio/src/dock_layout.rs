@@ -251,6 +251,13 @@ pub fn focus_leaf(state: &mut DockState<Pane>, pane: Pane) {
     }
 }
 
+/// Whether `pane` is the only tab of its group.
+pub fn alone(state: &DockState<Pane>, pane: Pane) -> bool {
+    state
+        .find_tab(&pane)
+        .is_some_and(|(surface, node, _)| state[surface][node].tabs_count() == 1)
+}
+
 /// Opens document `tab` in a pane of its own to the right of (or below) the documents.
 pub fn open_beside(state: &mut DockState<Pane>, tab: crate::Tab, below: bool) {
     let pane = Pane::Document(tab);
@@ -285,6 +292,55 @@ pub fn focused(state: &DockState<Pane>) -> Option<Pane> {
         egui_dock::Node::Leaf { tabs, active, .. } => tabs.get(active.0).copied(),
         _ => None,
     }
+}
+
+/// Takes the sizes and the tabs in front from `now`, which is `real` without the `hidden`
+/// panes. False when the panes stand in other places than they did.
+fn carry(
+    real: &mut egui_dock::Tree<Pane>,
+    at: NodeIndex,
+    now: &egui_dock::Tree<Pane>,
+    here: NodeIndex,
+    hidden: &[Pane],
+) -> bool {
+    fn visible(tree: &egui_dock::Tree<Pane>, at: NodeIndex, hidden: &[Pane]) -> bool {
+        at.0 < tree.len()
+            && match &tree[at] {
+                egui_dock::Node::Empty => false,
+                egui_dock::Node::Leaf { tabs, .. } => tabs.iter().any(|p| !hidden.contains(p)),
+                _ => visible(tree, at.left(), hidden) || visible(tree, at.right(), hidden),
+            }
+    }
+    if here.0 >= now.len() || at.0 >= real.len() {
+        return false;
+    }
+    if !real[at].is_leaf() {
+        match (visible(real, at.left(), hidden), visible(real, at.right(), hidden)) {
+            (true, false) => return carry(real, at.left(), now, here, hidden),
+            (false, true) => return carry(real, at.right(), now, here, hidden),
+            _ => {}
+        }
+    }
+    use egui_dock::Node::{Horizontal, Leaf, Vertical};
+    match (&mut real[at], &now[here]) {
+        (Leaf { tabs, active, .. }, Leaf { tabs: shown, active: front, .. }) => {
+            if !tabs.iter().filter(|p| !hidden.contains(p)).eq(shown.iter()) {
+                return false;
+            }
+            // A hidden pane that was in front comes back in front.
+            let was = tabs.get(active.0).copied();
+            if was.is_none_or(|p| !hidden.contains(&p)) {
+                if let Some(index) = shown.get(front.0).and_then(|f| tabs.iter().position(|p| p == f)) {
+                    active.0 = index;
+                }
+            }
+            return true;
+        }
+        (Horizontal { fraction, .. }, Horizontal { fraction: new, .. })
+        | (Vertical { fraction, .. }, Vertical { fraction: new, .. }) => *fraction = *new,
+        _ => return false,
+    }
+    carry(real, at.left(), now, here.left(), hidden) && carry(real, at.right(), now, here.right(), hidden)
 }
 
 /// A name for a saved layout, or why it cannot be used.
@@ -517,9 +573,42 @@ impl Layouts {
         }
     }
 
-    /// The user's layout, without the panes hidden for the current document.
-    pub fn real(&self) -> &DockState<Pane> {
-        self.stash.as_ref().unwrap_or(&self.current)
+    /// The user's layout with the panes hidden for the current document, and with what the user
+    /// changed while they were hidden: sizes, the tab in front, panes closed or moved.
+    pub fn real(&self) -> DockState<Pane> {
+        let Some(stash) = &self.stash else {
+            return self.current.clone();
+        };
+        let mut real = stash.clone();
+        let gone: Vec<Pane> = real
+            .iter_all_tabs()
+            .map(|(_, pane)| *pane)
+            .filter(|pane| !self.hidden.contains(pane) && !contains(&self.current, *pane))
+            .collect();
+        for pane in gone {
+            hide(&mut real, pane);
+        }
+        let windows = |state: &DockState<Pane>| {
+            let mut panes: Vec<Pane> = state
+                .iter_all_tabs()
+                .filter(|((surface, _), pane)| !surface.is_main() && !self.hidden.contains(pane))
+                .map(|(_, pane)| *pane)
+                .collect();
+            panes.sort_by_key(|pane| format!("{pane:?}"));
+            panes
+        };
+        let root = NodeIndex::root();
+        if windows(&real) != windows(&self.current)
+            || !carry(real.main_surface_mut(), root, self.current.main_surface(), root, &self.hidden)
+        {
+            // Moved to other places: what is on the screen is the layout, and the hidden panes
+            // come back where they stand by default.
+            return self.current.clone();
+        }
+        if let Some(pane) = focused(&self.current) {
+            focus_leaf(&mut real, pane);
+        }
+        real
     }
 
     /// Hides `hidden` for now, and brings back the user's layout when the set changes.
@@ -527,9 +616,8 @@ impl Layouts {
         if hidden == self.hidden {
             return;
         }
-        if let Some(stash) = self.stash.take() {
-            self.current = stash;
-        }
+        self.current = self.real();
+        self.stash = None;
         if !hidden.is_empty() {
             self.stash = Some(self.current.clone());
             for pane in &hidden {
@@ -550,7 +638,7 @@ impl Layouts {
 
     fn text(&self) -> String {
         let stored = Stored {
-            current: capture(self.real()),
+            current: capture(&self.real()),
             saved: self.saved.iter().map(|(name, state)| (name.clone(), capture(state))).collect(),
         };
         serde_json::to_string_pretty(&stored).unwrap_or_default()
@@ -568,7 +656,7 @@ impl Layouts {
         if !self.saved.contains_key(&name) && self.saved.len() >= MAX_SAVED {
             return Err(crate::i18n::tr("At most 20 saved layouts; delete one first.").into());
         }
-        self.saved.insert(name, self.real().clone());
+        self.saved.insert(name, self.real());
         Ok(())
     }
 
@@ -681,7 +769,7 @@ mod tests {
         let mine = capture(&layouts.current);
         layouts.set_hidden(vec![Pane::Messages, Pane::Inspector]);
         assert!(!contains(&layouts.current, Pane::Messages) && !contains(&layouts.current, Pane::Inspector));
-        assert_eq!(capture(layouts.real()), mine, "saved as the user has it");
+        assert_eq!(capture(&layouts.real()), mine, "saved as the user has it");
         layouts.save_as("Mine").unwrap();
         assert_eq!(capture(&layouts.saved["Mine"]), mine);
         layouts.set_hidden(vec![Pane::Inspector]);
@@ -693,6 +781,35 @@ mod tests {
         layouts.use_workspace(Workspace::Commissioning);
         layouts.set_hidden(Vec::new());
         assert_eq!(capture(&layouts.current), capture(&Workspace::Commissioning.state()));
+    }
+
+    #[test]
+    fn what_is_changed_while_a_pane_is_hidden_stays_when_it_comes_back() {
+        let mut layouts = Layouts::default();
+        let before = capture(&layouts.current);
+        layouts.set_hidden(vec![Pane::Inspector]);
+        focus(&mut layouts.current, Pane::Watch);
+        for node in layouts.current.main_surface_mut().iter_mut() {
+            if let egui_dock::Node::Vertical { fraction, .. } = node {
+                *fraction = 0.4;
+            }
+        }
+        layouts.set_hidden(Vec::new());
+        assert!(contains(&layouts.current, Pane::Inspector));
+        let text = serde_json::to_string(&capture(&layouts.current)).unwrap();
+        assert!(text.contains("0.4") && !serde_json::to_string(&before).unwrap().contains("0.4"), "{text}");
+        let (surface, node, tab) = layouts.current.find_tab(&Pane::Watch).unwrap();
+        assert!(matches!(&layouts.current[surface][node], egui_dock::Node::Leaf { active, .. } if *active == tab));
+        // A pane closed while another is hidden stays closed, and the other comes back where it was.
+        layouts.set_hidden(vec![Pane::Inspector]);
+        hide(&mut layouts.current, Pane::Project);
+        layouts.set_hidden(Vec::new());
+        assert!(!contains(&layouts.current, Pane::Project) && contains(&layouts.current, Pane::Inspector));
+        // A document opened beside meanwhile is kept.
+        layouts.set_hidden(vec![Pane::Inspector]);
+        open_beside(&mut layouts.current, crate::Tab::Tasks, false);
+        layouts.set_hidden(Vec::new());
+        assert_eq!(documents_beside(&layouts.current), vec![crate::Tab::Tasks]);
     }
 
     #[test]

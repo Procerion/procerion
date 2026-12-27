@@ -21,7 +21,7 @@ pub(crate) fn definition_from_symbol(symbol: &semantic::Symbol, object: &objects
             "VAR_INPUT" => Direction::Input,
             "VAR_OUTPUT" => Direction::Output,
             "VAR_IN_OUT" => Direction::InOut,
-            other => return Err(format!("{}: {other} is not supported in project FB diagrams.", parameter.name)),
+            other => return Err(crate::i18n::format("{}: {} is not supported in project FB diagrams.", &[&parameter.name, other])),
         };
         // Wires carry the FBD signal types; everything else, and VAR_IN_OUT, is bound to
         // a declared variable.
@@ -38,14 +38,14 @@ pub(crate) fn definition_from_symbol(symbol: &semantic::Symbol, object: &objects
                 }
             }
             _ if parameter.datatype.trim().is_empty() => {
-                return Err(format!("{}: the port has no type.", parameter.name));
+                return Err(crate::i18n::format("{}: the port has no type.", &[&parameter.name.to_string()]));
             }
             _ => {
                 let datatype = if parameter.datatype.trim().to_ascii_uppercase().starts_with("__INLINE_") {
                     declared
                         .get(&parameter.name.to_ascii_uppercase())
                         .cloned()
-                        .ok_or_else(|| format!("{}: the declaration of the array port was not found.", parameter.name))?
+                        .ok_or_else(|| crate::i18n::format("{}: the declaration of the array port was not found.", &[&parameter.name.to_string()]))?
                 } else {
                     parameter.datatype.clone()
                 };
@@ -58,7 +58,7 @@ pub(crate) fn definition_from_symbol(symbol: &semantic::Symbol, object: &objects
         }
     }
     if outputs.is_empty() {
-        return Err("Project FB requires at least one VAR_OUTPUT.".into());
+        return Err(crate::i18n::tr("Project FB requires at least one VAR_OUTPUT.").into());
     }
     let definition = Definition {
         object_name: object.name.clone(),
@@ -216,7 +216,7 @@ pub(super) fn interface_findings(
 ) -> Vec<crate::fbd_compile::BlockFinding> {
     document.networks.iter().filter(|network|network.enabled).flat_map(|network|network.graph.blocks.iter().filter(|block|block.kind==fbd::BlockKind::UserFb).filter_map(move |block| {
         let valid=block.user_fb.as_ref().is_some_and(|definition|definitions.contains(definition));
-        (!valid).then(||crate::fbd_compile::BlockFinding {network:network.id,block:block.id,message:format!("{}: refresh Project blocks. The ST interface is missing, changed or not analyzed. Select an affected instance and use Update interface after refreshing Project blocks.",block.name)})
+        (!valid).then(||crate::fbd_compile::BlockFinding {network:network.id,block:block.id,message:crate::i18n::format("{}: refresh Project blocks. The ST interface is missing, changed or not analyzed. Select an affected instance and use Update interface after refreshing Project blocks.", &[&block.name.to_string()])})
     })).collect()
 }
 

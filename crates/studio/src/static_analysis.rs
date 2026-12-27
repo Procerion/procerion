@@ -1308,7 +1308,7 @@ impl Studio {
                     let warnings = view.findings.iter().filter(|f| f.severity == Severity::Warning).count();
                     let notes = view.findings.len() - warnings;
                     ui.label(format("{} advarsler · {} merknader", &[&warnings.to_string(), &notes.to_string()]));
-                    ui.add(egui::TextEdit::singleline(&mut view.filter).hint_text(tr("Filtrer …")).desired_width(180.0));
+                    ui.add(crate::theme::field(&mut view.filter).hint_text(crate::theme::hint(tr("Filtrer …"))).desired_width(180.0));
                 });
                 egui::CollapsingHeader::new(tr("Regler")).id_salt("static-analysis-rules").show(ui, |ui| {
                     for rule in Rule::ALL {

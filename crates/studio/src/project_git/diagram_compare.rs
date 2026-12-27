@@ -1779,8 +1779,8 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change], view: Lang) {
     });
     ui.horizontal_wrapped(|ui| {
         ui.add(
-            egui::TextEdit::singleline(&mut query)
-                .hint_text(crate::i18n::tr("Search networks, blocks or changed values…"))
+            crate::theme::field(&mut query)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Search networks, blocks or changed values…")))
                 .char_limit(256)
                 .desired_width(340.),
         );

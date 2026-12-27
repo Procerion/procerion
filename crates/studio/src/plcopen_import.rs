@@ -990,7 +990,7 @@ impl super::Studio {
         let mut open = true;
         let mut apply = false;
         let mut cancel = false;
-        eframe::egui::Window::new(crate::i18n::tr("Import PLCopen XML — preview")).id(eframe::egui::Id::new("plcopen-import")).open(&mut open).collapsible(false).default_width(620.).show(ctx,|ui|{
+        eframe::egui::Window::new(crate::i18n::tr("Import PLCopen XML — preview")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).id(eframe::egui::Id::new("plcopen-import")).open(&mut open).collapsible(false).default_width(620.).show(ctx,|ui|{
             ui.add(eframe::egui::Label::new(&pending.path).wrap());
             ui.label(crate::i18n::format("Destination: {}", &[&target.to_string()]));
             if let Some(review)=&pending.review {
@@ -1021,7 +1021,7 @@ impl super::Studio {
                 if let Some(document)=&p.ladder {ui.label(crate::i18n::format("{} editable LD rungs. Series/parallel contacts, coil modes and execution order are retained. Layout is normalized.", &[&(document.rungs.len()).to_string()]));}
                 ui.add(eframe::egui::Label::new(eframe::egui::RichText::new(&p.source).monospace()).wrap());});}});
             if let Some(error)=&error{ui.colored_label(crate::theme::error(),error);}
-            ui.horizontal(|ui|{apply=ui.add_enabled(error.is_none(),eframe::egui::Button::new(crate::i18n::tr("Import all"))).clicked();cancel=ui.button(crate::i18n::tr("Cancel")).clicked();});
+            crate::page::dialog_buttons(ui, |ui| {apply=crate::page::primary(ui, error.is_none(), crate::i18n::tr("Import all")).clicked();cancel=ui.button(crate::i18n::tr("Cancel")).clicked();});
         });
         if apply {
             self.project_message = match self.apply_plcopen_import(&pending) {

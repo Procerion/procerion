@@ -76,7 +76,7 @@ pub(super) fn preview(ui: &mut egui::Ui, package: &Package, index: usize, dialec
         }
     });
     ui.strong(crate::i18n::tr("FBD preview"));
-    ui.small(
+    crate::theme::note(ui, 
         crate::i18n::tr("Declared interface · read-only. Compiler analysis below determines supported FBD ports."),
     );
     let inputs: Vec<_> = ports.iter().filter(|p| p.section != "VAR_OUTPUT").collect();
@@ -168,7 +168,7 @@ pub(super) fn preview(ui: &mut egui::Ui, package: &Package, index: usize, dialec
             }
         });
     if inputs.len().max(outputs.len()) > 16 {
-        ui.small(
+        crate::theme::note(ui, 
             crate::i18n::tr("Preview shows the first 16 ports per side. Analyse interface for the complete list."),
         );
     }

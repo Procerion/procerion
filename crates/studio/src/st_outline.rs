@@ -699,8 +699,8 @@ impl Outline {
             .default_width(520.)
             .show(ui.ctx(), |ui| {
                 let search = ui.add(
-                    egui::TextEdit::singleline(&mut self.filter)
-                        .hint_text(crate::i18n::tr("Search declarations…"))
+                    crate::theme::field(&mut self.filter)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Search declarations…")))
                         .desired_width(f32::INFINITY),
                 );
                 let opening = self.focus_search;
@@ -872,8 +872,8 @@ impl Outline {
                     ui.close_menu();
                 }
                 ui.add(
-                    egui::TextEdit::singleline(&mut self.filter)
-                        .hint_text(crate::i18n::tr("Søk i deklarasjoner ..."))
+                    crate::theme::field(&mut self.filter)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Søk i deklarasjoner …")))
                         .desired_width(250.),
                 );
                 ui.checkbox(

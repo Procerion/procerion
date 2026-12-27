@@ -118,8 +118,8 @@ pub(super) fn show(ui: &mut egui::Ui, owner: u64, current: &mut Option<Config>, 
         ui.weak(crate::i18n::tr("Undo runtime I/O restores the complete configuration during this session."));
         let candidate=review.candidate(owner,current,source);
         if let Err(error)=&candidate {ui.colored_label(crate::theme::warning(),error);}
-        ui.horizontal(|ui| {
-            if ui.add_enabled(candidate.is_ok(),egui::Button::new(crate::i18n::tr("Remove block from project configuration"))).clicked() {
+        crate::page::dialog_buttons(ui, |ui| {
+            if crate::page::danger(ui, candidate.is_ok(), crate::i18n::tr("Remove block from project configuration")).clicked() {
                 if let Ok(after)=candidate {*current=after;close=true;}
             }
             if ui.button(crate::i18n::tr("Cancel")).clicked() {close=true;}

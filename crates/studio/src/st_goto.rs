@@ -87,10 +87,10 @@ impl GoTo {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Gå til linje"));
             let response = ui.add(
-                egui::TextEdit::singleline(&mut self.line)
+                crate::theme::field(&mut self.line)
                     .id(id)
                     .desired_width(125.)
-                    .hint_text(crate::i18n::tr("linje:kolonne"))
+                    .hint_text(crate::theme::hint(crate::i18n::tr("linje:kolonne")))
                     .char_limit(32),
             );
             if std::mem::take(&mut self.focus) {

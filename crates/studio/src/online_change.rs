@@ -116,9 +116,8 @@ pub fn window(ctx: &egui::Context, pending: &Pending) -> Option<Choice> {
             }
         }
         ui.add_space(8.0);
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .button(crate::i18n::tr("Behold verdiene"))
+        crate::page::dialog_buttons(ui, |ui| {
+            if crate::page::primary(ui, true, crate::i18n::tr("Behold verdiene"))
                 .on_hover_text(crate::i18n::tr("Variabler med samme navn og type beholder verdien."))
                 .clicked()
             {

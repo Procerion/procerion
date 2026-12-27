@@ -432,6 +432,7 @@ fn command(executable: &Path, arguments: Vec<String>) -> Command {
     let mut command = Command::new(executable);
     command
         .args(arguments)
+        .env(procerion_ui::THEME_VARIABLE, crate::theme::palette().to_text())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());
@@ -964,7 +965,7 @@ impl Studio {
                 self.open_extension(device, &id);
             }
             response.context_menu(|ui| {
-                if ui.button(tr("Open the setup …")).clicked() {
+                if ui.button(tr("Open the setup…")).clicked() {
                     self.open_extension(device, &id);
                     ui.close_menu();
                 }
@@ -1041,14 +1042,14 @@ impl Studio {
             return;
         };
         let (mut keep, mut decided) = (true, false);
-        egui::Window::new(tr("Remove the extension"))
+        egui::Window::new(tr("Remove the extension")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut keep)
             .show(ctx, |ui| {
                 ui.label(tr("Its setup is deleted from the project, and the PLC stops running it at the next build and upload. What it made elsewhere stays: Home Assistant, for one, keeps the entities until the device is deleted there."));
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Slett")).clicked() {
+                crate::page::dialog_buttons(ui, |ui| {
+                    if crate::page::danger(ui, true, tr("Slett")).clicked() {
                         if let Some(d) = self.instances.iter_mut().find(|d| d.id == device) {
                             d.runtime.extensions.retain(|u| u.id != id);
                         }
