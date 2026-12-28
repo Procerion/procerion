@@ -1,9 +1,9 @@
 [package]
 name = "plc-studio"
-version = "0.999.364"
+version = "0.999.365"
 edition = "2021"
 default-run = "plc-studio"
-license = "LicenseRef-Sustainable-Use-1.0"
+license = "MIT OR Apache-2.0"
 publish = false
 
 # The desktop programs (Logic Studio, procerion-visu) need a window, file

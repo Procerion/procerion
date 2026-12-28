@@ -3,7 +3,7 @@
 //! `_Timer` with a delay), and the totals `Alarms_Active/_Unacked/_Highest/_AckAll`. Studio
 //! keeps the configuration itself, its checks and the editor.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use serde::{Deserialize, Serialize};
 
 /// When an alarm is raised.

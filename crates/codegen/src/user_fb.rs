@@ -1,7 +1,7 @@
 //! Interfaces of project function blocks, derived from the compiler and cached on diagram
 //! instances.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 use crate::fbd_types;
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

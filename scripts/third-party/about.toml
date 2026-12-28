@@ -30,7 +30,7 @@ ignore-build-dependencies = false
 ignore-dev-dependencies = true
 ignore-transitive-dependencies = false
 workarounds = ["ring"]
-# Procerion's own crates (publish = false) are under LICENSE or LICENSE-MIT.
+# Procerion's own crates (publish = false) are under LICENSE-MIT or LICENSE-APACHE.
 private = { ignore = true }
 
 # MPL-2.0 only for the OPC UA stack in procerion-opcua, as in deny.toml.

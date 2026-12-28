@@ -1,7 +1,7 @@
 //! The variables a generated program's VAR and VAR_EXTERNAL sections declare, by name and type
 //! (Studio's bindings, moved here in Studio 0.999.259); the compiler checks the ST types.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use std::collections::BTreeMap;
 pub fn variables(source: &str) -> Result<BTreeMap<String, String>, String> {
     let tokens: Vec<_> = crate::lex::lex(source, crate::lex::Dialect::Portable)

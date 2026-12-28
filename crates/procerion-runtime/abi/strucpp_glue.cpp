@@ -5,7 +5,7 @@
 // covered by the STruC++ Runtime Library Exception, so the library may be distributed under
 // any licence. This file itself is Procerion's.
 //
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 #include "generated.hpp"
 #include "debug_dispatch.hpp"
 #include "defines.h"

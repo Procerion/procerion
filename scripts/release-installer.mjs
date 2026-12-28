@@ -76,24 +76,16 @@ const libraries = readdirSync(join(tree, "libraries"), { withFileTypes: true }).
     return { folder: entry.name, name: `${name} ${newest ?? ""}`.trim(), component: `libraries\\${entry.name.replace(/[^A-Za-z0-9]/g, "_")}` };
 });
 
-// The licence as plain text for the wizard: LICENSE is Markdown wrapped at about 100 characters,
-// and the wizard's narrower box wrapped each line again. Each paragraph becomes one line, so the
-// box wraps it, and the Markdown marks go.
+// The licence as plain text for the wizard: what it says in short, then the MIT License. The
+// files are wrapped at about 80 characters and the wizard's narrower box would wrap each line
+// again, so each paragraph becomes one line.
 function licenseText() {
-    const paragraphs = readFileSync(join(tree, "LICENSE"), "utf8").replace(/\r\n/g, "\n").split(/\n\s*\n/);
-    const item = /^([-*]|\d+\.)\s/;
-    const text = paragraphs.map((p) => {
-        const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
-        // List items keep their own lines.
-        if (lines.some((l) => item.test(l))) {
-            const items = [];
-            for (const l of lines) item.test(l) || !items.length ? items.push(l) : (items[items.length - 1] += " " + l);
-            return items.join("\r\n");
-        }
-        return lines.join(" ").replace(/^#+\s*/, "");
-    }).filter(Boolean).join("\r\n\r\n");
+    const paragraphs = readFileSync(join(tree, "LICENSE-MIT"), "utf8").replace(/\r\n/g, "\n").split(/\n\s*\n/)
+        .map((p) => p.split("\n").map((l) => l.trim()).filter(Boolean).join(" ")).filter(Boolean);
+    const intro = "Procerion is open source, under the MIT License below or the Apache License, Version 2.0, at your option. "
+        + "The Apache License (LICENSE-APACHE), LICENSING.md and the licences of the third-party parts (THIRD-PARTY-NOTICES.md) are installed with the program.";
     const file = join(stage, "LICENSE.txt");
-    writeFileSync(file, text.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1") + "\r\n");
+    writeFileSync(file, [intro, ...paragraphs].join("\r\n\r\n") + "\r\n");
     return file;
 }
 
@@ -176,6 +168,8 @@ push(
     "; An upgrade starts from a clean slate for what the components hold, so a library or a package",
     "; that is no longer chosen goes, and old adapter versions do not stay behind.",
     "[InstallDelete]",
+    // The Sustainable Use License of versions up to 0.999.364.
+    'Type: files; Name: "{app}\\LICENSE"',
     'Type: filesandordirs; Name: "{app}\\libraries"',
     'Type: filesandordirs; Name: "{app}\\packages\\org.procerion.runtime"',
     'Type: filesandordirs; Name: "{app}\\packages\\org.procerion.openplc"',

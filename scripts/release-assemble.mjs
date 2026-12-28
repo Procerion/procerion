@@ -101,7 +101,7 @@ for (const file of readdirSync(join(root, "scripts"))) {
         || /^install-(strucpp|zig)\.ps1$/.test(file);
     if (runs) cpSync(join(root, "scripts", file), join(tree, "scripts", file));
 }
-for (const file of ["LICENSE", "LICENSE-MIT", "LICENSING.md", "THIRD-PARTY-NOTICES.md", "README.md", "README.nb.md"]) {
+for (const file of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "LICENSING.md", "THIRD-PARTY-NOTICES.md", "README.md", "README.nb.md"]) {
     cpSync(need(join(root, file)), join(tree, file));
 }
 

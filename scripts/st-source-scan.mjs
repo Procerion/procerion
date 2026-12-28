@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so it is under the MIT License
-// (LICENSE-MIT), a GPL-compatible licence; see LICENSING.md.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so its licence must be
+// GPL-compatible; see LICENSING.md.
 // Lightweight identifier scan; this is not an ST parser or syntax validator.
 // Comments (including nested comments) and quoted string contents are skipped.
 export function* identifierTokens(source) {

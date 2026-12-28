@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Placeholders in the address of a data source (plugin API v1.51,
 //! `capabilities.url_templates`), filled in by the PLC at each fetch:
 //!

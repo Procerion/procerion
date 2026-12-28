@@ -2,7 +2,7 @@
 category = "runtime"
 icon = "plc"
 publisher = "Procerion"
-license = "Sustainable Use License 1.0"
+license = "MIT OR Apache-2.0"
 homepage = "https://github.com/Procerion/procerion"
 summary = "Procerion’s own PLC runtime, for the WAGO PFC200 and for simulation on this computer."
 

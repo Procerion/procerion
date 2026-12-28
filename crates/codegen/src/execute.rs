@@ -1,6 +1,6 @@
 //! Guard the first Execute subset before embedding statements in a generated POU.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 pub fn validate(source: &str) -> Result<(), String> {
     if source.trim().is_empty() {
         return Err(procerion_i18n::tr("Execute: enter ST statements.").into());

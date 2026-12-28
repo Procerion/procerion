@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! A project tool's data (Studio 0.999.321): a tool of a package with `scope = "project"`
 //! (`[[tools]]` in package.toml) keeps its own data in the project file, for example the
 //! machine and the G-code program of the CNC tool. Studio and the tool exchange it through

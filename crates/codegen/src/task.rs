@@ -1,4 +1,4 @@
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 //!
 //! The device's tasks, each with ordered, explicitly named program calls. The first task keeps
 //! the fields older projects have; further tasks are in `more`. From runtime v0.18 each task

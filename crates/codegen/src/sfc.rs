@@ -20,7 +20,7 @@
 //! with the macro steps expanded (`Chart::flatten`), and `Macro_X` is TRUE while a step inside
 //! is active. Step names are unique over the whole chart.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.259)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.259)
 use serde::{Deserialize, Serialize};
 
 /// Generated names start with this; a declaration may not.

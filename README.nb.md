@@ -198,12 +198,18 @@ engelsk og `NAVN.nb.md` norsk.
 
 ## Bidrag og lisens
 
-Procerion Logic Studio og Procerion Runtime er under Sustainable Use License 1.0
-([LICENSE](LICENSE)): gratis til eget bruk, mens integrasjon i et kommersielt
-produkt, OEM og innebygd distribusjon krever egen lisens. ST-bibliotekene, malene,
-eksemplene og delene andre bygger på (plugin-API-et, driverkontrakten og
-programgrensesnittet) er MIT. Dine egne PLS-programmer og prosjekter er dine. Se
-[LICENSING.md](LICENSING.md) og [CONTRIBUTING.md](CONTRIBUTING.md) (Harmony CLA). Eksterne runtimer, kompilatorer, biblioteker og pakker har
+Procerion er åpen kildekode, under MIT-lisensen ([LICENSE-MIT](LICENSE-MIT)) eller
+Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)), etter eget valg. ST-bibliotekene,
+malene og eksemplene er bare under MIT. Du kan bruke Procerion i kommersielle og lukkede
+produkter; behold opphavslinjen og lisensteksten. Dine egne PLS-programmer og prosjekter
+er dine.
+
+Bygger du et produkt på Procerion, setter vi pris på at du nevner det der brukerne ser
+det, for eksempel «Basert på Procerion». En endret versjon må ha et eget navn. Se
+[LICENSING.md](LICENSING.md).
+
+Bidrag tas inn under de samme lisensene, uten egen avtale; se
+[CONTRIBUTING.md](CONTRIBUTING.md). Eksterne runtimer, kompilatorer, biblioteker og pakker har
 egne lisenser. Ingen OpenPLC-runtime eller leverandørprogramvare følger med
 Studio, og leverandørheadere kopieres ikke: bindinger mot leverandørbiblioteker
 skrives fra offentlig dokumentasjon.

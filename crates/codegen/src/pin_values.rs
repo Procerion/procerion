@@ -2,7 +2,7 @@
 //! and a declared variable an output is copied to. Each value is checked against the pin's
 //! exact type, so the generated ST never needs an implicit conversion.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 use crate::fbd_types::SignalType;
 use std::collections::BTreeMap;
 

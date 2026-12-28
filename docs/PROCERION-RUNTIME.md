@@ -48,8 +48,8 @@ and the variable table is STruC++'s `debug-map.json`.
 **Licence.** STruC++ is GPL-3.0, but is used only as a build tool in its own
 process. The runtime headers that end up in the program carry the STruC++
 Runtime Library Exception, so the program library can have any licence. The
-glue code and the headers in `abi/` are MIT (the runtime itself is under the Sustainable Use
-License, see [LICENSING.md](../LICENSING.md)), and none of them link against STruC++. Zig (MIT)
+glue code and the headers in `abi/` are under MIT or Apache-2.0, like the runtime
+(see [LICENSING.md](../LICENSING.md)), and none of them link against STruC++. Zig (MIT)
 is the build tool for Linux targets. libc++ and libunwind, which Zig links
 statically into the program library, are Apache-2.0 with the LLVM exception,
 which asks nothing when distributing finished binaries. rcgen

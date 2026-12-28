@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so it is under the MIT License
-// (LICENSE-MIT), a GPL-compatible licence; see LICENSING.md.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so its licence must be
+// GPL-compatible; see LICENSING.md.
 // OpenPLC binds global AT declarations only inside CONFIGURATION. Keep the
 // editable GVL unchanged and map compiler positions back to the original text.
 import {identifierTokens} from './st-source-scan.mjs';

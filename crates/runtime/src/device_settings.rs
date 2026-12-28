@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The settings of a device that is not programmed as a PLC (Studio 0.999.363): a protection
 //! relay, a drive, a meter. An extension ([`crate::engineering`]) reads and writes the maker's
 //! file and says what each setting means and allows; Studio keeps the settings in the project,

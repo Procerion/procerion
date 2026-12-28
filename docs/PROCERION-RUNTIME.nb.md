@@ -39,8 +39,8 @@ Uten flere tråder skjer alle kall fra scan-tråden; med en tråd per oppgave ka
 
 **Lisens.** STruC++ er GPL-3.0, men brukes bare som byggeverktøy i en egen prosess.
 Kjøretidsheaderne som havner i programmet, har STruC++ Runtime Library Exception, så
-programbiblioteket kan ha hvilken som helst lisens. Limkoden og headerne i `abi/` er MIT (runtimen selv
-er under Sustainable Use License, se [LICENSING.md](../LICENSING.md)), og ingen av dem lenker mot STruC++. Zig (MIT) er byggeverktøy for Linux-mål. libc++ og libunwind, som Zig lenker
+programbiblioteket kan ha hvilken som helst lisens. Limkoden og headerne i `abi/` er under MIT eller
+Apache-2.0, som runtimen (se [LICENSING.md](../LICENSING.md)), og ingen av dem lenker mot STruC++. Zig (MIT) er byggeverktøy for Linux-mål. libc++ og libunwind, som Zig lenker
 statisk inn i programbiblioteket, er Apache-2.0 med LLVM-unntaket, og det unntaket krever ikke
 noe ved distribusjon av ferdige binærfiler. rcgen (MIT/Apache-2.0) lager TLS-sertifikatene.
 

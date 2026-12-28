@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The PLC part of an electrical design (Studio 0.999.349): the stations, I/O cards and
 //! channels a design tool such as OpenECraft has drawn, with their part numbers, addresses,
 //! tag names and texts. A tool of a package with `scope = "design"` (`[[tools]]` in

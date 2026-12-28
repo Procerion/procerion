@@ -1,5 +1,5 @@
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 use crate::fbd_types::SignalType;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};

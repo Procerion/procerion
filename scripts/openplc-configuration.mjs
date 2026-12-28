@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so it is under the MIT License
-// (LICENSE-MIT), a GPL-compatible licence; see LICENSING.md.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so its licence must be
+// GPL-compatible; see LICENSING.md.
 // Configure the current one-program lab build without rewriting its source lines.
 import {identifiers} from './st-source-scan.mjs';
 export function prepareSource(source, intervalMs, instanceName, taskName = 'MainTask') {

@@ -1,7 +1,7 @@
 //! The lexer of IEC 61131-3 Structured Text, shared by the generators and Studio's language
 //! services (moved from st-language in Studio 0.999.259).
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use std::ops::Range;
 
 pub const KEYWORDS: &[&str] = &[

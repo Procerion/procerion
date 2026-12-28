@@ -3,7 +3,7 @@ name = "procerion-bus"
 description = "Signal bus between the processes on a Procerion PLC: groups in shared memory, one writer each"
 version.workspace = true
 edition.workspace = true
-license = "MIT"
+license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]

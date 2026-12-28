@@ -1,11 +1,11 @@
 //! Procerion's code generators: the models of the graphical languages and the Structured Text
 //! Studio makes from them, which STruC++ then compiles (Studio 0.999.259).
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 //!
-//! The crate is under the MIT License and depends on no crate under the Sustainable Use
-//! License, so the generators are GPL-compatible software in the sense of the STruC++ Runtime
-//! Library Exception (see LICENSING.md). The editors that show and change the models stay in
+//! The crate depends on no crate of Studio or the runtime. Its licence (MIT or Apache-2.0) makes the
+//! generators GPL-compatible software in the sense of the STruC++ Runtime Library Exception (see
+//! LICENSING.md). The editors that show and change the models stay in
 //! Studio.
 pub mod alarms;
 pub mod assembly;

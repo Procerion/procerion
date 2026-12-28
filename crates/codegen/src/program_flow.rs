@@ -6,7 +6,7 @@
 //! sets the counter to the network a taken jump goes to, or to the next one. A jump back that
 //! is always taken never ends the scan, as in other PLCs; the runtime's watchdog stops it.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 
 /// One enabled network's ST.
 pub struct Segment {

@@ -2,7 +2,7 @@
 //! branches (nested ones too), coils, timers, counters, comparisons and function block boxes
 //! (moved from Studio's ladder.rs in Studio 0.999.261; the editor stays in Studio).
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Edge {

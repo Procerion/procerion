@@ -26,7 +26,7 @@ stage=$(mktemp -d "$output/stage.XXXXXXXX")
 name="procerion-logic-studio-${version}-debian13-amd64"
 package="$stage/$name"
 mkdir -p "$package/bin"
-git archive HEAD -- packages libraries templates themes scripts LICENSE | tar -x -C "$package"
+git archive HEAD -- packages libraries templates themes scripts LICENSE-MIT LICENSE-APACHE NOTICE | tar -x -C "$package"
 install -m 755 crates/studio/target/release/plc-studio "$package/bin/plc-studio"
 cat > "$package/procerion-logic-studio" <<'LAUNCHER'
 #!/bin/sh

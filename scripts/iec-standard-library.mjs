@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so it is under the MIT License
-// (LICENSE-MIT), a GPL-compatible licence; see LICENSING.md.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Runs in the same Node process as the STruC++ compiler (GPL-3.0), so its licence must be
+// GPL-compatible; see LICENSING.md.
 import {identifiers} from './st-source-scan.mjs';
 // Shared standard-library selection for analysis and compilation.
 // Library implementation stays in the separately installed compiler distribution.

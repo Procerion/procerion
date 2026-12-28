@@ -1,6 +1,6 @@
 //! Lower supported BOOL logic and INT I/O networks to deterministic ST.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 use crate::{fbd::BlockKind, networks::Document};
 use std::collections::{BTreeMap, BTreeSet};
 pub fn output_signal(name: &str, pin: usize) -> String {

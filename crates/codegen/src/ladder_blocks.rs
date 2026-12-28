@@ -12,7 +12,7 @@
 //! The block's interface comes from its own declarations (VAR_INPUT, VAR_OUTPUT, VAR_IN_OUT),
 //! so it is there at once, without the language service.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use crate::user_fb::Direction;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

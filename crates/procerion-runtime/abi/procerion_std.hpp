@@ -10,7 +10,7 @@
 // arguments and every SPLIT_ statement before STruC++ sees them (src/std_calls.rs); the SPLIT_
 // templates taking references below are kept for C++ written by hand.
 //
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 #pragma once
 
 #include <atomic>

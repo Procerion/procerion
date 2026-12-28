@@ -171,8 +171,8 @@ Felles kontrakt mellom runtimen og en driver:
 6. **Sikkerhet**: når driveren mister kontakt eller runtimen stopper, settes utganger av der
    protokollen har en mekanisme for det (watchdog, EtherCAT SAFEOP, EtherNet/IP-tilkobling).
 
-Lisens: driverne er egen kode i Rust under Sustainable Use License som runtimen; driverkontrakten
-(`crates/driver`) er MIT ([LICENSING.md](../LICENSING.md)). GPL-stakker (for eksempel SOEM) brukes bare som
+Lisens: driverne er egen kode i Rust under MIT eller Apache-2.0, som driverkontrakten (`crates/driver`) og
+runtimen ([LICENSING.md](../LICENSING.md)). GPL-stakker (for eksempel SOEM) brukes bare som
 kunnskapskilde, aldri som kode.
 
 ### Driverkontrakten (`crates/driver`, `procerion-driver`, runtime v0.12.0)

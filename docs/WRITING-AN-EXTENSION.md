@@ -549,10 +549,7 @@ your extension, as a step the user takes on purpose.
 
 ## Licence
 
-Your package is yours, under the licence you choose, as long as it talks to
-Procerion only through the plugin API or the driver contract and uses only the
-parts that are under the MIT License (among them `plc-runtime-client`,
-`procerion-driver`, `procerion-i18n` and the example). Read the Procerion and
-OpenPLC adapters for understanding rather than copying from them: they are
-under the Sustainable Use License. See "Your own extensions" in
+Your package is yours, under the licence you choose, open or closed. Procerion is under MIT
+or Apache-2.0, at your option, so you can also copy from its adapters and extensions; keep
+the copyright line and the licence text of what you copy. See "Your own work" in
 [LICENSING.md](../LICENSING.md).

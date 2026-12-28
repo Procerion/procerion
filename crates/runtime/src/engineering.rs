@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The engineering API (Studio 0.999.363): an extension that reads the open project, hears
 //! when it changes, and proposes changes to it. `[[tools]]` with `scope = "engineering"`.
 //!

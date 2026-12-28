@@ -231,14 +231,17 @@ Where both exist, `NAME.md` is English and `NAME.nb.md` is Norwegian.
 
 ## Contributing and licence
 
-Procerion Logic Studio and the Procerion Runtime are under the Sustainable Use
-License 1.0 ([LICENSE](LICENSE)): free for your own use, while integration in a
-commercial product, OEM and embedded distribution need a separate licence. The
-ST libraries, templates, examples and the parts others build on (the plugin API,
-the driver contract and the program interface) are under the MIT License. Your
-own PLC programs and projects are yours. See [LICENSING.md](LICENSING.md).
+Procerion is open source, under the MIT License ([LICENSE-MIT](LICENSE-MIT)) or
+the Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)), at your option. The ST
+libraries, templates and examples are under the MIT License alone. You may use it in
+commercial and closed products; keep the copyright line and the licence text. Your
+own PLC programs and projects are yours.
 
-Contributions are welcome under the Harmony CLA; see
+If you build a product on Procerion, we would be glad if you mentioned it where your
+users see it, for example "Based on Procerion". A changed version needs a name of its
+own. See [LICENSING.md](LICENSING.md).
+
+Contributions are welcome under the same licences, without a separate agreement; see
 [CONTRIBUTING.md](CONTRIBUTING.md). External runtimes, compilers, libraries and
 packages keep their own licences. No OpenPLC runtime or vendor software is
 distributed with Studio, and vendor headers are not copied: bindings to vendor

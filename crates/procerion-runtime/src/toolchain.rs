@@ -4,7 +4,7 @@
 //! STruC++ is GPL-3.0 and runs as a separate build tool. Its runtime headers, which end up in
 //! the program, are covered by the STruC++ Runtime Library Exception.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 //! Part of the compilation the STruC++ Runtime Library Exception looks at; see LICENSING.md.
 use std::path::{Path, PathBuf};
 use std::process::Command;

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Scope analyses (Studio 0.999.357): a tool of a package with `scope = "analysis"`
 //! (`[[tools]]` in package.toml) works out something from the samples of the scope, and Studio
 //! draws it. The tool has no window: Studio starts it, writes one JSON object per line to its

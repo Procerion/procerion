@@ -3,7 +3,7 @@
 //! coupler (`R1_S3`). Studio knows their addresses from the device view, so an FBD block
 //! names the module and the build declares the located byte arrays itself.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 use std::sync::RwLock;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -194,8 +194,8 @@ Common contract between the runtime and a driver:
    switched off where the protocol has a mechanism for it (watchdog, EtherCAT
    SAFEOP, an EtherNet/IP connection).
 
-Licence: the drivers are our own code in Rust, under the Sustainable Use License like the runtime;
-the driver contract (`crates/driver`) is MIT, so others can write drivers ([LICENSING.md](../LICENSING.md)). GPL stacks (for example SOEM)
+Licence: the drivers are our own code in Rust, under MIT or Apache-2.0 like the driver contract
+(`crates/driver`) and the runtime ([LICENSING.md](../LICENSING.md)). GPL stacks (for example SOEM)
 are only used as a source of knowledge, never as code.
 
 ### The driver contract (`crates/driver`, `procerion-driver`, runtime v0.12.0)

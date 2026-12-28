@@ -14,7 +14,7 @@
 //! The rewritten statement stays on the lines of the original, so messages keep their line
 //! numbers. The input of a SPLIT_ statement is evaluated once per output.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 //! Part of the compilation the STruC++ Runtime Library Exception looks at; see LICENSING.md.
 
 /// The standard functions with their parameters in declaration order (IEC 61131-3 table 36),

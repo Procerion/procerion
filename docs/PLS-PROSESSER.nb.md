@@ -443,9 +443,9 @@ Kilder: [WAGO PFC200 G2](https://www.wago.com/us/io-systems/pfc200),
 
 ## Lisenser
 
-Procerion-runtimen og Studio er under Sustainable Use License 1.0; ST-bibliotekene, programgrensesnittet
-i `abi/`, plugin-API-et, driverkontrakten, signalbussformatet og `crates/wago-dal` er MIT. Hele modellen
-står i [LICENSING.md](../LICENSING.md) (besluttet 9.12.2026, erstatter MIT for alt). Leverandørenes plattformer har egne
+Procerion-runtimen, Studio, plugin-API-et, driverkontrakten, signalbussformatet og `crates/wago-dal` er under
+MIT eller Apache-2.0, etter eget valg; ST-bibliotekene er MIT. Hele modellen står i
+[LICENSING.md](../LICENSING.md) (besluttet 28.12.2026). Leverandørenes plattformer har egne
 lisenser, og dem tilpasser vi oss der det er nødvendig.
 
 - **Leverandørkode holdes i egne bibliotek.** Alt som binder oss til en plattforms SDK (FFI mot

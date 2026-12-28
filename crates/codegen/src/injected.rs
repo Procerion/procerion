@@ -2,7 +2,7 @@
 //! 0.999.262): the control variables of recipes and data sources at a build, and the variables
 //! of the KNX setup and the I/O address table that "Insert into Main" adds to Main.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use crate::lex::{lex, Dialect, Kind};
 use std::collections::HashSet;
 

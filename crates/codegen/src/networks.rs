@@ -1,6 +1,6 @@
 //! Ordered FBD networks. Wires and BOOL previews are local to each network.
 //!
-//! SPDX-License-Identifier: MIT (moved from Studio in Studio 0.999.260)
+//! SPDX-License-Identifier: MIT OR Apache-2.0 (moved from Studio in Studio 0.999.260)
 use crate::fbd::Graph;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;

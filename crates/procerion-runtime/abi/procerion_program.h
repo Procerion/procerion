@@ -13,7 +13,7 @@
  *   - Variables are addressed by (array, element) as listed in the program's variable table
  *     (debug-map.json for STruC++).
  *
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 #ifndef PROCERION_PROGRAM_H
 #define PROCERION_PROGRAM_H

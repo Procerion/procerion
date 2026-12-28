@@ -64,7 +64,7 @@
 // Used by compile-openplc.mjs (STruC++ 0.8.1 only, so OpenPLC builds stay as they were),
 // st-language-service.mjs and iec-probes.mjs.
 //
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Runs in the same Node process as the STruC++ compiler (GPL-3.0); see LICENSING.md.
 
 const CODE = 0, COMMENT = 1, STRING = 2;

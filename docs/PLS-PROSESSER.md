@@ -447,9 +447,8 @@ Sources: [WAGO PFC200 G2](https://www.wago.com/us/io-systems/pfc200),
 
 ## Licences
 
-The Procerion Runtime and Studio are under the Sustainable Use License 1.0; the ST libraries, the program
-interface in `abi/`, the plugin API, the driver contract, the signal bus format and the platform binding
-`crates/wago-dal` are under MIT. The whole model is in [LICENSING.md](../LICENSING.md). The vendors'
+The Procerion Runtime, Studio, the plugin API, the driver contract, the signal bus format and the platform
+binding `crates/wago-dal` are under MIT or Apache-2.0, at your option; the ST libraries are under MIT. The whole model is in [LICENSING.md](../LICENSING.md). The vendors'
 platforms have licences of their own, and we adapt to them where needed.
 
 - **Vendor bindings are kept in libraries of their own.** Everything that ties us to a platform (FFI to
@@ -519,7 +518,8 @@ platforms have licences of their own, and we adapt to them where needed.
 
 | Date | Decision |
 |---|---|
-| 9 Dec 2026 | Licence model: Studio and the runtime under the **Sustainable Use License 1.0**, the ST libraries and the parts others build on (plugin API, driver contract, signal bus, `abi/`, `wago-dal`) under **MIT**, contributions under the Harmony CLA (Option Five). Replaces the decision of 17 Nov. See [LICENSING.md](../LICENSING.md). |
+| 28 Dec 2026 | Licence: everything under **MIT or Apache-2.0**, at your option, the ST libraries, templates and examples under MIT, contributions under the same licences without a CLA. Replaces the model of 9 Dec. See [LICENSING.md](../LICENSING.md). |
+| 9 Dec 2026 | (Replaced 28 Dec 2026.) Licence model: Studio and the runtime under the **Sustainable Use License 1.0**, the ST libraries and the parts others build on (plugin API, driver contract, signal bus, `abi/`, `wago-dal`) under **MIT**, contributions under the Harmony CLA (Option Five). Replaces the decision of 17 Nov. See [LICENSING.md](../LICENSING.md). |
 | 9 Dec 2026 | Web services and MQTT are fetched by **threads in the runtime** (the data sources), not by a separate edge process. Secrets are stored on the PLC and set from Studio. |
 | 20 Nov 2026 | KNX goes over **KNXnet/IP** with a gateway process of its own (`procerion-knx-gateway`) on the signal bus, owning `edge.knx` (the owner list in bus format v1 is locked). Direct use of WAGO 753-646/1646 ("Mailbox 2.0", not public) is examined later. See [KNX.md](KNX.md). |
 | 17 Nov 2026 | Execution engine: **STruC++ now, our own ST compiler in Rust later**, both against the same program interface (`abi/procerion_program.h`). |

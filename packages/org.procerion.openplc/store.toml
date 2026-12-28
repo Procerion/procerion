@@ -2,7 +2,7 @@
 category = "runtime"
 icon = "plc"
 publisher = "Procerion"
-license = "Sustainable Use License 1.0"
+license = "MIT OR Apache-2.0"
 homepage = "https://github.com/Procerion/procerion"
 summary = "Programs for OpenPLC Runtime v4, over its own web interface."
 

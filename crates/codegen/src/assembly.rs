@@ -3,7 +3,7 @@
 //! compiler message can be traced back to its object and line, and the methods and properties
 //! of a function block, an interface or a class put inside it where STruC++ wants them.
 //!
-//! SPDX-License-Identifier: MIT
+//! SPDX-License-Identifier: MIT OR Apache-2.0
 use crate::lex::{lex, Dialect, Kind};
 
 /// The marker that starts the text of `name` (object `object` of the project, if any).

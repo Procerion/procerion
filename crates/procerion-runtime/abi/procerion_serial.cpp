@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Serial ports and TCP connections for the program (the `serial` library, runtime v0.82.0).
 //
 // The library's FB_SERIAL_PORT calls these from its {external} blocks: a serial port of the PLC

@@ -423,9 +423,6 @@ Kort fortalt:
 
 ## Lisens
 
-Pakken din er din, under lisensen du velger, så lenge den bare snakker med
-Procerion gjennom plugin-API-et eller driverkontrakten og bare bruker delene
-som er under MIT-lisensen (blant dem `plc-runtime-client`, `procerion-driver`,
-`procerion-i18n` og eksemplet). Les Procerion- og OpenPLC-adapterne for å
-forstå, ikke for å kopiere fra dem: de er under Sustainable Use License. Se
-«Your own extensions» i [LICENSING.md](../LICENSING.md).
+Pakken din er din, under lisensen du velger, åpen eller lukket. Procerion er under MIT
+eller Apache-2.0, etter eget valg, så du kan også kopiere fra adapterne og utvidelsene;
+behold opphavslinjen og lisensteksten til det du kopierer. Se «Your own work» i [LICENSING.md](../LICENSING.md).
