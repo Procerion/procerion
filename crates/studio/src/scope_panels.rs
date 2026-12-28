@@ -1,20 +1,30 @@
 //! Draws the panels an analysis gives (`plc_runtime_client::analysis::Panel`) in a view of the
-//! scope: a phasor diagram, a table, bars, lines, values and texts, in Studio's colours.
+//! scope: a phasor diagram, a table, bars, lines, a chart, values and texts, in Studio's colours.
 use crate::i18n::format;
 use crate::scope::{color, padded, ticks, time_text, trace, value_axis};
 use crate::theme;
 use eframe::egui::{self, vec2, Align2, Color32, FontId, Pos2, Rect, Sense, Shape, Stroke};
-use plc_runtime_client::analysis::{Bars, Level, Lines, Panel, Phasors, Scale, Table, Values, Vector};
+use plc_runtime_client::analysis::{Bars, Chart, ChartAxis, Curve, Level, Line, Lines, Panel, Phasors, Plane, Scale, Table, Values, Vector};
 
-/// Draws `panel` over the whole of `ui`. `at`: cursor A in seconds. A click in lines over time
-/// gives the moment clicked.
-pub fn show(ui: &mut egui::Ui, id: egui::Id, panel: &Panel, at: Option<f64>) -> Option<f64> {
+/// What the user did in a panel.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Did {
+    /// Clicked this moment on the scope's time axis.
+    Moment(f64),
+    /// Pressed the button with this id.
+    Press(String),
+}
+
+/// Draws `panel` over the whole of `ui`. `at`: cursor A in seconds.
+pub fn show(ui: &mut egui::Ui, id: egui::Id, panel: &Panel, at: Option<f64>) -> Option<Did> {
     match panel {
         Panel::Phasors(phasors) => show_phasors(ui, id, phasors),
         Panel::Table(table) => show_table(ui, id, table),
         Panel::Bars(bars) => show_bars(ui, id, bars),
-        Panel::Lines(lines) => return show_lines(ui, id, lines, at),
-        Panel::Values(values) => show_values(ui, id, values),
+        Panel::Lines(lines) => return show_lines(ui, id, lines, at).map(Did::Moment),
+        Panel::Values(values) => return show_values(ui, id, values).map(Did::Press),
+        Panel::Plane(plane) => return show_plane(ui, id, plane).map(Did::Moment),
+        Panel::Chart(chart) => return show_chart(ui, id, chart).map(Did::Moment),
         Panel::Text { text } => note(ui, text),
     }
     None
@@ -237,7 +247,8 @@ fn level_color(level: Level) -> Color32 {
     }
 }
 
-fn show_values(ui: &mut egui::Ui, id: egui::Id, values: &Values) {
+fn show_values(ui: &mut egui::Ui, id: egui::Id, values: &Values) -> Option<String> {
+    let mut pressed = None;
     egui::Frame::new().inner_margin(egui::Margin::symmetric(8, 6)).show(ui, |ui| {
         egui::ScrollArea::vertical().id_salt(id).auto_shrink([false, false]).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -255,16 +266,34 @@ fn show_values(ui: &mut egui::Ui, id: egui::Id, values: &Values) {
                     }
                 }
             });
+            if !values.actions.is_empty() {
+                ui.add_space(8.);
+                ui.horizontal_wrapped(|ui| {
+                    for action in &values.actions {
+                        let mut button = ui.button(&action.name);
+                        if !action.hint.is_empty() {
+                            button = button.on_hover_text(&action.hint);
+                        }
+                        if button.clicked() {
+                            pressed = Some(action.id.clone());
+                        }
+                    }
+                });
+            }
         });
     });
+    pressed
 }
 
 /// The names of lines or series with their colours along the top; how high it is.
 fn names<'a>(painter: &egui::Painter, area: Rect, names: impl Iterator<Item = (&'a str, u32, bool)>) -> f32 {
-    let mut x = area.left();
+    let (mut x, mut y) = (area.left(), area.top() + 8.);
     for (name, n, dashed) in names {
         let galley = painter.layout_no_wrap(name.to_owned(), FontId::proportional(11.5), theme::text());
-        let y = area.top() + 8.;
+        // On the next row when it does not fit; more than three rows would leave too little plot.
+        if x > area.left() && x + 21. + galley.size().x > painter.clip_rect().right() && y < area.top() + 8. + 2. * 16. {
+            (x, y) = (area.left(), y + 16.);
+        }
         let line = [Pos2::new(x, y), Pos2::new(x + 16., y)];
         let stroke = Stroke::new(2.4_f32, color(n as usize));
         if dashed {
@@ -276,7 +305,7 @@ fn names<'a>(painter: &egui::Painter, area: Rect, names: impl Iterator<Item = (&
         painter.galley(Pos2::new(x + 21., y - galley.size().y / 2.), galley, theme::text());
         x += width + 38.;
     }
-    18.
+    y - area.top() + 10.
 }
 
 fn show_bars(ui: &mut egui::Ui, id: egui::Id, bars: &Bars) {
@@ -332,41 +361,465 @@ fn show_bars(ui: &mut egui::Ui, id: egui::Id, bars: &Bars) {
     }
 }
 
+/// The range of an axis: with 0 when it asks for it, and never less high than `least`.
+fn axis_range((mut low, mut high): (f64, f64), from_zero: bool, least: f64) -> (f64, f64) {
+    if !low.is_finite() || !high.is_finite() {
+        return padded((low, high));
+    }
+    if from_zero {
+        (low, high) = (low.min(0.), high.max(0.));
+    }
+    let more = least - (high - low);
+    if more > 0. {
+        (low, high) = (low - more / 2., high + more / 2.);
+    }
+    let (under, over) = padded((low, high));
+    // On 0 itself the axis stands at the edge.
+    (if from_zero && low == 0. { 0. } else { under }, if from_zero && high == 0. { 0. } else { over })
+}
+
+/// What a plane shows at least: its own range, or everything in it with 0.
+fn plane_range(plane: &Plane) -> [f64; 4] {
+    plane.range.unwrap_or_else(|| {
+        let areas = plane.areas.iter().map(|a| (&a.x, &a.y));
+        let paths = plane.paths.iter().map(|p| (&p.x, &p.y));
+        let points = areas.chain(paths).flat_map(|(x, y)| x.iter().copied().zip(y.iter().copied()));
+        points.chain(plane.marks.iter().map(|m| (m.x, m.y))).filter(|(x, y)| x.is_finite() && y.is_finite()).fold([0_f64; 4], |r, (x, y)| {
+            [r[0].min(x), r[1].max(x), r[2].min(y), r[3].max(y)]
+        })
+    })
+}
+
+fn arrow_head(painter: &egui::Painter, from: Pos2, end: Pos2, size: f32, paint: Color32) {
+    let length = (end - from).length();
+    if length < 1. {
+        return;
+    }
+    let ahead = (end - from) / length;
+    let neck = end - ahead * size;
+    let aside = vec2(-ahead.y, ahead.x) * size * 0.42;
+    painter.add(Shape::convex_polygon(vec![end, neck + aside, neck - aside], paint, Stroke::NONE));
+}
+
+fn show_plane(ui: &mut egui::Ui, id: egui::Id, plane: &Plane) -> Option<f64> {
+    let rect = ui.max_rect().shrink(6.);
+    let response = ui.interact(rect, id, Sense::click());
+    let painter = ui.painter_at(rect);
+    let small = FontId::proportional(11.);
+    let plot = if plane.bare {
+        rect.shrink2(vec2(rect.width().min(300.) * 0.12, 26_f32.min(rect.height() * 0.15)))
+    } else {
+        let areas = plane.areas.iter().map(|a| (a.name.as_str(), a.color, a.dashed));
+        let top = names(&painter, rect.translate(vec2(56., 0.)), plane.paths.iter().map(|p| (p.name.as_str(), p.color, false)).chain(areas));
+        Rect::from_min_max(rect.min + vec2(56., top + 4.), rect.max - vec2(4., 18.))
+    };
+    if plot.width() < 30. || plot.height() < 30. {
+        return None;
+    }
+    // One scale both ways, with a little air around what is shown.
+    let [left, right, bottom, top] = plane_range(plane);
+    let air = if plane.bare { 1. } else { 1.14 };
+    let largest = (right - left).max(top - bottom).max(1e-9);
+    let per_point = ((right - left).max(largest * 0.02) * air / f64::from(plot.width())).max((top - bottom).max(largest * 0.02) * air / f64::from(plot.height()));
+    let (mid_x, mid_y) = ((left + right) / 2., (bottom + top) / 2.);
+    let place = |x: f64, y: f64| {
+        // Far outside is as good as at the edge, and fits a number of the painter.
+        let away = |v: f64| (v / per_point).clamp(-1e5, 1e5) as f32;
+        plot.center() + vec2(away(x - mid_x), -away(y - mid_y))
+    };
+    let half = (per_point * f64::from(plot.width()) / 2., per_point * f64::from(plot.height()) / 2.);
+    if !plane.bare {
+        let grid = Stroke::new(1_f32, theme::border().gamma_multiply(0.6));
+        for x in ticks(mid_x - half.0, mid_x + half.0, ((plot.width() / 70.) as usize).max(2)) {
+            let at = place(x, 0.).x;
+            painter.line_segment([Pos2::new(at, plot.top()), Pos2::new(at, plot.bottom())], grid);
+            painter.text(Pos2::new(at, plot.bottom() + 3.), Align2::CENTER_TOP, number_short(x), small.clone(), theme::muted());
+        }
+        value_axis(&painter, plot, (mid_y - half.1, mid_y + half.1), theme::muted());
+        painter.text(rect.min + vec2(0., 8.), Align2::LEFT_CENTER, &plane.y_name, small.clone(), theme::muted());
+        painter.rect_stroke(plot, 0., Stroke::new(1_f32, theme::border()), egui::StrokeKind::Inside);
+    }
+    let inside = if plane.bare { painter.clone() } else { painter.with_clip_rect(plot) };
+    if !plane.bare {
+        let zero = place(0., 0.);
+        let axis = Stroke::new(1.4_f32, theme::muted());
+        inside.line_segment([Pos2::new(plot.left(), zero.y), Pos2::new(plot.right(), zero.y)], axis);
+        inside.line_segment([Pos2::new(zero.x, plot.top()), Pos2::new(zero.x, plot.bottom())], axis);
+        inside.text(plot.right_bottom() - vec2(6., 4.), Align2::RIGHT_BOTTOM, &plane.x_name, small.clone(), theme::muted());
+    }
+    for area in &plane.areas {
+        let corners: Vec<Pos2> = area.x.iter().zip(&area.y).map(|(x, y)| place(*x, *y)).collect();
+        let paint = color(area.color as usize);
+        if area.dashed {
+            let around: Vec<Pos2> = corners.iter().chain(corners.first()).copied().collect();
+            inside.extend(Shape::dashed_line(&around, Stroke::new(1.4_f32, paint), 7., 5.));
+        } else {
+            inside.add(Shape::convex_polygon(corners, paint.gamma_multiply(0.16), Stroke::new(1.4_f32, paint)));
+        }
+    }
+    let known = |p: &plc_runtime_client::analysis::Path| -> Vec<(usize, Pos2)> {
+        // A steady value is one point, not a knot of tiny lines; its newest moment counts.
+        let mut points: Vec<(usize, Pos2)> = Vec::new();
+        for (n, (x, y)) in p.x.iter().zip(&p.y).enumerate().filter(|(_, (x, y))| x.is_finite() && y.is_finite()) {
+            let at = place(*x, *y);
+            match points.last_mut() {
+                Some(last) if (last.1 - at).length() < 0.8 => last.0 = n,
+                _ => points.push((n, at)),
+            }
+        }
+        points
+    };
+    // The middle of the figure the labelled paths make.
+    let halves: Vec<Pos2> = plane.paths.iter().filter(|p| !p.label.is_empty()).filter_map(|p| {
+        let points = known(p);
+        Some(points.first()?.1 + (points.last()?.1 - points.first()?.1) / 2.)
+    }).collect();
+    let middle = (halves.iter().fold(egui::Vec2::ZERO, |sum, p| sum + p.to_vec2()) / halves.len().max(1) as f32).to_pos2();
+    let mut nearest: Option<(f32, &plc_runtime_client::analysis::Path, usize)> = None;
+    for path in &plane.paths {
+        let paint = color(path.color as usize);
+        let points = known(path);
+        let Some(&(_, end)) = points.last() else { continue };
+        inside.add(Shape::line(points.iter().map(|p| p.1).collect(), Stroke::new(if path.arrow { 2.2_f32 } else { 1.6 }, paint)));
+        if path.arrow {
+            // Its direction over a few pixels, not between the two last samples.
+            if let Some((_, from)) = points.iter().rev().find(|(_, p)| (*p - end).length() > 6.) {
+                arrow_head(&inside, *from, end, if plane.bare { 13. } else { 10. }, paint);
+            }
+        }
+        if !path.label.is_empty() {
+            let half_way = points[0].1 + (end - points[0].1) / 2.;
+            let galley = inside.layout_no_wrap(path.label.clone(), FontId::proportional(14.), paint);
+            // On the side away from the rest of the figure.
+            let along = end - points[0].1;
+            let mut aside = vec2(-along.y, along.x).normalized();
+            if aside.dot(half_way - middle) < 0. || (aside.dot(half_way - middle) == 0. && aside.y < 0.) {
+                aside = -aside;
+            }
+            let reach = galley.size().x / 2. * aside.x.abs() + galley.size().y / 2. * aside.y.abs() + 7.;
+            let mut spot = Rect::from_center_size(half_way + aside * reach, galley.size());
+            let room = rect.shrink(2.);
+            spot = spot.translate(vec2((room.left() - spot.left()).max(0.) - (spot.right() - room.right()).max(0.), (room.top() - spot.top()).max(0.) - (spot.bottom() - room.bottom()).max(0.)));
+            inside.galley(spot.min, galley, paint);
+        }
+        if let Some(pointer) = response.hover_pos() {
+            for (n, at) in &points {
+                let away = (pointer - *at).length();
+                if path.label.is_empty() && away < 14. && nearest.is_none_or(|(d, _, _)| away < d) {
+                    nearest = Some((away, path, *n));
+                }
+            }
+        }
+    }
+    for mark in plane.marks.iter().filter(|m| m.x.is_finite() && m.y.is_finite()) {
+        let at = place(mark.x, mark.y);
+        let paint = color(mark.color as usize);
+        if !mark.bare {
+            if mark.ring {
+                inside.circle(at, 6., theme::editor(), Stroke::new(2.4_f32, paint));
+            } else {
+                inside.circle_filled(at, 4.5, paint);
+            }
+        }
+        if mark.text.is_empty() {
+            continue;
+        }
+        let galley = inside.layout_no_wrap(mark.text.clone(), FontId::proportional(12.), if mark.bare { paint } else { theme::text() });
+        // To the right and under, or where there is room for it.
+        let size = galley.size() + vec2(10., 6.);
+        let gap = if mark.bare { vec2(2., -size.y / 2.) } else { vec2(12., 10.) };
+        let x = if at.x + gap.x + size.x > plot.right() && !mark.bare { at.x - gap.x - size.x } else { at.x + gap.x };
+        let y = if at.y + gap.y + size.y > plot.bottom() && !mark.bare { at.y - gap.y - size.y } else { at.y + gap.y };
+        let spot = Rect::from_min_size(Pos2::new(x, y), size);
+        if !mark.bare {
+            inside.rect(spot, 3., theme::editor().gamma_multiply(0.92), Stroke::new(1_f32, theme::border()), egui::StrokeKind::Inside);
+        }
+        inside.galley(spot.min + vec2(5., 3.), galley, theme::text());
+    }
+    let (_, path, n) = nearest?;
+    let when = path.times_s.get(n).copied();
+    let mut text = format!("{}\n{}  {}\n{}  {}", path.name, plane.x_name, number(path.x[n]), plane.y_name, number(path.y[n]));
+    if let Some(t) = when {
+        text += &format!("\n{}", time_text(t, 1.));
+    }
+    let clicked = response.clicked();
+    response.on_hover_text_at_pointer(text);
+    when.filter(|_| clicked)
+}
+
+/// The scale of an axis of a chart, in what it is drawn after: the value or its logarithm.
+struct Along {
+    low: f64,
+    high: f64,
+    log: bool,
+}
+
+impl Along {
+    fn new(axis: &ChartAxis, values: impl Iterator<Item = f64>) -> Self {
+        let log = axis.log;
+        let of = move |v: f64| if log { v.log10() } else { v };
+        if let Some([low, high]) = axis.range {
+            return Self { low: of(low), high: of(high), log };
+        }
+        let (low, high) = values.map(of).filter(|v| v.is_finite()).fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), v| (l.min(v), h.max(v)));
+        let (low, high) = padded((low, high));
+        Self { low, high, log }
+    }
+    /// 0 to 1 along the axis; NaN for what it cannot show.
+    fn share(&self, v: f64) -> f64 {
+        let v = if !self.log {
+            v
+        } else if v > 0. {
+            v.log10()
+        } else {
+            f64::NAN
+        };
+        (v - self.low) / (self.high - self.low)
+    }
+    fn ticks(&self, count: usize) -> Vec<f64> {
+        if !self.log {
+            return ticks(self.low, self.high, count);
+        }
+        // 1, 2 and 5 of every decade, or the decades alone when they are many.
+        let steps: &[f64] = if self.high - self.low > 4. { &[1.] } else { &[1., 2., 5.] };
+        (self.low.floor() as i32..=self.high.ceil() as i32)
+            .flat_map(|d| steps.iter().map(move |s| s * 10_f64.powi(d)))
+            .filter(|v| (-1e-9..=1. + 1e-9).contains(&self.share(*v)))
+            .collect()
+    }
+}
+
+fn show_chart(ui: &mut egui::Ui, id: egui::Id, chart: &Chart) -> Option<f64> {
+    let rect = ui.max_rect().shrink(6.);
+    let response = ui.interact(rect, id, Sense::click());
+    let painter = ui.painter_at(rect);
+    let small = FontId::proportional(11.);
+    let named = |c: &&Curve| c.color.is_some() && !c.name.is_empty();
+    let areas = chart.areas.iter().filter(|a| !a.name.is_empty()).map(|a| (a.name.as_str(), a.color, a.dashed));
+    let side = 56.;
+    let legend = rect.translate(vec2(if chart.y_right { 12. } else { side }, 0.));
+    let top = names(&painter, legend, chart.curves.iter().filter(named).map(|c| (c.name.as_str(), c.color.unwrap_or(0), c.dashed)).chain(areas));
+    let (left, right) = if chart.y_right { (12., side) } else { (side, 4.) };
+    let plot = Rect::from_min_max(rect.min + vec2(left, top + 4.), rect.max - vec2(right, 34.));
+    if plot.width() < 40. || plot.height() < 40. {
+        return None;
+    }
+    let every = |curve: fn(&Curve) -> &Vec<f64>, area: fn(&plc_runtime_client::analysis::Area) -> &Vec<f64>, mark: fn(&plc_runtime_client::analysis::Mark) -> f64| {
+        chart.curves.iter().flat_map(curve).chain(chart.areas.iter().flat_map(area)).copied().chain(chart.marks.iter().map(mark)).collect::<Vec<f64>>()
+    };
+    let x = Along::new(&chart.x, every(|c| &c.x, |a| &a.x, |m| m.x).into_iter());
+    let y = Along::new(&chart.y, every(|c| &c.y, |a| &a.y, |m| m.y).into_iter());
+    let place = |vx: f64, vy: f64| -> Option<Pos2> {
+        let (sx, sy) = (x.share(vx), y.share(vy));
+        // Far outside is as good as at the edge, and fits a number of the painter.
+        (sx.is_finite() && sy.is_finite()).then(|| Pos2::new(plot.left() + sx.clamp(-50., 50.) as f32 * plot.width(), plot.bottom() - sy.clamp(-50., 50.) as f32 * plot.height()))
+    };
+    let grid = Stroke::new(1_f32, theme::border().gamma_multiply(0.6));
+    for v in x.ticks(((plot.width() / 70.) as usize).max(2)) {
+        let at = plot.left() + x.share(v) as f32 * plot.width();
+        painter.line_segment([Pos2::new(at, plot.top()), Pos2::new(at, plot.bottom())], grid);
+        painter.text(Pos2::new(at, plot.bottom() + 3.), Align2::CENTER_TOP, number_short(v), small.clone(), theme::muted());
+    }
+    let (edge, align) = if chart.y_right { (plot.right() + 5., Align2::LEFT_CENTER) } else { (plot.left() - 5., Align2::RIGHT_CENTER) };
+    for v in y.ticks(((plot.height() / 34.) as usize).max(2)) {
+        let at = plot.bottom() - y.share(v) as f32 * plot.height();
+        painter.line_segment([Pos2::new(plot.left(), at), Pos2::new(plot.right(), at)], grid);
+        painter.text(Pos2::new(edge, at), align, number_short(v), small.clone(), theme::muted());
+    }
+    painter.text(Pos2::new(plot.center().x, rect.bottom()), Align2::CENTER_BOTTOM, &chart.x.name, small.clone(), theme::muted());
+    // The name of the upright axis stands along it, as its numbers leave little room beside them.
+    let galley = painter.layout_no_wrap(chart.y.name.clone(), small.clone(), theme::muted());
+    let middle = Pos2::new(if chart.y_right { rect.right() - galley.size().y / 2. } else { rect.left() + galley.size().y / 2. }, plot.center().y);
+    let start = middle + vec2(-galley.size().y / 2., galley.size().x / 2.);
+    painter.add(egui::epaint::TextShape::new(start, galley, theme::muted()).with_angle(-std::f32::consts::FRAC_PI_2));
+    painter.rect_stroke(plot, 0., Stroke::new(1_f32, theme::border()), egui::StrokeKind::Inside);
+
+    let inside = painter.with_clip_rect(plot);
+    for area in &chart.areas {
+        let corners: Vec<Pos2> = area.x.iter().zip(&area.y).filter_map(|(x, y)| place(*x, *y)).collect();
+        let paint = color(area.color as usize);
+        if area.dashed {
+            let around: Vec<Pos2> = corners.iter().chain(corners.first()).copied().collect();
+            inside.extend(Shape::dashed_line(&around, Stroke::new(1.4_f32, paint), 7., 5.));
+        } else {
+            inside.add(Shape::convex_polygon(corners, paint.gamma_multiply(0.14), Stroke::new(1_f32, paint.gamma_multiply(0.6))));
+        }
+    }
+    let mut taken: Vec<Rect> = Vec::new();
+    let mut nearest: Option<(f32, &Curve, usize)> = None;
+    for curve in &chart.curves {
+        let paint = curve.color.map_or(theme::muted().gamma_multiply(0.75), |c| color(c as usize));
+        // A missing value is a hole in the line.
+        let mut parts: Vec<Vec<(usize, Pos2)>> = vec![Vec::new()];
+        for (n, (vx, vy)) in curve.x.iter().zip(&curve.y).enumerate() {
+            let Some(at) = place(*vx, *vy) else {
+                parts.push(Vec::new());
+                continue;
+            };
+            let part = parts.last_mut().expect("there is always one");
+            match part.last_mut() {
+                // The newest moment of the same spot counts.
+                Some(last) if (last.1 - at).length() < 0.8 => last.0 = n,
+                _ => part.push((n, at)),
+            }
+        }
+        let stroke = Stroke::new(if curve.color.is_none() { 1_f32 } else { 1.8 }, paint);
+        for part in parts.iter().filter(|p| !p.is_empty()) {
+            let line: Vec<Pos2> = part.iter().map(|p| p.1).collect();
+            if curve.dots {
+                for at in line {
+                    inside.circle_filled(at, 1.8, paint);
+                }
+            } else if curve.dashed {
+                inside.extend(Shape::dashed_line(&line, stroke, 5., 4.));
+            } else {
+                inside.add(Shape::line(line, stroke));
+            }
+        }
+        let points: Vec<(usize, Pos2)> = parts.into_iter().flatten().collect();
+        if let Some(&(_, end)) = points.last().filter(|_| curve.arrow) {
+            if let Some((_, from)) = points.iter().rev().find(|(_, p)| (*p - end).length() > 6.) {
+                arrow_head(&inside, *from, end, 10., paint);
+            }
+        }
+        // The label where the curve leaves the plot, or ends in it.
+        if let Some((_, at)) = points.iter().rev().find(|(_, p)| plot.contains(*p)).filter(|_| !curve.label.is_empty()) {
+            let galley = inside.layout_no_wrap(curve.label.clone(), FontId::proportional(10.5), paint);
+            let min = Pos2::new((at.x - galley.size().x - 3.).clamp(plot.left() + 2., plot.right() - galley.size().x - 2.), (at.y - galley.size().y - 1.).max(plot.top() + 1.));
+            let spot = Rect::from_min_size(min, galley.size());
+            if !taken.iter().any(|t| t.intersects(spot.expand(3.))) {
+                inside.galley(min, galley, paint);
+                taken.push(spot);
+            }
+        }
+        if let Some(pointer) = response.hover_pos().filter(|_| named(&curve)) {
+            for (n, at) in &points {
+                let away = (pointer - *at).length();
+                if away < 14. && nearest.is_none_or(|(d, _, _)| away < d) {
+                    nearest = Some((away, curve, *n));
+                }
+            }
+        }
+    }
+    let marks: Vec<_> = chart.marks.iter().filter_map(|m| Some((m, place(m.x, m.y)?))).collect();
+    taken.extend(marks.iter().filter(|(m, _)| !m.bare).map(|(_, at)| Rect::from_center_size(*at, vec2(12., 12.))));
+    for (mark, at) in marks {
+        let paint = color(mark.color as usize);
+        if !mark.bare {
+            if mark.ring {
+                inside.circle(at, 6., theme::editor(), Stroke::new(2.4_f32, paint));
+            } else {
+                inside.circle_filled(at, 5., paint);
+            }
+        }
+        if mark.text.is_empty() {
+            continue;
+        }
+        let galley = inside.layout_no_wrap(mark.text.clone(), FontId::proportional(12.), if mark.bare { paint } else { theme::text() });
+        let size = galley.size() + vec2(10., 6.);
+        let room = plot.shrink(2.);
+        // Beside the mark where it covers least.
+        let mut spots: Vec<Rect> = if mark.bare {
+            vec![Rect::from_center_size(at, size)]
+        } else {
+            [(1., 1.), (1., -1.), (-1., -1.), (-1., 1.)]
+                .iter()
+                .flat_map(|(h, v)| [12., 34., 60.].map(|gap| Rect::from_center_size(at + vec2(h * (gap + size.x / 2.), v * (gap + size.y / 2.)), size)))
+                .collect()
+        };
+        let covered = |r: &Rect| {
+            let over: f32 = taken.iter().map(|t| t.intersect(*r)).filter(|i| i.is_positive()).map(|i| i.area()).sum();
+            over + if room.contains_rect(*r) { 0. } else { 1e6 }
+        };
+        spots.sort_by(|a, b| covered(a).total_cmp(&covered(b)));
+        let mut spot = spots[0];
+        spot = spot.translate(vec2((room.left() - spot.left()).max(0.) - (spot.right() - room.right()).max(0.), (room.top() - spot.top()).max(0.) - (spot.bottom() - room.bottom()).max(0.)));
+        if !mark.bare {
+            inside.rect(spot, 3., theme::editor().gamma_multiply(0.92), Stroke::new(1_f32, paint), egui::StrokeKind::Inside);
+        }
+        inside.galley(spot.min + vec2(5., 3.), galley, theme::text());
+        taken.push(spot);
+    }
+    let (_, curve, n) = nearest?;
+    let when = curve.times_s.get(n).copied();
+    let mut text = format!("{}
+{}  {}
+{}  {}", curve.name, chart.x.name, number(curve.x[n]), chart.y.name, number(curve.y[n]));
+    if let Some(t) = when {
+        text += &format!("
+{}", time_text(t, 1.));
+    }
+    let clicked = response.clicked();
+    response.on_hover_text_at_pointer(text);
+    when.filter(|_| clicked)
+}
+
 fn show_lines(ui: &mut egui::Ui, id: egui::Id, lines: &Lines, at: Option<f64>) -> Option<f64> {
     let rect = ui.max_rect().shrink(6.);
     let response = ui.interact(rect, id, Sense::click());
     let painter = ui.painter_at(rect);
-    let top = names(&painter, rect.translate(vec2(56., 0.)), lines.lines.iter().map(|l| (l.name.as_str(), l.color, l.dashed)));
-    let plot = Rect::from_min_max(rect.min + vec2(56., top + 4.), rect.max - vec2(4., 18.));
+    let named: Vec<String> = lines.lines.iter().map(|l| if l.value.is_empty() { l.name.clone() } else { format!("{}  {}", l.name, l.value) }).collect();
+    let top = names(&painter, rect.translate(vec2(56., 0.)), named.iter().zip(&lines.lines).map(|(name, l)| (name.as_str(), l.color, l.dashed)));
+    let aside = if lines.right.is_some() { 48. } else { 4. };
+    let plot = Rect::from_min_max(rect.min + vec2(56., top + 4.), rect.max - vec2(aside, 18.));
     if plot.height() < 20. {
         return None;
     }
-    let span = |of: fn(&plc_runtime_client::analysis::Line) -> &Vec<f64>| {
-        lines.lines.iter().flat_map(of).filter(|v| v.is_finite()).fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), v| (l.min(*v), h.max(*v)))
+    let span = |of: fn(&Line) -> &Vec<f64>, which: fn(&Line) -> bool| {
+        lines.lines.iter().filter(|l| which(l)).flat_map(of).filter(|v| v.is_finite()).fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), v| (l.min(*v), h.max(*v)))
     };
-    let (start, end) = span(|l| &l.x);
+    let (start, end) = span(|l| &l.x, |_| true);
     if !start.is_finite() || end <= start {
         return None;
     }
-    let (low, high) = padded(span(|l| &l.y));
+    let shown = span(|l| &l.y, |l| !l.right);
+    let shown = lines.bands.iter().filter_map(|b| b.y).fold(shown, |(l, h), [low, high]| (l.min(low), h.max(high)));
+    let (low, high) = axis_range(shown, lines.from_zero, lines.least);
+    let right = lines.right.as_ref().map(|axis| (axis, axis_range(span(|l| &l.y, |l| l.right), axis.from_zero, axis.least)));
     let width = end - start;
     let grid = Stroke::new(1_f32, theme::border().gamma_multiply(0.6));
     let small = FontId::proportional(11.);
     let x_of = |x: f64| plot.left() + ((x - start) / width) as f32 * plot.width();
-    let y_of = |v: f64| plot.bottom() - ((v - low) / (high - low)) as f32 * plot.height();
     value_axis(&painter, plot, (low, high), theme::muted());
-    for x in ticks(start, end, ((plot.width() / 110.) as usize).max(2)) {
+    for x in ticks(start, end, ((plot.width() / 80.) as usize).max(2)) {
         painter.line_segment([Pos2::new(x_of(x), plot.top()), Pos2::new(x_of(x), plot.bottom())], grid);
         let text = if lines.time { time_text(x, width) } else { number_short(x) };
         painter.text(Pos2::new(x_of(x), plot.bottom() + 3.), Align2::CENTER_TOP, text, small.clone(), theme::muted());
     }
     painter.text(rect.min + vec2(0., 8.), Align2::LEFT_CENTER, &lines.y_name, small.clone(), theme::muted());
-    if !lines.x_name.is_empty() {
+    if let Some((axis, (low, high))) = &right {
+        for v in ticks(*low, *high, ((plot.height() / 30.) as usize).max(4)) {
+            let y = plot.bottom() - ((v - low) / (high - low)) as f32 * plot.height();
+            painter.text(Pos2::new(plot.right() + 5., y), Align2::LEFT_CENTER, number_short(v), small.clone(), theme::muted());
+        }
+        painter.text(rect.right_top() + vec2(0., 8.), Align2::RIGHT_CENTER, &axis.name, small, theme::muted());
+    } else if !lines.x_name.is_empty() {
         painter.text(rect.right_top() + vec2(0., 8.), Align2::RIGHT_CENTER, &lines.x_name, small, theme::muted());
     }
     painter.rect_stroke(plot, 0., Stroke::new(1_f32, theme::border()), egui::StrokeKind::Inside);
     let inside = painter.with_clip_rect(plot);
+    for band in &lines.bands {
+        let y_of = |v: f64| plot.bottom() - ((v - low) / (high - low)) as f32 * plot.height();
+        let [from, to] = band.x.map_or([plot.left(), plot.right()], |x| x.map(x_of));
+        let [under, over] = band.y.map_or([plot.bottom(), plot.top()], |y| y.map(y_of));
+        let part = Rect::from_min_max(Pos2::new(from, over), Pos2::new(to, under)).intersect(plot);
+        let paint = color(band.color as usize);
+        inside.rect_filled(part, 0., paint.gamma_multiply(0.13));
+        if band.y.is_some() {
+            for y in [over, under] {
+                inside.line_segment([Pos2::new(part.left(), y), Pos2::new(part.right(), y)], Stroke::new(1_f32, paint.gamma_multiply(0.45)));
+            }
+        }
+        // Above a level, where the curve inside it is not covered, when there is room.
+        let (at, align) = if band.y.is_some() && part.top() - plot.top() > 16. { (vec2(-4., -1.), Align2::RIGHT_BOTTOM) } else { (vec2(-4., 2.), Align2::RIGHT_TOP) };
+        inside.text(part.right_top() + at, align, &band.name, FontId::proportional(10.5), paint);
+    }
     for line in &lines.lines {
+        let (low, high) = match &right {
+            Some((_, range)) if line.right => *range,
+            _ => (low, high),
+        };
+        let y_of = |v: f64| plot.bottom() - ((v - low) / (high - low)) as f32 * plot.height();
         let points = trace(line.x.iter().copied().zip(line.y.iter().copied()), line.x.len(), plot, start, width, y_of, false);
         let stroke = Stroke::new(1.8_f32, color(line.color as usize));
         if line.dashed {
@@ -374,6 +827,21 @@ fn show_lines(ui: &mut egui::Ui, id: egui::Id, lines: &Lines, at: Option<f64>) -
         } else {
             inside.add(Shape::line(points, stroke));
         }
+    }
+    // The flags' names stand at the top, each under those it would cover.
+    let mut taken: Vec<Rect> = Vec::new();
+    for flag in lines.flags.iter().filter(|f| (start..=end).contains(&f.x)) {
+        let (x, paint) = (x_of(flag.x), color(flag.color as usize));
+        inside.extend(Shape::dashed_line(&[Pos2::new(x, plot.top()), Pos2::new(x, plot.bottom())], Stroke::new(1.4_f32, paint), 5., 4.));
+        let galley = inside.layout_no_wrap(flag.text.clone(), FontId::proportional(11.5), paint);
+        let left = if x + 4. + galley.size().x > plot.right() { x - 4. - galley.size().x } else { x + 4. };
+        let mut spot = Rect::from_min_size(Pos2::new(left, plot.top() + 3.), galley.size());
+        while taken.iter().any(|t| t.intersects(spot)) && spot.bottom() < plot.bottom() {
+            spot = spot.translate(vec2(0., spot.height() + 2.));
+        }
+        inside.rect_filled(spot.expand(1.), 2., theme::editor().gamma_multiply(0.8));
+        inside.galley(spot.min, galley, paint);
+        taken.push(spot);
     }
     if let Some(at) = at.filter(|t| lines.time && (start..=end).contains(t)) {
         let x = x_of(at);
@@ -407,6 +875,57 @@ mod tests {
         for (largest, full) in [(230., 250.), (9.98, 12.), (0.017, 0.02), (1., 1.2), (0., 1.), (f64::NAN, 1.)] {
             assert!((full_scale(largest) - full).abs() < 1e-9, "{largest}: {}", full_scale(largest));
         }
+    }
+
+    #[test]
+    fn an_axis_keeps_noise_small_and_stands_on_zero() {
+        assert_eq!(axis_range((3., 7.), true, 0.), (0., 7.35));
+        let (low, high) = axis_range((229.9, 230.1), false, 4.);
+        assert!(high - low >= 4. && (low + high - 460.).abs() < 1e-6);
+        assert_eq!(axis_range((f64::INFINITY, f64::NEG_INFINITY), true, 0.), (0., 1.));
+    }
+
+    #[test]
+    fn a_logarithmic_axis_has_its_decades_and_no_zero() {
+        let axis = |range, log| ChartAxis { name: String::new(), range, log };
+        let along = Along::new(&axis(Some([0.1, 100.]), true), std::iter::empty());
+        assert!((along.share(1.) - 1. / 3.).abs() < 1e-9 && along.share(0.).is_nan());
+        let shown: Vec<String> = along.ticks(5).into_iter().map(number_short).collect();
+        assert_eq!(shown, ["0.1", "0.2", "0.5", "1", "2", "5", "10", "20", "50", "100"]);
+        let free = Along::new(&axis(None, false), [2., f64::NAN, 4.].into_iter());
+        assert!(free.low < 2. && free.high > 4. && free.high < 5.);
+        // Nothing to show still gives an axis.
+        assert!(Along::new(&axis(None, true), std::iter::empty()).share(1.).is_finite());
+    }
+
+    #[test]
+    fn a_click_on_a_path_gives_its_moment_and_a_button_its_id() {
+        use plc_runtime_client::analysis::{Action, Path};
+        let path = Path { name: "Z".into(), x: vec![-10., 0., 10.], y: vec![-10., 0., 10.], times_s: vec![1., 2., 3.], ..Default::default() };
+        let plane = Panel::Plane(Plane { range: Some([-10., 10., -10., 10.]), paths: vec![path], ..Default::default() });
+        let values = Panel::Values(Values { actions: vec![Action { id: "reset".into(), name: "Reset to zero".into(), hint: String::new() }], ..Default::default() });
+        let screen = Rect::from_min_size(Pos2::ZERO, vec2(400., 400.));
+        let run = |panel: &Panel, at: Pos2| {
+            let ctx = egui::Context::default();
+            let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+            let mut did = None;
+            for events in [vec![], vec![egui::Event::PointerMoved(at)], vec![button(true)], vec![button(false)]] {
+                let input = egui::RawInput { screen_rect: Some(screen), events, ..Default::default() };
+                let _ = ctx.run(input, |ctx| {
+                    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx, |ui| did = show(ui, ui.id().with("x"), panel, None).or(did.take()));
+                });
+            }
+            did
+        };
+        // The middle of the plot: left 6 + 56, top 6 + 18 + 4, right 6 + 4, bottom 6 + 18.
+        assert_eq!(run(&plane, Pos2::new(226., 202.)), Some(Did::Moment(2.)));
+        assert_eq!(run(&plane, Pos2::new(300., 300.)), None);
+        let curve = Curve { name: "Z".into(), color: Some(0), x: vec![0., 5., 10.], y: vec![0., 5., 10.], times_s: vec![1., 2., 3.], ..Default::default() };
+        let axis = || ChartAxis { name: "x".into(), range: Some([0., 10.]), log: false };
+        let chart = Panel::Chart(Chart { x: axis(), y: axis(), curves: vec![curve], ..Default::default() });
+        // Left 6 + 56, right 6 + 4, top 6 + 18 + 4, bottom 6 + 34.
+        assert_eq!(run(&chart, Pos2::new(226., 194.)), Some(Did::Moment(2.)));
+        assert_eq!(run(&values, Pos2::new(20., 24.)), Some(Did::Press("reset".into())));
     }
 
     #[test]

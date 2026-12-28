@@ -23,6 +23,7 @@ process.
 | Tool | A program with its own window for settings Studio does not cover, started from Studio with the device's address. | Own process |
 | Import from a design tool (`scope = "design"`) | Reads the I/O cards and channels of an electrical design for the device view. | Own process, started for each import |
 | Analysis for the scope (`scope = "analysis"`) | Works out something from the scope's samples; Studio draws it as panels in the user's views. | Own process, started when a view uses it |
+| Extension on the project (`scope = "engineering"`) | Reads the open project, hears when it changes, proposes changes the user takes in, and reads, checks and writes the settings files of devices that are not PLCs, such as protection relays. | Own process, started by the user or when its settings are opened |
 | Help pages | Pages in Studio's help under *Extensions*, opened with F1 on their keys. | Read by Studio |
 | Bus driver | Drives a fieldbus for the Procerion Runtime on the PLC. | Own process on the PLC, see [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md) |
 | Service for the PLC (`kind = "service"`) | A program the Procerion Runtime runs beside itself on the PLC, with the variables the program gives it, for example an integration with another system. | Own process on the PLC, see below |
@@ -371,7 +372,8 @@ A `.json` file in this format can be chosen without any package.
 A tool with `scope = "analysis"` (Studio 0.999.357, also in a package of `kind = "tools"`) works
 out something from the samples of the scope. It has no window: Studio starts it, sends samples and
 draws the answer in its own theme, as panels the user places in a view. The package
-`org.procerion.power` (`extensions/power`) is one: phasors, sequence components and power quality.
+`org.procerion.power` (`extensions/power`) is one: phasors, sequence components and power quality;
+`org.procerion.control` (`extensions/control`) is a smaller one: the step response of a loop.
 
 ~~~toml
 [[tools]]
@@ -383,9 +385,9 @@ executables = { windows = "bin/power.exe", linux = "bin/power" }
 ~~~
 
 Studio writes one JSON object per line to stdin and reads one per line from stdout
-(`plc_runtime_client::analysis`, MIT, format 1); stderr is free for messages while developing.
+(`plc_runtime_client::analysis`, MIT, format 3); stderr is free for messages while developing.
 
-- `{"describe":{"format":1,"language":"en"}}` is answered with `{"description":{…}}`: the
+- `{"describe":{"format":3,"language":"en"}}` is answered with `{"description":{…}}`: the
   `inputs` (`id`, `name`, `hint`, `required` and `usual_names`, lower-case letters and digits,
   from which Studio proposes channels), the `settings` (`choices`, or a number with a `range`),
   the `panels` (`id`, `name`) and the `views` it suggests, each with a layout of its own panels and
@@ -399,8 +401,119 @@ A panel is one of these kinds: `phasors` (vectors with size, angle and scale), `
 (with limits per category), `lines` (over time or anything else), `values` (large figures with a
 level: normal, good, warning, error) and `text`. Colours are numbers in the scope's palette.
 
+Format 2 (Studio 0.999.359; analyses of format 1 still work):
+
+- `plane`: areas, paths and marks with the same scale both ways, such as R and X; `bare` leaves out
+  the axes. A path with `times_s` places cursor A when it is clicked.
+- `lines` can have a second axis (`right`), the value now after a name (`value`), 0 always on the axis
+  (`from_zero`) and a least height (`least`), so noise stays small.
+- `values` can have buttons (`actions`); the next request has the pressed one's id in `action`.
+- With `"fresh":true` in the description each request also has `fresh`: the samples recorded since the
+  last request, each once and in order, whatever is in view. `restart` means another recording or
+  other channels. Use it for what is counted up; lost samples show as a jump in the times.
+
+Format 3 (Studio 0.999.361). An older Studio refuses a description with `format` 3, so an analysis that only
+uses `field`, `icon`, `hint` and `kind`, which older ones ignore, can keep `format` 2:
+
+- `field` in the description (`id` and `name`) is the group its views stand in in the **+ View** menu;
+  packages with the same id share a group. Used so far: `process-control`, `power-systems` and `hvac`.
+- A view can have an `icon` (one of `plc_runtime_client::analysis::ICONS`) and a `hint`.
+- Each input has its variable's IEC type in `kind`. A `TIME` comes in nanoseconds.
+- `chart`: curves with an axis each way that need not be time, in a given range or fitted, linear or
+  logarithmic, with areas, curves (dashed, dots, with an arrow or a label) and marks: a moist air
+  diagram, a pump curve, a valve characteristic. A curve with `times_s` places cursor A when clicked.
+- `lines` can have `bands` (a tolerance, a period of time) and `flags` (a named moment).
+
 Studio sends one request at a time and the newest samples after the answer; an answer that takes
 more than 15 seconds ends the process. In Rust, implement the `Analysis` trait and call `serve`.
+
+## An extension that works on the project
+
+A tool with `scope = "engineering"` (Studio 0.999.363, also in a package of `kind = "tools"`) works
+on the project while the user does: another engineering tool that should follow the program, a
+generator, or support for devices that are set up rather than programmed. The example is
+`examples/adapters/example-relay` (MIT) with the package
+`examples/packages/device-settings-example`: a made-up protection relay whose settings live in the
+project and whose pickups are kept as constants in the PLC program.
+
+~~~sh
+cargo test -p example-relay
+node examples/packages/device-settings-example/build.mjs
+~~~
+
+~~~toml
+[[tools]]
+id = "relay"
+name = "Example relay"
+scope = "engineering"
+executables = { windows = "bin/example-relay.exe", linux = "bin/example-relay" }
+
+[[tools.settings]]          # only when it knows a settings file
+id = "relay"
+name = "Example relay (EX-50)"
+files = ["relay"]
+~~~
+
+Studio starts the program and both sides write one JSON object per line over stdin and stdout
+(`plc_runtime_client::engineering`, MIT, format 1). The program may open a window of its own and
+ends when stdin ends.
+
+1. Studio: `{"hello":{"format":1,"studio":"0.999.363","language":"en","file":"C:/…/Plant.procerion"}}`.
+   The first answer, within 15 s, is `{"ready":{"format":1}}`.
+2. `{"project":{"id":1}}` is answered with the project's ID and name, its devices and its **items**:
+   `main:<device>`, `object:<device>:<name>`, `io:<device>` (channels with address and variable) and
+   `settings:<number>`. Each has a `hash`. The project ID stays when the project is renamed or moved.
+3. `{"read":{"id":2,"items":["main:1"]}}` gives their contents: `text` (of a diagram the ST it builds
+   to), `io` or `settings`.
+4. From then on `{"changed":{"revision":4,"items":[…],"removed":[…]}}` comes within a second of a change.
+
+**Changes are proposed, never made.** `propose` has a number, a title and up to 1000 changes:
+
+~~~json
+{"propose":{"id":7,"title":"Changes on drawing 12","changes":[
+  {"set_text":{"item":"object:1:GVL_IO","hash":"9f…","text":"VAR_GLOBAL…"}},
+  {"add_object":{"device":1,"kind":"gvl","name":"GVL_New","text":"VAR_GLOBAL…"}},
+  {"set_settings":{"item":"settings:1","hash":"3a…","values":{"GROUP1/50P1P":"7.50"}}}]}}
+~~~
+
+The user sees each change and takes or leaves it, or has chosen **Take its proposals without
+asking** for this extension. That choice belongs to the user on that computer; a project file cannot
+make it. `hash` is the one the change was made from: when the item is another by then, the change
+is refused, also for a trusted extension, and the user's work is never written over. Read the item
+again and send the proposal with the same number to replace the one that waits. The outcome comes
+as `{"decided":{"proposal":7,"outcome":"applied","changes":[0,1,2]}}` (`applied`, `partly`,
+`rejected` or `undone`).
+
+Rules for the two sides to keep one set of data: let each piece of information have one owner, and
+use the owner's IDs. Remember what you were refused, so you do not ask about it again.
+
+Only the project changes. This API cannot build, upload or write to a PLC or a device, and what it
+gives has no runtime addresses, user names, passwords or certificates. It can not yet change
+diagrams, library blocks, methods, tasks or the device view. The program itself runs with the user's
+rights, like every extension: install only packages you trust.
+
+### Settings of a device that is not a PLC
+
+With `[[tools.settings]]` Studio offers **Settings from file** under **Device settings** in the project
+tree and sends:
+
+- `import` with a `path`: answer `imported` with the settings
+  (`plc_runtime_client::device_settings`), or `failed` with one sentence.
+- `export` with a `path` and the settings: write the maker's file and answer `exported`.
+- `check` with the settings, when they are opened and half a second after an edit: answer
+  `checked` with `problems` (path, text, `warning`) and `unused`, the settings that do not matter with
+  the others as they are.
+
+Settings stand in sections, which can be grouped ("Settings group 1"). A setting has an ID, a
+value and, as far as you know them, default, unit, description and kind: `text`, `number` with
+`min`/`max`, `choice`, or `logic` for equations in the device's own language. Studio checks ranges
+and choices and draws the page; what only the device's rules can tell is yours to check. `keep`
+holds what you need to write the file again. All of it is saved in the project, so the settings
+can be read, compared between versions and searched without the extension. A path such as
+`GROUP1/50P1P` must stay the same from one import to the next: other tools refer to it.
+
+Studio does not send settings to a device. Do that in the maker's own program, or in a window of
+your extension, as a step the user takes on purpose.
 
 ## Distribute
 

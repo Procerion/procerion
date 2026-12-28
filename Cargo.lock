@@ -552,6 +552,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "example-relay"
+version = "0.1.0"
+dependencies = [
+ "plc-runtime-client",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

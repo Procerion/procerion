@@ -71,11 +71,20 @@ Enhetsvisningen viser PLS-en og koblerne slik de henger sammen, med modulene i e
 
 - Prosjekt → Importer elektrisk prosjektering … henter I/O-kort, kanaler, signalnavn og funksjonstekster fra en elektrisk prosjektering til den valgte PLS-en. Et OpenECraft-prosjekt (.oec) krever pakken OpenECraft og selve OpenECraft på denne maskinen; prosjektet blir bare lest.
 - La tegningen og PLS-prosjektet ligge i samme prosjektmappe, for eksempel plc/ ved siden av eller inne i mappa til OpenECraft-prosjektet. Studio finner da tegningen selv: i prosjektets egen mappe, mappene i den, mappa over og mappene ved siden av. Er det flere, velger du hvilken. Velg en annen fil … tar en fil fra et annet sted.
-- Prosjektet husker fila med en relativ sti, så hele mappa kan flyttes eller deles. Mens Studio er fremst, følger det med på fila. Elektrisk prosjektering under enheten i prosjekttreet viser «endret» når kort, kanaler eller tekster er andre enn ved siste import. Klikk på raden for å se endringene; ingenting importeres av seg selv.
+- Prosjektet husker fila med en relativ sti, så hele mappa kan flyttes eller deles. Mens Studio er fremst, følger det med på fila. Elektrisk prosjektering under enheten i prosjekttreet viser «endret» når kort, kanaler eller tekster er andre enn ved siste import. Klikk på raden for å se endringene.
+- Vil du at endringer skal tas inn av seg selv, høyreklikker du på raden og velger Ta inn endringer når tegningen lagres. Studio følger da tegningen også mens du arbeider i det andre vinduet. Når noe krever et valg, for eksempel en kanal som er borte, åpnes importvinduet i stedet. Klikk på raden for å se hva som sist ble tatt inn, og for å angre det. Bare prosjektet endres; opplasting til PLS-en er alltid et eget steg.
 - OpenECraft lar en fremmed undermappe være i fred ved lagring, men tar den ikke med når prosjektet kopieres eller arkiveres der. Kopier hele mappa når PLS-prosjektet skal være med.
 - Vinduet viser endringene før noe endres: hvilken modul hvert kort blir, nye variabler med navn, og variabler som flytter med modulen sin. Velg modulen selv der Studio ikke kjenner bestillingsnummeret, fjern haken ved det du ikke vil ha, og velg lista de nye variablene skal i.
 - Prosjekteringen eier kortene, kanalene og funksjonstekstene; programmet eier navnet på en variabel når den finnes. Adressene er Studios, regnet ut fra modulrekkefølgen, og kan avvike fra dem på tegningen.
 - Prosjektet husker hva hver kanal ble, så neste import av samme prosjektering viser bare det som er endret. Et kort som er borte fra prosjekteringen, beholder modul og variabler til du sier noe annet. Angre importen virker så lenge vinduet er åpent.
+
+## Enheter som stilles inn, ikke programmeres
+
+- Vern, frekvensomformere og lignende kan ha innstillingene sine i prosjektet når en pakke for dem er installert. Enhetsinnstillinger → Innstillinger fra fil i prosjekttreet leser produsentens fil. WRITING-AN-EXTENSION beskriver hvordan en slik pakke lages; repoet har et eksempel med et oppdiktet vern.
+- Siden viser innstillingene per del, med område, enhet og beskrivelse. Søk i alle innstillinger, eller vis bare dem som er endret fra standard eller har feil. Logikklikninger skrives under tabellen. Utvidelsen kontrollerer dem et halvt sekund etter at du slutter å skrive.
+- Lagre som fil … skriver produsentens fil, og Les en fil på nytt … tar verdiene i en fil inn i samme enhet. Studio sender aldri innstillinger til enheten; bruk produsentens program til det.
+- Innstillingene lagres i prosjektet og sammenlignes i Versjoner. De kan leses uten utvidelsen.
+- En utvidelse kan også foreslå endringer i prosjektet, for eksempel konstanter som følger innstillingene i et vern. Foreslåtte endringer viser hver endring før den gjøres, og den siste som ble tatt inn, kan angres. Ta inn forslagene uten å spørre er et valg på denne maskinen, og det skriver aldri over noe du har endret siden.
 
 ## Merknader
 

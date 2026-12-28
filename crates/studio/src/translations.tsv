@@ -5759,3 +5759,82 @@ Linje {} i konfigurasjonen er ikke slik COMTRADE beskriver den.	Line {} of the c
 Sampling {} i datafila er ikke slik konfigurasjonen sier.	Sample {} in the data file is not as the configuration says.	Sample {} in der Datendatei entspricht nicht der Konfiguration.	L’échantillon {} du fichier de données ne correspond pas à la configuration.
 Sammenligning	Compared records	Vergleich	Comparaison
 Hva	What	Was	Quoi
+FFT og spektrogram	FFT and spectrogram	FFT und Spektrogramm	FFT et spectrogramme
+Kanalene over tid med markører og verdier	The channels over time with their cursors and values	Die Kanäle über der Zeit mit Cursorn und Werten	Les voies dans le temps avec curseurs et valeurs
+Frekvensene i en kanal, nå og over tid	The frequencies in a channel, now and over time	Die Frequenzen eines Kanals, jetzt und über der Zeit	Les fréquences d'une voie, maintenant et dans le temps
+En kanal tegnet mot en annen	One channel drawn against another	Ein Kanal über einem anderen gezeichnet	Une voie tracée en fonction d'une autre
+Mine visninger	My views	Meine Ansichten	Mes vues
+Ny skopvisning	New scope view	Neue Oszilloskopansicht	Nouvelle vue de l'oscilloscope
+Importer visningsmal …	Import view template…	Ansichtsvorlage importieren …	Importer un modèle de vue…
+Åpner en visning noen har lagret som mal, og tar vare på den blant dine	Opens a view someone saved as a template, and keeps it among yours	Öffnet eine als Vorlage gespeicherte Ansicht und legt sie bei Ihren ab	Ouvre une vue enregistrée comme modèle et la garde parmi les vôtres
+Mine visningsmaler	My view templates	Meine Ansichtsvorlagen	Mes modèles de vue
+Viser mappa med malene dine, for å dele eller slette dem	Shows the folder with your templates, to share or delete them	Zeigt den Ordner mit Ihren Vorlagen, um sie weiterzugeben oder zu löschen	Montre le dossier de vos modèles, pour les partager ou les supprimer
+Tar vare på visningen som en fil i din egen mappe, til andre prosjekter og andre personer	Keeps the view as a file in your own folder, for other projects and other people	Behält die Ansicht als Datei in Ihrem Ordner, für andere Projekte und andere Personen	Garde la vue comme fichier dans votre dossier, pour d'autres projets et d'autres personnes
+Visningsmaler for skopet	View templates of the scope	Ansichtsvorlagen des Oszilloskops	Modèles de vue de l'oscilloscope
+Lagre visningen som mal	Save the view as a template	Ansicht als Vorlage speichern	Enregistrer la vue comme modèle
+Panelene, analysene og innstillingene tas med, og navnene på variablene. Andre kan bruke fila med sine egne variabler.	The panels, analyses and settings are kept, and the names of the variables. Others can use the file with their own variables.	Die Bereiche, Analysen und Einstellungen werden übernommen, ebenso die Namen der Variablen. Andere können die Datei mit eigenen Variablen verwenden.	Les panneaux, analyses et réglages sont gardés, ainsi que les noms des variables. D'autres peuvent utiliser le fichier avec leurs propres variables.
+Fagområde	Field of work	Fachgebiet	Domaine
+Ikon	Icon	Symbol	Icône
+Det finnes en mal med dette navnet: den blir erstattet.	There is a template with this name: it is replaced.	Es gibt eine Vorlage mit diesem Namen: Sie wird ersetzt.	Un modèle porte déjà ce nom : il sera remplacé.
+Lagret som mal: {}	Saved as a template: {}	Als Vorlage gespeichert: {}	Enregistré comme modèle : {}
+Visningsmalen er laget av en nyere Studio.	The view template is made by a newer Studio.	Die Ansichtsvorlage stammt von einem neueren Studio.	Le modèle de vue vient d'un Studio plus récent.
+Malen har et navn på 1 til 40 tegn, et fagområde på høyst 40 og en beskrivelse på høyst 200, hver på én linje.	The template has a name of 1 to 40 characters, a field of at most 40 and a description of at most 200, each on one line.	Die Vorlage hat einen Namen mit 1 bis 40 Zeichen, ein Fachgebiet mit höchstens 40 und eine Beschreibung mit höchstens 200, jeweils in einer Zeile.	Le modèle a un nom de 1 à 40 caractères, un domaine de 40 au plus et une description de 200 au plus, chacun sur une ligne.
+Visningsmalen er ikke hel, eller har paneler denne Studio ikke kjenner.	The view template is not whole, or has panels this Studio does not know.	Die Ansichtsvorlage ist unvollständig oder hat Bereiche, die dieses Studio nicht kennt.	Le modèle de vue est incomplet ou contient des panneaux que ce Studio ne connaît pas.
+Fila er for stor til å være en visningsmal.	The file is too large for a view template.	Die Datei ist zu groß für eine Ansichtsvorlage.	Le fichier est trop grand pour un modèle de vue.
+Dette er ikke en visningsmal: {}	This is not a view template: {}	Das ist keine Ansichtsvorlage: {}	Ce n'est pas un modèle de vue : {}
+Gjentatte {}	Repeated {}	Wiederholte {}	Répétées {}
+Gjentatte skrivinger, fra en utvidelse, OPC UA eller et HMI: klikk for å ta dem med i listen, eller utelate dem. Et søk finner dem uansett.	Repeated writes, from an extension, OPC UA or an HMI: click to list them too, or leave them out. A search finds them anyway.	Wiederholte Schreibvorgänge einer Erweiterung, von OPC UA oder einem HMI: klicken, um sie aufzulisten oder auszulassen. Die Suche findet sie trotzdem.	Écritures répétées, d'une extension, d'OPC UA ou d'une IHM : cliquez pour les lister ou les omettre. Une recherche les trouve de toute façon.
+Utvidelsen har ingen inngang eller utgang.	The extension has no input or output.	Die Erweiterung hat keine Eingabe oder Ausgabe.	L'extension n'a ni entrée ni sortie.
+Utvidelsen sendte noe Studio ikke kan lese: {}	The extension sent something Studio cannot read: {}	Die Erweiterung hat etwas gesendet, das Studio nicht lesen kann: {}	L'extension a envoyé quelque chose que Studio ne peut pas lire : {}
+Ingen installert pakke har utvidelsen {} (Utvidelser).	No installed package has the extension {} (Extensions).	Kein installiertes Paket enthält die Erweiterung {} (Erweiterungen).	Aucun paquet installé ne contient l'extension {} (Extensions).
+Den sa aldri at den var klar.	It did not say it was ready.	Sie hat sich nicht bereit gemeldet.	Elle ne s'est pas déclarée prête.
+Den svarte ikke om en innstillingsfil.	It did not answer about a settings file.	Sie hat nicht auf eine Einstellungsdatei geantwortet.	Elle n'a pas répondu à propos d'un fichier de réglages.
+Den avsluttet.	It ended.	Sie wurde beendet.	Elle s'est terminée.
+Utvidelsen {} ble stoppet. {}	The extension {} was stopped. {}	Die Erweiterung {} wurde gestoppt. {}	L'extension {} a été arrêtée. {}
+Utvidelsen {} bruker format {} av prosjekterings-API-et; denne Studio har format {}.	The extension {} uses format {} of the engineering API; this Studio has format {}.	Die Erweiterung {} verwendet Format {} der Engineering-API; dieses Studio hat Format {}.	L'extension {} utilise le format {} de l'API d'ingénierie ; ce Studio a le format {}.
+Lagret {}.	Saved {}.	{} gespeichert.	{} enregistré.
+Finnes ikke lenger i prosjektet.	It is no longer in the project.	Ist nicht mehr im Projekt.	N'est plus dans le projet.
+Endret etter at utvidelsen leste det.	It has changed since the extension read it.	Wurde geändert, seit die Erweiterung es gelesen hat.	Modifié depuis que l'extension l'a lu.
+Bibliotekblokker og diagrammer kan ikke endres på denne måten.	Library blocks and diagrams cannot be changed this way.	Bibliotheksbausteine und Diagramme können so nicht geändert werden.	Les blocs de bibliothèque et les diagrammes ne peuvent pas être modifiés ainsi.
+Den nye teksten deklarerer noe annet.	The new text declares something else.	Der neue Text deklariert etwas anderes.	Le nouveau texte déclare autre chose.
+Enheten finnes ikke lenger i prosjektet.	The device is no longer in the project.	Das Gerät ist nicht mehr im Projekt.	L'appareil n'est plus dans le projet.
+Studio kan ikke legge til et objekt av typen {}.	Studio cannot add an object of the kind {}.	Studio kann kein Objekt der Art {} hinzufügen.	Studio ne peut pas ajouter un objet du type {}.
+Enheten tar ikke denne typen objekt.	The device does not take this kind of object.	Das Gerät nimmt diese Art Objekt nicht an.	L'appareil n'accepte pas ce type d'objet.
+Det finnes ingen innstilling {}.	There is no setting {}.	Es gibt keine Einstellung {}.	Il n'y a pas de réglage {}.
+Innstillingen {} kan ikke endres.	The setting {} cannot be changed.	Die Einstellung {} kann nicht geändert werden.	Le réglage {} ne peut pas être modifié.
+{}: {} ({} endringer)	{}: {} ({} changes)	{}: {} ({} Änderungen)	{} : {} ({} modifications)
+Det forslaget endret, er endret igjen siden, så det kan ikke angres samlet.	What the proposal changed has been changed again, so it cannot be taken back as a whole.	Was der Vorschlag geändert hat, wurde erneut geändert und kann nicht als Ganzes zurückgenommen werden.	Ce que la proposition a modifié a encore changé ; elle ne peut plus être annulée en bloc.
+Tatt tilbake: {}	Taken back: {}	Zurückgenommen: {}	Annulé : {}
+{} kjører. Forslagene vises før noe endres, hvis du ikke har valgt noe annet.	{} is running. Its proposals are shown before anything is changed, unless you have chosen otherwise.	{} läuft. Die Vorschläge werden angezeigt, bevor etwas geändert wird, sofern Sie nichts anderes gewählt haben.	{} est en cours. Ses propositions sont montrées avant toute modification, sauf si vous avez choisi autrement.
+Klikk for å starte den.	Click to start it.	Zum Starten klicken.	Cliquez pour la démarrer.
+Ta inn forslagene uten å spørre	Take its proposals without asking	Vorschläge ohne Rückfrage übernehmen	Accepter ses propositions sans demander
+Foreslåtte endringer	Proposed changes	Vorgeschlagene Änderungen	Modifications proposées
+Tatt inn: {}	Taken in: {}	Übernommen: {}	Acceptée : {}
+Ingen forslag venter.	No proposals are waiting.	Keine Vorschläge warten.	Aucune proposition en attente.
+Endringer som passer prosjektet, gjøres da straks og kan angres. Bare prosjektet endres: ingenting lastes opp.	Changes that fit the project are then made at once and can be taken back. Only the project changes: nothing is uploaded.	Passende Änderungen werden dann sofort ausgeführt und können zurückgenommen werden. Nur das Projekt ändert sich: Es wird nichts hochgeladen.	Les modifications qui conviennent au projet sont alors faites aussitôt et peuvent être annulées. Seul le projet change : rien n'est téléversé.
+Ta inn {}	Take in {}	{} übernehmen	Accepter {}
+Ny: {} ({})	New: {} ({})	Neu: {} ({})	Nouveau : {} ({})
+{}: innstillinger ({})	{}: settings ({})	{}: Einstellungen ({})	{} : réglages ({})
+\n… og {} linjer til	\n… and {} lines more	\n… und {} weitere Zeilen	\n… et {} lignes de plus
+Fra linje {}	From line {}	Ab Zeile {}	À partir de la ligne {}
+Enhetsinnstillinger	Device settings	Geräteeinstellungen	Réglages d'appareils
+Et prosjekt har innstillinger for høyst {} enheter.	A project keeps the settings of at most {} devices.	Ein Projekt enthält Einstellungen für höchstens {} Geräte.	Un projet contient les réglages de {} appareils au plus.
+Innstillinger fra fil	Settings from file	Einstellungen aus Datei	Réglages depuis un fichier
+Slett enhetsinnstillingene	Delete the device's settings	Geräteeinstellungen löschen	Supprimer les réglages de l'appareil
+Innstillingene til {} fjernes fra prosjektet. Fila de ble lest fra, og selve enheten endres ikke.	The settings of {} are removed from the project. The file they were read from and the device stay as they are.	Die Einstellungen von {} werden aus dem Projekt entfernt. Die gelesene Datei und das Gerät bleiben unverändert.	Les réglages de {} sont retirés du projet. Le fichier d'origine et l'appareil restent inchangés.
+Enhetsinnstillingene finnes ikke lenger i prosjektet.	The device's settings are no longer in the project.	Die Geräteeinstellungen sind nicht mehr im Projekt.	Les réglages de l'appareil ne sont plus dans le projet.
+Innstillingene til en enhet som ikke programmeres som en PLS. En utvidelse leser og skriver produsentens fil og kontrollerer verdiene. Herfra sendes ingenting til enheten.	The settings of a device that is not programmed as a PLC. An extension reads and writes the maker's file and checks the values. Nothing is sent to the device from here.	Die Einstellungen eines Geräts, das nicht als SPS programmiert wird. Eine Erweiterung liest und schreibt die Herstellerdatei und prüft die Werte. Von hier wird nichts an das Gerät gesendet.	Les réglages d'un appareil qui n'est pas programmé comme un automate. Une extension lit et écrit le fichier du fabricant et contrôle les valeurs. Rien n'est envoyé à l'appareil d'ici.
+Lagre som fil …	Save as file…	Als Datei speichern …	Enregistrer comme fichier…
+Les en fil på nytt …	Read a file again…	Datei erneut lesen …	Relire un fichier…
+Tar verdiene i en fil inn i denne enheten; kan angres.	Takes the values of a file into this device; can be undone.	Übernimmt die Werte einer Datei in dieses Gerät; kann rückgängig gemacht werden.	Reprend les valeurs d'un fichier dans cet appareil ; annulable.
+Utvidelsen som leser disse innstillingene, kjører ikke, så bare områder og valg kontrolleres.	The extension that reads these settings is not running, so only ranges and choices are checked.	Die Erweiterung für diese Einstellungen läuft nicht; nur Bereiche und Auswahlwerte werden geprüft.	L'extension qui lit ces réglages n'est pas lancée ; seuls les plages et les choix sont contrôlés.
+Søk i alle innstillinger	Search all settings	Alle Einstellungen durchsuchen	Rechercher dans tous les réglages
+Endret fra standard ({})	Changed from default ({})	Vom Standard abweichend ({})	Différents du défaut ({})
+Med feil ({})	Problems ({})	Probleme ({})	Problèmes ({})
+Innstilling	Setting	Einstellung	Réglage
+Gyldig område	Range	Bereich	Plage
+Ingen innstillinger passer.	No settings match.	Keine passenden Einstellungen.	Aucun réglage ne correspond.
+Brukes ikke slik de andre innstillingene står.	Not used with the other settings as they are.	Wird mit den übrigen Einstellungen nicht verwendet.	Non utilisé avec les autres réglages actuels.
+Bruk standardverdien	Use the default	Standardwert verwenden	Utiliser la valeur par défaut
+Ta inn endringer når tegningen lagres	Take in changes when the design is saved	Änderungen beim Speichern der Planung übernehmen	Reprendre les modifications à l'enregistrement de l'étude
+Studio tar selv inn nye kort, kanaler og tekster når ingenting krever et valg, og åpner importvinduet ellers. Bare prosjektet endres: ingenting lastes opp.	Studio takes in new cards, channels and texts by itself when nothing needs a decision, and opens the import window otherwise. Only the project changes: nothing is uploaded.	Studio übernimmt neue Karten, Kanäle und Texte selbst, wenn nichts zu entscheiden ist, und öffnet sonst das Importfenster. Nur das Projekt ändert sich: Es wird nichts hochgeladen.	Studio reprend lui-même les nouvelles cartes, voies et textes si rien ne demande de décision, et ouvre sinon la fenêtre d'import. Seul le projet change : rien n'est téléversé.

@@ -7,7 +7,7 @@ use serde::Serialize;
 use std::collections::HashMap;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
-pub(super) struct IoRow {
+pub(crate) struct IoRow {
     pub controller_id: u64,
     pub controller: String,
     /// "PLC" for the controller's own modules, else the coupler's or field device's name.
@@ -96,7 +96,7 @@ fn push(
 
 /// The I/O rows of every controller, station by station: the controller's own modules first,
 /// then its couplers and field devices in the order of the project.
-pub(super) fn rows(studio: &Studio) -> Vec<IoRow> {
+pub(crate) fn rows(studio: &Studio) -> Vec<IoRow> {
     let mut rows = Vec::new();
     for device in &studio.instances {
         let declared = declared(studio, device.id);

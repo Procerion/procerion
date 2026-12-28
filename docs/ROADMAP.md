@@ -86,6 +86,12 @@ Architecture: [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md).
 - **Electrical design:** a first import of I/O cards, channels, names and texts from an
   electrical design tool, with a preview, from OpenECraft through a package. Remaining: trying it
   on real installations, and other design tools as packages of their own.
+- **Engineering API:** extensions read the open project, follow its changes and propose changes the
+  user takes in, and can bring devices that are set up rather than programmed, such as
+  protection relays, into the project ([WRITING-AN-EXTENSION.md](WRITING-AN-EXTENSION.md)). The
+  first version is new and may change until extensions outside this project use it. Remaining:
+  changes to diagrams, tasks and the device view, diagrams as pictures for drawings, and
+  permissions and signatures for packages.
 - **Scope:** done in several phases (triggers, black box, analysis, harmonics, flicker); see
   [SCOPE.md](SCOPE.md).
 - **Assistant and MCP:** a read-only MCP server and a chat assistant exist; see [MCP.md](MCP.md)

@@ -1,7 +1,7 @@
 [workspace]
-members = ["crates/core", "crates/cli", "crates/st-language", "crates/codegen", "crates/catalog", "crates/runtime", "crates/bus", "crates/procerion-runtime", "crates/wago-dal", "crates/knx", "crates/knx-gateway", "crates/opcua-server", "crates/help", "crates/mcp", "crates/driver", "drivers/ethercat", "drivers/profinet", "plugins/openplc", "plugins/procerion", "examples/adapters/example-device"]
+members = ["crates/core", "crates/cli", "crates/st-language", "crates/codegen", "crates/catalog", "crates/runtime", "crates/bus", "crates/procerion-runtime", "crates/wago-dal", "crates/knx", "crates/knx-gateway", "crates/opcua-server", "crates/help", "crates/mcp", "crates/driver", "drivers/ethercat", "drivers/profinet", "plugins/openplc", "plugins/procerion", "examples/adapters/example-device", "examples/adapters/example-relay"]
 exclude = ["crates/studio", "crates/i18n"]
-default-members = ["crates/core", "crates/cli", "crates/st-language", "crates/codegen", "crates/catalog", "crates/runtime", "crates/bus", "crates/procerion-runtime", "crates/wago-dal", "crates/knx", "crates/knx-gateway", "crates/opcua-server", "crates/help", "crates/mcp", "crates/driver", "drivers/ethercat", "drivers/profinet", "plugins/openplc", "plugins/procerion", "examples/adapters/example-device"]
+default-members = ["crates/core", "crates/cli", "crates/st-language", "crates/codegen", "crates/catalog", "crates/runtime", "crates/bus", "crates/procerion-runtime", "crates/wago-dal", "crates/knx", "crates/knx-gateway", "crates/opcua-server", "crates/help", "crates/mcp", "crates/driver", "drivers/ethercat", "drivers/profinet", "plugins/openplc", "plugins/procerion", "examples/adapters/example-device", "examples/adapters/example-relay"]
 resolver = "2"
 
 [workspace.package]

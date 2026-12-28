@@ -1482,6 +1482,8 @@ impl Studio {
             .collect();
         self.objects = prepared.objects;
         self.project_tools.close_all();
+        self.engineering.close_all();
+        self.settings_pages = Default::default();
         self.visu_designers.clear();
             self.visu_dialogs = Default::default();
             self.trace_dialogs = Default::default();

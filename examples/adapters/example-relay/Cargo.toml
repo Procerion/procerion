@@ -1,0 +1,12 @@
+[package]
+name = "example-relay"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Example engineering extension for Procerion: reads, checks and writes the settings file of a made-up protection relay, and keeps its pickups as constants in the program"
+
+# Outside the Procerion repository, through git instead (docs/WRITING-AN-EXTENSION.md):
+# plc-runtime-client = { git = "https://github.com/<owner>/procerion", tag = "<release>" }
+[dependencies]
+plc-runtime-client = { path = "../../../crates/runtime" }

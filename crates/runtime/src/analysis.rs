@@ -18,7 +18,11 @@ use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 
-pub const FORMAT: u32 = 1;
+/// 2 (Studio 0.999.359): the plane, a second axis and values on lines, buttons beside values, and
+/// every new sample once ([`Fresh`]). 3 (Studio 0.999.361): the chart, and bands and flags on
+/// lines. Studio still takes analyses of format 1 and 2; one that uses nothing new may keep the
+/// lower number, so an older Studio takes it too.
+pub const FORMAT: u32 = 3;
 /// The most samples of each channel in a request.
 pub const MAX_SAMPLES: u32 = 100_000;
 /// The longest line either way.
@@ -59,12 +63,34 @@ pub struct Analyse {
     pub times_s: Vec<f64>,
     /// The channels by input id; an input without a channel is not here.
     pub inputs: BTreeMap<String, Samples>,
+    /// When the description asks for it: what has been recorded since the last request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fresh: Option<Fresh>,
+    /// The [`Action`] the user pressed since the last request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+}
+
+/// The samples of a recording in order and each only once, whatever is in view: for what is
+/// counted up, such as energy. A long recording comes in several requests. Samples the scope no
+/// longer had show as a jump in the times.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Fresh {
+    /// Another recording, or other channels: count from the start.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub restart: bool,
+    pub times_s: Vec<f64>,
+    pub inputs: BTreeMap<String, Samples>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Samples {
     /// The channel's name in the scope.
     pub name: String,
+    /// The variable's IEC type, such as `REAL`; empty from a Studio before format 3. A `TIME`
+    /// comes in nanoseconds.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kind: String,
     /// A value per time; NaN (`null` on the line) where there is none.
     #[serde(deserialize_with = "numbers")]
     pub values: Vec<f64>,
@@ -89,6 +115,13 @@ pub struct Description {
     /// The most samples it wants of each channel (0: [`MAX_SAMPLES`]).
     #[serde(default)]
     pub max_samples: u32,
+    /// It wants every sample once, in [`Analyse::fresh`].
+    #[serde(default)]
+    pub fresh: bool,
+    /// The field of work its views belong to in the menu, such as power systems (Studio
+    /// 0.999.361); an older Studio ignores it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<Field>,
     pub inputs: Vec<Input>,
     #[serde(default)]
     pub settings: Vec<Setting>,
@@ -96,6 +129,13 @@ pub struct Description {
     /// Ready-made views, offered when the user adds one.
     #[serde(default)]
     pub views: Vec<View>,
+}
+
+/// A field of work: the views of every package with the same id stand together.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Field {
+    pub id: String,
+    pub name: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -145,11 +185,22 @@ pub struct PanelInfo {
 pub struct View {
     pub id: String,
     pub name: String,
+    /// The icon before the name in the menu, one of [`ICONS`]; another gives a plain one.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub icon: String,
+    /// What it shows, in a sentence.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub hint: String,
     /// How many seconds the scope shows in it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seconds: Option<f64>,
     pub layout: Layout,
 }
+
+/// The icons Studio draws for [`View::icon`].
+pub const ICONS: [&str; 16] = [
+    "trend", "bars", "xy", "phasors", "energy", "plane", "step", "gauge", "thermometer", "fan", "airflow", "drop", "snowflake", "curve", "gear", "events",
+];
 
 /// Where the panels stand: a group of tabs (`panels`), or two parts beside or under each other.
 /// A panel is the analysis' own id, or one of the scope's: `scope.time`, `scope.xy`, `scope.fft`,
@@ -246,6 +297,8 @@ pub enum Panel {
     Bars(Bars),
     Lines(Lines),
     Values(Values),
+    Plane(Plane),
+    Chart(Chart),
     Text { text: String },
 }
 
@@ -327,7 +380,51 @@ pub struct Lines {
     /// x is seconds on the scope's time axis: Studio writes it as such and shows cursor A.
     #[serde(default)]
     pub time: bool,
+    /// The axis always has 0.
+    #[serde(default)]
+    pub from_zero: bool,
+    /// The axis covers at least this much, so noise on a steady value stays small.
+    #[serde(default)]
+    pub least: f64,
+    /// An axis to the right, for the lines with `right`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub right: Option<Axis>,
     pub lines: Vec<Line>,
+    /// Drawn behind the lines, such as a tolerance around a setpoint.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bands: Vec<Band>,
+    /// Upright lines with a name at the top, such as when a peak was.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flags: Vec<Flag>,
+}
+
+/// A part of the plot of [`Lines`], after the axis to the left.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Band {
+    #[serde(default)]
+    pub name: String,
+    pub color: u32,
+    /// From and to; none: all the way.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y: Option<[f64; 2]>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Flag {
+    pub text: String,
+    pub color: u32,
+    pub x: f64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Axis {
+    pub name: String,
+    #[serde(default)]
+    pub from_zero: bool,
+    #[serde(default)]
+    pub least: f64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -336,16 +433,159 @@ pub struct Line {
     pub color: u32,
     #[serde(default)]
     pub dashed: bool,
+    /// Drawn after the axis to the right.
+    #[serde(default)]
+    pub right: bool,
+    /// Its value now, with the unit, shown after the name.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub value: String,
     #[serde(deserialize_with = "numbers")]
     pub x: Vec<f64>,
     #[serde(deserialize_with = "numbers")]
     pub y: Vec<f64>,
 }
 
+/// Areas, paths and marks in a plane with the same scale both ways, such as R and X.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Plane {
+    #[serde(default)]
+    pub x_name: String,
+    #[serde(default)]
+    pub y_name: String,
+    /// Without axes and grid: a figure.
+    #[serde(default)]
+    pub bare: bool,
+    /// Left, right, bottom and top; otherwise everything in it, and 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range: Option<[f64; 4]>,
+    #[serde(default)]
+    pub areas: Vec<Area>,
+    #[serde(default)]
+    pub paths: Vec<Path>,
+    #[serde(default)]
+    pub marks: Vec<Mark>,
+}
+
+/// A convex area by its corners.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Area {
+    pub name: String,
+    pub color: u32,
+    /// Only its edge, dashed.
+    #[serde(default)]
+    pub dashed: bool,
+    pub x: Vec<f64>,
+    pub y: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Path {
+    pub name: String,
+    pub color: u32,
+    /// Written beside its middle.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub label: String,
+    /// An arrow at its end.
+    #[serde(default)]
+    pub arrow: bool,
+    #[serde(deserialize_with = "numbers")]
+    pub x: Vec<f64>,
+    #[serde(deserialize_with = "numbers")]
+    pub y: Vec<f64>,
+    /// When each point was, in seconds on the scope's time axis: a click on the path places
+    /// cursor A there. None, or one per point.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub times_s: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Mark {
+    /// Beside the mark, one or more lines.
+    #[serde(default)]
+    pub text: String,
+    pub color: u32,
+    /// A ring instead of a dot: the moment looked at.
+    #[serde(default)]
+    pub ring: bool,
+    /// The text alone.
+    #[serde(default)]
+    pub bare: bool,
+    #[serde(deserialize_with = "number")]
+    pub x: f64,
+    #[serde(deserialize_with = "number")]
+    pub y: f64,
+}
+
+/// A diagram with an axis of its own each way: a family of curves with the points measured, such
+/// as a pump's curves, moist air or a refrigerant's pressure and enthalpy.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Chart {
+    pub x: ChartAxis,
+    pub y: ChartAxis,
+    /// The y axis stands to the right.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub y_right: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub areas: Vec<Area>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub curves: Vec<Curve>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub marks: Vec<Mark>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChartAxis {
+    pub name: String,
+    /// From and to; none: everything in the chart.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range: Option<[f64; 2]>,
+    /// Logarithmic; what is 0 or less is not shown.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub log: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Curve {
+    pub name: String,
+    /// None: thin and grey without a legend, for the lines of the diagram itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u32>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dashed: bool,
+    /// Its points alone, without a line between them.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dots: bool,
+    /// An arrow at its end.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub arrow: bool,
+    /// Written at its end, such as `80 %`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub label: String,
+    #[serde(deserialize_with = "numbers")]
+    pub x: Vec<f64>,
+    #[serde(deserialize_with = "numbers")]
+    pub y: Vec<f64>,
+    /// As in [`Path`]: a click places cursor A.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub times_s: Vec<f64>,
+}
+
 /// Single numbers, shown large.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Values {
     pub values: Vec<ValueCard>,
+    /// Buttons under the numbers.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<Action>,
+}
+
+/// A button; pressed, the next request has its id in [`Analyse::action`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Action {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub hint: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -372,11 +612,14 @@ pub enum Level {
 impl Description {
     /// Whether Studio can use it: known format, sound ids, views that name panels there are.
     pub fn check(&self) -> Result<(), String> {
-        if self.format != FORMAT {
+        if !(1..=FORMAT).contains(&self.format) {
             return Err(format!("Unknown format {} of the analysis", self.format));
         }
         if self.inputs.is_empty() || self.inputs.len() > MAX_INPUTS || self.panels.len() > MAX_PANELS || self.settings.len() > MAX_INPUTS || self.views.len() > 32 {
             return Err("The analysis describes too few or too many inputs, settings, panels or views.".into());
+        }
+        if let Some(field) = &self.field {
+            unique(std::iter::once(field.id.as_str()))?;
         }
         unique(self.inputs.iter().map(|i| i.id.as_str()))?;
         unique(self.settings.iter().map(|s| s.id.as_str()))?;
@@ -406,13 +649,38 @@ fn unique<'a>(ids: impl Iterator<Item = &'a str>) -> Result<(), String> {
 impl Report {
     /// Whether the contents are small enough to draw.
     pub fn check(&self) -> Result<(), String> {
+        let sound = |r: &[f64; 2]| r[0].is_finite() && r[1].is_finite() && r[0] <= r[1];
+        let whole = |a: &Area| a.x.len() == a.y.len() && (3..=MAX_ITEMS).contains(&a.x.len()) && a.x.iter().chain(&a.y).all(|v| v.is_finite());
         let fits = self.panels.len() <= MAX_PANELS
             && self.panels.values().all(|panel| match panel {
                 Panel::Phasors(p) => p.vectors.len() <= MAX_ITEMS && p.scales.len() <= 16,
                 Panel::Table(t) => t.rows.len() <= MAX_ITEMS && t.columns.len() <= 64 && t.rows.iter().all(|r| r.cells.len() <= t.columns.len()),
                 Panel::Bars(b) => b.categories.len() <= MAX_ITEMS && b.series.len() <= 32,
-                Panel::Lines(l) => l.lines.len() <= 64 && l.lines.iter().all(|l| l.x.len() == l.y.len() && l.x.len() <= MAX_POINTS),
-                Panel::Values(v) => v.values.len() <= MAX_ITEMS,
+                Panel::Lines(l) => {
+                    l.lines.len() <= 64
+                        && l.lines.iter().all(|l| l.x.len() == l.y.len() && l.x.len() <= MAX_POINTS)
+                        && l.bands.len() <= 64
+                        && l.bands.iter().flat_map(|b| b.x.iter().chain(&b.y)).all(&sound)
+                        && l.flags.len() <= 64
+                        && l.flags.iter().all(|f| f.x.is_finite())
+                }
+                Panel::Chart(c) => {
+                    c.areas.len() <= 64
+                        && c.areas.iter().all(whole)
+                        && c.curves.len() <= 256
+                        && c.curves.iter().all(|l| l.x.len() == l.y.len() && l.x.len() <= MAX_POINTS && (l.times_s.is_empty() || l.times_s.len() == l.x.len()))
+                        && c.marks.len() <= MAX_ITEMS
+                        && [&c.x, &c.y].iter().all(|a| a.range.as_ref().is_none_or(|r| sound(r) && r[0] < r[1] && (!a.log || r[0] > 0.)))
+                }
+                Panel::Values(v) => v.values.len() <= MAX_ITEMS && v.actions.len() <= 16,
+                Panel::Plane(p) => {
+                    p.areas.len() <= 64
+                        && p.paths.len() <= 64
+                        && p.marks.len() <= MAX_ITEMS
+                        && p.range.is_none_or(|[a, b, c, d]| [a, b, c, d].iter().all(|v| v.is_finite()) && a <= b && c <= d)
+                        && p.areas.iter().all(whole)
+                        && p.paths.iter().all(|l| l.x.len() == l.y.len() && l.x.len() <= MAX_POINTS && (l.times_s.is_empty() || l.times_s.len() == l.x.len()))
+                }
                 Panel::Text { text } => text.len() <= 64 * 1024,
             });
         fits.then_some(()).ok_or_else(|| "The analysis gave a panel that is too large or not whole.".into())
@@ -472,8 +740,10 @@ mod tests {
                 views: vec![View {
                     id: "mean".into(),
                     name: "Mean".into(),
+                    icon: "bars".into(),
                     seconds: Some(1.),
                     layout: Layout::stacked(0.7, Layout::tabs(["scope.time"]), Layout::tabs(["mean"])),
+                    ..Default::default()
                 }],
                 ..Default::default()
             }
@@ -483,13 +753,13 @@ mod tests {
             let known: Vec<f64> = x.values.iter().copied().filter(|v| v.is_finite()).collect();
             let mean = known.iter().sum::<f64>() / known.len() as f64;
             let card = ValueCard { name: x.name.clone(), text: format!("{mean}"), ..Default::default() };
-            Ok(Report { panels: [("mean".to_owned(), Panel::Values(Values { values: vec![card] }))].into(), ..Default::default() })
+            Ok(Report { panels: [("mean".to_owned(), Panel::Values(Values { values: vec![card], ..Default::default() }))].into(), ..Default::default() })
         }
     }
 
     #[test]
     fn an_analysis_describes_itself_and_answers_line_by_line() {
-        let samples = Samples { name: "A".into(), values: vec![1., f64::NAN, 3.] };
+        let samples = Samples { name: "A".into(), kind: "REAL".into(), values: vec![1., f64::NAN, 3.] };
         let requests = [
             Request::Describe(Describe { format: FORMAT, language: "nb".into() }),
             Request::Analyse(Analyse { id: 7, times_s: vec![0., 1., 2.], inputs: [("x".to_owned(), samples)].into(), ..Default::default() }),
@@ -511,6 +781,29 @@ mod tests {
     }
 
     #[test]
+    fn a_chart_and_the_flags_on_lines_are_checked() {
+        let check = |panel: Panel| {
+            let report = Report { panels: [("x".to_owned(), panel)].into(), ..Default::default() };
+            // As it comes over the line: a missing number is null.
+            let text = serde_json::to_string(&report).unwrap();
+            serde_json::from_str::<Report>(&text).unwrap().check()
+        };
+        let axis = |range: Option<[f64; 2]>, log: bool| ChartAxis { name: "p".into(), range, log };
+        let curve = Curve { name: "80 %".into(), x: vec![0., f64::NAN, 2.], y: vec![1., 2., 3.], ..Default::default() };
+        let chart = |y: ChartAxis, curves: Vec<Curve>| Panel::Chart(Chart { x: axis(None, false), y, curves, ..Default::default() });
+        check(chart(axis(Some([0.1, 100.]), true), vec![curve.clone()])).unwrap();
+        assert!(check(chart(axis(Some([0., 100.]), true), vec![])).is_err(), "no logarithm of 0");
+        assert!(check(chart(axis(Some([5., 5.]), false), vec![])).is_err());
+        assert!(check(chart(axis(None, false), vec![Curve { times_s: vec![1.], ..curve }])).is_err());
+        let lines = |band: [f64; 2]| Panel::Lines(Lines { bands: vec![Band { y: Some(band), ..Default::default() }], flags: vec![Flag::default()], ..Default::default() });
+        check(lines([1., 2.])).unwrap();
+        assert!(check(lines([2., 1.])).is_err());
+        let mut description = Mean.describe("en");
+        description.field = Some(Field { id: "Power systems".into(), name: "Power systems".into() });
+        assert!(description.check().is_err(), "an id is lower case without spaces");
+    }
+
+    #[test]
     fn a_view_names_each_panel_once_and_only_panels_there_are() {
         let good = Layout::beside(0.4, Layout::tabs(["a", "b"]), Layout::stacked(0.5, Layout::tabs(["c"]), Layout::tabs(["scope.time"])));
         good.check().unwrap();
@@ -520,6 +813,11 @@ mod tests {
         assert!(Layout::beside(1.4, Layout::tabs(["a"]), Layout::tabs(["b"])).check().is_err());
         assert!(Layout { parts: vec![Layout::tabs(["a"])], share: Some(0.5), ..Default::default() }.check().is_err());
         let mut description = Mean.describe("en");
+        description.format = 1;
+        description.check().unwrap();
+        description.format = FORMAT + 1;
+        assert!(description.check().is_err());
+        description.format = FORMAT;
         description.views[0].layout = Layout::tabs(["other"]);
         assert!(description.check().unwrap_err().contains("other"));
         description.views.clear();

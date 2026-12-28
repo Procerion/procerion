@@ -1114,6 +1114,119 @@ Analysene er egne programmer i pakker; Studio tegner bare det de gir, se
 [WRITING-AN-EXTENSION.nb.md](WRITING-AN-EXTENSION.nb.md#en-analyse-for-skopet). Kode: `scope_views.rs`,
 `scope_analysis.rs` (prosessen), `scope_panels.rs` (tegningen), `extensions/power`.
 
+### Effekt og energi, og impedans (Studio 0.999.359, pakken 0.2.0)
+
+**Effekt og energi** viser P, Q og S over tid, effekttrekanten, spenninger og cos φ over tid, en tabell
+per fase og energi inn og ut.
+
+- P, Q, S og cos φ gjelder grunnharmonisk, så S² = P² + Q² og trekanten lukker seg. *Effekt og
+  forvrengning* i visningen *Effektkvalitet* har verdiene med overharmoniske.
+- Energien telles fra hver sampling i opptaket, uansett hva som vises, med de overharmoniske
+  samplingene holder. Inn eller ut avgjøres per 200 ms. Tapte samplinger meldes som tid som ikke er
+  telt, og fylles aldri inn. **Nullstill** begynner på nytt.
+- **Tellerne varer så lenge som opptaket og analysen.** De er for en måling; et register som skal
+  vare, hører hjemme i PLS-programmet.
+
+**Impedans** viser grunnharmonisk Z = U/I i R/X-planet med banen gjennom tiden som vises, en tabell, og
+|Z| og vinkelen over tid. Klikk på banen eller kurvene setter markør A.
+
+- *Impedans for*: hver fase (fase–nøytral, uten kompensasjon for jordreturen) eller mellom faser.
+- Hvert punkt regnes over *Perioder per punkt* (1 som standard). Rundt en brå endring blander et punkt
+  før og etter, så banen mellom last og feil er vinduets, ikke nettets.
+- *Referansesoner* er to firkanter etter rekkeviddene og linjevinkelen i innstillingene. De er noe å
+  sammenligne med, ikke karakteristikken til et vern, og ingenting løser ut.
+- En strøm under 1 % av den største som vises, gir ingen impedans.
+- `Fault` = TRUE i `examples/st/PowerSignals.st` lager en kortslutning å prøve med.
+
+### Nett uten nøytral (Studio 0.999.360, pakken 0.3.0)
+
+For IT- og TT-nett med 230 V mellom fasene: sett *Nett* til *Uten nøytral* og velg spenningene mellom
+fasene, 1-2, 2-3 og 3-1.
+
+- To av spenningene og to av strømmene er nok: summen er 0, så den tredje følger av de to andre.
+- Effekten regnes fra spenningene mot midtpunktet mellom de tre fasene. Summen av P og Q er riktig
+  uansett hvor ujevn lasten er. Verdien per fase er bare en andel av den, for en last mellom to faser
+  hører ikke til én av dem.
+- Fasorene og spenningstabellene viser spenningene slik de er målt. Nullsekvensen kan ikke ses i
+  spenninger mellom faser og vises som «–».
+- Impedans mellom faser er den samme som med nøytral. Per fase er den mot midtpunktet.
+- Med RMS-verdier fra en modul regnes strømvinklene fra fasespenningen mot midtpunktet, som ligger 30°
+  etter spenningen mot neste fase i et balansert nett.
+- Når spenning 1 heter noe som `UL1L2` eller `U12` og *Med nøytral* er valgt, sier analysen fra.
+- Prøv det med `NoNeutral` = TRUE i `examples/st/PowerSignals.st`, og ta opp `UL1L2`, `UL2L3` og `UL3L1`.
+
+### Gruppert meny og visningsmaler (Studio 0.999.361)
+
+**+ Visning** er en meny i grupper etter fagområde: *Generelt* (tidsserie, FFT og spektrogram, XY, hendelser
+og sammenligning), så fagområdene til analysene som er installert (*Prosessregulering*, *Kraftsystemer*) og
+brukerens egne maler. Nederst: tom visning og import av en mal.
+
+- **Denne visningen → Lagre som mal …** spør etter navn, fagområde (en gruppe som finnes, eller en ny), ikon og
+  beskrivelse. Malen står så i menyen i alle prosjekter.
+- Malen har panelene, oppsettet, analysene med innstillinger og navnene på variablene. På en annen PLS finnes en
+  variabel igjen etter stien, eller etter navnet når bare én heter det. Resten foreslås ut fra de vanlige navnene
+  eller velges under *Kanaler og innstillinger*.
+- Malene er `.pscopeview`-filer (JSON) i `Documents/Procerion/Scope views` (eller `PROCERION_SCOPE_VIEWS`).
+  **Importer visningsmal …** åpner en visning fra en fil og beholder en kopi der.
+
+### Reguleringsanalyse (Studio 0.999.361, pakken org.procerion.control 0.1.0)
+
+To visninger under *Prosessregulering*. Settpunkt og måling må velges; pådrag, P-, I- og D-delen og
+innstillingen (Kp, Ti, Td) er valgfrie.
+
+**PID-analyse** finner sprangene i settpunktet og viser det nyeste, eller det markør A står i: dødtid (til 2 % av
+veien), stigetid 10–90 %, topp, oversving, innsvingning innenfor toleransen, avvik til slutt, IAE og pendling.
+
+- *Før og nå* sammenligner med forrige sprang samme vei, også som kurver oppå hverandre. **Behold som før** holder
+  ett sprang mens innstillingen endres, også inn i neste opptak. IAE sammenlignes per enhet av spranget over samme
+  tid.
+- Ta opp Kp, Ti og Td også, så sier hvert sprang hvilken innstilling det ble gjort med. En `TIME` vises i sekunder.
+- Det som ikke kan leses ut av opptaket, er «–». En sløyfe som ikke er i ro før neste sprang, har ingen
+  innsvingningstid.
+
+**Sløyfekvalitet** trenger ikke sprang: andel av tiden innenfor toleransen, snitt-, RMS- og største avvik, pendling
+med periode, og hvor mye pådraget beveger seg, snur og ligger ved en grense. Den passer til lange opptak av vanlig
+drift.
+
+- Analysen viser bare tall. Den foreslår ingen innstilling og skriver aldri til PLS-en.
+- Uten anlegg: `examples/st/PidLoop.st` i en task på 100 ms. Kp 4 og Ti 20 s svinger inn på ca. 85 s, Kp 8 og Ti 12 s
+  på ca. 14 s med 3 % oversving, og Kp 30 og Ti 8 s pendler.
+- Feltene i analysen er sjekket mot regnede svar for første- og andreordens systemer, se `extensions/control/src/tests.rs`.
+
+### Ventilasjonsanalyse (Studio 0.999.362, pakken org.procerion.hvac 0.1.0)
+
+To visninger under *VVS og byggautomasjon*. Kanalene er temperatur og relativ fuktighet for uteluft, tilluft, avtrekk,
+avkast og luften etter gjenvinneren, de to luftmengdene, effekten til de to viftene og trykkfallet over de to filtrene.
+Alle er valgfrie, og et tall som mangler grunnlag, er «–».
+
+**Fuktig luft** tegner punktene i aggregatet og veien mellom dem, som temperatur over vanninnhold (Mollier) eller
+vanninnhold over temperatur, med linjer for lik fuktighet og entalpi. Ved siden av står vanninnhold, duggpunkt, entalpi
+og våtkuletemperatur, og hva som skjer med luften fra punkt til punkt, med varme og vann når luftmengden er kjent.
+
+- En fuktighet som ikke er målt, følger av punktet før så lenge ingenting kondenserer. Slike tall er merket ≈.
+- *Lufttrykk* settes for stedet; 1013,25 hPa gjelder ved havnivå.
+
+**Ventilasjonsaggregat** viser nå og over tid: virkningsgraden til gjenvinneren etter tilluften og etter avkastet, varmen
+som er gitt og tatt, varme eller kjøling etter den, SFP (effekten til begge vifter over den største luftmengden),
+tilluft mot avtrekk, og filtrene med grense og over luftmengden.
+
+- Enhetene for luftmengde og vifteeffekt, og om luftmengden gjelder luftens egen tilstand eller standardluft
+  (1,2 kg/m³), velges under *Kanaler og innstillinger*.
+- Uten anlegg: `examples/st/AirHandlingUnit.st` i en task på 1 s. Endre `Efficiency`, `FilterDirt`, `FanSpeed` og
+  `OutdoorMean` fra Watch.
+- Formlene (Hyland-Wexler for metningstrykket) er sjekket mot tabellverdier, og aggregatet mot en dag regnet for hånd, se
+  `extensions/hvac/src`.
+
+### Mange hendelser på en gang (Studio 0.999.362)
+
+- En variabel som skrives minst tjue ganger, og i snitt minst én gang i minuttet, er *gjentatt*. Skrivingene er korte
+  streker øverst i plottet og står ikke i hendelseslisten. **Gjentatte n** i listen viser dem igjen, og søket finner dem
+  uansett. Hold over en strek for å se hvilken variabel det er.
+- Merker som ville stått oppå hverandre, tegnes som ett med antall, for eksempel `W ×9`. Enkelte skrivinger, forcer,
+  alarmer og notater beholder den stiplede linjen.
+- En `TIME` tegnes i sekunder ved siden av de andre kanalene på den felles aksen (før i nanosekunder, som flatet ut
+  alle de andre kurvene).
+
 ## Hendelser og sammenligning (Studio 0.999.358)
 
 **+ Visning → Hendelser og sammenligning** legger opptak av samme hendelse på én tidsakse: COMTRADE fra vern og
@@ -1133,6 +1246,8 @@ Kode: `comtrade.rs`, `records.rs`, `records_ui.rs`. Ekte filer: `real_records_ar
 
 ## Videre (plan)
 
+- **Flere fagområder** som analysepakker: VAV og aktuatorer, prosessidentifikasjon, varmekurve, hydronikk og varmepumpe. Flere av dem trenger mer enn de 16 kanalene et opptak har nå.
+- **Klokkeslett på tidsaksen**, for opptak over timer og døgn, og **et anleggsbilde** med levende verdier som panel.
 - **Sammenligning, videre:** PLS-ens klokkeslett i opptakene, så de kan justeres etter klokka mot vern, og eksport til
   COMTRADE.
 - **Svart boks, videre:** eksport av et opptak fra PLS-en rett til fil, og lagring bare for alarmer

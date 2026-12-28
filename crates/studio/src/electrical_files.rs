@@ -4,7 +4,8 @@
 //! folders in it, the folder above, and the folders beside it. The project remembers the file
 //! by a relative path, so the whole folder can move. While Studio is in front, the design is
 //! read again when its files were saved, and the project tree says when its PLC part is
-//! another than the one that was imported. Nothing is imported by itself.
+//! another than the one that was imported. A design the user has chosen to follow is then taken
+//! in at once when nothing about it needs a decision (Studio 0.999.363).
 use crate::electrical_plan::Link;
 use crate::i18n::{format, tr};
 use crate::icons::Icon;
@@ -239,6 +240,8 @@ pub struct Watch {
     next: Option<Instant>,
     /// The PLCs and fingerprints the user was told about.
     told: Vec<(u64, String)>,
+    /// The same for changes that were begun by themselves: each only once.
+    begun: Vec<(u64, String)>,
 }
 
 /// How a PLC's design stands to what was imported.
@@ -317,6 +320,7 @@ impl Studio {
                     self.electrical_watch.looking = None;
                     self.electrical_watch.next = Some(Instant::now() + EVERY);
                     self.tell_changed_designs();
+                    self.take_followed_design();
                     ctx.request_repaint();
                 }
                 Err(mpsc::TryRecvError::Empty) => {
@@ -339,8 +343,10 @@ impl Studio {
         if files.is_empty() {
             return;
         }
-        // Behind another window nothing is read; the first look comes when Studio is back.
-        if !ctx.input(|i| i.focused) {
+        // Behind another window nothing is read; the first look comes when Studio is back. A
+        // followed design is drawn beside Studio, so it is.
+        let followed = files.iter().any(|f| self.engineering.follows(f));
+        if !followed && !ctx.input(|i| i.focused) {
             return;
         }
         let new = files
@@ -396,6 +402,24 @@ impl Studio {
         }
     }
 
+    /// Begins taking in a followed design that changed. The import window decides whether it can
+    /// go in by itself; it needs the PLC to be the selected one.
+    fn take_followed_design(&mut self) {
+        let Some(device) = self.instances.iter().find(|d| Some(d.id) == self.active_device) else { return };
+        let Some(link) = &device.design else { return };
+        let Some(file) = located(link, self.project_path.as_deref()) else { return };
+        let Some(Some(Ok(now))) = self.electrical_watch.known.get(&file).map(|k| k.read.clone()) else { return };
+        let news = (device.id, now);
+        if self.electrical_watch.standing(link, &file) == Standing::Changed
+            && !self.electrical_import_open()
+            && !self.electrical_watch.begun.contains(&news)
+            && self.engineering.follows(&file)
+        {
+            self.electrical_watch.begun.push(news);
+            self.follow_electrical_design(file);
+        }
+    }
+
     /// Before the project is saved to `path`: the designs seen from its folder.
     pub(crate) fn relink_designs(&mut self, path: &Path) {
         let before = self.project_path.clone();
@@ -447,7 +471,17 @@ impl Studio {
         }
         let mut import = response.clicked();
         let mut other = false;
+        let mut follow = None;
+        let follows = file.as_deref().is_some_and(|f| self.engineering.follows(f));
         response.context_menu(|ui| {
+            let mut yes = follows;
+            if ui
+                .add_enabled(file.is_some(), egui::Checkbox::new(&mut yes, tr("Take in changes when the design is saved")))
+                .on_hover_text(tr("Studio takes in new cards, channels and texts by itself when nothing needs a decision, and opens the import window otherwise. Only the project changes: nothing is uploaded."))
+                .clicked()
+            {
+                follow = Some(yes);
+            }
             if ui.button(tr("Import electrical design…")).clicked() {
                 import = true;
                 ui.close_menu();
@@ -470,6 +504,15 @@ impl Studio {
                 ui.close_menu();
             }
         });
+        if let (Some(yes), Some(file)) = (follow, &file) {
+            if let Err(error) = self.engineering.follow(file, yes) {
+                self.project_message = error;
+            }
+            self.electrical_watch.begun.clear();
+            if yes {
+                self.take_followed_design();
+            }
+        }
         if import || other {
             self.select_device(Some(device));
         }

@@ -216,6 +216,17 @@ the project tree, and "Open black box …" in the alarm configuration):
 R (released), ! (overrun), U (new program, v0.29.0), A (alarm, v0.29.0) and N
 (note). Hovering over a mark shows what it was.
 
+**Many events at once** (0.999.362). An HMI, an OPC UA client or an extension can write several times a
+second, and a line for each would cover the curves:
+
+- A variable that is written at least twenty times, once a minute or more on average, is *repeated*. Its
+  writes are short ticks at the top of the plot and are left out of the event list. **Repeated n** in the
+  list shows them again, and the search finds them in any case. Hover a tick to see which variable it is.
+- Marks that would stand on top of each other are drawn as one with its count, such as `W ×9`.
+- Single writes, forces, alarms and notes keep their dashed line.
+
+A `TIME` is drawn in seconds beside the other channels on the shared axis.
+
 - `Scanner::apply` notes each write, force and release in both recordings. The
   event is stamped with the next sample, the first that shows the effect.
 - The first overrun in a series is stamped with the newest sample, both with one
@@ -560,11 +571,13 @@ added. A frequency band upside down is read as no band.
 
 "Plots" is the scope as described above. Beside it stand the user's own views, as tabs:
 
-- **+ View** makes an empty view, or one an installed analysis suggests.
+- **+ View** opens a menu in groups by field of work: *General* (time series, FFT and spectrogram, XY,
+  events and comparison), then the fields of the installed analyses, such as *Process control* and
+  *Power systems*, and the user's own templates. Last: an empty view, and importing a template.
 - A view has panels: the scope's own (channels over time, XY, FFT, spectrogram, channels and
   cursors, events) and those of analyses. **+ Panel** adds one. Drag a panel by its name to split,
   stack or move it, drag the borders, and × takes it away.
-- **This view** renames, duplicates and deletes the view.
+- **This view** renames, duplicates and deletes the view, and saves it as a template.
 - **Channels and settings** chooses the channel of each input of the analysis and its settings.
   Channels are proposed from their names (`UL1`, `Grid_U_L1`, `IL1` …).
 - The recording, the cursors and the time in view are shared by all views; a view keeps its own
@@ -591,12 +604,126 @@ and current curves.
   and optionally the phase angles and the frequency.
 - One moment is shown. EN 50160 is about ten-minute means over a week, so the view is an
   indication, not a verification.
-- To try it without hardware: `examples/st/PowerSignals.st` in a task of 1 ms.
+- To try it without hardware: `examples/st/PowerSignals.st` in a task of 1 ms. Setting `Fault` to
+  TRUE makes a short circuit.
+
+**Power and energy** (package 0.2.0, Studio 0.999.359): P, Q and S over the time in view, the power
+triangle, voltages and cos φ over time, a table per phase, and energy in and out.
+
+- P, Q, S and cos φ are those of the fundamental, so S² = P² + Q² and the triangle closes. *Power and
+  distortion* in the view *Power quality* has the values with harmonics and the power factor.
+- Energy is counted from every sample of the recording, whatever is in view, with the harmonics the
+  samples hold. In or out is decided per 200 ms (whole periods at 50 and 60 Hz). Samples that were
+  lost are told as time not counted, never filled in. **Set to zero** starts over.
+- **The counters live as long as the recording and the analysis.** They are for a measurement; a
+  register that must last belongs in the PLC program.
+
+**Impedance** (package 0.2.0): the fundamental's Z = U/I in the R/X plane with its path through the
+time in view, a table, and |Z| and its angle over time. A click on the path or the curves places
+cursor A at that moment.
+
+- *Impedance of*: each phase (phase to neutral, without compensation for the earth return), or
+  between phases, (U1 − U2)/(I1 − I2).
+- Each point is worked out over *Periods per point* (1 as standard). Around a sudden change a point
+  mixes before and after, so the path between the load and the fault is the window's, not the
+  network's.
+- *Reference zones* are two quadrilaterals after the reaches and the line angle in the settings. They
+  are something to compare with, not a relay's characteristic, and nothing trips.
+- A current under 1 % of the largest in view gives no impedance.
+- *Positive current* turns the currents when the transformers count the other way.
+
+**A network without neutral** (IT and TT with 230 V between phases; package 0.3.0): set *Network* to
+*Without neutral* and give the voltages between phases, 1-2, 2-3 and 3-1.
+
+- Two of the voltages and two of the currents are enough: each set adds up to 0, so the third follows
+  from the two others.
+- Power is worked out from the voltages to the centre of the three phases. The sum of P and Q is right
+  however unequal the load is. The value per phase is only a share of it, since a load between two
+  phases belongs to neither of them alone.
+- The phasors and voltage tables show the voltages as measured. The zero sequence cannot be seen in
+  voltages between phases and is given as "–".
+- Impedance between phases is the same as with neutral. Per phase it is taken to the centre.
+- With RMS values from a module, the angles of the currents are from their phase voltage to the
+  centre, which lies 30° behind the voltage to the next phase in a balanced network.
+- When voltage 1 has a name such as `UL1L2` or `U12` and *With neutral* is chosen, the analysis says so.
+- To try it: `NoNeutral` = TRUE in `examples/st/PowerSignals.st`, and record `UL1L2`, `UL2L3` and `UL3L1`.
+
+### View templates (0.999.361)
+
+A view put together once can be used again, and given to others:
+
+- **This view → Save as template…** asks for a name, a field of work (an existing group or a new
+  one), an icon and a description. The view then stands in the **+ View** menu of every project.
+- A template has the panels, their layout, the analyses with their settings, and the names of the
+  variables. Used on another PLC, a variable is found by its path, or by its name when only one
+  variable has it. The rest are proposed from the usual names, or chosen under *Channels and settings*.
+- Templates are `.pscopeview` files (JSON) in `Documents/Procerion/Scope views` (or the folder in
+  `PROCERION_SCOPE_VIEWS`); *My view templates* in the menu opens it. **Import view template…** opens
+  a view from a file and keeps a copy there.
+- A template with an analysis that is not installed says which package it needs.
+
+### Control analysis (package org.procerion.control, 0.999.361)
+
+Two suggested views under *Process control*. The setpoint and the measurement are needed; the output,
+its P, I and D parts and the tuning (Kp, Ti, Td) are optional.
+
+**PID analysis** finds the steps of the setpoint in view and shows the newest, or the one cursor A
+stands in:
+
+- Dead time (until 2 % of the way), rise from 10 to 90 %, peak, overshoot, settling within the
+  tolerance, the error at the end, IAE and oscillation, with flags on the curves.
+- *Before and now* compares the step with the one before in the same direction, also as curves on top
+  of each other. **Keep as before** holds one step while the tuning is changed, also into the next
+  recording. IAE is compared per unit of the step and over the same time.
+- Record Kp, Ti and Td too, and each step says which tuning it was made with. A `TIME` is shown in
+  seconds.
+- Figures that cannot be read from the recording are "–". A loop that has not settled before the next
+  step has no settling time; wait longer between the steps.
+- The task and the recording must be fast beside the loop: at least some ten samples in the rise.
+
+**Loop quality** needs no step: the share of the time within the tolerance, mean, RMS and largest
+error, oscillation with its period, and how much the output moves, turns and lies at a limit. It suits
+a long recording of normal operation. *Measurement over output* shows a valve that sticks or a loop at
+its limit.
+
+- *Tolerance* 0 means 5 % of the step, and *Smallest step* 0 means that the analysis decides.
+- The analysis only shows figures. It proposes no tuning and writes nothing to the PLC.
+- To try it without a plant: `examples/st/PidLoop.st` in a task of 100 ms. Kp 4 with Ti 20 s settles in
+  some 85 s, Kp 8 with Ti 12 s in some 14 s with 3 % overshoot, and Kp 30 with Ti 8 s swings.
+
+### Ventilation analysis (package org.procerion.hvac, 0.999.362)
+
+Two suggested views under *HVAC and building automation*. The channels are temperatures and relative
+humidities of the outdoor, supply, extract and exhaust air and after the heat recovery, the two
+airflows, the power of the two fans and the pressure drop of the two filters. All are optional: a figure
+that needs a missing one is "–".
+
+**Moist air** draws the points of the unit and the way between them, as temperature over water content
+(Mollier) or water content over temperature, with lines of equal humidity and enthalpy. Beside it stand
+humidity, water content, dew point, enthalpy and wet bulb of each point, and what happens to the air
+from one to the next (heated, cooled, humidified, dried), with heat and water when the airflow is known.
+
+- A humidity that is not measured follows from the point before, as long as nothing condenses. Such
+  figures are marked with ≈.
+- *Air pressure* is set for the place; 1013.25 hPa is sea level.
+
+**Air handling unit** shows, now and over time:
+
+- the efficiency of the heat recovery by the supply and by the exhaust air, and the heat given and taken,
+- the heating or cooling after it,
+- SFP: the power of both fans over the larger airflow, in kW/(m³/s),
+- the supply flow beside the extract flow, and the filters with a limit and over the airflow, because a
+  filter's pressure drop follows the flow.
+
+Choose the units of airflow and fan power under *Channels and settings*, and whether the flow is told at
+the air's own condition or as standard air (1.2 kg/m³). The analysis writes nothing to the PLC. To try it
+without a plant: `examples/st/AirHandlingUnit.st` in a task of 1 s, with `Efficiency`, `FilterDirt`,
+`FanSpeed` and `OutdoorMean` to change from Watch.
 
 Analyses are programs of their own in packages; Studio only draws what they give. See
 [WRITING-AN-EXTENSION.md](WRITING-AN-EXTENSION.md#an-analysis-for-the-scope).
 Code: `scope_views.rs`, `scope_analysis.rs` (the process), `scope_panels.rs` (drawing),
-`extensions/power`.
+`scope_view_templates.rs`, `extensions/power`, `extensions/control`, `extensions/hvac`.
 
 ## Events and comparison (0.999.358)
 
@@ -677,6 +804,10 @@ Code: `comtrade.rs`, `records.rs`, `records_ui.rs`.
 
 ## Next (plan)
 
+- **More fields:** VAV and actuators, process identification, heating curves, hydronics and heat pumps, as packages of
+  analyses. Several of them need more than the 16 channels a recording has now.
+- **Time of day** on the time axis, for recordings over hours and days.
+- **A drawing of the plant** with live values as a panel.
 - **Comparison:** the PLC's wall clock in its recordings, so they line up with relays by the clock,
   and export to COMTRADE.
 - **Black box:** export of a recording from the PLC straight to a file, and saving

@@ -1,0 +1,15 @@
+; Settings of a made-up relay, for the example extension.
+[RELAY]
+MODEL=EX-50
+RID=Feeder 1
+CTR=120
+[GROUP1]
+E50P=Y
+50P1P=5.00
+50P1D=6
+E51P=Y
+51P1P=1.00
+51P1C=U2
+51P1TD=3.0
+TR=50P1T OR 51P1T
+CL=IN101 AND NOT 52A

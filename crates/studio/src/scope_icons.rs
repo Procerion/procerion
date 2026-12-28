@@ -46,11 +46,51 @@ pub enum Glyph {
     Remove,
     /// Three sliders with their knobs: the settings of a channel (0.999.206).
     Settings,
+    /// Those of the views (0.999.361), as an analysis names them (`analysis::ICONS`).
+    Phasors,
+    Energy,
+    Plane,
+    Step,
+    Gauge,
+    Thermometer,
+    Fan,
+    Airflow,
+    Drop,
+    Snowflake,
+    Curve,
+    Gear,
+    Events,
+    /// A view divided into panels.
+    Panels,
+}
+
+impl Glyph {
+    /// The icon an analysis or a view template names; a wave for one Studio does not know.
+    pub fn named(name: &str) -> Self {
+        match name {
+            "bars" => Self::Fft,
+            "xy" => Self::Xy,
+            "phasors" => Self::Phasors,
+            "energy" => Self::Energy,
+            "plane" => Self::Plane,
+            "step" => Self::Step,
+            "gauge" => Self::Gauge,
+            "thermometer" => Self::Thermometer,
+            "fan" => Self::Fan,
+            "airflow" => Self::Airflow,
+            "drop" => Self::Drop,
+            "snowflake" => Self::Snowflake,
+            "curve" => Self::Curve,
+            "gear" => Self::Gear,
+            "events" => Self::Events,
+            _ => Self::Trend,
+        }
+    }
 }
 
 #[cfg(test)]
 impl Glyph {
-    pub const ALL: [Glyph; 21] = [
+    pub const ALL: [Glyph; 35] = [
         Glyph::Record,
         Glyph::Stop,
         Glyph::Follow,
@@ -72,6 +112,20 @@ impl Glyph {
         Glyph::EyeOff,
         Glyph::Remove,
         Glyph::Settings,
+        Glyph::Phasors,
+        Glyph::Energy,
+        Glyph::Plane,
+        Glyph::Step,
+        Glyph::Gauge,
+        Glyph::Thermometer,
+        Glyph::Fan,
+        Glyph::Airflow,
+        Glyph::Drop,
+        Glyph::Snowflake,
+        Glyph::Curve,
+        Glyph::Gear,
+        Glyph::Events,
+        Glyph::Panels,
     ];
 }
 
@@ -208,6 +262,96 @@ pub fn paint(painter: &egui::Painter, rect: Rect, glyph: Glyph, color: Color32) 
                 painter.circle_filled(pt(knob, y), rect.width() * 0.13, color);
             }
         }
+        Glyph::Phasors => {
+            painter.circle_stroke(pt(0.5, 0.5), rect.width() * 0.48, stroke);
+            for degrees in [20_f32, 140., 260.] {
+                let (sin, cos) = degrees.to_radians().sin_cos();
+                line((0.5, 0.5), (0.5 + 0.34 * cos, 0.5 - 0.34 * sin));
+            }
+        }
+        Glyph::Energy => {
+            path(&[(0.62, 0.0), (0.18, 0.58), (0.48, 0.58), (0.38, 1.0), (0.82, 0.42), (0.52, 0.42), (0.62, 0.0)]);
+        }
+        Glyph::Plane => {
+            line((0.12, 0.0), (0.12, 1.0));
+            line((0.0, 0.88), (1.0, 0.88));
+            path(&[(0.12, 0.88), (0.42, 0.18), (0.92, 0.3), (0.72, 0.88)]);
+        }
+        Glyph::Step => {
+            path(&[(0.0, 0.92), (0.2, 0.92), (0.2, 0.3), (1.0, 0.3)]);
+            path(&[(0.2, 0.92), (0.36, 0.7), (0.48, 0.24), (0.6, 0.1), (0.74, 0.34), (0.88, 0.42), (1.0, 0.38)]);
+        }
+        Glyph::Gauge => {
+            curve(&|s| {
+                let a = std::f32::consts::PI * (1.15 - 1.3 * s);
+                (0.5 + 0.48 * a.cos(), 0.62 - 0.48 * a.sin())
+            }, 24, false);
+            line((0.5, 0.62), (0.74, 0.32));
+        }
+        Glyph::Thermometer => {
+            path(&[(0.38, 0.62), (0.38, 0.12), (0.5, 0.02), (0.62, 0.12), (0.62, 0.62)]);
+            painter.circle(pt(0.5, 0.78), rect.width() * 0.2, color, stroke);
+            line((0.5, 0.35), (0.5, 0.7));
+        }
+        Glyph::Fan => {
+            for turn in 0..3 {
+                curve(&|s| {
+                    let a = std::f32::consts::TAU * (turn as f32 / 3. + 0.25 * s);
+                    let r = 0.48 * (s * std::f32::consts::PI).sin();
+                    (0.5 + r * a.cos(), 0.5 + r * a.sin())
+                }, 14, true);
+            }
+        }
+        Glyph::Airflow => {
+            for (y, end, hook) in [(0.36, 0.62, -0.2_f32), (0.56, 0.82, -0.2), (0.76, 0.52, 0.2)] {
+                line((0.0, y), (end, y));
+                curve(&|s| {
+                    let a = std::f32::consts::PI * 1.4 * s;
+                    (end + 0.14 * a.sin(), y + hook * 0.7 * (1. - a.cos()))
+                }, 10, false);
+            }
+        }
+        Glyph::Drop => {
+            path(&[(0.5, 0.0), (0.24, 0.4), (0.16, 0.66), (0.26, 0.88), (0.5, 0.98), (0.74, 0.88), (0.84, 0.66), (0.76, 0.4), (0.5, 0.0)]);
+        }
+        Glyph::Snowflake => {
+            for degrees in [90_f32, 30., -30.] {
+                let (sin, cos) = degrees.to_radians().sin_cos();
+                line((0.5 - 0.48 * cos, 0.5 - 0.48 * sin), (0.5 + 0.48 * cos, 0.5 + 0.48 * sin));
+                for way in [-1., 1.] {
+                    let at = |r: f32, turn: f32| {
+                        let (sin, cos) = (degrees + turn).to_radians().sin_cos();
+                        (0.5 + way * r * cos, 0.5 + way * r * sin)
+                    };
+                    path(&[at(0.42, 24.), at(0.27, 0.), at(0.42, -24.)]);
+                }
+            }
+        }
+        Glyph::Curve => {
+            path(&[(0.05, 0.0), (0.05, 0.95), (1.0, 0.95)]);
+            curve(&|s| (0.2 + 0.75 * s, 0.12 + 0.62 * s * s), 14, false);
+            painter.circle_filled(pt(0.66, 0.35), rect.width() * 0.1, color);
+        }
+        Glyph::Gear => {
+            painter.circle_stroke(pt(0.5, 0.5), rect.width() * 0.32, stroke);
+            painter.circle_stroke(pt(0.5, 0.5), rect.width() * 0.11, stroke);
+            for n in 0..8 {
+                let (sin, cos) = (std::f32::consts::TAU * n as f32 / 8.).sin_cos();
+                line((0.5 + 0.34 * cos, 0.5 + 0.34 * sin), (0.5 + 0.48 * cos, 0.5 + 0.48 * sin));
+            }
+        }
+        Glyph::Events => {
+            line((0.0, 0.8), (1.0, 0.8));
+            for (x, top) in [(0.2, 0.4), (0.5, 0.08), (0.78, 0.5)] {
+                line((x, 0.8), (x, top));
+                painter.circle_filled(pt(x, top), rect.width() * 0.1, color);
+            }
+        }
+        Glyph::Panels => {
+            path(&[(0.02, 0.06), (0.98, 0.06), (0.98, 0.94), (0.02, 0.94), (0.02, 0.06)]);
+            line((0.6, 0.06), (0.6, 0.94));
+            line((0.6, 0.5), (0.98, 0.5));
+        }
         Glyph::Limit => {
             let bar = Stroke::new(2.4_f32, color.gamma_multiply(0.7));
             painter.line_segment([pt(0.5, 1.0), pt(0.5, 0.2)], bar);
@@ -271,6 +415,26 @@ pub fn glyph(ui: &mut egui::Ui, glyph: Glyph) {
     paint(ui.painter(), rect, glyph, ui.visuals().text_color());
 }
 
+/// A row of a menu: the glyph in the accent colour, and the name.
+pub fn menu_row(ui: &mut egui::Ui, glyph: Glyph, label: &str) -> egui::Response {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let galley = ui.painter().layout_no_wrap(label.to_owned(), font, Color32::PLACEHOLDER);
+    let pad = egui::vec2(8., 5.);
+    let wide = (pad.x * 2. + GLYPH + 10. + galley.size().x).max(ui.available_width());
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(wide, pad.y * 2. + galley.size().y.max(GLYPH)), Sense::click());
+    if ui.is_rect_visible(rect) {
+        let visuals = ui.style().interact(&response);
+        if response.hovered() || response.has_focus() {
+            ui.painter().rect_filled(rect, visuals.corner_radius, visuals.weak_bg_fill);
+        }
+        let square = Rect::from_min_size(egui::pos2(rect.left() + pad.x, rect.center().y - GLYPH / 2.), egui::vec2(GLYPH, GLYPH));
+        paint(ui.painter(), square, glyph, if ui.is_enabled() { crate::theme::accent() } else { crate::theme::muted() });
+        ui.painter().galley(egui::pos2(square.right() + 10., rect.center().y - galley.size().y / 2.), galley, visuals.text_color());
+    }
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label));
+    response
+}
+
 /// A menu button with a glyph before its text (egui's own menu, so it opens and closes as the
 /// others do).
 pub fn menu<R>(ui: &mut egui::Ui, glyph: Glyph, label: &str, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> egui::Response {
@@ -311,6 +475,9 @@ mod tests {
                 for glyph in Glyph::ALL {
                     paint(ui.painter(), rect, glyph, Color32::WHITE);
                 }
+                // Every icon an analysis can name is one of its own.
+                let named: Vec<Glyph> = plc_runtime_client::analysis::ICONS.iter().map(|n| Glyph::named(n)).collect();
+                assert!((1..named.len()).all(|n| !named[..n].contains(&named[n])), "{named:?}");
                 widths.push(ui.add(IconButton::new(Glyph::Trend, "")).rect.width());
                 widths.push(ui.add(IconButton::new(Glyph::Trend, "y(t)").selected(true)).rect.width());
             });

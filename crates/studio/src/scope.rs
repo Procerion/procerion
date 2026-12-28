@@ -346,6 +346,8 @@ pub struct Scope {
     pub channels: Vec<Channel>,
     /// The build the channels belong to.
     program: String,
+    /// The variables of that build with their types, for the view templates.
+    variables: Vec<(String, String)>,
     /// The task to record after; none: the bus cycle task.
     pub task: Option<String>,
     pub every: u32,
@@ -459,12 +461,18 @@ pub struct Scope {
     hidden_kinds: std::collections::BTreeSet<String>,
     /// The event last jumped to, drawn solid until another (its time and kind).
     selected_event: Option<(u64, String)>,
+    /// The variables something writes over and over (`repeated_writes`), with how many events they
+    /// were found among; their writes are only listed when asked for.
+    repeated: (usize, std::collections::BTreeSet<String>),
+    show_repeated: bool,
     /// The note being written or changed (0.999.141).
     note_editor: Option<NoteEdit>,
     /// Where the plot was right-clicked (seconds), and the note there, if any.
     menu_at: Option<(f64, Option<usize>)>,
     /// Counts changes to the samples, so the spectra know when to be worked out again.
     revision: u64,
+    /// Counts recordings: another one was started or opened, or a triggered window came.
+    generation: u64,
     /// The task and period the samples came from, for a saved file.
     source: (String, u64),
     /// The PLC's trace objects (0.999.192), the one the scope was set up from, a new one's name
@@ -524,6 +532,7 @@ impl Default for Scope {
         Self {
             channels: Vec::new(),
             program: String::new(),
+            variables: Vec::new(),
             task: None,
             every: 1,
             buffer: 100_000,
@@ -596,8 +605,11 @@ impl Default for Scope {
             event_filter: String::new(),
             hidden_kinds: std::collections::BTreeSet::new(),
             selected_event: None,
+            repeated: Default::default(),
+            show_repeated: false,
             menu_at: None,
             revision: 0,
+            generation: 0,
             source: (String::new(), 0),
             traces: Vec::new(),
             active_trace: None,
@@ -811,9 +823,52 @@ fn value_text(kind: &str, value: f64) -> String {
     match kind {
         "BOOL" => if value != 0. { "TRUE".into() } else { "FALSE".into() },
         "REAL" | "LREAL" => format!("{value:.4}"),
-        "TIME" => format!("{} ms", value / 1e6),
+        "TIME" => format!("{} ms", (value / 1e3).round() / 1e3),
         _ => format!("{value:.0}"),
     }
+}
+
+/// The variable a write went to.
+fn written(event: &ScopeEvent) -> Option<&str> {
+    (event.kind == "write").then(|| event.text.split(" := ").next().unwrap_or_default())
+}
+
+/// The variables written again and again, on average at least once a minute: an extension, an
+/// OPC UA client or an HMI at its work. Single writes would drown among theirs.
+fn repeated_writes(events: &[ScopeEvent]) -> std::collections::BTreeSet<String> {
+    const LEAST: u64 = 20;
+    let mut found: std::collections::HashMap<&str, (u64, u64, u64)> = std::collections::HashMap::new();
+    for event in events {
+        let Some(path) = written(event) else { continue };
+        let (count, first, last) = found.entry(path).or_insert((0, event.time_ns, event.time_ns));
+        *count += 1;
+        (*first, *last) = ((*first).min(event.time_ns), (*last).max(event.time_ns));
+    }
+    found.into_iter().filter(|(_, (count, first, last))| *count >= LEAST && (last - first) / count < 60_000_000_000).map(|(path, _)| path.to_owned()).collect()
+}
+
+/// Events of one kind closer than this in the plot are one mark with their number.
+const CROWDED: f32 = 14.;
+/// So many together still have a line each.
+const FEW: usize = 3;
+
+/// The marks for events at `xs` (pixels, per kind): first and last pixel and how many.
+fn crowds(mut xs: Vec<f32>) -> Vec<(f32, f32, usize)> {
+    xs.sort_by(f32::total_cmp);
+    let mut crowds: Vec<(f32, f32, usize)> = Vec::new();
+    for x in xs {
+        match crowds.last_mut() {
+            Some((_, last, count)) if x - *last < CROWDED => (*last, *count) = (x, *count + 1),
+            _ => crowds.push((x, x, 1)),
+        }
+    }
+    crowds
+}
+
+/// What a channel's values are multiplied by on the scope's axis: a TIME comes in nanoseconds,
+/// and stands in seconds beside the other channels instead of pressing them flat.
+fn on_axis(kind: &str) -> f64 {
+    if kind == "TIME" { 1e-9 } else { 1. }
 }
 
 /// An event's mark and colour.
@@ -1413,6 +1468,7 @@ impl Scope {
             return;
         }
         self.program = artifact.md5.clone();
+        self.variables = artifact.variables.iter().map(|v| (v.path.clone(), v.kind.clone())).collect();
         let keep: Vec<bool> = self.channels.iter().map(|c| c.math.is_some() || artifact.variables.iter().any(|v| v.path == c.path && v.kind == c.kind)).collect();
         let all = keep.iter().all(|&k| k);
         let mut index = 0;
@@ -1819,6 +1875,7 @@ impl Scope {
                     self.events.clear();
                     self.revision += 1;
                     self.recording_id = Some(started.recording);
+                    self.generation += 1;
                     self.source = (started.task.clone(), started.period_ns);
                     self.started_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
                     self.opened = None;
@@ -1847,6 +1904,7 @@ impl Scope {
         if let Some(trigger_ns) = data.trigger_ns {
             self.windows += 1;
             self.windows_lost += data.lost;
+            self.generation += 1;
             self.origin = Some(trigger_ns);
             self.frame_reason = data.reason.clone();
             self.times = data.times_ns.iter().copied().collect();
@@ -2046,6 +2104,7 @@ impl Scope {
     fn timeline(&mut self, ui: &mut egui::Ui, width: f32) {
         let (rect, response) = ui.allocate_exact_size(egui::vec2(width, TIMELINE), Sense::click_and_drag());
         let Some((first, last)) = self.extent() else { return };
+        self.find_repeated();
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 3., crate::theme::editor());
         painter.rect_stroke(rect, 3., Stroke::new(1_f32, crate::theme::border().gamma_multiply(0.7)), egui::StrokeKind::Inside);
@@ -2084,15 +2143,19 @@ impl Scope {
         }
         let pointer = response.hover_pos();
         let mut near: Option<(f32, String)> = None;
-        for (_, event) in self.shown_events() {
+        // A diamond per event, but one for those on the same spot, and none for repeated writes.
+        let mut drawn: std::collections::HashSet<(&str, i32)> = std::collections::HashSet::new();
+        for (_, event) in self.shown_events().filter(|(_, e)| !self.is_repeated(e)) {
             let x = x_of(self.seconds(event.time_ns));
             let (_, tint) = event_mark(&event.kind);
             let r = 4.5;
-            painter.add(egui::Shape::convex_polygon(
+            if drawn.insert((event.kind.as_str(), (x / 3.) as i32)) {
+                painter.add(egui::Shape::convex_polygon(
                 vec![egui::pos2(x, middle - r), egui::pos2(x + r, middle), egui::pos2(x, middle + r), egui::pos2(x - r, middle)],
                 tint,
                 Stroke::new(1_f32, crate::theme::editor()),
             ));
+            }
             if let Some(p) = pointer {
                 let distance = (p.x - x).abs();
                 if distance < 6. && near.as_ref().is_none_or(|(d, _)| distance < *d) {
@@ -2529,6 +2592,7 @@ impl Scope {
         self.channels = recorded.into_iter().chain(math).map(|(path, kind, math)| Channel { path, kind, visible: true, math, memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None }).collect();
         self.channels.extend(kept);
         self.origin = Some(origin);
+        self.generation += 1;
         self.times = times.into_iter().collect();
         self.values = values.into_iter().map(|column| column.into_iter().collect()).collect();
         self.events = events;
@@ -2793,7 +2857,7 @@ impl Scope {
         let mut listed: Vec<usize> = (0..self.events.len())
             .filter(|&i| {
                 let event = &self.events[i];
-                if self.hidden_kinds.contains(&event.kind) {
+                if self.hidden_kinds.contains(&event.kind) || (filter.is_empty() && !self.show_repeated && self.is_repeated(event)) {
                     return false;
                 }
                 filter.is_empty()
@@ -3040,6 +3104,18 @@ impl Scope {
         self.events.iter().enumerate().filter(move |(_, e)| self.show_events && !self.hidden_kinds.contains(&e.kind))
     }
 
+    /// Whether the event is one of the writes something makes over and over.
+    fn is_repeated(&self, event: &ScopeEvent) -> bool {
+        !self.repeated.1.is_empty() && written(event).is_some_and(|path| self.repeated.1.contains(path))
+    }
+
+    /// Finds them again when there are other events.
+    fn find_repeated(&mut self) {
+        if self.repeated.0 != self.events.len() {
+            self.repeated = (self.events.len(), repeated_writes(&self.events));
+        }
+    }
+
     /// The kinds of the events, with how many of each, in the order of their marks.
     fn event_kinds(&self) -> Vec<(String, usize)> {
         const ORDER: [&str; 7] = ["write", "force", "release", "overrun", "upload", "alarm", "note"];
@@ -3086,6 +3162,7 @@ impl Scope {
         if self.events.is_empty() {
             return;
         }
+        self.find_repeated();
         ui.separator();
         let mut jump = None;
         egui::CollapsingHeader::new(crate::i18n::format("Events ({})", &[&self.events.len().to_string()]))
@@ -3115,6 +3192,14 @@ impl Scope {
                             } else {
                                 self.hidden_kinds.remove(kind);
                             }
+                        }
+                    }
+                    if !self.repeated.1.is_empty() && !self.hidden_kinds.contains("write") {
+                        let count = self.events.iter().filter(|e| self.is_repeated(e)).count();
+                        let names: Vec<&str> = self.repeated.1.iter().take(12).map(String::as_str).collect();
+                        let hint = format!("{}\n{}{}", crate::i18n::tr("Repeated writes, from an extension, OPC UA or an HMI: click to list them too, or leave them out. A search finds them anyway."), names.join("\n"), if self.repeated.1.len() > names.len() { "\n…" } else { "" });
+                        if ui.selectable_label(self.show_repeated, crate::i18n::format("Repeated {}", &[&count.to_string()])).on_hover_text(hint).clicked() {
+                            self.show_repeated = !self.show_repeated;
                         }
                     }
                     if !self.hidden_kinds.is_empty() && ui.small_button(crate::i18n::tr("All")).clicked() {
@@ -3785,6 +3870,7 @@ impl Scope {
         }
         // Follow the newest samples; a triggered window is shown whole.
         self.view = self.time_view();
+        self.find_repeated();
         let lanes: Vec<usize> = self.channels.iter().enumerate().filter(|(_, c)| c.visible && c.kind == "BOOL").map(|(i, _)| i).collect();
         let analog: Vec<usize> = self.channels.iter().enumerate().filter(|(_, c)| c.visible && c.kind != "BOOL").map(|(i, _)| i).collect();
         let area = Rect::from_min_max(rect.min + egui::vec2(LEFT, 8.), rect.max - egui::vec2(10., BOTTOM));
@@ -3805,12 +3891,13 @@ impl Scope {
             painter.text(egui::pos2(x, area.bottom() + 3.), Align2::CENTER_TOP, time_text(t, span), small.clone(), muted);
         }
         // The analog channels' scales.
+        let factor = |channel: usize| self.channels.get(channel).map_or(1., |c| on_axis(&c.kind));
         let range = self.range(start, end);
         let limits = |channel: usize| {
             let values = &self.values[channel];
             // The channel's limit lines stay in view too (0.999.166).
             let lines = self.channels.get(channel).map(|c| [c.limits.low, c.limits.high]).unwrap_or_default().into_iter().flatten();
-            range.clone().filter_map(|i| values.get(i).copied()).filter(|v| v.is_finite()).chain(lines).fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)))
+            range.clone().filter_map(|i| values.get(i).copied()).filter(|v| v.is_finite()).chain(lines).map(|v| v * factor(channel)).fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)))
         };
         let pad = |(lo, hi): (f64, f64)| {
             if !lo.is_finite() {
@@ -3840,7 +3927,8 @@ impl Scope {
         let columns = area.width().max(1.) as usize;
         let draw = |channel: usize, top: f32, bottom: f32, (lo, hi): (f64, f64), step: bool| {
             let Some(values) = self.values.get(channel) else { return };
-            let y_of = |v: f64| bottom - ((v - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * (bottom - top);
+            let factor = factor(channel);
+            let y_of = |v: f64| bottom - ((v * factor - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * (bottom - top);
             let mut points: Vec<Pos2> = Vec::new();
             let mut column: Option<(usize, f64, f64, f64, f64)> = None;
             let flush = |points: &mut Vec<Pos2>, (c, first, min, max, last): (usize, f64, f64, f64, f64)| {
@@ -3901,7 +3989,8 @@ impl Scope {
             let (lo, hi) = scale_of(channel);
             let scale = c.shown_scale();
             let samples = range.clone().filter_map(|i| Some((self.seconds(*self.times.get(i)?), raw.get(i).map(|&v| scale.map_or(v, |s| s.apply(v)))?)));
-            let y_of = |v: f64| plot.bottom() - ((v - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * plot.height();
+            let factor = factor(channel);
+            let y_of = |v: f64| plot.bottom() - ((v * factor - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * plot.height();
             let points = trace(samples, range.len(), area, start, span, y_of, false);
             if points.len() > 1 {
                 painter.add(egui::Shape::line(points, Stroke::new(1_f32, color(channel).gamma_multiply(0.35))));
@@ -3916,9 +4005,9 @@ impl Scope {
             let (lo, hi) = scale_of(channel);
             for (value, sign) in [(c.limits.high, "≤"), (c.limits.low, "≥")] {
                 let Some(value) = value else { continue };
-                let y = plot.bottom() - ((value - lo) / (hi - lo)).clamp(0., 1.) as f32 * plot.height();
+                let y = plot.bottom() - ((value * factor(channel) - lo) / (hi - lo)).clamp(0., 1.) as f32 * plot.height();
                 painter.extend(egui::Shape::dashed_line(&[egui::pos2(plot.left(), y), egui::pos2(plot.right(), y)], Stroke::new(1.2_f32, color(channel)), 7., 4.));
-                painter.text(egui::pos2(plot.right() - 4., y - 2.), Align2::RIGHT_BOTTOM, format!("{sign} {}", number_text(value)), small.clone(), color(channel));
+                painter.text(egui::pos2(plot.right() - 4., y - 2.), Align2::RIGHT_BOTTOM, format!("{sign} {}", if c.kind == "TIME" { c.text(value) } else { number_text(value) }), small.clone(), color(channel));
             }
         }
         for (k, &channel) in lanes.iter().enumerate() {
@@ -3938,7 +4027,8 @@ impl Scope {
             let faint = |channel: usize, top: f32, bottom: f32, (lo, hi): (f64, f64), step: bool| {
                 let Some(values) = reference.column(&self.channels[channel].path) else { return };
                 let samples = range.clone().filter_map(|i| Some((reference.times[i] + reference.shift, *values.get(i)?)));
-                let y_of = |v: f64| bottom - ((v - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * (bottom - top);
+                let factor = factor(channel);
+                let y_of = |v: f64| bottom - ((v * factor - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * (bottom - top);
                 let points = trace(samples, range.len(), area, start, span, y_of, step);
                 if points.len() > 1 {
                     painter.add(egui::Shape::line(points, Stroke::new(1.2_f32, color(channel).gamma_multiply(0.4))));
@@ -3952,31 +4042,54 @@ impl Scope {
                 faint(channel, top + 4., top + lane - 3., (0., 1.), true);
             }
         }
-        // The runtime's events: a mark at the sample each belongs to, but the kinds left out.
+        // The runtime's events: a mark at the sample each belongs to, but the kinds left out. Writes
+        // made over and over are only a tick at the top, and a crowd is one mark with its number,
+        // so the curves are never covered.
+        let is_selected = |event: &ScopeEvent| self.selected_event.as_ref().is_some_and(|(time_ns, kind)| *time_ns == event.time_ns && *kind == event.kind);
+        let mut ticked: std::collections::HashSet<i32> = std::collections::HashSet::new();
+        let mut marks: std::collections::BTreeMap<&str, Vec<f32>> = std::collections::BTreeMap::new();
         for (_, event) in self.shown_events() {
             let x = x_of(self.seconds(event.time_ns));
             if !area.x_range().contains(x) {
                 continue;
             }
             let (glyph, tint) = event_mark(&event.kind);
-            let selected = self.selected_event.as_ref().is_some_and(|(time_ns, kind)| *time_ns == event.time_ns && *kind == event.kind);
-            if selected {
+            if is_selected(event) {
                 // The event jumped to from the list: a solid line.
                 painter.line_segment([egui::pos2(x, area.top() + 18.), egui::pos2(x, area.bottom())], Stroke::new(2_f32, tint));
-            } else {
-                for k in 0..((area.height() / 6.) as usize) {
-                    let y = area.top() + 18. + k as f32 * 6.;
-                    if y < area.bottom() {
-                        painter.line_segment([egui::pos2(x, y), egui::pos2(x, (y + 2.).min(area.bottom()))], Stroke::new(1_f32, tint));
-                    }
+                painter.text(egui::pos2(x, area.top() + 16.), Align2::CENTER_BOTTOM, glyph, FontId::proportional(11.), tint);
+            } else if self.is_repeated(event) {
+                if ticked.insert((x / 3.) as i32) {
+                    painter.line_segment([egui::pos2(x, area.top()), egui::pos2(x, area.top() + 3.)], Stroke::new(1_f32, muted.gamma_multiply(0.7)));
                 }
+            } else {
+                marks.entry(event.kind.as_str()).or_default().push(x);
             }
-            painter.text(egui::pos2(x, area.top() + 16.), Align2::CENTER_BOTTOM, glyph, FontId::proportional(11.), tint);
             // A note shows its text beside its mark, cut short.
             if event.kind == EVENT_NOTE {
                 let short: String = event.text.chars().take(32).collect();
                 let short = if event.text.chars().count() > 32 { format!("{short}…") } else { short };
                 painter.text(egui::pos2(x + 8., area.top() + 16.), Align2::LEFT_BOTTOM, short, FontId::proportional(11.), tint);
+            }
+        }
+        for (kind, xs) in marks {
+            let (glyph, tint) = event_mark(kind);
+            for (first, last, count) in crowds(xs.clone()) {
+                if count > FEW {
+                    let y = area.top() + 18.;
+                    painter.line_segment([egui::pos2(first, y), egui::pos2(last, y)], Stroke::new(2_f32, tint));
+                    painter.text(egui::pos2((first + last) / 2., area.top() + 16.), Align2::CENTER_BOTTOM, format!("{glyph} ×{count}"), FontId::proportional(11.), tint);
+                    continue;
+                }
+                for &x in xs.iter().filter(|x| (first..=last).contains(*x)) {
+                    for k in 0..((area.height() / 6.) as usize) {
+                        let y = area.top() + 18. + k as f32 * 6.;
+                        if y < area.bottom() {
+                            painter.line_segment([egui::pos2(x, y), egui::pos2(x, (y + 2.).min(area.bottom()))], Stroke::new(1_f32, tint));
+                        }
+                    }
+                    painter.text(egui::pos2(x, area.top() + 16.), Align2::CENTER_BOTTOM, glyph, FontId::proportional(11.), tint);
+                }
             }
         }
         if self.times.is_empty() {
@@ -4002,7 +4115,7 @@ impl Scope {
         let mut dragged_level = None;
         if (recorded || setting_up) && analog.contains(&channel) && plot.height() > 10. {
             let (lo, hi) = scale_of(channel);
-            let y = plot.bottom() - ((self.trigger.level - lo) / (hi - lo)) as f32 * plot.height();
+            let y = plot.bottom() - ((self.trigger.level * factor(channel) - lo) / (hi - lo)) as f32 * plot.height();
             // Outside the scale the line waits at the edge, where it can be taken.
             let shown_y = y.clamp(plot.top(), plot.bottom());
             let mut width = 1.2_f32;
@@ -4016,7 +4129,7 @@ impl Scope {
                 if handle.dragged() {
                     if let Some(pointer) = handle.interact_pointer_pos() {
                         let share = f64::from((plot.bottom() - pointer.y.clamp(plot.top(), plot.bottom())) / plot.height());
-                        dragged_level = Some(level_step(lo + share * (hi - lo), hi - lo));
+                        dragged_level = Some(level_step((lo + share * (hi - lo)) / factor(channel), (hi - lo) / factor(channel)));
                     }
                 }
                 handle.on_hover_text(crate::i18n::tr("The trigger level: drag it up or down"));
@@ -4071,8 +4184,12 @@ impl Scope {
                             lines.push(format!("{}: {}", channel.path, channel.text(*v)));
                         }
                     }
-                    for (_, event) in self.shown_events().filter(|(_, e)| (x_of(self.seconds(e.time_ns)) - pointer.x).abs() <= 4.) {
-                        lines.push(format!("{} {}: {}", event_mark(&event.kind).0, crate::i18n::tr(event_name(&event.kind)), event.text));
+                    // The single events first, and not more than fit beside the pointer.
+                    let mut near: Vec<&ScopeEvent> = self.shown_events().map(|(_, e)| e).filter(|e| (x_of(self.seconds(e.time_ns)) - pointer.x).abs() <= 4.).collect();
+                    near.sort_by_key(|e| self.is_repeated(e));
+                    lines.extend(near.iter().take(6).map(|event| format!("{} {}: {}", event_mark(&event.kind).0, crate::i18n::tr(event_name(&event.kind)), event.text)));
+                    if near.len() > 6 {
+                        lines.push(format!("+{}", near.len() - 6));
                     }
                     response.clone().on_hover_text_at_pointer(lines.join("\n"));
                 }
@@ -4169,6 +4286,21 @@ impl Scope {
     pub(crate) fn revision(&self) -> u64 {
         self.revision
     }
+    pub(crate) fn tell(&mut self, text: String) {
+        self.message = text;
+    }
+    /// The channel for `wanted` of a view template, added when the build has the variable.
+    pub(crate) fn channel_for(&mut self, wanted: &str) -> Option<String> {
+        use crate::scope_view_templates::counterpart;
+        if let Some(path) = counterpart(wanted, self.channels.iter().filter(|c| c.kind != "BOOL").map(|c| c.path.as_str())) {
+            return Some(path.to_owned());
+        }
+        let analog = self.variables.iter().filter(|(_, kind)| kind != "BOOL" && plottable(kind));
+        let path = counterpart(wanted, analog.map(|(path, _)| path.as_str()))?.to_owned();
+        let kind = self.variables.iter().find(|(p, _)| *p == path)?.1.clone();
+        self.add(&path, &kind);
+        self.channels.iter().any(|c| c.path == path).then_some(path)
+    }
     pub(crate) fn has_samples(&self) -> bool {
         !self.times.is_empty()
     }
@@ -4208,6 +4340,20 @@ impl Scope {
             None => rows.end - most,
         };
         (first..first + most, at_s)
+    }
+    /// The recording and how its channels are worked out: what is counted up starts over when
+    /// this changes.
+    pub(crate) fn recording_stamp(&self, channels: impl Iterator<Item = usize>) -> String {
+        let shown = channels.filter_map(|c| self.channels.get(c)).map(|c| format!("{} {:?} {:?} {:?}", c.path, c.math, c.scale, c.smoothing));
+        std::iter::once(self.generation.to_string()).chain(shown).collect::<Vec<_>>().join("\n")
+    }
+    /// The samples after `last`, at most `most` from the oldest on.
+    pub(crate) fn rows_after(&self, last: Option<u64>, most: usize) -> std::ops::Range<usize> {
+        let first = last.map_or(0, |last| self.times.partition_point(|&ns| ns <= last));
+        first..self.times.len().min(first + most)
+    }
+    pub(crate) fn time_ns(&self, row: usize) -> Option<u64> {
+        self.times.get(row).copied()
     }
     pub(crate) fn seconds_in(&self, rows: std::ops::Range<usize>) -> Vec<f64> {
         rows.map(|row| self.seconds(self.times[row])).collect()
@@ -4919,6 +5065,42 @@ pub(crate) fn tests_block(count: u64) -> ScopeData {
     }
 }
 
+#[cfg(test)]
+impl Scope {
+    /// A control loop beside an extension that writes four times a second (0.999.362).
+    pub(crate) fn busy_for_test(&mut self) {
+        for (path, kind) in [("PID.SETPOINT", "REAL"), ("PID.MEASURED", "REAL"), ("PID.OUTPUT", "REAL"), ("PID.TI", "TIME")] {
+            self.add(path, kind);
+        }
+        let times_ns: Vec<u64> = (0..3000).map(|n| n * 100_000_000).collect();
+        let since = |n: usize| (n % 1200) as f64 / 10.;
+        let high = |n: usize| (n / 1200).is_multiple_of(2);
+        let away = |n: usize| (-since(n) / 15.).exp() * 4.;
+        let column = |of: &dyn Fn(usize) -> f64| (0..3000).map(of).collect();
+        let events = (0..1200)
+            .map(|n| (n * 250_000_000, "MAIN.EV1_POWER := 1.4"))
+            .chain([(60_000_000_000, "PID.KP := 8"), (61_000_000_000, "PID.TI := 12000000000"), (200_000_000_000, "PID.KP := 6")])
+            .chain((0..9).map(|n| (240_000_000_000 + n * 900_000_000, "PID.OUTPUT := 40")))
+            .map(|(time_ns, text)| ScopeEvent { sample: time_ns / 100_000_000, time_ns, kind: "write".into(), text: text.into() })
+            .collect();
+        self.feed_for_test(ScopeData {
+            recording: 1,
+            values: vec![
+                column(&|n| if high(n) { 22. } else { 18. }),
+                column(&|n| if high(n) { 22. - away(n) } else { 18. + away(n) }),
+                column(&|n| if high(n) { 50. + 3. * away(n) } else { 30. - 3. * away(n) }),
+                column(&|n| if n < 610 { 20e9 } else { 12e9 }),
+            ],
+            times_ns,
+            next: 3000,
+            running: true,
+            events,
+            ..Default::default()
+        });
+        self.window = 300.;
+    }
+}
+
 impl Scope {
     /// A triggered window as the runtime sends it: `tests_block` around the sine rising
     /// through 50 at 1 s, 25 % before it.
@@ -5206,6 +5388,29 @@ mod tests {
 
     /// Studio 0.999.138: a build with every channel leaves the recording running (the runtime
     /// records through the upload); the upload and alarms come as events.
+    #[test]
+    fn repeated_writes_and_times_leave_the_curves_to_be_seen() {
+        let write = |s: f64, path: &str| ScopeEvent { sample: 0, time_ns: (s * 1e9) as u64, kind: "write".into(), text: format!("{path} := 1") };
+        let mut events: Vec<ScopeEvent> = (0..100).map(|n| write(n as f64 * 0.25, "MAIN.EV1_POWER")).collect();
+        events.push(write(12., "MAIN.KP"));
+        // Written often in all, but hours apart.
+        events.extend((0..30).map(|n| write(n as f64 * 3600., "MAIN.NIGHT")));
+        assert_eq!(repeated_writes(&events).into_iter().collect::<Vec<_>>(), ["MAIN.EV1_POWER"]);
+
+        let mut scope = Scope { events, ..Scope::default() };
+        scope.events.truncate(101);
+        scope.find_repeated();
+        assert_eq!(scope.listed_events(), [100], "the one made by hand");
+        scope.event_filter = "ev1".into();
+        assert_eq!(scope.listed_events().len(), 100, "a search finds the others");
+        scope.event_filter.clear();
+        scope.show_repeated = true;
+        assert_eq!(scope.listed_events().len(), 101);
+
+        assert_eq!(crowds(vec![100., 3., 10., 20., 200.]), [(3., 20., 3), (100., 100., 1), (200., 200., 1)]);
+        assert_eq!((12e9 * on_axis("TIME"), on_axis("REAL")), (12., 1.));
+    }
+
     #[test]
     fn a_recording_goes_on_through_a_build_that_has_its_channels() {
         let mut scope = Scope::default();

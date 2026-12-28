@@ -16,9 +16,9 @@ through its own adapter and is never modified.
 > a lab. File formats can still change. Do not use it to control machines
 > where a fault can hurt people or equipment.
 
-![The start window with the project templates](screenshots/templates.png)
-
 ![A function block diagram with online values, Watch and the project tree](screenshots/function_block_diagram.png)
+
+![The start window with the project templates](screenshots/templates.png)
 
 <details>
 <summary><b>More screenshots</b></summary>
@@ -39,6 +39,12 @@ The HMI designer
 
 ![HMI designer](screenshots/hmi.png)
 
+The alarm configuration and the recipes of the home brewery template
+
+![Alarm configuration](screenshots/alarm_configuration.png)
+
+![Recipes](screenshots/recipes.png)
+
 The device view: a PFC200 with its K-bus modules and the I/O addresses
 
 ![Device view](screenshots/device_view.png)
@@ -56,6 +62,12 @@ The scope: a recording from the PLC, and its spectrum
 ![Scope](screenshots/scope.png)
 
 ![Scope spectrum](screenshots/scope_fft.png)
+
+Views by field of work in the scope: the menu, and the phasors of a three-phase network
+
+![The menu of scope views](screenshots/scope_views.png)
+
+![Phasors and sequence components](screenshots/scope_phasors.png)
 
 </details>
 

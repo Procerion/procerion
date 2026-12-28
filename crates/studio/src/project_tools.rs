@@ -284,7 +284,9 @@ impl Studio {
                 }
             }
         }
-        if rows.is_empty() {
+        let extensions = crate::engineering::installed();
+        self.device_settings_tree(ui, &extensions);
+        if rows.is_empty() && extensions.is_empty() {
             return;
         }
         let title = crate::tree_view::Row::new(crate::icons::Icon::Program, crate::i18n::tr("Tools"));
@@ -307,6 +309,7 @@ impl Studio {
                         self.open_project_tool(&key);
                     }
                 }
+                self.engineering_rows(ui, &extensions);
             });
     }
 }

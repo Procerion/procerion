@@ -128,3 +128,13 @@ En tekst i den elektriske prosjekteringen er lengre enn {} tegn	A text of the el
 Den elektriske prosjekteringen har ID-en {} to ganger ({})	The electrical design has the ID {} twice ({})	Die Elektroplanung enthält die ID {} zweimal ({})	L'étude électrique contient deux fois l'ID {} ({})
 Ugyldige tilkoblingsvalg	Invalid connection options	Ungültige Verbindungsoptionen	Options de connexion non valides
 Ugyldige testverdier	Invalid test values	Ungültige Testwerte	Valeurs de test non valides
+Verdien til {} er for lang	The value of {} is too long	Der Wert von {} ist zu lang	La valeur de {} est trop longue
+Verdien til {} må stå på én linje	The value of {} must be one line	Der Wert von {} muss in einer Zeile stehen	La valeur de {} doit tenir sur une ligne
+{} er ikke et tall	{} is not a number	{} ist keine Zahl	{} n'est pas un nombre
+{} er utenfor {}	{} is outside {}	{} liegt außerhalb von {}	{} est hors de {}
+{} er ikke blant valgene for {}	{} is not one of the choices of {}	{} gehört nicht zu den Auswahlwerten von {}	{} ne fait pas partie des choix de {}
+Innstillingene til enheten må ha et navn på én linje	The device's settings need a name of one line	Die Geräteeinstellungen brauchen einen einzeiligen Namen	Les réglages de l'appareil doivent avoir un nom d'une ligne
+Enheten har for mange innstillinger	The device has too many settings	Das Gerät hat zu viele Einstellungen	L'appareil a trop de réglages
+Ugyldig del av innstillingene til enheten: {}	Invalid section of the device's settings: {}	Ungültiger Abschnitt der Geräteeinstellungen: {}	Section non valide des réglages de l'appareil : {}
+Ugyldig innstilling: {}	Invalid setting: {}	Ungültige Einstellung: {}	Réglage non valide : {}
+Innstillingene til enheten er større enn 8 MiB	The device's settings are larger than 8 MiB	Die Geräteeinstellungen sind größer als 8 MiB	Les réglages de l'appareil dépassent 8 Mio

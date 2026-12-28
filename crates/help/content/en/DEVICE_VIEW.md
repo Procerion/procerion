@@ -71,11 +71,20 @@ The device view shows the PLC and its couplers as they are connected, with the m
 
 - Project → Import electrical design… brings the I/O cards, channels, tag names and function texts of an electrical design onto the selected PLC. An OpenECraft project (.oec) needs the package OpenECraft and OpenECraft itself on this computer; the project is only read.
 - Keep the drawing and the PLC project in the same project folder, for example plc/ beside or inside the folder of the OpenECraft project. Studio then finds the drawing by itself: in the project's own folder, the folders in it, the folder above and the folders beside it. When there are several, you choose. Choose another file… takes a file from elsewhere.
-- The project remembers the file by a relative path, so the whole folder can be moved or shared. While Studio is in front it follows the file. Electrical design under the device in the project tree says «changed» when cards, channels or texts are other than at the last import. Click the row to see the changes; nothing is imported by itself.
+- The project remembers the file by a relative path, so the whole folder can be moved or shared. While Studio is in front it follows the file. Electrical design under the device in the project tree says «changed» when cards, channels or texts are other than at the last import. Click the row to see the changes.
+- To have changes taken in by themselves, right-click the row and choose Take in changes when the design is saved. Studio then follows the drawing also while you work in the other window. When something needs a decision, such as a channel that is gone, the import window opens instead. Click the row to see what was last taken in and to undo it. Only the project changes; uploading to the PLC is always a step of your own.
 - OpenECraft leaves a folder it does not know alone when it saves, but does not take it along when it copies or archives the project. Copy the whole folder when the PLC project is to come along.
 - The window shows what changes before anything is changed: the module each card becomes, new variables with their names, and variables that move with their module. Choose the module yourself where Studio does not know the order number, take the tick away from what you do not want, and choose the list new variables go to.
 - The design owns the cards, channels and function texts; the program owns the name of a variable once it exists. The addresses are Studio's, computed from the modules in order, and can differ from those in the drawing.
 - The project remembers what each channel became, so the next import of the same design shows only what changed. A card gone from the design leaves its module and variables in place until you say otherwise. Undo the import works while the window is open.
+
+## Devices that are set up, not programmed
+
+- Protection relays, drives and the like can have their settings in the project when a package for them is installed. Device settings → Settings from file in the project tree reads the maker's file. WRITING-AN-EXTENSION describes how such a package is made; the repository has an example with a made-up relay.
+- The page shows the settings by section, with range, unit and description. Search all settings, or show only those changed from the default or with problems. Logic equations are written below the table. The extension checks them half a second after you stop typing.
+- Save as file… writes the maker's file, and Read a file again… takes the values of a file into the same device. Studio never sends settings to the device; use the maker's program for that.
+- The settings are saved in the project and compared in Versions. They can be read without the extension.
+- An extension can also propose changes to the project, for example constants that follow a relay's settings. Proposed changes shows each change before it is made, and the last one taken in can be undone. Take its proposals without asking is a choice on this computer, and it never overwrites something you have changed since.
 
 ## Notes
 

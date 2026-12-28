@@ -45,6 +45,8 @@ pub struct Dialog {
     plan: Option<(Now, Plan)>,
     stale: bool,
     done: Option<Done>,
+    /// Taking in a followed design: without a window as long as nothing needs a decision.
+    quiet: bool,
 }
 
 struct Reading {
@@ -200,6 +202,14 @@ impl Studio {
             self.project_message = tr("Select a controller in the project tree first: the cards and variables come onto it.").into();
             return;
         };
+        // What was last taken in by itself, to see it and take it back.
+        let last = &self.electrical_import;
+        let news = device.design.as_ref().is_some_and(|l| self.design_standing(l) == files::Standing::Changed);
+        if last.quiet && last.done.is_some() && last.device == device.id && !news {
+            self.electrical_import.open = true;
+            self.electrical_import.quiet = false;
+            return;
+        }
         let project = self.project_path.as_deref();
         let known = device
             .design
@@ -223,6 +233,16 @@ impl Studio {
                 }
             }
         }
+    }
+
+    pub(crate) fn electrical_import_open(&self) -> bool {
+        self.electrical_import.open
+    }
+
+    /// Reads a followed design and takes it in without a window when that is safe.
+    pub(crate) fn follow_electrical_design(&mut self, file: PathBuf) {
+        self.start_electrical_import(file);
+        self.electrical_import.quiet = true;
     }
 
     /// Asks for the design file and starts reading it.
@@ -470,6 +490,30 @@ impl Studio {
                     }
                 }
             }
+        }
+        if dialog.quiet {
+            if dialog.reading.is_some() {
+                self.electrical_import = dialog;
+                return;
+            }
+            let safe = dialog.error.is_empty()
+                && dialog.plan.as_ref().is_some_and(|(_, made)| {
+                    made.problems.is_empty()
+                        && made.warnings.is_empty()
+                        && !made.signals.iter().any(|s| matches!(s.state, plan::State::Problem(_)))
+                });
+            if safe {
+                if dialog.plan.as_ref().is_some_and(|(_, made)| plan::changes(made, &dialog.choices)) {
+                    self.electrical_apply(&mut dialog);
+                }
+                if dialog.error.is_empty() {
+                    dialog.open = false;
+                    self.electrical_import = dialog;
+                    return;
+                }
+            }
+            // The user has to look at it.
+            dialog.quiet = false;
         }
         let name = self
             .instances
@@ -1429,6 +1473,53 @@ mod tests {
         studio.choose_electrical_import();
         read(&mut studio, &ctx);
         assert_eq!(standing(&studio), Standing::Same);
+    }
+
+    #[test]
+    fn a_followed_design_goes_in_by_itself_unless_it_needs_a_decision() {
+        use crate::electrical_files::{tests::Folder, Standing};
+        let root = Folder::new();
+        let file = root.0.join("Cabinet.json");
+        let mut design = sample::design();
+        electrical::write(&file, &design).unwrap();
+        let (mut studio, _) = studio();
+        studio.project_path = Some(root.0.join("P.procerion"));
+        let ctx = egui::Context::default();
+        studio.start_electrical_import(file.clone());
+        read(&mut studio, &ctx);
+        press(&mut studio, &ctx, &format("Import (modules: {}, variables: {})", &["3", "4"]));
+        studio.electrical_import = Dialog::default();
+        studio.engineering.follow(&file, true).unwrap();
+        look(&mut studio, &ctx);
+        let texts = |studio: &Studio| {
+            let lists = studio.objects.iter().map(|o| o.source.clone());
+            lists.collect::<Vec<_>>().join("\n") + &studio.source
+        };
+        assert!(!texts(&studio).contains("Pump 1 available"));
+
+        design.stations[0].cards[0].channels[0].description = "Pump 1 available".into();
+        electrical::write(&file, &design).unwrap();
+        look(&mut studio, &ctx);
+        assert!(studio.electrical_import.quiet);
+        read(&mut studio, &ctx);
+        assert!(texts(&studio).contains("Pump 1 available"));
+        assert!(!studio.electrical_import_open());
+        let standing = studio.design_standing(studio.instances[0].design.as_ref().unwrap());
+        assert_eq!(standing, Standing::Same);
+        // It can be seen and taken back afterwards.
+        studio.choose_electrical_import();
+        press(&mut studio, &ctx, tr("Undo the import"));
+        assert!(!texts(&studio).contains("Pump 1 available"));
+        studio.electrical_import = Dialog::default();
+
+        // A channel that is gone leaves its variable: the user looks at that.
+        design.stations[0].cards[0].channels.remove(0);
+        electrical::write(&file, &design).unwrap();
+        let before = texts(&studio);
+        look(&mut studio, &ctx);
+        read(&mut studio, &ctx);
+        assert!(studio.electrical_import_open() && !studio.electrical_import.quiet);
+        assert_eq!(texts(&studio), before);
     }
 
     /// Several designs in the folder: the user says which one.

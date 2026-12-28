@@ -42,6 +42,9 @@ pub(super) struct Information {
     /// The tests of the test manager (Studio 0.999.334). Last: an array of tables.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tests: Vec<crate::test_manager::TestCase>,
+    /// The settings of protection relays, drives and the like (Studio 0.999.363).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub device_settings: Vec<crate::device_settings::Stored>,
 }
 impl Information {
     pub(super) fn new(name: String) -> Self {
@@ -67,6 +70,7 @@ impl Information {
             notes: String::new(),
             analysis_off: Vec::new(),
             tests: Vec::new(),
+            device_settings: Vec::new(),
             documents: Vec::new(),
             motion:None,
             visu:None,
@@ -76,6 +80,7 @@ impl Information {
     }
     pub(super) fn validate(&self) -> Result<(), String> {
         crate::project_tools::validate(&self.tools)?;
+        crate::device_settings::validate(&self.device_settings)?;
         if let Some(visu) = &self.visu { visu.validate()?; }
         crate::visualizations::validate(&self.visualizations)?;
         if self.visu.is_some() && !self.visualizations.is_empty() {

@@ -1298,6 +1298,8 @@ impl Studio {
             self.assistant.project_opened();
             self.project_info = None;
             self.project_tools.close_all();
+            self.engineering.close_all();
+            self.settings_pages = Default::default();
             self.visu_designers.clear();
             self.visu_dialogs = Default::default();
             self.trace_dialogs = Default::default();
@@ -1368,6 +1370,8 @@ impl Studio {
                 self.recovery.next_document();
                 self.project_info = information;
                 self.project_tools.close_all();
+                self.engineering.close_all();
+                self.settings_pages = Default::default();
                 self.visu_designers.clear();
             self.visu_dialogs = Default::default();
             self.trace_dialogs = Default::default();

@@ -32,9 +32,15 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 
 ## Vos propres vues
 
-- Choisissez + Vue au-dessus de la barre d’outils pour une vue vide, ou une vue d’une analyse installée. Courbes est l’oscilloscope habituel.
+- Choisissez + Vue au-dessus de la barre d’outils pour une vue de votre domaine, un de vos modèles ou une vue vide. Courbes est l’oscilloscope habituel.
+- Cette vue → Enregistrer comme modèle… garde une vue pour d’autres projets, avec un domaine et une icône. Les fichiers sont sous Mes modèles de vue et peuvent être donnés à d’autres ; Importer un modèle de vue… en ouvre un.
 - + Panneau ajoute un panneau. Faites-le glisser par son nom pour diviser, empiler ou déplacer ; × l’enlève. Cette vue renomme, duplique et supprime.
 - Le paquet Analyse de réseau donne phaseurs, composantes symétriques, déséquilibre, puissance et harmoniques de trois tensions et courants. Choisissez les voies sous Voies et paramètres ; Studio les propose d’après des noms comme UL1 et IL1.
+- Puissance et énergie montre P, Q et S dans le temps, le triangle des puissances et l'énergie reçue et fournie. L'énergie est comptée pendant l'enregistrement et finit avec lui ; un registre durable a sa place dans le programme de l'automate.
+- Dans un réseau sans neutre (IT ou TT, 230 V entre phases), réglez Réseau sur Sans neutre et choisissez les tensions entre phases. Deux tensions et deux courants suffisent ; la puissance totale est juste, la valeur par phase n'en est qu'une part.
+- Impédance montre Z = U/I dans le plan R/X avec son trajet et des zones de référence au choix. Les zones servent à comparer, ce ne sont pas les réglages d'un relais.
+- Analyse PID (le paquet Analyse de régulation) lit le temps mort, la montée, le dépassement et la stabilisation d’un échelon de la consigne. Appuyez sur Garder comme avant, changez le réglage et refaites un échelon pour voir les deux côte à côte. Qualité de la boucle montre la tenue de la consigne en marche normale. L’analyse n’écrit rien dans l’automate.
+- Le paquet Analyse de ventilation offre Air humide (les points de la centrale dans un diagramme de Mollier ou de teneur en eau, avec point de rosée et enthalpie) et Centrale de traitement d’air (récupération de chaleur, SFP, débit et filtres). ≈ marque une humidité non mesurée, déduite du point précédent.
 - Placez seulement le curseur A pour voir un instant, ou A et B pour les échantillons entre eux.
 - Les courbes demandent une tâche et une entrée rapides : 1 ms donne 20 échantillons par période à 50 Hz. Avec un module de mesure, les voies contiennent plutôt des valeurs efficaces.
 - + Vue → Événements et comparaison place les enregistrements de protections (COMTRADE), les enregistrements sauvegardés et celui-ci sur un axe de temps, alignés par les horloges, les déclenchements, les formes d’onde ou à la main, avec une liste de tous les événements. Ouvrir dans l’oscilloscope permet d’utiliser curseurs, FFT et Analyse de réseau sur un tel enregistrement.
@@ -48,7 +54,7 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 
 ## Événements et notes
 
-- Les marques du tracé montrent les écritures (W), forçages (F), libérations (R), dépassements (!), un nouveau programme (U), les alarmes (A) et vos notes (N). Événements ({}) dans le panneau de droite les liste, avec recherche, filtre par type et sauts.
+- Les marques du tracé montrent les écritures (W), forçages (F), libérations (R), dépassements (!), un nouveau programme (U), les alarmes (A) et vos notes (N). Événements ({}) dans le panneau de droite les liste, avec recherche, filtre par type et sauts. Une variable écrite sans cesse ne reçoit que de petits traits en haut et n’est pas dans la liste ; Répétées la montre.
 - Les alarmes viennent de la configuration des alarmes (le runtime Procerion v0.45.0 ou plus récent les marque lui-même), de la passerelle IHM et de l’aperçu Visu.
 - Clic droit dans le tracé → Ajouter une note ici… Avec un runtime à partir de v0.31.0, la note est aussi gardée dans l’enregistrement sur l’automate.
 - Fichier enregistre et ouvre les enregistrements (.pscope), exporte en CSV et garde une référence de comparaison.

@@ -32,9 +32,15 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 
 ## Egne visninger
 
-- Velg + Visning over verktøylinjen for en tom visning, eller en fra en installert analyse. Kurver er det vanlige skopet.
+- Velg + Visning over verktøylinjen for en visning til fagområdet ditt, en av dine egne maler eller en tom visning. Kurver er det vanlige skopet.
+- Denne visningen → Lagre som mal … tar vare på en visning til andre prosjekter, med fagområde og ikon. Filene ligger under Mine visningsmaler og kan gis til andre; Importer visningsmal … åpner en.
 - + Panel legger til et panel. Dra det etter navnet for å dele, stable eller flytte; × tar det bort. Denne visningen gir nytt navn, dupliserer og sletter.
 - Pakken Kraftanalyse gir fasorer, sekvenskomponenter, usymmetri, effekt og overharmoniske for tre spenninger og strømmer. Velg kanalene under Kanaler og innstillinger; Studio foreslår dem ut fra navn som UL1 og IL1.
+- Effekt og energi viser P, Q og S over tid, effekttrekanten og energi inn og ut. Energien telles under opptaket og slutter med det; et register som skal vare, legges i PLS-programmet.
+- I et nett uten nøytral (IT eller TT, 230 V mellom fasene) setter du Nett til Uten nøytral og velger spenningene mellom fasene. To spenninger og to strømmer er nok; totaleffekten er riktig, mens verdien per fase bare er en andel av den.
+- Impedans viser Z = U/I i R/X-planet med banen og valgfrie referansesoner. Sonene er til sammenligning, ikke innstillingene i et vern.
+- PID-analyse (pakken Reguleringsanalyse) leser dødtid, stigetid, oversving og innsvingning av et sprang i settpunktet. Trykk Behold som før, endre innstillingen og gjør et nytt sprang for å se de to ved siden av hverandre. Sløyfekvalitet viser hvor godt sløyfen holder settpunktet i vanlig drift. Analysen skriver ingenting til PLS-en.
+- Pakken Ventilasjonsanalyse har Fuktig luft (punktene i aggregatet i et Mollier- eller vanninnholdsdiagram, med duggpunkt og entalpi) og Ventilasjonsaggregat (varmegjenvinning, SFP, luftmengde og filtre). ≈ merker en fuktighet som ikke er målt, men følger av punktet før.
 - Sett bare markør A for å se ett øyeblikk, eller A og B for samplingene mellom dem.
 - Kurver krever en rask task og en rask inngang: 1 ms gir 20 samplinger per periode ved 50 Hz. Med en målemodul lar du kanalene holde RMS-verdier i stedet.
 - + Visning → Hendelser og sammenligning legger opptak fra vern (COMTRADE), lagrede opptak og dette på én tidsakse, justert etter klokker, triggere, kurveform eller for hånd, med én liste over alle hendelser. Åpne i skopet lar markører, FFT og Kraftanalyse virke på et vernopptak.
@@ -48,7 +54,7 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 
 ## Hendelser og notater
 
-- Merkene i plottet viser skriving (W), force (F), frigivelse (R), overskridelser (!), nytt program (U), alarmer (A) og egne notater (N). Hendelser ({}) i panelet til høyre lister dem, med søk, filter på type og hopp.
+- Merkene i plottet viser skriving (W), force (F), frigivelse (R), overskridelser (!), nytt program (U), alarmer (A) og egne notater (N). Hendelser ({}) i panelet til høyre lister dem, med søk, filter på type og hopp. En variabel som skrives igjen og igjen, får bare korte streker øverst og står ikke i listen; Gjentatte viser den.
 - Alarmer kommer fra alarmkonfigurasjonen (Procerion Runtime v0.45.0 eller nyere merker dem selv), fra HMI-gatewayen og fra Visu-forhåndsvisningen.
 - Høyreklikk i plottet → Legg til et notat her… Med en runtime fra v0.31.0 lagres notatet også i opptaket på PLS-en.
 - Fil lagrer og åpner opptak (.pscope), eksporterer CSV og holder en referanse å sammenligne med.

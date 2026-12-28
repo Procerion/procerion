@@ -16,9 +16,9 @@ endres aldri.
 > Filformater kan fortsatt endres. Ikke bruk det til å styre maskiner der en
 > feil kan skade folk eller utstyr.
 
-![Startvinduet med prosjektmalene](screenshots/templates.png)
-
 ![Et funksjonsblokkdiagram med online-verdier, Watch og prosjekttreet](screenshots/function_block_diagram.png)
+
+![Startvinduet med prosjektmalene](screenshots/templates.png)
 
 <details>
 <summary><b>Flere skjermbilder</b></summary>
@@ -39,6 +39,12 @@ HMI-designeren
 
 ![HMI-designeren](screenshots/hmi.png)
 
+Alarmkonfigurasjonen og oppskriftene i malen for hjemmebryggeriet
+
+![Alarmkonfigurasjon](screenshots/alarm_configuration.png)
+
+![Oppskrifter](screenshots/recipes.png)
+
 Enhetsvisningen: en PFC200 med K-bus-modulene og I/O-adressene
 
 ![Enhetsvisning](screenshots/device_view.png)
@@ -56,6 +62,12 @@ Skopet: et opptak fra PLS-en, og spekteret
 ![Skop](screenshots/scope.png)
 
 ![Skopets spekter](screenshots/scope_fft.png)
+
+Visninger etter fagområde i skopet: menyen, og viserne i et trefasenett
+
+![Menyen med visninger](screenshots/scope_views.png)
+
+![Visere og sekvenskomponenter](screenshots/scope_phasors.png)
 
 </details>
 

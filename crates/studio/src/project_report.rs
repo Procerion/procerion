@@ -9,7 +9,7 @@ mod ladder_svg;
 #[path = "report_markdown.rs"]
 mod markdown;
 #[path = "report_io.rs"]
-mod io;
+pub(crate) mod io;
 #[derive(Serialize)]
 struct Snapshot {
     report_schema: u32,

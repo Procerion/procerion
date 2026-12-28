@@ -707,7 +707,7 @@ impl Studio {
             truncated,
         })
     }
-    fn invalidate_object_locations(&mut self) {
+    pub(super) fn invalidate_object_locations(&mut self) {
         self.project_fbs = user_fb::Catalog::default();
         self.semantic_entry = None;
         self.semantic = semantic::Client::default();

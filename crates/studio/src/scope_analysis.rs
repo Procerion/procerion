@@ -58,6 +58,17 @@ pub struct Key {
     pub channels: BTreeMap<String, usize>,
     pub settings: BTreeMap<String, String>,
     pub language: &'static str,
+    /// The newest sample given once ([`Fed`]), when the analysis wants that.
+    pub fed: Option<u64>,
+    /// How many buttons have been pressed.
+    pub pressed: u64,
+}
+
+/// What an analysis that counts has been given of which recording.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Fed {
+    pub stamp: String,
+    pub last_ns: Option<u64>,
 }
 
 /// A running analysis.
@@ -72,6 +83,10 @@ pub struct Analyser {
     last: Option<Instant>,
     asked: Option<Key>,
     next: u64,
+    pub fed: Option<Fed>,
+    /// A button pressed in a panel, for the next request.
+    pub action: Option<String>,
+    pub pressed: u64,
     pub report: Option<Report>,
     /// Why there is no result for the samples now.
     pub problem: String,
@@ -126,6 +141,9 @@ impl Analyser {
             last: None,
             asked: None,
             next: 1,
+            fed: None,
+            action: None,
+            pressed: 0,
             report: None,
             problem: String::new(),
             ended: None,
@@ -240,6 +258,9 @@ impl Analyser {
             last: None,
             asked: None,
             next: 1,
+            fed: None,
+            action: None,
+            pressed: 0,
             report: None,
             problem: String::new(),
             ended: None,

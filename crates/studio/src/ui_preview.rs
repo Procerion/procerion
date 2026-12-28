@@ -96,6 +96,16 @@ mod tests {
                     egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["POU_MPBUS".into()], true, false));
                 }));
             }
+            // 0.999.362: repeated writes and a TIME beside the curves of a loop.
+            {
+                let ctx = egui::Context::default();
+                crate::theme::set_for_test(&ctx, theme);
+                let mut scope = crate::scope::Scope::default();
+                scope.busy_for_test();
+                write("scope-writes", render(&ctx, size, |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
+                }));
+            }
             // Phase 4: a math channel, events and a reference over time, then XY and FFT.
             for (name, mode) in [("scope-math", crate::scope::ViewMode::Time), ("scope-xy", crate::scope::ViewMode::Xy), ("scope-fft", crate::scope::ViewMode::Fft)] {
                 let ctx = egui::Context::default();

@@ -32,9 +32,15 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 
 ## Views of your own
 
-- Choose + View over the tool bar for an empty view, or one from an installed analysis. Plots is the ordinary scope.
+- Choose + View over the tool bar for a view of your field of work, one of your own templates or an empty view. Plots is the ordinary scope.
+- This view → Save as template… keeps a view for other projects, with a field of work and an icon. The files lie under My view templates and can be given to others; Import view template… opens one.
 - + Panel adds a panel. Drag it by its name to split, stack or move it; × takes it away. This view renames, duplicates and deletes.
 - The package Power analysis gives phasors, sequence components, unbalance, power and harmonics of three voltages and currents. Choose the channels under Channels and settings; Studio proposes them from names such as UL1 and IL1.
+- Power and energy shows P, Q and S over time, the power triangle and energy in and out. Energy is counted while recording and ends with the recording; keep a lasting register in the PLC program.
+- In a network without neutral (IT or TT, 230 V between phases) set Network to Without neutral and choose the voltages between phases. Two voltages and two currents are enough; the total power is right, the value per phase is only a share of it.
+- Impedance shows Z = U/I in the R/X plane with its path and optional reference zones. The zones are for comparison, not the settings of a relay.
+- PID analysis (the package Control analysis) reads dead time, rise, overshoot and settling from a step of the setpoint. Press Keep as before, change the tuning and step again to see the two beside each other. Loop quality shows how well the loop keeps its setpoint in normal operation. The analysis writes nothing to the PLC.
+- The package Ventilation analysis has Moist air (the unit's points in a Mollier or water content diagram, with dew point and enthalpy) and Air handling unit (heat recovery, SFP, airflow and filters). ≈ marks a humidity that is not measured but follows from the point before.
 - Place only cursor A to see one moment, or A and B for the samples between them.
 - Curves need a fast task and a fast input: 1 ms gives 20 samples per 50 Hz period. With a measuring module, let the channels hold RMS values instead.
 - + View → Events and comparison puts records of relays (COMTRADE), saved recordings and this one on one time axis, lined up by clocks, triggers, waveforms or by hand, with one list of every event. Open in the scope lets the cursors, FFT and Power analysis work on a relay's record.
@@ -48,7 +54,7 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 
 ## Events and notes
 
-- The marks in the plot show writes (W), forces (F), releases (R), overruns (!), a new program (U), alarms (A) and your own notes (N). Events ({}) in the panel on the right lists them, with search, a filter by type and jumps.
+- The marks in the plot show writes (W), forces (F), releases (R), overruns (!), a new program (U), alarms (A) and your own notes (N). Events ({}) in the panel on the right lists them, with search, a filter by type and jumps. A variable that is written again and again gets only short ticks at the top and is left out of the list; Repeated shows it.
 - Alarms come from the alarm configuration (the Procerion Runtime v0.45.0 or newer marks them itself), from the HMI gateway and from the Visu preview.
 - Right-click in the plot → Add a note here… With a runtime from v0.31.0 the note is also kept in the recording on the PLC.
 - File saves and opens recordings (.pscope), exports CSV and keeps a reference to compare with.

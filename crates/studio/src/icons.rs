@@ -42,6 +42,8 @@ pub enum Icon {
     HomeAssistant,
     /// The black box: a cylinder, as the scope's button (0.999.204).
     BlackBox,
+    /// The settings of a device: three sliders (0.999.363).
+    Settings,
 }
 
 /// The tree icon of a program object: GVL and DUT by kind, POUs by language.
@@ -78,7 +80,7 @@ pub fn paint_on(p: &egui::Painter, rect: Rect, kind: Icon) {
         Icon::Method | Icon::Property => if crate::theme::light() { crate::theme::info() } else { Color32::from_rgb(158, 174, 219) },
         Icon::Alarm => crate::theme::warning(),
         Icon::Library => if crate::theme::light() { Color32::from_rgb(110, 65, 138) } else { Color32::from_rgb(172, 160, 193) },
-        Icon::Task | Icon::Io | Icon::Trace | Icon::Symbols | Icon::Recipe | Icon::BlackBox | Icon::DataSource | Icon::HomeAssistant => if crate::theme::light() { Color32::from_rgb(55, 106, 48) } else { Color32::from_rgb(162, 187, 143) },
+        Icon::Task | Icon::Io | Icon::Trace | Icon::Symbols | Icon::Recipe | Icon::BlackBox | Icon::DataSource | Icon::HomeAssistant | Icon::Settings => if crate::theme::light() { Color32::from_rgb(55, 106, 48) } else { Color32::from_rgb(162, 187, 143) },
     };
     let stroke = Stroke::new(1.3_f32, color);
     let pt = |x: f32, y: f32| {
@@ -163,6 +165,12 @@ pub fn paint_on(p: &egui::Painter, rect: Rect, kind: Icon) {
             p.circle_stroke(pt(0.25, 0.5), rect.width() * 0.23, stroke);
             p.circle_stroke(pt(0.75, 0.5), rect.width() * 0.23, stroke);
             line(pt(0.35, 0.5), pt(0.65, 0.5));
+        }
+        Icon::Settings => {
+            for (y, x) in [(0.18, 0.7), (0.5, 0.3), (0.82, 0.6)] {
+                line(pt(0.02, y), pt(0.98, y));
+                p.circle_filled(pt(x, y), rect.width() * 0.13, color);
+            }
         }
         Icon::Plus => {
             line(pt(0.5, 0.1), pt(0.5, 0.9));

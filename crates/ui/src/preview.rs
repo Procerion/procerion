@@ -157,6 +157,9 @@ fn shape(shape: &egui::Shape, out: &mut String) {
             // its glyph positions or font size.
             let laid = t.galley.rows.iter().fold(egui::Rect::NOTHING, |all, row| all.union(row.rect));
             let scale = if laid.height() > 0. { t.galley.rect.height() / laid.height() } else { 1. };
+            if t.angle != 0. {
+                out.push_str(&format!("<g transform='rotate({} {} {})'>", t.angle.to_degrees(), t.pos.x, t.pos.y));
+            }
             for row in &t.galley.rows {
                 // One text per colour, as a name with its kind dimmed after it.
                 for glyphs in row.glyphs.chunk_by(|a, b| a.section_index == b.section_index) {
@@ -187,6 +190,9 @@ fn shape(shape: &egui::Shape, out: &mut String) {
                     escape(&text)
                 ));
                 }
+            }
+            if t.angle != 0. {
+                out.push_str("</g>");
             }
         }
         _ => {}

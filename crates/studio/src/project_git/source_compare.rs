@@ -10,6 +10,12 @@ struct Project {
     devices: Vec<Device>,
     #[serde(default)]
     objects: Vec<Object>,
+    information: Option<Information>,
+}
+#[derive(Deserialize)]
+struct Information {
+    #[serde(default)]
+    device_settings: Vec<crate::device_settings::Stored>,
 }
 #[derive(Deserialize)]
 struct Device {
@@ -142,6 +148,11 @@ fn extract(text: Option<&str>) -> Result<BTreeMap<Key, Source>, String> {
             device.main.ok_or("Controller Main source is missing")?
         };
         insert(Some(device.id), "Main".into(), "Main".into(), main)?;
+    }
+    for stored in project.information.into_iter().flat_map(|i| i.device_settings) {
+        // Two devices may have the same name; the number tells them apart.
+        let name = format!("{} #{}", stored.settings.name, stored.id);
+        insert(None, "Device settings".into(), name, crate::device_settings::text(&stored.settings))?;
     }
     for object in project.objects {
         let name = match &object.parent {

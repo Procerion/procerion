@@ -130,6 +130,7 @@ mod records;
 mod records_ui;
 mod scope_analysis;
 mod scope_panels;
+mod scope_view_templates;
 mod scope_views;
 mod scope_math;
 mod scope_expr;
@@ -199,6 +200,8 @@ mod st_spacing_preview;
 mod start_recent;
 mod start_screen;
 mod project_tools;
+mod engineering;
+mod device_settings;
 mod startup;
 mod symbol_search;
 mod symbols_panel;
@@ -255,6 +258,8 @@ enum Tab {
     /// The selected PLC's alarm configuration (Studio 0.999.195).
     Alarms,
     DataSources,
+    /// The settings of a device that is not a PLC, by its number (Studio 0.999.363).
+    Settings(u32),
 }
 impl Tab {
     fn label(self) -> &'static str {
@@ -276,6 +281,7 @@ impl Tab {
             Self::Recipes(_) => crate::i18n::tr("Recipes"),
             Self::Alarms => crate::i18n::tr("Alarm Configuration"),
             Self::DataSources => crate::i18n::tr("Data Sources"),
+            Self::Settings(_) => crate::i18n::tr("Device settings"),
         })
     }
 }
@@ -286,6 +292,8 @@ struct Studio {
     pending_template: Option<project_templates::Prepared>,
     project_info: Option<project_info::Information>,
     project_tools: project_tools::Tools,
+    engineering: engineering::Engineering,
+    settings_pages: device_settings::Pages,
     visu_designers: std::collections::BTreeMap<String, visu_designer::Designer>,
     visu_dialogs: visualizations::Dialogs,
     trace_dialogs: traces::Dialogs,
@@ -420,6 +428,8 @@ impl Studio {
             pending_template: None,
             project_info: None,
             project_tools: Default::default(),
+            engineering: Default::default(),
+            settings_pages: Default::default(),
             visu_designers: Default::default(),
             visu_dialogs: Default::default(),
             trace_dialogs: Default::default(),
@@ -1094,6 +1104,9 @@ impl Studio {
                 .recipes
                 .get(i)
                 .map_or_else(|| tab.label().into(), |d| d.name.clone()),
+            Tab::Settings(id) => self
+                .device_settings(id)
+                .map_or_else(|| tab.label().into(), |s| s.settings.name.clone()),
             _ => crate::i18n::tr(tab.label()).into(),
         }
     }
@@ -1935,6 +1948,7 @@ impl Studio {
             Tab::Recipes(_) => Icon::Recipe,
             Tab::Alarms => Icon::Alarm,
             Tab::DataSources => Icon::DataSource,
+            Tab::Settings(_) => Icon::Settings,
             Tab::ProjectInfo => Icon::Project,
             Tab::Visu(_) => Icon::Catalog,
         }
@@ -2873,6 +2887,7 @@ impl Studio {
             Tab::Recipes(at) => self.recipes_ui(ui, at),
             Tab::Alarms => self.alarms_ui(ui),
             Tab::DataSources => self.data_sources_ui(ui),
+            Tab::Settings(id) => self.device_settings_ui(ui, id),
             Tab::DeviceView => self.device_view_ui(ui),
             Tab::Scope => self.current_runtime_mut().scope_ui(ui),
             Tab::Runtimes => {
@@ -3548,6 +3563,9 @@ impl eframe::App for Studio {
         self.extension_dialogs(ctx);
         self.extension_tick(ctx);
         self.project_tool_tick(ctx);
+        self.engineering_tick(ctx);
+        self.engineering_window(ctx);
+        self.device_settings_dialogs(ctx);
         self.visualization_instances(ctx);
         self.object_action_dialog(ctx);
         self.plcopen_import_dialog(ctx);

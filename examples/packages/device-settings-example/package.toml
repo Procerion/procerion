@@ -1,0 +1,31 @@
+# An example engineering extension (docs/WRITING-AN-EXTENSION.md): the settings of a made-up
+# protection relay in the project, checked by the extension, and its pickups kept as constants
+# in the PLC program. Build the program first: node build.mjs
+schema_version = 1
+id = "org.example.relay"
+name = "Example relay"
+version = "0.1.0"
+kind = "tools"
+status = "tools-ready"
+
+[i18n.nb]
+name = "Eksempelvern"
+
+[[tools]]
+id = "relay"
+name = "Example relay"
+description = "Reads, checks and writes settings files of a made-up relay, and proposes its pickups as constants in the program."
+scope = "engineering"
+executables = { windows = "bin/example-relay.exe", linux = "bin/example-relay", macos = "bin/example-relay" }
+
+[tools.i18n.nb]
+name = "Eksempelvern"
+description = "Leser, kontrollerer og skriver innstillingsfiler for et oppdiktet vern, og foreslår startverdiene som konstanter i programmet."
+
+[[tools.settings]]
+id = "relay"
+name = "Example relay (EX-50)"
+files = ["relay"]
+
+[tools.settings.i18n.nb]
+name = "Eksempelvern (EX-50)"

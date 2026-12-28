@@ -58,6 +58,9 @@ pub enum ToolScope {
     /// Works out panels for a view of the scope from its samples
     /// (`plc_runtime_client::analysis`, over stdin and stdout), Studio 0.999.357. No window.
     Analysis,
+    /// Reads the open project and proposes changes to it, and knows the settings files in
+    /// `settings` (`plc_runtime_client::engineering`, over stdin and stdout), Studio 0.999.363.
+    Engineering,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -395,6 +398,35 @@ pub struct Tool {
     /// Studio follows every file there to see that the design was saved (Studio 0.999.351).
     #[serde(default)]
     pub folders: Vec<String>,
+    /// The settings files an engineering extension reads and writes (`[[tools.settings]]`).
+    #[serde(default)]
+    pub settings: Vec<SettingsFile>,
+}
+
+/// A kind of settings file an engineering extension knows, such as a protection relay's.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SettingsFile {
+    pub id: String,
+    /// What the menu calls it, for example the maker and the series.
+    pub name: String,
+    /// The file extensions, without the dot; the first is used for a new file.
+    pub files: Vec<String>,
+    #[serde(default)]
+    pub i18n: BTreeMap<String, LocalText>,
+}
+
+impl SettingsFile {
+    pub fn name_in(&self, language: &str) -> &str {
+        local(&self.i18n, language, |t| t.name.as_ref()).unwrap_or(&self.name)
+    }
+    fn valid(&self) -> bool {
+        identifier(&self.id)
+            && !self.name.trim().is_empty()
+            && (1..=16).contains(&self.files.len())
+            && self.files.iter().all(|f| identifier(f))
+            && valid_texts(&self.i18n)
+    }
 }
 
 /// The values a tool argument may name. `{data}` is the exchange folder of a project tool,
@@ -476,7 +508,11 @@ impl Tool {
                 && (!self.files.is_empty()
                     || !self.folders.is_empty()
                     || self.arguments.iter().any(|a| a.contains("{input}") || a.contains("{output}"))))
-            || (self.scope == ToolScope::Analysis && !self.models.is_empty())
+            || (matches!(self.scope, ToolScope::Analysis | ToolScope::Engineering) && !self.models.is_empty())
+            || (self.scope != ToolScope::Engineering && !self.settings.is_empty())
+            || self.settings.len() > 32
+            || !self.settings.iter().all(SettingsFile::valid)
+            || (1..self.settings.len()).any(|i| self.settings[..i].iter().any(|s| s.id == self.settings[i].id))
         {
             return Err(procerion_i18n::format("Invalid tool in the package: {}", &[&(self.id).to_string()]));
         }
@@ -533,6 +569,10 @@ impl RuntimePackage {
     /// The analyses for the scope of this package (`scope = "analysis"`).
     pub fn analysis_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
         self.tools.iter().filter(|tool| tool.scope == ToolScope::Analysis)
+    }
+    /// The extensions of this package that work on the project (`scope = "engineering"`).
+    pub fn engineering_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
+        self.tools.iter().filter(|tool| tool.scope == ToolScope::Engineering)
     }
     /// Whether devices of this package can have programs (an integration package cannot).
     pub fn programmable(&self) -> bool {
@@ -1381,6 +1421,17 @@ arguments = [\"--data\", \"{data}\"]
         assert!(!offer.takes("FB_PI") && !offer.takes("DINT"));
         let empty = format!("{base}[service.setup.offer]\nlabel=' '\n");
         assert!(RuntimePackage::parse(&empty).is_err());
+    }
+    #[test]
+    fn an_engineering_extension_names_the_settings_files_it_reads() {
+        let text = include_str!("../../../examples/packages/device-settings-example/package.toml");
+        let package = RuntimePackage::parse(text).unwrap();
+        let tool = package.engineering_tools().next().unwrap();
+        assert_eq!((tool.settings[0].name_in("nb"), tool.settings[0].files[0].as_str()), ("Eksempelvern (EX-50)", "relay"));
+        assert_eq!(package.project_tools().count() + package.analysis_tools().count(), 0);
+        // Only such an extension is asked to read them.
+        assert!(RuntimePackage::parse(&text.replace("scope = \"engineering\"", "scope = \"analysis\"")).is_err());
+        assert!(RuntimePackage::parse(&text.replace("files = [\"relay\"]", "files = []")).is_err());
     }
     #[test]
     fn dynamic_timer_pt_is_explicit_and_requires_the_base_timer() {

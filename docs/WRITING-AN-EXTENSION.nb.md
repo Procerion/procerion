@@ -21,6 +21,7 @@ Studio bygges aldri på nytt, og ingenting lastes inn i Studios prosess.
 | Kompilator (rollen `compiler`) | Bygger ST-en Studio lager, til et program for runtimen din. | I runtime-adapterens prosess |
 | Verktøy | Et program med eget vindu for innstillinger Studio ikke dekker, startet fra Studio med enhetens adresse. | Egen prosess |
 | Analyse for skopet (`scope = "analysis"`) | Regner ut noe fra skopets samplinger; Studio tegner det som paneler i brukerens visninger. | Egen prosess, startet når en visning bruker den |
+| Utvidelse på prosjektet (`scope = "engineering"`) | Leser det åpne prosjektet, får beskjed når det endres, foreslår endringer brukeren tar inn, og leser, kontrollerer og skriver innstillingsfiler for enheter som ikke er PLS-er, for eksempel vern. | Egen prosess, startet av brukeren eller når innstillingene åpnes |
 | Hjelpesider | Sider i Studios hjelp under *Utvidelser*, åpnes med F1 på nøklene sine. | Leses av Studio |
 | Bussdriver | Driver en feltbuss for Procerion Runtime på PLS-en. | Egen prosess på PLS-en, se [FELTBUSS-OG-ENHETSPAKKER.nb.md](FELTBUSS-OG-ENHETSPAKKER.nb.md) |
 | Tjeneste for PLS-en (`kind = "service"`) | Et program Procerion Runtime kjører ved siden av seg selv på PLS-en, med variablene programmet gir det, for eksempel en integrasjon mot et annet system. | Egen prosess på PLS-en, se under |
@@ -336,9 +337,9 @@ executables = { windows = "bin/power.exe", linux = "bin/power" }
 ~~~
 
 Studio skriver ett JSON-objekt per linje til stdin og leser ett per linje fra stdout
-(`plc_runtime_client::analysis`, MIT, format 1); stderr er fri til meldinger under utvikling.
+(`plc_runtime_client::analysis`, MIT, format 3); stderr er fri til meldinger under utvikling.
 
-- `{"describe":{"format":1,"language":"nb"}}` besvares med `{"description":{…}}`: `inputs` (`id`, `name`,
+- `{"describe":{"format":3,"language":"nb"}}` besvares med `{"description":{…}}`: `inputs` (`id`, `name`,
   `hint`, `required` og `usual_names`, små bokstaver og sifre, som Studio foreslår kanaler ut fra),
   `settings` (`choices`, eller et tall med `range`), `panels` (`id`, `name`) og foreslåtte `views` med
   oppsett av egne paneler og skopets (`scope.time`, `scope.xy`, `scope.fft`, `scope.spectrogram`,
@@ -350,6 +351,55 @@ Studio skriver ett JSON-objekt per linje til stdin og leser ett per linje fra st
 Paneltypene er `phasors`, `table`, `bars` (med grenser), `lines`, `values` (store tall med nivå) og
 `text`. Farger er numre i skopets palett. Studio sender én forespørsel om gangen; et svar som tar mer enn
 15 sekunder, avslutter prosessen. I Rust: implementer `Analysis` og kall `serve`.
+
+Format 2 (Studio 0.999.359; analyser i format 1 virker fortsatt):
+
+- `plane`: områder, baner og merker med samme skala begge veier, for eksempel R og X; `bare` gir ingen akser. En
+  bane med `times_s` setter markør A når den klikkes.
+- `lines` kan ha en akse til høyre (`right`), verdien nå etter navnet (`value`), alltid 0 på aksen (`from_zero`)
+  og en minste høyde (`least`).
+- `values` kan ha knapper (`actions`); neste forespørsel har ID-en til den som ble trykket, i `action`.
+- Med `"fresh":true` i beskrivelsen har hver forespørsel også `fresh`: samplingene siden forrige forespørsel, hver
+  nøyaktig én gang og i rekkefølge, uansett hva som vises. `restart` betyr et annet opptak eller andre kanaler.
+
+Format 3 (Studio 0.999.361). En eldre Studio avviser en beskrivelse med `format` 3, så en analyse som bare bruker
+`field`, `icon`, `hint` og `kind`, som eldre hopper over, kan beholde `format` 2:
+
+- `field` i beskrivelsen (`id` og `name`) er gruppen visningene står i i menyen **+ Visning**; pakker med samme id
+  deler gruppe. Brukt til nå: `process-control`, `power-systems` og `hvac`.
+- En visning kan ha et `icon` (ett av `plc_runtime_client::analysis::ICONS`) og en `hint`.
+- Hver inngang har variabelens IEC-type i `kind`. En `TIME` kommer i nanosekunder.
+- `chart`: kurver med en akse hver vei som ikke trenger å være tid, i et gitt område eller tilpasset, lineær eller
+  logaritmisk, med områder, kurver (stiplet, prikker, med pil eller etikett) og merker, for eksempel fuktig luft, en
+  pumpekurve eller en ventilkarakteristikk. En kurve med `times_s` setter markør A når den klikkes.
+- `lines` kan ha `bands` (en toleranse, et tidsrom) og `flags` (et navngitt øyeblikk).
+
+## En utvidelse som arbeider på prosjektet
+
+Et verktøy med `scope = "engineering"` (Studio 0.999.363, også i en pakke med `kind = "tools"`)
+arbeider på prosjektet samtidig med brukeren: et annet prosjekteringsverktøy som skal følge
+programmet, en generator, eller støtte for enheter som stilles inn i stedet for å programmeres.
+Eksemplet er `examples/adapters/example-relay` (MIT) med pakken
+`examples/packages/device-settings-example`: et oppdiktet vern med innstillingene i prosjektet og
+startverdiene holdt som konstanter i PLS-programmet. Bygg det med
+`node examples/packages/device-settings-example/build.mjs`.
+
+Manifestet, meldingene og reglene står i [den engelske siden](WRITING-AN-EXTENSION.md#an-extension-that-works-on-the-project).
+Kort fortalt:
+
+- Studio starter programmet, og begge sider skriver ett JSON-objekt per linje over stdin og stdout
+  (`plc_runtime_client::engineering`, MIT, format 1).
+- Utvidelsen henter prosjektet, leser delene den trenger, og får `changed` innen et sekund når noe
+  endres.
+- Den endrer ingenting selv, men sender `propose`. Brukeren tar inn eller avviser hver endring, eller
+  har valgt «Ta inn forslagene uten å spørre». Valget ligger på maskinen, aldri i prosjektfila.
+- Hver endring har hashen til det den ble laget fra. Er delen endret siden, avvises endringen også for
+  en utvidelse brukeren stoler på, så brukerens arbeid aldri skrives over.
+- Bare prosjektet endres. API-et kan ikke bygge, laste opp eller skrive til en PLS eller enhet, og gir
+  ikke fra seg adresser, brukernavn, passord eller sertifikater.
+- Med `[[tools.settings]]` leser (`import`), skriver (`export`) og kontrollerer (`check`) utvidelsen en
+  innstillingsfil. Studio lagrer innstillingene i prosjektet, tegner siden og kontrollerer områder og
+  valg. Studio sender aldri innstillinger til en enhet.
 
 ## Del pakken
 

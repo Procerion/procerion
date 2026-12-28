@@ -47,6 +47,8 @@ pub mod extensions;
 pub mod extension_setup;
 pub mod project_tool;
 pub mod electrical;
+pub mod device_settings;
+pub mod engineering;
 pub mod debug;
 pub mod debug_expr;
 pub mod project_copy;

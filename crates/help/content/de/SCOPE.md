@@ -32,9 +32,15 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 
 ## Eigene Ansichten
 
-- Wählen Sie + Ansicht über der Werkzeugleiste für eine leere Ansicht oder eine aus einer installierten Analyse. Kurven ist das gewöhnliche Oszilloskop.
+- Wählen Sie + Ansicht über der Werkzeugleiste für eine Ansicht Ihres Fachgebiets, eine Ihrer eigenen Vorlagen oder eine leere Ansicht. Kurven ist das gewöhnliche Oszilloskop.
+- Diese Ansicht → Als Vorlage speichern … bewahrt eine Ansicht für andere Projekte auf, mit Fachgebiet und Symbol. Die Dateien liegen unter Meine Ansichtsvorlagen und lassen sich weitergeben; Ansichtsvorlage importieren … öffnet eine.
 - + Bereich fügt einen Bereich hinzu. Am Namen ziehen teilt, stapelt oder verschiebt ihn; × entfernt ihn. Diese Ansicht benennt um, dupliziert und löscht.
 - Das Paket Netzanalyse gibt Zeiger, symmetrische Komponenten, Unsymmetrie, Leistung und Oberschwingungen von drei Spannungen und Strömen. Die Kanäle wählen Sie unter Kanäle und Einstellungen; Studio schlägt sie nach Namen wie UL1 und IL1 vor.
+- Leistung und Energie zeigt P, Q und S über der Zeit, das Leistungsdreieck und die bezogene und gelieferte Energie. Gezählt wird während der Aufzeichnung und nur für sie; ein dauerhaftes Register gehört ins SPS-Programm.
+- In einem Netz ohne Neutralleiter (IT oder TT, 230 V zwischen den Phasen) stellen Sie Netz auf Ohne Neutralleiter und wählen die Spannungen zwischen den Phasen. Zwei Spannungen und zwei Ströme genügen; die Gesamtleistung stimmt, der Wert je Phase ist nur ein Anteil davon.
+- Impedanz zeigt Z = U/I in der R/X-Ebene mit ihrem Verlauf und wählbaren Referenzzonen. Die Zonen dienen dem Vergleich und sind keine Einstellungen eines Schutzrelais.
+- PID-Analyse (das Paket Regelungsanalyse) liest Totzeit, Anstieg, Überschwingen und Einschwingen aus einem Sprung des Sollwerts. Drücken Sie Als vorher behalten, ändern Sie die Einstellung und springen Sie erneut, um beide nebeneinander zu sehen. Regelgüte zeigt, wie gut der Sollwert im normalen Betrieb gehalten wird. Die Analyse schreibt nichts in die SPS.
+- Das Paket Lüftungsanalyse hat Feuchte Luft (die Punkte des Geräts im Mollier- oder Wassergehaltsdiagramm, mit Taupunkt und Enthalpie) und Lüftungsgerät (Wärmerückgewinnung, SFP, Volumenstrom und Filter). ≈ kennzeichnet eine Feuchte, die nicht gemessen ist, sondern aus dem Punkt davor folgt.
 - Nur Cursor A setzen zeigt einen Augenblick, A und B die Samples dazwischen.
 - Kurven brauchen eine schnelle Task und einen schnellen Eingang: 1 ms gibt 20 Samples je 50-Hz-Periode. Mit einem Messmodul enthalten die Kanäle stattdessen Effektivwerte.
 - + Ansicht → Ereignisse und Vergleich stellt Aufzeichnungen von Schutzgeräten (COMTRADE), gespeicherte und diese auf eine Zeitachse, ausgerichtet nach Uhren, Triggern, Kurvenformen oder von Hand, mit einer Liste aller Ereignisse. Im Oszilloskop öffnen macht Cursor, FFT und Netzanalyse für eine solche Aufzeichnung nutzbar.
@@ -48,7 +54,7 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 
 ## Ereignisse und Notizen
 
-- Die Marken im Plot zeigen Schreiben (W), Forcen (F), Freigeben (R), Überschreitungen (!), ein neues Programm (U), Alarme (A) und eigene Notizen (N). Ereignisse ({}) im Bereich rechts listet sie, mit Suche, Filter nach Typ und Sprüngen.
+- Die Marken im Plot zeigen Schreiben (W), Forcen (F), Freigeben (R), Überschreitungen (!), ein neues Programm (U), Alarme (A) und eigene Notizen (N). Ereignisse ({}) im Bereich rechts listet sie, mit Suche, Filter nach Typ und Sprüngen. Eine Variable, die immer wieder geschrieben wird, bekommt nur kurze Striche am oberen Rand und fehlt in der Liste; Wiederholte zeigt sie.
 - Alarme kommen aus der Alarmkonfiguration (die Procerion Runtime v0.45.0 oder neuer markiert sie selbst), vom HMI-Gateway und aus der Visu-Vorschau.
 - Rechtsklick im Plot → Hier eine Notiz hinzufügen… Mit einer Runtime ab v0.31.0 wird die Notiz auch in der Aufzeichnung auf der SPS gespeichert.
 - Datei speichert und öffnet Aufzeichnungen (.pscope), exportiert CSV und hält eine Referenz zum Vergleich.

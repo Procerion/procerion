@@ -5,12 +5,14 @@
 //! and its settings; the views belong to the PLC in the project.
 use crate::i18n::{format, tr};
 use crate::scope::{Scope, ViewMode};
-use crate::scope_analysis::{installed, Analyser, Installed, Key};
-use crate::scope_icons::{Glyph, IconButton};
+use crate::scope_analysis::{installed, Analyser, Fed, Installed, Key};
+use crate::scope_icons::{menu_row, Glyph, IconButton};
+use crate::scope_panels::Did;
+use crate::scope_view_templates::{self as templates, Template};
 use crate::theme;
 use eframe::egui;
 use egui_dock::{DockState, NodeIndex};
-use plc_runtime_client::analysis::{Analyse, Description, Layout, Samples, MAX_SAMPLES};
+use plc_runtime_client::analysis::{Analyse, Description, Field, Fresh, Layout, Samples, ICONS, MAX_SAMPLES};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
@@ -19,6 +21,8 @@ pub const MAX_VIEWS: usize = 32;
 const MAX_NAME_CHARS: usize = 40;
 /// How long the list of installed analyses is kept.
 const LIST: Duration = Duration::from_secs(5);
+/// The most samples a request brings an analysis that wants each once.
+const FRESH_ROWS: usize = 20_000;
 /// The scope's own panels.
 const OWN: [(&str, &str); 9] = [
     ("scope.time", "Channels over time"),
@@ -31,6 +35,29 @@ const OWN: [(&str, &str); 9] = [
     ("scope.records", "Records"),
     ("scope.sequence", "Sequence of events"),
 ];
+
+/// The scope's own views in the menu: id, name, icon and what they show.
+const GENERAL: [(&str, &str, &str, &str); 4] = [
+    ("time", "Time series", "trend", "The channels over time with their cursors and values"),
+    ("fft", "FFT and spectrogram", "bars", "The frequencies in a channel, now and over time"),
+    ("xy", "XY", "xy", "One channel drawn against another"),
+    ("compare", "Events and comparison", "events", "Records of relays (COMTRADE), saved recordings and this one on one time axis, with one list of events"),
+];
+
+fn general_layout(id: &str) -> Layout {
+    let one = |panel: &str| Layout::tabs([panel]);
+    match id {
+        "fft" => Layout::beside(0.76, Layout::stacked(0.45, one("scope.time"), Layout::tabs(["scope.fft", "scope.spectrogram"])), one("scope.channels")),
+        "xy" => Layout::beside(0.76, Layout::stacked(0.62, one("scope.xy"), one("scope.time")), one("scope.channels")),
+        "compare" => Layout::beside(0.74, Layout::stacked(0.68, one("scope.compare"), one("scope.sequence")), one("scope.records")),
+        _ => Layout::beside(0.76, one("scope.time"), one("scope.channels")),
+    }
+}
+
+/// Whether `panel` is one of the scope's own.
+pub(crate) fn own_panel(panel: &str) -> bool {
+    OWN.iter().any(|(id, _)| *id == panel)
+}
 
 /// A view as the project keeps it. Plain values come before the tables (TOML).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -59,7 +86,7 @@ pub struct Use {
 }
 
 /// A panel's tool and its id there; none for the scope's own.
-fn split(panel: &str) -> Option<(&str, &str)> {
+pub(crate) fn split(panel: &str) -> Option<(&str, &str)> {
     panel.rsplit_once(':')
 }
 
@@ -67,8 +94,12 @@ fn split(panel: &str) -> Option<(&str, &str)> {
 enum Ask {
     Open(Option<usize>),
     New,
-    /// The scope's own view for comparing records.
-    Compare,
+    /// One of the scope's own views (`GENERAL`).
+    General(&'static str),
+    Template(Box<Template>),
+    SaveTemplate,
+    ImportTemplate,
+    TemplateFolder,
     /// The view `id` of the analysis `tool`.
     From { tool: String, id: String },
     Panel(String),
@@ -76,6 +107,19 @@ enum Ask {
     Duplicate,
     Remove,
 }
+
+/// The dialog that saves the open view as a template.
+struct Saving {
+    name: String,
+    field: String,
+    icon: String,
+    hint: String,
+    problem: String,
+}
+
+/// A group of the menu: its field of work, and per view the icon, the name, what it shows and
+/// what a click does.
+type Group = (Field, Vec<(Glyph, String, String, Ask)>);
 
 #[derive(Default)]
 pub struct Boards {
@@ -93,6 +137,8 @@ pub struct Boards {
     list: Option<(Instant, &'static str, Vec<Installed>)>,
     /// The channels the inputs were last proposed for.
     proposed: Option<(usize, Vec<String>)>,
+    saving: Option<Saving>,
+    templates: Option<(Instant, Vec<Template>)>,
 }
 
 impl Boards {
@@ -154,6 +200,45 @@ impl Boards {
         let analyser = self.analysers.get_mut(tool)?;
         analyser.tick(ctx);
         Some(analyser)
+    }
+
+    /// The user's own view templates.
+    fn templates(&mut self) -> Vec<Template> {
+        if self.templates.as_ref().is_none_or(|(at, _)| at.elapsed() > LIST) {
+            self.templates = Some((Instant::now(), templates::folder().map(|f| templates::list(&f)).unwrap_or_default()));
+        }
+        self.templates.as_ref().map(|(_, list)| list.clone()).unwrap_or_default()
+    }
+
+    /// The menu's groups: the scope's own views, those of the analyses by their field of work,
+    /// and the user's templates in the field they are for.
+    fn groups(&mut self) -> Vec<Group> {
+        let general = GENERAL.iter().map(|(id, name, icon, hint)| (Glyph::named(icon), tr(name).to_owned(), tr(hint).to_owned(), Ask::General(id))).collect();
+        let mut groups: Vec<Group> = vec![(Field { id: "general".into(), name: tr("General").into() }, general)];
+        for tool in self.installed() {
+            let Some(description) = self.description(&tool.key).filter(|_| self.trouble(&tool.key).is_none()) else { continue };
+            // An analysis that names no field stands under its own name.
+            let field = description.field.clone().unwrap_or(Field { id: tool.key.clone(), name: tool.name.clone() });
+            let views = description
+                .views
+                .iter()
+                .map(|v| (Glyph::named(&v.icon), v.name.clone(), v.hint.clone(), Ask::From { tool: tool.key.clone(), id: v.id.clone() }));
+            match groups.iter_mut().find(|(f, _)| f.id == field.id) {
+                Some((_, there)) => there.extend(views),
+                None => groups.push((field, views.collect())),
+            }
+        }
+        for template in self.templates() {
+            let field = &template.field;
+            let mine = field.name.is_empty();
+            let item = (Glyph::named(&template.icon), template.name.clone(), template.hint.clone(), Ask::Template(Box::new(template.clone())));
+            let same = |f: &Field| if field.id.is_empty() { f.name.eq_ignore_ascii_case(if mine { tr("My views") } else { &field.name }) } else { f.id == field.id };
+            match groups.iter_mut().find(|(f, _)| same(f)) {
+                Some((_, there)) => there.push(item),
+                None => groups.push((Field { id: field.id.clone(), name: if mine { tr("My views").into() } else { field.name.clone() } }, vec![item])),
+            }
+        }
+        groups
     }
 
     /// Why `tool` gives nothing at all, when it does not run.
@@ -264,6 +349,8 @@ struct Viewer<'a> {
     scope: &'a mut Scope,
     boards: &'a mut Boards,
     clicked: Option<f64>,
+    /// The button pressed in a panel of this analysis.
+    pressed: Option<(String, String)>,
 }
 
 impl egui_dock::TabViewer for Viewer<'_> {
@@ -352,8 +439,10 @@ impl Viewer<'_> {
         }
         match analyser.report.as_ref().map(|r| r.panels.get(panel)) {
             Some(Some(content)) => {
-                if let Some(t) = crate::scope_panels::show(ui, id, content, self.scope.cursor_a()) {
-                    self.clicked = Some(t);
+                match crate::scope_panels::show(ui, id, content, self.scope.cursor_a()) {
+                    Some(Did::Moment(t)) => self.clicked = Some(t),
+                    Some(Did::Press(action)) => self.pressed = Some((tool.to_owned(), action)),
+                    None => {}
                 }
             }
             Some(None) => crate::scope_panels::note(ui, tr("The analysis gives nothing here now.")),
@@ -412,35 +501,57 @@ impl Scope {
     }
 
     fn new_view_menu(&mut self, ui: &mut egui::Ui, ask: &mut Option<Ask>) {
-        if ui.button(tr("Empty view")).clicked() {
-            *ask = Some(Ask::New);
-            ui.close_menu();
-        }
-        if ui.button(tr("Events and comparison")).on_hover_text(tr("Records of relays (COMTRADE), saved recordings and this one on one time axis, with one list of events")).clicked() {
-            *ask = Some(Ask::Compare);
-            ui.close_menu();
-        }
+        ui.set_min_width(230.);
+        ui.spacing_mut().item_spacing.y = 1.;
+        ui.label(egui::RichText::new(tr("New scope view")).strong());
         let tools = self.boards.installed();
+        let mut troubles = Vec::new();
+        let mut waiting = false;
         for tool in &tools {
-            ui.separator();
-            theme::note(ui, &tool.name).on_hover_text(&tool.description);
             self.boards.analyser(&tool.key, ui.ctx());
-            if let Some(why) = self.boards.trouble(&tool.key) {
-                ui.colored_label(theme::warning(), why);
-            } else if let Some(description) = self.boards.description(&tool.key) {
-                for view in &description.views {
-                    if ui.button(&view.name).clicked() {
-                        *ask = Some(Ask::From { tool: tool.key.clone(), id: view.id.clone() });
-                        ui.close_menu();
-                    }
-                }
-            } else {
-                ui.spinner();
+            match self.boards.trouble(&tool.key) {
+                Some(why) => troubles.push((tool.name.clone(), why.to_owned())),
+                None => waiting |= self.boards.description(&tool.key).is_none(),
             }
         }
-        if tools.is_empty() {
-            ui.separator();
-            theme::note(ui, tr("Packages can bring analyses with views of their own (Extensions)."));
+        let mut row = |ui: &mut egui::Ui, glyph: Glyph, name: &str, hint: &str, what: Ask| {
+            let mut row = menu_row(ui, glyph, name);
+            if !hint.is_empty() {
+                row = row.on_hover_text(hint);
+            }
+            if row.clicked() {
+                *ask = Some(what);
+                ui.close_menu();
+            }
+        };
+        let most = (ui.ctx().screen_rect().height() - 220.).max(200.);
+        egui::ScrollArea::vertical().max_height(most).auto_shrink([false, true]).show(ui, |ui| {
+            for (field, views) in self.boards.groups() {
+                ui.separator();
+                theme::note(ui, &field.name);
+                for (glyph, name, hint, what) in views {
+                    row(ui, glyph, &name, &hint, what);
+                }
+            }
+            for (name, why) in troubles {
+                ui.separator();
+                theme::note(ui, &name);
+                ui.colored_label(theme::warning(), why);
+            }
+            if waiting {
+                ui.separator();
+                ui.spinner();
+            }
+            if tools.is_empty() {
+                ui.separator();
+                theme::note(ui, tr("Packages can bring analyses with views of their own (Extensions)."));
+            }
+        });
+        ui.separator();
+        row(ui, Glyph::Panels, tr("Empty view"), "", Ask::New);
+        row(ui, Glyph::Folder, tr("Import view template…"), tr("Opens a view someone saved as a template, and keeps it among yours"), Ask::ImportTemplate);
+        if templates::folder().is_some_and(|f| f.is_dir()) {
+            row(ui, Glyph::PopOut, tr("My view templates"), tr("Shows the folder with your templates, to share or delete them"), Ask::TemplateFolder);
         }
     }
 
@@ -457,6 +568,13 @@ impl Scope {
                 for (label, what) in [(tr("Gi nytt navn …"), Ask::Rename), (tr("Dupliser"), Ask::Duplicate), (tr("Slett …"), Ask::Remove)] {
                     if ui.button(label).clicked() {
                         ask = Some(what);
+                        ui.close_menu();
+                    }
+                }
+                if templates::folder().is_some() {
+                    ui.separator();
+                    if ui.button(tr("Save as template…")).on_hover_text(tr("Keeps the view as a file in your own folder, for other projects and other people")).clicked() {
+                        ask = Some(Ask::SaveTemplate);
                         ui.close_menu();
                     }
                 }
@@ -513,10 +631,27 @@ impl Scope {
                 let name = self.boards.free_name(tr("My view"));
                 self.add_board(View { name, layout: Layout::tabs(["scope.time"]), ..Default::default() });
             }
-            Ask::Compare => {
-                let name = self.boards.free_name(tr("Events and comparison"));
-                let left = Layout::stacked(0.68, Layout::tabs(["scope.compare"]), Layout::tabs(["scope.sequence"]));
-                self.add_board(View { name, layout: Layout::beside(0.74, left, Layout::tabs(["scope.records"])), ..Default::default() });
+            Ask::General(id) => {
+                let name = GENERAL.iter().find(|(known, ..)| *known == id).map_or(id, |(_, name, ..)| tr(name));
+                let name = self.boards.free_name(name);
+                self.add_board(View { name, layout: general_layout(id), ..Default::default() });
+            }
+            Ask::Template(template) => self.use_template(*template),
+            Ask::SaveTemplate => {
+                let icon = self.boards.view().and_then(|v| self.boards.description(&v.analyses.first()?.tool)).and_then(|d| Some(d.views.first()?.icon.clone()));
+                let icon = icon.filter(|i| !i.is_empty()).unwrap_or_else(|| "trend".into());
+                self.boards.saving = Some(Saving { name: self.boards.active_name().unwrap_or_default(), field: tr("My views").into(), icon, hint: String::new(), problem: String::new() });
+            }
+            Ask::ImportTemplate => {
+                let picked = rfd::FileDialog::new().add_filter(tr("View templates of the scope"), &[templates::EXTENSION]).pick_file();
+                if let Some(path) = picked {
+                    self.import_template(&path, templates::folder().as_deref());
+                }
+            }
+            Ask::TemplateFolder => {
+                if let Some(Err(why)) = templates::folder().map(|f| crate::user_templates::reveal(&f)) {
+                    self.tell(why);
+                }
             }
             Ask::From { tool, id } => {
                 let Some(view) = self.boards.description(&tool).and_then(|d| d.views.iter().find(|v| v.id == id)).cloned() else { return };
@@ -537,6 +672,131 @@ impl Scope {
         }
     }
 
+    /// Opens a view made from `template`, with the variables it finds here.
+    fn use_template(&mut self, template: Template) {
+        if self.boards.views.len() >= MAX_VIEWS {
+            return;
+        }
+        let Template { name, seconds, layout, mut analyses, .. } = template;
+        for used in &mut analyses {
+            // Those not found are proposed from their usual names, or chosen by hand.
+            used.inputs = std::mem::take(&mut used.inputs).into_iter().filter_map(|(id, path)| Some((id, self.channel_for(&path)?))).collect();
+        }
+        let name = self.boards.free_name(&name);
+        self.boards.setup = !analyses.is_empty();
+        self.add_board(View { name, seconds, layout, analyses });
+    }
+
+    /// Opens the template in `path`, and keeps a copy in `folder`; one there with its name stays,
+    /// and the new one gets a number.
+    fn import_template(&mut self, path: &std::path::Path, folder: Option<&std::path::Path>) {
+        let mut template = match templates::read(path) {
+            Ok(template) => template,
+            Err(why) => return self.tell(why),
+        };
+        if let Some(folder) = folder.filter(|f| path.parent() != Some(*f)) {
+            let there = templates::list(folder);
+            if !there.contains(&template) {
+                let base: String = template.name.chars().take(templates::MAX_NAME - 4).collect();
+                for n in 2..100 {
+                    if !folder.join(template.file_name()).exists() {
+                        break;
+                    }
+                    template.name = format!("{base} {n}");
+                }
+                if let Err(why) = templates::save(folder, &template) {
+                    self.tell(why);
+                }
+                self.boards.templates = None;
+            }
+        }
+        self.use_template(template);
+    }
+
+    /// The open view as a template.
+    fn template(&mut self, saving: &Saving) -> Option<Template> {
+        let known = self.boards.groups().into_iter().map(|(field, _)| field).find(|f| f.name.eq_ignore_ascii_case(saving.field.trim()));
+        let field = match known {
+            // The user's own group has no id: its name follows the language.
+            _ if saving.field.trim().eq_ignore_ascii_case(tr("My views")) => Field::default(),
+            Some(field) => field,
+            None => Field { id: String::new(), name: saving.field.trim().into() },
+        };
+        let view = self.boards.view()?.clone();
+        Some(Template { seconds: view.seconds, layout: view.layout, analyses: view.analyses, ..Template::new(&saving.name, field, &saving.icon, &saving.hint) })
+    }
+
+    fn saving_dialog(&mut self, ctx: &egui::Context) {
+        let Some(mut saving) = self.boards.saving.take() else { return };
+        let Some(folder) = templates::folder() else { return };
+        let fields: Vec<String> = self.boards.groups().into_iter().map(|(f, _)| f.name).collect();
+        let made = self.template(&saving);
+        let replaces = made.as_ref().is_some_and(|t| folder.join(t.file_name()).exists());
+        let (mut save, mut cancel) = (false, false);
+        let closed = procerion_ui::dialog(ctx, tr("Save the view as a template"), 440., |ui| {
+            theme::note(ui, tr("The panels, analyses and settings are kept, and the names of the variables. Others can use the file with their own variables."));
+            ui.add_space(6.);
+            egui::Grid::new("scope-view-template").num_columns(2).spacing([10., 7.]).show(ui, |ui| {
+                ui.label(tr("Navn"));
+                ui.add(theme::field(&mut saving.name).desired_width(280.));
+                ui.end_row();
+                ui.label(tr("Field of work"));
+                ui.horizontal(|ui| {
+                    ui.add(theme::field(&mut saving.field).desired_width(230.));
+                    ui.menu_button(tr("Velg …"), |ui| {
+                        for name in std::iter::once(tr("My views")).chain(fields.iter().map(String::as_str).filter(|n| *n != tr("My views"))) {
+                            if ui.button(name).clicked() {
+                                saving.field = name.to_owned();
+                                ui.close_menu();
+                            }
+                        }
+                    });
+                });
+                ui.end_row();
+                ui.label(tr("Icon"));
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.x = 4.;
+                    for row in ICONS.chunks(8) {
+                        ui.horizontal(|ui| {
+                            for icon in row {
+                                if ui.add(IconButton::new(Glyph::named(icon), "").selected(saving.icon == *icon)).clicked() {
+                                    saving.icon = (*icon).into();
+                                }
+                            }
+                        });
+                    }
+                });
+                ui.end_row();
+                ui.label(tr("Beskrivelse"));
+                ui.add(theme::field(&mut saving.hint).desired_width(280.));
+                ui.end_row();
+            });
+            if !saving.problem.is_empty() {
+                ui.colored_label(theme::error(), &saving.problem);
+            } else if replaces {
+                ui.colored_label(theme::warning(), tr("There is a template with this name: it is replaced."));
+            }
+            crate::page::dialog_buttons(ui, |ui| {
+                save = crate::page::primary(ui, !saving.name.trim().is_empty(), if replaces { tr("Replace") } else { tr("Lagre") }).clicked();
+                cancel = ui.button(tr("Avbryt")).clicked();
+            });
+        });
+        if save {
+            match self.template(&saving).map(|t| templates::save(&folder, &t)) {
+                Some(Ok(path)) => {
+                    self.boards.templates = None;
+                    self.tell(format("Saved as a template: {}", &[&path.display().to_string()]));
+                    return;
+                }
+                Some(Err(why)) => saving.problem = why,
+                None => return,
+            }
+        }
+        if !closed && !cancel {
+            self.boards.saving = Some(saving);
+        }
+    }
+
     fn add_board(&mut self, view: View) {
         self.boards.views.push(view);
         self.show_board(Some(self.boards.views.len() - 1));
@@ -554,6 +814,7 @@ impl Scope {
     }
 
     fn board_dialogs(&mut self, ctx: &egui::Context) {
+        self.saving_dialog(ctx);
         let Some(name) = self.boards.active_name() else { return };
         if let Some(mut text) = self.boards.rename.take() {
             let (mut done, mut cancel) = (false, false);
@@ -643,15 +904,23 @@ impl Scope {
             Some((made, state)) if made == layout => state,
             _ => dock(&layout),
         };
-        let mut viewer = Viewer { scope: self, boards, clicked: None };
+        let mut viewer = Viewer { scope: self, boards, clicked: None, pressed: None };
         egui_dock::DockArea::new(&mut state)
             .id(egui::Id::new(("scope-board", viewer.scope.id())))
             .style(theme::dock_style(ui.ctx()))
             .show_leaf_collapse_buttons(false)
             .show_leaf_close_all_buttons(false)
             .show_inside(ui, &mut viewer);
-        if let Some(t) = viewer.clicked {
+        let (clicked, pressed) = (viewer.clicked, viewer.pressed);
+        if let Some(t) = clicked {
             self.place_cursor_a(t);
+        }
+        if let Some((tool, action)) = pressed {
+            if let Some(analyser) = boards.analysers.get_mut(&tool) {
+                analyser.action = Some(action);
+                analyser.pressed += 1;
+                ui.ctx().request_repaint();
+            }
         }
         let now = capture(state.main_surface(), NodeIndex::root()).unwrap_or_default();
         if let Some(view) = boards.view_mut().filter(|v| v.layout != now) {
@@ -701,13 +970,26 @@ impl Scope {
                 n => n.min(MAX_SAMPLES),
             };
             let (rows, at_s) = self.analysis_rows(most as usize);
-            let key = Key { revision: self.revision(), rows, at_s, channels, settings, language: crate::i18n::code() };
+            let Some(running) = boards.analysers.get(tool) else { continue };
+            // Every sample once, for what is counted: the oldest it has not had.
+            let counted = description.fresh.then(|| {
+                let stamp = self.recording_stamp(channels.values().copied());
+                let last_ns = running.fed.as_ref().filter(|f| f.stamp == stamp).map(|f| f.last_ns);
+                let rows = self.rows_after(last_ns.flatten(), FRESH_ROWS);
+                let newest = rows.clone().next_back().and_then(|row| self.time_ns(row)).or(last_ns.flatten());
+                (last_ns.is_none(), rows, Fed { stamp, last_ns: newest })
+            });
+            let fed = counted.as_ref().and_then(|(_, _, fed)| fed.last_ns);
+            let key = Key { revision: self.revision(), rows, at_s, channels, settings, language: crate::i18n::code(), fed, pressed: running.pressed };
             let Some(analyser) = boards.analysers.get_mut(tool).filter(|a| a.wants(&key, ctx)) else { continue };
-            let inputs = key
-                .channels
-                .iter()
-                .map(|(id, c)| (id.clone(), Samples { name: self.channels[*c].path.clone(), values: self.values_in(*c, key.rows.clone()) }))
-                .collect();
+            let samples = |rows: &std::ops::Range<usize>| -> BTreeMap<String, Samples> {
+                key.channels.iter().map(|(id, c)| (id.clone(), Samples { name: self.channels[*c].path.clone(), kind: self.channels[*c].kind.clone(), values: self.values_in(*c, rows.clone()) })).collect()
+            };
+            let inputs = samples(&key.rows);
+            let fresh = counted.map(|(restart, rows, fed)| {
+                analyser.fed = Some(fed);
+                Fresh { restart, times_s: self.seconds_in(rows.clone()), inputs: samples(&rows) }
+            });
             let request = Analyse {
                 id: 0,
                 language: key.language.into(),
@@ -715,6 +997,8 @@ impl Scope {
                 at_s,
                 times_s: self.seconds_in(key.rows.clone()),
                 inputs,
+                fresh,
+                action: analyser.action.take(),
             };
             analyser.ask(key, request);
         }
@@ -744,7 +1028,7 @@ impl Scope {
                         let gone = chosen.as_deref().is_some_and(|p| !paths.contains(&p));
                         let name = egui::RichText::new(&input.name);
                         let alarm = gone || (input.required && chosen.is_none());
-                        ui.label(if alarm { name.color(theme::warning()) } else { name }).on_hover_text(&input.hint);
+                        name_cell(ui, if alarm { name.color(theme::warning()) } else { name }, &input.hint);
                         let shown = chosen.as_deref().map_or(tr("(none)").to_owned(), short);
                         let list = egui::ComboBox::from_id_salt(&input.id).width(room).truncate().selected_text(shown).show_ui(ui, |ui| {
                             if ui.selectable_label(chosen.is_none(), tr("(none)")).clicked() {
@@ -768,7 +1052,7 @@ impl Scope {
                 }
                 egui::Grid::new("settings").num_columns(2).spacing([8., 5.]).show(ui, |ui| {
                     for setting in &description.settings {
-                        ui.label(&setting.name).on_hover_text(&setting.hint);
+                        name_cell(ui, egui::RichText::new(&setting.name), &setting.hint);
                         let mut value = used.settings.get(&setting.id).unwrap_or(&setting.standard).clone();
                         if setting.choices.is_empty() {
                             let mut number = value.parse::<f64>().unwrap_or(0.);
@@ -800,6 +1084,21 @@ impl Scope {
     }
 }
 
+/// The name of an input or a setting, cut short where it would push its field out of the panel;
+/// the whole name is shown with the pointer on it.
+fn name_cell(ui: &mut egui::Ui, name: egui::RichText, hint: &str) {
+    const MOST: f32 = 150.;
+    let whole = name.text().to_owned();
+    let galley = ui.painter().layout_no_wrap(whole.clone(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::PLACEHOLDER);
+    let long = galley.size().x > MOST;
+    let size = egui::vec2(galley.size().x.min(MOST).ceil() + 1., ui.spacing().interact_size.y);
+    let label = ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(name).truncate())).inner;
+    let text = if long { [whole.as_str(), hint].join("\n") } else { hint.to_owned() };
+    if !text.trim().is_empty() {
+        label.on_hover_text(text);
+    }
+}
+
 /// The end of a long path.
 fn short(path: &str) -> String {
     let parts: Vec<&str> = path.split('.').collect();
@@ -821,8 +1120,10 @@ pub(crate) mod tests {
             views: vec![plc_runtime_client::analysis::View {
                 id: "phasors".into(),
                 name: "Phasors".into(),
+                icon: "phasors".into(),
                 seconds: Some(0.2),
                 layout: Layout::stacked(0.7, Layout::tabs(["phasors"]), Layout::tabs(["scope.time"])),
+                ..Default::default()
             }],
             ..Default::default()
         }
@@ -902,6 +1203,66 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_view_becomes_a_template_that_finds_its_variables_elsewhere() {
+        let tool = "org.example.power/power";
+        let mut scope = scope();
+        scope.boards.analysers.insert(tool.into(), Analyser::for_test(description()));
+        scope.carry_out(Some(Ask::From { tool: tool.into(), id: "phasors".into() }));
+        scope.boards.views[0].analyses[0].inputs = [("u1".to_owned(), "OTHER.PLC.SPEED".to_owned()), ("u2".to_owned(), "OTHER.GONE".to_owned())].into();
+        scope.carry_out(Some(Ask::SaveTemplate));
+        let mut saving = scope.boards.saving.take().unwrap();
+        assert_eq!((saving.name.as_str(), saving.icon.as_str()), ("Phasors", "phasors"));
+        assert_eq!(scope.template(&saving).unwrap().field, Field::default(), "the user's own");
+        saving.field = tr("General").to_uppercase();
+        let template = scope.template(&saving).unwrap();
+        assert_eq!(template.field.id, "general");
+        template.check().unwrap();
+        // In a scope without channels: the variable of the build becomes one.
+        let mut fresh = Scope::default();
+        fresh.configure(Some(&crate::scope::tests_artifact()));
+        fresh.boards.templates = Some((Instant::now(), vec![template.clone()]));
+        assert!(fresh.boards.groups()[0].1.iter().any(|(glyph, name, ..)| (*glyph, name.as_str()) == (Glyph::Phasors, "Phasors")));
+        fresh.carry_out(Some(Ask::Template(Box::new(template))));
+        assert_eq!(fresh.channels.iter().map(|c| c.path.as_str()).collect::<Vec<_>>(), ["MAIN.SPEED"]);
+        assert_eq!(fresh.boards.views[0].analyses[0].inputs, [("u1".to_owned(), "MAIN.SPEED".to_owned())].into());
+        assert!(fresh.boards.setup);
+    }
+
+    #[test]
+    fn an_imported_template_is_kept_beside_one_with_its_name() {
+        let folder = std::env::temp_dir().join(format!("procerion-scope-import-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let (mine, theirs) = (folder.join("mine"), folder.join("theirs"));
+        let template = |hint: &str| Template { layout: general_layout("xy"), ..Template::new("Valve", Field::default(), "xy", hint) };
+        templates::save(&mine, &template("mine")).unwrap();
+        let path = templates::save(&theirs, &template("theirs")).unwrap();
+        let mut scope = scope();
+        scope.import_template(&path, Some(&mine));
+        assert_eq!(scope.boards.active_name().as_deref(), Some("Valve 2"));
+        assert_eq!(templates::list(&mine).iter().map(|t| (t.name.as_str(), t.hint.as_str())).collect::<Vec<_>>(), [("Valve", "mine"), ("Valve 2", "theirs")]);
+        // One it has already is only opened.
+        scope.import_template(&templates::save(&theirs, &template("mine")).unwrap(), Some(&mine));
+        assert_eq!(templates::list(&mine).len(), 2);
+        std::fs::write(&path, "no").unwrap();
+        scope.import_template(&path, Some(&mine));
+        assert_eq!(scope.boards.views.len(), 2);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn the_scopes_own_views_have_panels_it_knows() {
+        let mut scope = scope();
+        for (id, ..) in GENERAL {
+            let layout = general_layout(id);
+            layout.check().unwrap();
+            assert!(layout.all().into_iter().all(own_panel), "{id}");
+            scope.carry_out(Some(Ask::General(id)));
+            frame(&egui::Context::default(), &mut scope);
+        }
+        assert_eq!(scope.boards.views.len(), GENERAL.len());
+    }
+
+    #[test]
     fn a_tool_that_is_not_installed_is_told_in_its_panel() {
         let ctx = egui::Context::default();
         let mut scope = scope();
@@ -913,8 +1274,8 @@ pub(crate) mod tests {
         assert_eq!(scope.boards.active, None);
     }
 
-    /// A 50 Hz network with a little unbalance and harmonics, a sample every millisecond.
-    pub(crate) fn network() -> Scope {
+    /// A 50 Hz network with a little unbalance and harmonics, a sample every millisecond; with `fault` the voltages fall and the currents grow after 1.8 s.
+    fn network(fault: bool) -> Scope {
         let mut scope = Scope::default();
         let names = ["GRID.UL1", "GRID.UL2", "GRID.UL3", "GRID.IL1", "GRID.IL2", "GRID.IL3"];
         let mut artifact = crate::scope::tests_artifact();
@@ -925,10 +1286,13 @@ pub(crate) mod tests {
         }
         let times: Vec<u64> = (0..2000).map(|i| i * 1_000_000).collect();
         let wave = |rms: f64, degrees: f64, fifth: f64| {
+            let current = rms < 20.;
             times
                 .iter()
                 .map(|&t| {
                     let x = std::f64::consts::TAU * 50. * (t as f64 / 1e9) + f64::to_radians(degrees);
+                    let after = if fault && t >= 1_800_000_000 { 1. } else { 0. };
+                    let (rms, x) = if current { (rms * (1. + after * 1.6), x - after * 0.35) } else { (rms * (1. - after * 0.6), x) };
                     rms * std::f64::consts::SQRT_2 * (x.cos() + fifth * (5. * x).cos())
                 })
                 .collect::<Vec<f64>>()
@@ -963,8 +1327,8 @@ pub(crate) mod tests {
             for (theme, colours) in [("dark", theme::Theme::Dark), ("light", theme::Theme::Green)] {
                 let ctx = egui::Context::default();
                 theme::set_for_test(&ctx, colours);
-                for id in ["phasors", "quality"] {
-                    let mut scope = network();
+                for (id, lines) in [("phasors", false), ("phasors", true), ("quality", false), ("power", false), ("impedance", false)] {
+                    let mut scope = network(id == "impedance");
                     for _ in 0..80 {
                         if scope.boards.analyser(TOOL, &ctx).is_some_and(|a| a.description.is_some()) {
                             break;
@@ -973,16 +1337,27 @@ pub(crate) mod tests {
                     }
                     assert_eq!(scope.boards.trouble(TOOL), None);
                     scope.carry_out(Some(Ask::From { tool: TOOL.into(), id: id.into() }));
-                    scope.boards.setup = id == "quality";
+                    scope.boards.setup = id == "quality" || id == "impedance" || lines;
+                    if lines {
+                        scope.boards.views[0].analyses[0].settings.insert("network".into(), "lines".into());
+                    }
+                    if id == "impedance" {
+                        for (setting, value) in [("zones", "show"), ("reach1", "9"), ("reach2", "15")] {
+                            scope.boards.views[0].analyses[0].settings.insert(setting.into(), value.into());
+                        }
+                    }
                     settle(&ctx, &mut scope);
                     assert_eq!(scope.boards.views[0].analyses[0].inputs.len(), 6, "{:?}", scope.boards.views[0].analyses);
                     let analyser = &scope.boards.analysers[TOOL];
                     let report = analyser.report.as_ref().unwrap_or_else(|| panic!("{:?} {:?}", analyser.problem, analyser.ended));
                     assert!(report.panels.contains_key("phasors"));
+                    // Two seconds were recorded, whatever the view shows.
+                    assert!(matches!(&report.panels["energy_total"], plc_runtime_client::analysis::Panel::Values(v) if v.values.len() == 3 && v.values[2].text == "1.8 s"), "{:?}", report.panels["energy_total"]);
                     if let Some(folder) = procerion_ui::preview::folder() {
                         let picture = crate::ui_preview::render(&ctx, egui::vec2(1500., 950.), |ctx| {
                             egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
                         });
+                        let id = if lines { "phasors-lines" } else { id };
                         std::fs::write(folder.join(format!("board-{id}-{theme}-{language}.svg")), picture).unwrap();
                         let picture = crate::ui_preview::render(&ctx, egui::vec2(900., 600.), |ctx| {
                             egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
@@ -994,10 +1369,185 @@ pub(crate) mod tests {
         }
     }
 
+    /// A loop that answers two steps, the second with a faster tuning.
+    fn control_loop() -> Scope {
+        let mut scope = Scope::default();
+        let names = ["AHU.T_sp", "AHU.T_pv", "AHU.Output", "AHU.Kp"];
+        let mut artifact = crate::scope::tests_artifact();
+        artifact.variables = names.iter().map(|p| crate::build::Variable { array: 0, element: 0, path: (*p).into(), kind: "REAL".into(), size: 4, address: None }).collect();
+        scope.configure(Some(&artifact));
+        for name in names {
+            scope.add(name, "REAL");
+        }
+        let answer = |t: f64, damping: f64, frequency: f64| {
+            let root = (1. - damping * damping).sqrt();
+            1. - (-damping * frequency * t.max(0.)).exp() * ((frequency * root * t.max(0.)).cos() + damping / root * (frequency * root * t.max(0.)).sin())
+        };
+        let mut values: Vec<Vec<f64>> = vec![Vec::new(); 4];
+        let times: Vec<u64> = (0..4000).map(|i| i * 100_000_000).collect();
+        for n in 0..4000 {
+            let t = n as f64 / 10.;
+            let up = |at: f64, damping: f64, frequency: f64| if t < at { 0. } else { answer(t - at - 4., damping, frequency) };
+            let pv = 18. + 4. * (up(20., 0.4, 0.06) - up(160., 0.5, 0.06) + up(270., 0.62, 0.11));
+            let sp = if (20. ..160.).contains(&t) || t >= 270. { 22. } else { 18. };
+            let row = [sp, pv, 30. + (pv - 18.) * 5. + (sp - pv) * 9., if t < 265. { 4. } else { 8. }];
+            row.into_iter().zip(&mut values).for_each(|(v, c)| c.push(v));
+        }
+        scope.feed_for_test(plc_runtime_client::scope::ScopeData { recording: 1, values, next: 4000, times_ns: times, running: true, ..Default::default() });
+        scope
+    }
+
+    /// The control analysis as installed: `scripts/build-control-extension.ps1` first, and
+    /// PROCERION_PACKAGES set to a folder with both packages. Also draws the menu for a new view.
+    #[test]
+    #[ignore = "needs the built package org.procerion.control"]
+    fn the_control_analysis_draws_its_views() {
+        const TOOL: &str = "org.procerion.control/loop";
+        tr("Lagre");
+        for language in &crate::ui_preview::languages() {
+            assert!(procerion_i18n::set_code(language));
+            for (theme, colours) in [("dark", theme::Theme::Dark), ("light", theme::Theme::Green)] {
+                let ctx = egui::Context::default();
+                theme::set_for_test(&ctx, colours);
+                for id in ["pid", "quality"] {
+                    let mut scope = control_loop();
+                    for _ in 0..80 {
+                        if scope.boards.analyser(TOOL, &ctx).is_some_and(|a| a.description.is_some()) {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(50));
+                    }
+                    assert_eq!(scope.boards.trouble(TOOL), None);
+                    scope.carry_out(Some(Ask::From { tool: TOOL.into(), id: id.into() }));
+                    scope.boards.setup = id == "quality";
+                    settle(&ctx, &mut scope);
+                    assert_eq!(scope.boards.views[0].analyses[0].inputs.len(), 4, "{:?}", scope.boards.views[0].analyses);
+                    let analyser = &scope.boards.analysers[TOOL];
+                    let report = analyser.report.as_ref().unwrap_or_else(|| panic!("{:?} {:?}", analyser.problem, analyser.ended));
+                    assert!(matches!(&report.panels["compare"], plc_runtime_client::analysis::Panel::Table(t) if t.rows.len() == 6), "{:?}", report.panels["compare"]);
+                    let Some(folder) = procerion_ui::preview::folder() else { continue };
+                    let picture = crate::ui_preview::render(&ctx, egui::vec2(1500., 950.), |ctx| {
+                        egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
+                    });
+                    std::fs::write(folder.join(format!("board-{id}-{theme}-{language}.svg")), picture).unwrap();
+                    if id == "pid" {
+                        for tool in scope.boards.installed() {
+                            for _ in 0..80 {
+                                if scope.boards.analyser(&tool.key, &ctx).is_none_or(|a| a.description.is_some()) {
+                                    break;
+                                }
+                                std::thread::sleep(Duration::from_millis(50));
+                            }
+                        }
+                        let picture = crate::ui_preview::render(&ctx, egui::vec2(300., 640.), |ctx| {
+                            egui::CentralPanel::default().show(ctx, |ui| scope.new_view_menu(ui, &mut None));
+                        });
+                        std::fs::write(folder.join(format!("view-menu-{theme}-{language}.svg")), picture).unwrap();
+                        let picture = crate::ui_preview::render(&ctx, egui::vec2(560., 420.), |ctx| {
+                            egui::CentralPanel::default().show(ctx, |ui| {
+                                scope.boards.saving.get_or_insert(Saving { name: "Supply air".into(), field: tr("My views").into(), icon: "fan".into(), hint: String::new(), problem: String::new() });
+                                scope.saving_dialog(ui.ctx());
+                            });
+                        });
+                        std::fs::write(folder.join(format!("view-template-{theme}-{language}.svg")), picture).unwrap();
+                        let picture = crate::ui_preview::render(&ctx, egui::vec2(620., 430.), |ctx| {
+                            egui::CentralPanel::default().show(ctx, |ui| {
+                                crate::scope_panels::show(ui, egui::Id::new("chart"), &moist_air(), None);
+                            });
+                        });
+                        std::fs::write(folder.join(format!("chart-{theme}-{language}.svg")), picture).unwrap();
+                    }
+                }
+            }
+        }
+    }
+
+    /// The ventilation analysis as installed: `scripts/build-hvac-extension.ps1` first, and
+    /// PROCERION_PACKAGES set to a folder with the package. A cold hour in which the heat recovery
+    /// gets worse half way.
+    #[test]
+    #[ignore = "needs the built package org.procerion.hvac"]
+    fn the_ventilation_analysis_draws_its_views() {
+        const TOOL: &str = "org.procerion.hvac/ventilation";
+        const CHANNELS: [&str; 13] = ["T_OUT", "T_REC", "T_SUP", "T_EXT", "T_EXH", "RH_OUT", "RH_EXT", "V_SUP", "V_EXT", "P_SUP", "P_EXT", "DP_OUT", "DP_EXT"];
+        tr("Lagre");
+        for language in &crate::ui_preview::languages() {
+            assert!(procerion_i18n::set_code(language));
+            for (theme, colours) in [("dark", theme::Theme::Dark), ("light", theme::Theme::Green)] {
+                let ctx = egui::Context::default();
+                theme::set_for_test(&ctx, colours);
+                for (id, mollier) in [("air", false), ("air", true), ("ahu", false)] {
+                    let mut scope = Scope::default();
+                    for name in CHANNELS {
+                        scope.add(&format!("AHU.{name}"), "REAL");
+                    }
+                    let mut values = vec![Vec::new(); CHANNELS.len()];
+                    for n in 0..3600 {
+                        let t = f64::from(n);
+                        let share = if n < 1800 { 0.8 } else { 0.8 - 0.25 * ((t - 1800.) / 600.).min(1.) };
+                        let (out, ext) = (-5. + 2. * (t / 600.).sin(), 22. + 0.3 * (t / 170.).sin());
+                        let speed: f64 = if n < 2700 { 1. } else { 0.8 };
+                        let rec = out + share * (ext - out);
+                        let row = [out, rec, rec.max(20.), ext, ext - share * 0.96 * (ext - out), 85., 30., 10_800. * speed, 11_200. * speed, 2.4 * speed.powi(3), 2.1 * speed.powi(3), 80. * speed * speed, 65. * speed * speed];
+                        row.into_iter().zip(&mut values).for_each(|(v, c)| c.push(v));
+                    }
+                    let times_ns = (0..3600).map(|n| n * 1_000_000_000).collect();
+                    scope.feed_for_test(plc_runtime_client::scope::ScopeData { recording: 1, values, next: 3600, times_ns, running: true, ..Default::default() });
+                    for _ in 0..80 {
+                        if scope.boards.analyser(TOOL, &ctx).is_some_and(|a| a.description.is_some()) {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(50));
+                    }
+                    assert_eq!(scope.boards.trouble(TOOL), None);
+                    scope.carry_out(Some(Ask::From { tool: TOOL.into(), id: id.into() }));
+                    scope.boards.setup = mollier;
+                    if mollier {
+                        scope.boards.views[0].analyses[0].settings.insert("diagram".into(), "mollier".into());
+                    }
+                    settle(&ctx, &mut scope);
+                    assert_eq!(scope.boards.views[0].analyses[0].inputs.len(), CHANNELS.len(), "{:?}", scope.boards.views[0].analyses);
+                    let analyser = &scope.boards.analysers[TOOL];
+                    let report = analyser.report.as_ref().unwrap_or_else(|| panic!("{:?} {:?}", analyser.problem, analyser.ended));
+                    assert!(matches!(&report.panels["diagram"], plc_runtime_client::analysis::Panel::Chart(c) if c.marks.len() == 5));
+                    let Some(folder) = procerion_ui::preview::folder() else { continue };
+                    let picture = crate::ui_preview::render(&ctx, egui::vec2(1500., 950.), |ctx| {
+                        egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
+                    });
+                    let id = if mollier { "mollier" } else { id };
+                    std::fs::write(folder.join(format!("board-{id}-{theme}-{language}.svg")), picture).unwrap();
+                }
+            }
+        }
+    }
+
+    /// A chart with everything in it: a family of curves, an axis to the right, a path and marks.
+    fn moist_air() -> plc_runtime_client::analysis::Panel {
+        use plc_runtime_client::analysis::{Chart, ChartAxis, Curve, Mark, Panel};
+        // Magnus over water, at 1013.25 hPa.
+        let water = |t: f64, share: f64| {
+            let p = share * 6.112 * (17.62 * t / (243.12 + t)).exp();
+            622. * p / (1013.25 - p)
+        };
+        let t: Vec<f64> = (-10..=40).map(f64::from).collect();
+        let mut curves: Vec<Curve> = (1..=10)
+            .map(|n| {
+                let share = f64::from(n) / 10.;
+                let color = (n == 10).then_some(4);
+                Curve { name: if n == 10 { "100 %".into() } else { String::new() }, color, label: format!("{} %", n * 10), x: t.clone(), y: t.iter().map(|t| water(*t, share)).collect(), ..Default::default() }
+            })
+            .collect();
+        let points = [("Outdoor air", -5., water(-5., 0.85)), ("After recovery", 16., water(-5., 0.85)), ("Supply air", 21., water(-5., 0.85)), ("Room", 22., water(22., 0.4))];
+        curves.push(Curve { name: "Heating".into(), color: Some(1), arrow: true, x: points[..3].iter().map(|p| p.1).collect(), y: points[..3].iter().map(|p| p.2).collect(), ..Default::default() });
+        let marks = points.iter().enumerate().map(|(n, (name, x, y))| Mark { text: format!("{name}\n{x:.1} °C"), color: [0, 1, 1, 2][n], x: *x, y: *y, ..Default::default() }).collect();
+        let axis = |name: &str, range| ChartAxis { name: name.into(), range: Some(range), log: false };
+        Panel::Chart(Chart { x: axis("T [°C]", [-10., 40.]), y: axis("x [g/kg]", [0., 25.]), y_right: true, curves, marks, ..Default::default() })
+    }
+
     /// The view for comparing records, as the menu makes it.
     pub(crate) fn comparison() -> Scope {
         let mut scope = Scope::default();
-        scope.carry_out(Some(Ask::Compare));
+        scope.carry_out(Some(Ask::General("compare")));
         for record in crate::records::two_relays() {
             scope.records.add(record).unwrap();
         }
@@ -1008,7 +1558,7 @@ pub(crate) mod tests {
     fn records_are_compared_in_a_view_of_their_own() {
         let ctx = egui::Context::default();
         let mut scope = Scope::default();
-        scope.carry_out(Some(Ask::Compare));
+        scope.carry_out(Some(Ask::General("compare")));
         frame(&ctx, &mut scope);
         let mut scope = comparison();
         scope.boards.views[0].layout = Layout::tabs(["scope.compare"]);
