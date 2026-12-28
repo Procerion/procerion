@@ -760,7 +760,11 @@ impl Studio {
             let groups: Vec<_> = all_groups.into_iter()
                 .filter(|versions| versions.iter().any(|package| matches_package(package, &view.query))).collect();
             if groups.is_empty() {
-                crate::page::empty(ui, crate::icons::Icon::Library, crate::i18n::tr("No libraries match your search."), "", None);
+                if view.query.trim().is_empty() {
+                    crate::page::empty(ui, crate::icons::Icon::Library, crate::i18n::tr("No libraries here yet"), crate::i18n::tr("Choose a library.toml to look at a library and install it. Studio's own libraries are in the folder «libraries» beside the program."), None);
+                } else {
+                    crate::page::empty(ui, crate::icons::Icon::Library, crate::i18n::tr("No libraries match your search."), "", None);
+                }
             } else {
             crate::wide_table::scroll(ui, "library-table-scroll", f32::INFINITY, |ui| {
                 egui::Grid::new("library-catalogue-table").striped(true).min_col_width(100.0).spacing([18.0, 12.0]).show(ui, |ui| {

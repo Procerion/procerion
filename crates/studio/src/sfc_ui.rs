@@ -127,6 +127,8 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
     // The other tools are in the ribbon's SFC tab.
     let mut tools = Tools::begin(ui.ctx(), id);
     let mut leave = false;
+    let help_id = id.with("sfc-help");
+    let mut help = ui.data(|d| d.get_temp::<bool>(help_id)).unwrap_or(false);
     ui.horizontal(|ui| {
         crate::theme::flat(ui);
         // Ctrl+Z / Ctrl+Y only while no text field has the keys.
@@ -163,6 +165,8 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
                 }
             }
         }
+        // How the chart is read and edited: behind the button, not under the chart.
+        help_button(ui, &mut help);
         if crate::online_values::active(ui.ctx()) {
             ui.separator();
             ui.label(egui::RichText::new(crate::i18n::tr("● Online: active steps are green")).small().color(crate::theme::success()));
@@ -186,6 +190,10 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
     }
     leave |= tools.offer(Tool::LeaveMacro, !path.is_empty());
     tools.end(ui.ctx(), id);
+    ui.data_mut(|d| d.insert_temp(help_id, help));
+    if help {
+        help_text(ui);
+    }
     ui.separator();
     let problems = chart.problems(declarations);
     if !problems.is_empty() {
@@ -214,11 +222,13 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
     // narrow pane the properties ran past its right edge).
     let side_by_side = ui.available_width() >= 640.;
     let full = ui.available_width();
-    let chart_height = if side_by_side { height } else { (height * 0.6).max(180.) };
+    // With nothing selected there is only the reset condition to show, so the chart gets the room.
+    let below = if selection.is_none() { if inside { 28. } else { 58. } } else { height * 0.4 };
+    let chart_height = if side_by_side { height } else { (height - below - 14.).max(180.) };
     let (chart_size, properties_size) = if side_by_side {
         (egui::vec2(full - 380., height), egui::vec2(360., height))
     } else {
-        (egui::vec2(full, chart_height), egui::vec2(full, (height - chart_height).max(140.)))
+        (egui::vec2(full, chart_height), egui::vec2(full, if selection.is_none() { below } else { (height - chart_height).max(140.) }))
     };
     let layout = if side_by_side { egui::Layout::left_to_right(egui::Align::Min) } else { egui::Layout::top_down(egui::Align::Min) };
     ui.with_layout(layout, |ui| {
@@ -963,12 +973,34 @@ fn properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<Selec
         }
     }
     ui.add_enabled_ui(cx.editable, |ui| edit_properties(ui, chart, selection, declarations, cx));
-    ui.add_space(8.);
-    ui.label(
-        egui::RichText::new(crate::i18n::tr("Conditions and code may use Step.X (active) and Step.T (time active)."))
-            .small()
-            .color(crate::theme::muted()),
-    );
+    if selection.is_some() {
+        ui.add_space(8.);
+        crate::theme::note(ui, crate::i18n::tr("Conditions and code may use Step.X (active) and Step.T (time active)."));
+    }
+}
+
+/// The «?» in the toolbar that shows and hides [`help_text`].
+fn help_button(ui: &mut egui::Ui, open: &mut bool) {
+    let label = crate::i18n::tr("How the chart works");
+    let color = if *open { crate::theme::accent() } else { crate::theme::muted() };
+    let button = ui.add(egui::Button::new(egui::RichText::new("?").strong().color(color)).corner_radius(10.).min_size(egui::vec2(20., 20.)));
+    button.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    if button.on_hover_text(label).clicked() {
+        *open = !*open;
+    }
+}
+
+fn help_text(ui: &mut egui::Ui) {
+    egui::Frame::new().fill(crate::theme::toolbar()).corner_radius(4).inner_margin(8.).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        for text in [
+            crate::i18n::tr("Steps run in a column; under each step are the transitions that leave it, in priority order. A transition to several steps (‖) starts them together; one from several steps waits for all of them."),
+            crate::i18n::tr("Keys: ↓ and ↑ follow the chart, ← and → go to the neighbour or the next branch, Alt+↑ and Alt+↓ move the selection, Delete removes it, Insert adds a step, Enter opens a macro step and Esc leaves it."),
+            crate::i18n::tr("Conditions and code may use Step.X (active) and Step.T (time active)."),
+        ] {
+            ui.label(egui::RichText::new(text).color(crate::theme::muted()));
+        }
+    });
 }
 
 fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<Selection>, declarations: &str, cx: &Context) {
@@ -981,16 +1013,13 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
     match *selection {
         None => {
             ui.label(egui::RichText::new(crate::i18n::tr("Select a step or a transition.")).color(crate::theme::muted()));
-            ui.add_space(8.);
             if !cx.inside {
-                ui.label(egui::RichText::new(crate::i18n::tr("Reset")).strong());
+                ui.horizontal(|ui| {
+                ui.label(crate::i18n::tr("Reset"));
                 ui.add(crate::theme::field(&mut chart.reset).hint_text(crate::theme::hint(crate::i18n::tr("BOOL expression, e.g. Abort"))).desired_width(f32::INFINITY))
                     .on_hover_text(crate::i18n::tr("While it is TRUE the chart goes back to the initial step: the other steps are left and no transition fires (as SFCInit in CODESYS)."));
-                ui.add_space(8.);
+                });
             }
-            ui.label(egui::RichText::new(crate::i18n::tr("Steps run in a column; under each step are the transitions that leave it, in priority order. A transition to several steps (‖) starts them together; one from several steps waits for all of them.")).small().color(crate::theme::muted()));
-            ui.add_space(8.);
-            ui.label(egui::RichText::new(crate::i18n::tr("Keys: ↓ and ↑ follow the chart, ← and → go to the neighbour or the next branch, Alt+↑ and Alt+↓ move the selection, Delete removes it, Insert adds a step, Enter opens a macro step and Esc leaves it.")).small().color(crate::theme::muted()));
         }
         Some(Selection::Step(id)) => {
             let Some(index) = chart.steps.iter().position(|s| s.id == id) else { return };

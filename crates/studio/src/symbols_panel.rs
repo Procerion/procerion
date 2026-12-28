@@ -127,6 +127,53 @@ impl Symbols {
         target
     }
 
+    /// The declarations of an FBD, Ladder or SFC object, as the same table as an ST program's.
+    pub fn diagram(&mut self, ui: &mut egui::Ui, declarations: &str) {
+        ui.add(
+            crate::theme::field(&mut self.filter)
+                .hint_text(crate::theme::hint(crate::i18n::tr("Søk i symboler …")))
+                .desired_width(f32::INFINITY),
+        );
+        ui.add_space(6.);
+        let variables = crate::static_analysis::declarations(declarations);
+        crate::theme::panel_header(ui, crate::i18n::tr("Lokale variabler"), &format!("({})", variables.len()));
+        let filter = self.filter.to_lowercase();
+        egui::ScrollArea::vertical()
+            .id_salt("diagram-declarations")
+            .max_height((ui.available_height() - 60.).max(120.))
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                egui::Grid::new("diagram-declarations-table")
+                    .striped(true)
+                    .spacing([12., 3.])
+                    .min_col_width((ui.available_width() - 12.) / 2.)
+                    .show(ui, |ui| {
+                        crate::theme::column(ui, crate::i18n::tr("Navn"));
+                        crate::theme::column(ui, crate::i18n::tr("Type"));
+                        ui.end_row();
+                        for item in variables.iter().filter(|item| {
+                            item.name.to_lowercase().contains(&filter)
+                                || item.kind.to_lowercase().contains(&filter)
+                        }) {
+                            ui.horizontal(|ui| {
+                                crate::icons::icon(ui, crate::icons::Icon::Program);
+                                ui.label(&item.name).on_hover_text(match &item.address {
+                                    Some(address) => format!("{} · {address}", item.block),
+                                    None => item.block.clone(),
+                                });
+                            });
+                            ui.colored_label(crate::theme::type_color(), &item.kind);
+                            ui.end_row();
+                        }
+                    });
+            });
+        if variables.is_empty() {
+            crate::theme::note(ui, crate::i18n::tr("Ingen lokale variabler i dette området"));
+        }
+        ui.add_space(8.);
+        crate::theme::note(ui, crate::i18n::tr("Live values appear in the editor once the program is built and «Show online values» is on."));
+    }
+
     pub fn show(
         &mut self,
         ui: &mut egui::Ui,

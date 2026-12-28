@@ -508,8 +508,19 @@ impl Studio {
         if view.only_listed {
             rows.retain(|(path, _, _)| settings.access(path).is_some());
         }
+        let mut build = false;
         if variables.is_empty() {
-            ui.weak(tr("Build the program to choose from its variables."));
+            if rows.is_empty() {
+                build = crate::page::empty(
+                    ui,
+                    crate::icons::Icon::Symbols,
+                    tr("No variables to show yet"),
+                    tr("Build the program to choose from its variables."),
+                    Some(tr("Build")),
+                );
+            } else {
+                ui.weak(tr("Build the program to choose from its variables."));
+            }
         }
         let height = ui.text_style_height(&egui::TextStyle::Body) + 8.;
         egui::ScrollArea::vertical().id_salt("symbol-configuration").show_rows(ui, height, rows.len(), |ui, range| {
@@ -558,6 +569,11 @@ impl Studio {
             self.instances[index].runtime.symbols = Some(settings);
         }
         self.symbol_view = view;
+        if build {
+            self.build_active_program();
+            self.message_tab = 1;
+            self.show_messages = true;
+        }
     }
 }
 

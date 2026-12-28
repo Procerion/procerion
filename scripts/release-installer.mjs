@@ -115,6 +115,7 @@ push(
     "ArchitecturesInstallIn64BitMode=x64compatible",
     `LicenseFile=${licenseText()}`,
     "WizardStyle=modern",
+    `SetupIconFile=${join(root, "crates", "ui", "assets", "procerion.ico")}`,
     "UninstallDisplayIcon={app}\\procerion.exe",
     "UninstallDisplayName=Procerion",
     "ShowLanguageDialog=auto",

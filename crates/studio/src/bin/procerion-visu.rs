@@ -1194,7 +1194,7 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Procerion Visu Player",
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default().with_inner_size([1024., 720.]).with_min_inner_size([560., 360.]),
+            viewport: egui::ViewportBuilder::default().with_icon(ui::icon()).with_inner_size([1024., 720.]).with_min_inner_size([560., 360.]),
             ..Default::default()
         },
         Box::new(move |creation| {

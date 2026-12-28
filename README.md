@@ -1,5 +1,10 @@
 # Procerion
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/Procerion-Ladder.svg">
+  <img src="branding/Procerion-Ladder-on-light.svg" alt="Procerion" width="520">
+</picture>
+
 Procerion is a PLC programming environment written in Rust: an IEC 61131-3
 IDE (**Procerion Logic Studio**) and its own PLC runtime (**Procerion
 Runtime**), with HMI, scope, fieldbus drivers and tools around them. The aim is

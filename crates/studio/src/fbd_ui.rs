@@ -129,6 +129,12 @@ fn fit_zoom(network: &Network, viewport: Vec2) -> f32 {
     let ratio = viewport / bounds.expand(24.).size();
     ratio.min_elem().clamp(0.25, 2.)
 }
+/// The zoom a diagram opens with: 100 %, or less so its first network is seen whole, but never
+/// so small that the pins cannot be read.
+fn first_zoom(networks: &[Network], width: f32) -> f32 {
+    let right = networks.iter().find_map(network_bounds).map_or(1., |b| b.right());
+    ((width / (right + 24.)).clamp(0.6, 1.) * 20.).floor() / 20.
+}
 /// One shared delta preserves spacing, including at canvas boundaries and during snap.
 fn move_selection(network: &mut Network, state: &CanvasState, mut delta: Vec2, snap: bool) {
     let Some((owner, primary)) = state.selected else { return; };
@@ -2462,6 +2468,10 @@ impl FbdEditor {
         let mut snap_network = None;
         let network_ids: Vec<_> = self.document.networks.iter().map(|n| n.id).collect();
         let block_count = self.document.block_count();
+        // The first time the diagram is shown, a first network wider than the pane is made smaller.
+        if self.state.canvas_zoom.is_none() && !self.state.fit_request && block_count > 0 && ui.available_width() > 200. {
+            self.state.canvas_zoom = Some(first_zoom(&self.document.networks, ui.available_width() - 40.));
+        }
         let fit_target = if std::mem::take(&mut self.state.fit_request) {
             self.document.networks.iter().find(|n| n.id == self.state.active).map(|network| {
                 // Reserve space for the network header, comment, frame and scroll bars.
@@ -3660,13 +3670,16 @@ fn network_canvas_inner(
                 Stroke::new(1.3_f32, crate::theme::wire()),
             );
         }
-        crate::block_symbols::paint_inputs(
-            &painter,
-            Rect::from_center_size(rect.center() + Vec2::new(0., -8.), Vec2::new(58., 29.)),
-            block.kind,
-            block.inputs(),
-            crate::theme::wire(),
-        );
+        // A project block has its type in the header and pin names where «FB» would stand.
+        if block.kind != BlockKind::UserFb {
+            crate::block_symbols::paint_inputs(
+                &painter,
+                Rect::from_center_size(rect.center() + Vec2::new(0., -8.), Vec2::new(58., 29.)),
+                block.kind,
+                block.inputs(),
+                crate::theme::wire(),
+            );
+        }
         // A value written on PT is shown at the pin instead (0.999.209).
         if matches!(block.kind, BlockKind::Ton | BlockKind::Tof | BlockKind::Tp)
             && block.timer_pt_pin().and_then(|pin| block.input_value(pin)).is_none()
@@ -5243,6 +5256,17 @@ mod tests {
         assert_eq!(fit_zoom(network, Vec2::splat(20000.)), 2.);
         network.graph.blocks.clear();
         assert_eq!(fit_zoom(network, Vec2::new(600., 300.)), 1.);
+    }
+    #[test]
+    fn a_diagram_opens_with_its_first_network_in_view_but_readable() {
+        let mut document = Document::demo();
+        let right = network_bounds(&document.networks[0]).unwrap().right() + 24.;
+        assert_eq!(first_zoom(&document.networks, right * 2.), 1.);
+        let zoom = first_zoom(&document.networks, right * 0.83);
+        assert!((zoom - 0.8).abs() < 0.001, "{zoom}");
+        assert_eq!(first_zoom(&document.networks, right * 0.2), 0.6);
+        document.networks[0].graph.blocks.clear();
+        assert_eq!(first_zoom(&document.networks[..1], 300.), 1.);
     }
     fn set_canvas_zoom(test: &mut Harness, percent: u32) {
         test.click(test.editor.targets["canvas-zoom-picker"].center());

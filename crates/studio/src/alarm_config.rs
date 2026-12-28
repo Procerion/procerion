@@ -910,6 +910,7 @@ impl Studio {
             })
         };
         let mut acknowledge: Vec<String> = Vec::new();
+        let mut open_black_box = false;
 
         crate::page::header(
             ui,
@@ -925,10 +926,14 @@ impl Studio {
                 format!(
                     "{} ({})",
                     tr("First task call"),
-                    program.clone().unwrap_or_else(|| "—".into())
+                    match program.as_deref() {
+                        Some("@main") => "Main",
+                        Some(program) => program,
+                        None => "—",
+                    }
                 )
             } else {
-                settings.program.clone()
+                settings.program.replace("@main", "Main")
             };
             egui::ComboBox::from_id_salt("alarm-program")
                 .selected_text(shown)
@@ -948,7 +953,7 @@ impl Studio {
                             ui.selectable_value(
                                 &mut settings.program,
                                 call.program.clone(),
-                                &call.program,
+                                if call.program == "@main" { "Main" } else { call.program.as_str() },
                             );
                         }
                     }
@@ -982,22 +987,13 @@ impl Studio {
             {
                 view.history = !view.history;
             }
-            if let Some(live) = &live {
-                ui.weak(&live.status);
-                if ui
-                    .add_enabled(
-                        runtime.visu_write_ready(),
-                        egui::Button::new(tr("Acknowledge all")),
-                    )
-                    .clicked()
-                {
-                    if let Some(instance) = &instance {
-                        acknowledge.push(format!("{instance}.Alarms_AckAll"));
-                    }
-                }
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
+            // Everything about the texts in one menu, so the table starts higher (0.999.366).
+            let languages = if settings.languages.is_empty() {
+                tr("Languages and texts").to_owned()
+            } else {
+                format!("{} ({})", tr("Languages and texts"), settings.languages.join(", "))
+            };
+            ui.menu_button(languages, |ui| {
             ui.label(tr("Languages"))
                 .on_hover_text(tr("The message is shown when an HMI has no message in its own language. Add languages to write the message in them as well."));
             let mut gone = None;
@@ -1044,6 +1040,7 @@ impl Studio {
                 .on_hover_text(tr("The messages in every language as CSV, for translation"))
                 .clicked()
             {
+                ui.close_menu();
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("CSV", &["csv"])
                     .set_file_name(format!("{device_name}-alarms.csv"))
@@ -1060,6 +1057,7 @@ impl Studio {
                 .on_hover_text(tr("Takes the messages of a translated CSV: alarms by name, a column per language"))
                 .clicked()
             {
+                ui.close_menu();
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("CSV", &["csv", "txt"])
                     .pick_file()
@@ -1077,6 +1075,34 @@ impl Studio {
                         ),
                         Err(error) => error,
                     };
+                }
+            }
+            });
+            // The black box in one button that tells how it is set up (Studio 0.999.204).
+            let black_box = match &runtime.scope.black_box {
+                Some(config) if config.on_alarm => tr("Black box: saved when an alarm comes"),
+                Some(_) => tr("Black box: on, but not saved at alarms"),
+                None => tr("Black box: not set up"),
+            };
+            if ui
+                .button(black_box)
+                .on_hover_text(tr("The black box is set up in the scope: the channels to record, the window, and «Save when an alarm comes». The alarms of this configuration save it with Procerion runtime v0.45.0 or newer."))
+                .clicked()
+            {
+                open_black_box = true;
+            }
+            if let Some(live) = &live {
+                ui.weak(&live.status);
+                if ui
+                    .add_enabled(
+                        runtime.visu_write_ready(),
+                        egui::Button::new(tr("Acknowledge all")),
+                    )
+                    .clicked()
+                {
+                    if let Some(instance) = &instance {
+                        acknowledge.push(format!("{instance}.Alarms_AckAll"));
+                    }
                 }
             }
         });
@@ -1143,28 +1169,6 @@ impl Studio {
                     });
             });
         }
-        // Where the black box is set up, and whether it saves at these alarms (Studio 0.999.204).
-        let mut open_black_box = false;
-        ui.horizontal_wrapped(|ui| {
-            crate::scope_icons::glyph(ui, crate::scope_icons::Glyph::BlackBox);
-            let (text, warn) = match &runtime.scope.black_box {
-                Some(config) if config.on_alarm => (tr("Black box: saved when an alarm comes"), false),
-                Some(_) => (tr("Black box: on, but not saved at alarms"), true),
-                None => (tr("Black box: not set up"), true),
-            };
-            if warn {
-                ui.weak(text);
-            } else {
-                ui.label(text);
-            }
-            if ui
-                .button(tr("Open the black box…"))
-                .on_hover_text(tr("The black box is set up in the scope: the channels to record, the window, and «Save when an alarm comes». The alarms of this configuration save it with Procerion runtime v0.45.0 or newer."))
-                .clicked()
-            {
-                open_black_box = true;
-            }
-        });
         ui.separator();
         let mut remove = None;
         if view.history {

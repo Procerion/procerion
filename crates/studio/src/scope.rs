@@ -2366,6 +2366,8 @@ impl Scope {
             self.mode_row(ui, self.mode);
         }
         let status = match &self.state {
+            // The empty plot says it itself.
+            State::Idle if self.channels.is_empty() && self.mode == ViewMode::Time && self.boards.active.is_none() => String::new(),
             State::Idle => crate::i18n::tr("Drag variables here from Watch or Variables / Signals, then Record.").to_string(),
             State::Starting => crate::i18n::tr("Starting…").to_string(),
             State::Recording { .. } if self.triggered => {
@@ -2394,7 +2396,9 @@ impl Scope {
             State::Stopped => crate::i18n::format("Stopped · {} samples · {} lost", &[&self.times.len().to_string(), &self.lost.to_string()]),
         };
         ui.horizontal_wrapped(|ui| {
-            crate::theme::note(ui, status);
+            if !status.is_empty() {
+                crate::theme::note(ui, status);
+            }
             if !self.message.is_empty() {
                 ui.colored_label(crate::theme::warning(), &self.message);
             }
@@ -3868,6 +3872,21 @@ impl Scope {
         if let Some(signal) = response.dnd_release_payload::<crate::watch_trend::Signal>() {
             self.take_signal(&signal);
         }
+        // Nothing chosen: what to do instead of an empty pair of axes (0.999.366).
+        if self.channels.is_empty() && self.times.is_empty() {
+            let center = rect.center() - egui::vec2(0., 24.);
+            painter.circle_filled(center, 32., crate::theme::toolbar());
+            crate::icons::paint_on(&painter, Rect::from_center_size(center, egui::vec2(28., 28.)), crate::icons::Icon::Trace);
+            painter.text(center + egui::vec2(0., 46.), Align2::CENTER_TOP, crate::i18n::tr("No channels yet"), FontId::proportional(16.), crate::theme::text());
+            let text = painter.layout(
+                crate::i18n::tr("Drag variables here from Watch or Variables / Signals, then Record.").to_owned(),
+                FontId::proportional(13.),
+                crate::theme::muted(),
+                (rect.width() - 40.).clamp(80., 420.),
+            );
+            painter.galley(center + egui::vec2(-text.size().x / 2., 72.), text, crate::theme::muted());
+            return;
+        }
         // Follow the newest samples; a triggered window is shown whole.
         self.view = self.time_view();
         self.find_repeated();
@@ -4997,6 +5016,7 @@ Y {}", number_text(vx), number_text(vy)));
         ctx.show_viewport_immediate(
             egui::ViewportId::from_hash_of(("scope", self.id)),
             egui::ViewportBuilder::default()
+                .with_icon(procerion_ui::icon())
                 .with_title(format!("Procerion · Scope · {label}"))
                 .with_inner_size([1200., 720.])
                 .with_min_inner_size([700., 420.]),

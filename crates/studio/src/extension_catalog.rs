@@ -301,4 +301,22 @@ pub mod tests {
         std::fs::remove_dir_all(&folder).unwrap();
         assert_eq!(fetch_with(&server(Vec::new(), 1), None, &own), Err(Failure::Missing));
     }
+
+    /// The published catalog, as the extension page uses it: fetched, checked with the built-in
+    /// keys, and each package downloaded and installed in an empty folder.
+    #[test]
+    #[ignore = "downloads the published packages from GitHub"]
+    fn the_published_extensions_install() {
+        let index = fetch(&address(), None).unwrap();
+        assert!(!index.packages.is_empty());
+        let root = std::env::temp_dir().join(format!("procerion-extensions-{}", std::process::id()));
+        for offer in &index.packages {
+            let candidate = download(offer, &Arc::default()).unwrap_or_else(|e| panic!("{}: {e}", offer.id));
+            let folder = candidate.install_over(&root).unwrap();
+            println!("{} {} -> {}", offer.id, offer.version, folder.display());
+        }
+        let found = plc_catalog::RuntimeCatalog::discover_all(std::slice::from_ref(&root));
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(found.packages.len(), index.packages.len());
+    }
 }

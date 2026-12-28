@@ -447,10 +447,7 @@ impl StartScreen {
             )
             .show_inside(ui, |ui| {
                 ui.horizontal(|ui| {
-                    if !crate::branding::logo(ui, 26.0) {
-                        icons::icon(ui, Icon::Catalog);
-                        ui.strong(crate::branding::company());
-                    }
+                    crate::branding::head(ui, 26.0);
                     ui.label(RichText::new("Logic Studio").color(theme::muted()));
                     ui.separator();
                     ui.label(

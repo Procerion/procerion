@@ -484,6 +484,7 @@ impl Trend {
         ctx.show_viewport_immediate(
             egui::ViewportId::from_hash_of(("watch-trend", self.id)),
             egui::ViewportBuilder::default()
+                .with_icon(procerion_ui::icon())
                 .with_title(format!("Procerion · Watch graph · {label}"))
                 .with_inner_size([900., 600.])
                 .with_min_inner_size([580., 480.]),

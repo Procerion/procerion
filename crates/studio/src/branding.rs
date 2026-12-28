@@ -237,7 +237,57 @@ pub fn texture(ctx: &egui::Context, splash: bool) -> Option<egui::TextureHandle>
     ctx.data_mut(|d| d.insert_temp(id, result.clone()));
     result.ok()
 }
-pub fn logo(ui:&mut egui::Ui,height:f32)->bool {
+/// The brand first in the window: the theme's own logo, the project's logo and name, or the
+/// name of a theme's company that has no logo.
+pub fn head(ui: &mut egui::Ui, height: f32) {
+    if logo(ui, height) {
+        return;
+    }
+    if own() {
+        procerion_ui::brand::mark(ui, height * 0.75);
+    } else {
+        crate::icons::icon(ui, crate::icons::Icon::Catalog);
+    }
+    ui.strong(company());
+}
+/// Whether the theme leaves the name as it is, so the project's own logo belongs beside it.
+fn own() -> bool {
+    company() == Branding::default().company
+}
+/// The project's banner for the splash, when the theme has no brand of its own.
+pub fn banner(ctx: &egui::Context, width: f32) -> Option<egui::TextureHandle> {
+    if !own() {
+        return None;
+    }
+    let light = crate::theme::light();
+    let pixels = (width * ctx.pixels_per_point()).round().max(1.) as u32;
+    let id = egui::Id::new(("procerion-banner", light, pixels));
+    if let Some(texture) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
+        return Some(texture);
+    }
+    let file: &[u8] = if light {
+        include_bytes!("../assets/banner-light.png")
+    } else {
+        include_bytes!("../assets/banner-dark.png")
+    };
+    // Premultiplied before it is made smaller, or the clear pixels leave a dark edge.
+    let mut image = image::load_from_memory(file).ok()?.into_rgba8();
+    for pixel in image.pixels_mut() {
+        let [r, g, b, a] = pixel.0;
+        let part = |c: u8| (u16::from(c) * u16::from(a) / 255) as u8;
+        pixel.0 = [part(r), part(g), part(b), a];
+    }
+    let height = pixels * image.height() / image.width();
+    let image = image::imageops::thumbnail(&image, pixels, height.max(1));
+    let image = egui::ColorImage::from_rgba_premultiplied(
+        [image.width() as usize, image.height() as usize],
+        &image,
+    );
+    let texture = ctx.load_texture("procerion-banner", image, Default::default());
+    ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
+    Some(texture)
+}
+fn logo(ui:&mut egui::Ui,height:f32)->bool {
     if let Some(texture)=texture(ui.ctx(),false){let size=texture.size_vec2();let scale=(height/size.y).min(160./size.x);ui.add(egui::Image::new(&texture).fit_to_exact_size(size*scale));true}else{false}
 }
 #[cfg(test)]

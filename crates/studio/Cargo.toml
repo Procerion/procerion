@@ -1,6 +1,6 @@
 [package]
 name = "plc-studio"
-version = "0.999.365"
+version = "0.999.367"
 edition = "2021"
 default-run = "plc-studio"
 license = "MIT OR Apache-2.0"

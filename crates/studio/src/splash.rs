@@ -98,7 +98,25 @@ impl State {
                 ));
                 let x = rect.left() + 36.;
                 let width = (split - 120. - x).max(250.);
-                if let Some(logo) = crate::branding::texture(ctx, false) {
+                let mut product = crate::branding::product();
+                let own_logo = crate::branding::texture(ctx, false);
+                let banner = own_logo.is_none().then(|| crate::branding::banner(ctx, width)).flatten();
+                if let Some(banner) = banner {
+                    let size = banner.size_vec2();
+                    p.image(
+                        banner.id(),
+                        egui::Rect::from_min_size(
+                            egui::pos2(x, rect.top() + 26.),
+                            egui::vec2(width, width * size.y / size.x),
+                        ),
+                        egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1., 1.)),
+                        egui::Color32::WHITE,
+                    );
+                    // The banner says the name already.
+                    if let Some(rest) = product.strip_prefix("Procerion ") {
+                        product = rest.to_owned();
+                    }
+                } else if let Some(logo) = own_logo {
                     let size = egui::vec2(
                         (40. * logo.size_vec2().x / logo.size_vec2().y).min(width),
                         40.,
@@ -119,7 +137,7 @@ impl State {
                     );
                 }
                 let mut job = egui::text::LayoutJob::simple(
-                    crate::branding::product(),
+                    product,
                     egui::FontId::proportional(26.),
                     crate::theme::text(),
                     width,
@@ -127,7 +145,7 @@ impl State {
                 job.wrap.max_rows = 2;
                 let galley = ui.fonts(|f| f.layout_job(job));
                 p.galley(
-                    egui::pos2(x, rect.top() + 108.),
+                    egui::pos2(x, rect.top() + 118.),
                     galley,
                     crate::theme::text(),
                 );
@@ -207,5 +225,19 @@ mod tests {
         for _ in 0..3{let _=ctx.run(egui::RawInput{screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(760.,380.))),..Default::default()},|ctx|{state.show(ctx,("Ready".into(),1,1,true));});}
         assert!(!state.active);
     }
-
+    /// The splash in every appearance: PROCERION_UI_PREVIEW=<folder>, --ignored.
+    #[test]
+    #[ignore]
+    fn write_previews_of_the_splash() {
+        let Some(folder) = crate::ui_preview::folder() else { return };
+        for (name, theme) in [("dark", crate::theme::Theme::Dark), ("light", crate::theme::Theme::Red)] {
+            let ctx = egui::Context::default();
+            crate::theme::set_for_test(&ctx, theme);
+            let mut state = State { active: true, hold: true, ..Default::default() };
+            let svg = crate::ui_preview::render(&ctx, egui::vec2(760., 380.), |ctx| {
+                state.show(ctx, ("Reading templates".into(), 6, 15, false));
+            });
+            std::fs::write(folder.join(format!("splash-{name}.svg")), svg).unwrap();
+        }
+    }
 }

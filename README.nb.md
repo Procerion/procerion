@@ -1,5 +1,10 @@
 # Procerion
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/Procerion-Ladder.svg">
+  <img src="branding/Procerion-Ladder-on-light.svg" alt="Procerion" width="520">
+</picture>
+
 Procerion er et PLS-programmeringsmiljø skrevet i Rust: en IEC 61131-3-IDE
 (**Procerion Logic Studio**) og en egen PLS-runtime (**Procerion Runtime**),
 med HMI, skop, feltbussdrivere og verktøy rundt. Målet er å gi fungerende

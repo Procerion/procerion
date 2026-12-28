@@ -1,6 +1,9 @@
 * text=auto eol=lf
 *.st text eol=lf
 *.toml text eol=lf
+*.alpha binary
+*.ico binary
+*.res binary
 
 
 # Library snapshots are byte-hashed; preserve their original line endings.

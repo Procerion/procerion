@@ -1975,24 +1975,10 @@ impl Studio {
                     if let (2, Some(index)) = (self.inspector_tab, ladder_inspector) {
                         let caps=self.editor_capabilities(self.objects[index].owner);
                         self.objects[index].show_ladder_palette(ui,&caps);
-                    } else if self.inspector_tab == 0 && matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|object| matches!(object.language, objects::Language::Ld | objects::Language::Fbd))) {
-                        // A Ladder or FBD program's own declarations, not Main's.
+                    } else if self.inspector_tab == 0 && matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|object| object.language != objects::Language::St)) {
+                        // A diagram's own declarations (SFC too since 0.999.366), not Main's.
                         if let Tab::Object(index) = self.active {
-                            ui.label(if self.objects[index].language == objects::Language::Fbd {
-                                crate::i18n::tr("FBD declarations · local preview")
-                            } else {
-                                crate::i18n::tr("Ladder declarations · local preview")
-                            });
-                            egui::ScrollArea::vertical().id_salt("diagram-declarations").max_height((ui.available_height() - 60.).max(120.)).auto_shrink([false, true]).show(ui, |ui| {
-                                egui::Grid::new("diagram-declarations-table").striped(true).spacing([12., 3.]).min_col_width((ui.available_width() - 12.) / 2.).show(ui, |ui| {
-                                    for (name, datatype) in bindings::variables(&self.objects[index].declarations).unwrap_or_default() {
-                                        ui.label(name);
-                                        ui.colored_label(theme::type_color(), datatype);
-                                        ui.end_row();
-                                    }
-                                });
-                            });
-                            ui.weak(crate::i18n::tr("Live values appear in the editor once the program is built and «Show online values» is on."));
+                            self.symbols.diagram(ui, &self.objects[index].declarations);
                         }
                     } else if self.inspector_tab == 0 {
                         ui.checkbox(
@@ -2408,6 +2394,7 @@ impl Studio {
         ctx.show_viewport_immediate(
             egui::ViewportId::from_hash_of("studio-watch-window"),
             egui::ViewportBuilder::default()
+                .with_icon(procerion_ui::icon())
                 .with_title(format!("Procerion · Watch · {}", self.project_name()))
                 .with_inner_size([900., 600.])
                 .with_min_inner_size([480., 320.]),
@@ -3626,12 +3613,14 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: if splash_enabled {
             egui::ViewportBuilder::default()
+                .with_icon(procerion_ui::icon())
                 .with_inner_size([760., 380.])
                 .with_min_inner_size([600., 330.])
                 .with_decorations(false)
                 .with_resizable(false)
         } else {
             egui::ViewportBuilder::default()
+                .with_icon(procerion_ui::icon())
                 .with_inner_size(preview::viewport_size())
                 .with_min_inner_size([960., 640.])
         },

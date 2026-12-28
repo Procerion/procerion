@@ -1552,10 +1552,7 @@ impl Studio {
         egui::menu::bar(ui, |ui| {
             let wide = ui.available_width() >= 1180.0;
             if wide {
-                if !crate::branding::logo(ui, 22.) {
-                    icons::icon(ui, icons::Icon::Catalog);
-                    ui.strong(crate::branding::company());
-                }
+                crate::branding::head(ui, 22.);
                 ui.label(egui::RichText::new("Logic Studio").color(theme::muted()));
                 ui.separator();
             }
