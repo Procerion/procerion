@@ -483,6 +483,8 @@ pub struct Scope {
     trace_request: Option<usize>,
     /// Views of one's own beside the plots, with panels of the scope and of analyses (0.999.357).
     pub boards: crate::scope_views::Boards,
+    /// What the plots showed when a view was opened, to come back to (0.999.368).
+    away: Option<Away>,
     /// Records to compare: of relays, saved ones and what is shown (0.999.358).
     pub records: crate::records::Records,
 }
@@ -549,6 +551,7 @@ impl Default for Scope {
             view: (0., 10.),
             follow: true,
             window: 10.,
+            away: None,
             separate: false,
             cursors: [None, None],
             placing: None,
@@ -935,6 +938,22 @@ pub struct ScopeView {
 /// saved in a `.pscope` file; from 0.999.142 a new one also goes to the PLC's recordings when
 /// the runtime takes it.
 pub use plc_runtime_client::scope::EVENT_NOTE;
+
+/// The plots' own time while a view is open. The length of time in view belongs to each view and
+/// to the plots; the place in the recording is shared, so a view shows what the plots showed.
+struct Away {
+    window: f64,
+    follow: bool,
+    view: (f64, f64),
+    /// The time in view when the view was opened; the same still: the user has not moved.
+    opened: (f64, f64),
+}
+
+/// `span` seconds around the middle of `view`.
+fn around(view: (f64, f64), span: f64) -> (f64, f64) {
+    let middle = (view.0 + view.1) / 2.;
+    (middle - span / 2., middle + span / 2.)
+}
 
 /// A note being written: the event it changes (none: a new one), its time and its text.
 #[derive(Clone, Debug, PartialEq)]
@@ -2928,6 +2947,7 @@ impl Scope {
         self.origin = None;
         self.lost = 0;
         self.follow = true;
+        self.away = None;
         self.cursors = [None, None];
         self.recording_id = None;
         self.opened = None;
@@ -2974,7 +2994,15 @@ impl Scope {
 
     /// The active trace differs from the scope's setup.
     pub fn trace_changed(&self) -> bool {
-        self.active_trace.and_then(|i| self.traces.get(i)).is_some_and(|t| *t != self.trace(&t.name))
+        // Which view is in front is kept with the trace, but looking at another changes nothing.
+        let setup = |mut trace: crate::scope_trace::Trace| {
+            if let Some(view) = &mut trace.view {
+                view.board = None;
+            }
+            trace.view = trace.view.filter(|view| *view != ScopeView::default());
+            trace
+        };
+        self.active_trace.and_then(|i| self.traces.get(i)).is_some_and(|t| setup(t.clone()) != setup(self.trace(&t.name)))
     }
 
     /// A trace chosen in the bar, for the runtime panel to open with its build.
@@ -3512,7 +3540,7 @@ impl Scope {
                         channel.visible = !channel.visible;
                     }
                     // Room for the buttons; a long name is cut short.
-                    let room = (ui.available_width() - if channel.math.is_some() { 86. } else { 58. }).max(60.);
+                    let room = (ui.available_width() - if channel.math.is_some() { 114. } else { 76. }).max(50.);
                     ui.scope(|ui| {
                         ui.set_max_width(room);
                         ui.vertical(|ui| {
@@ -3944,6 +3972,9 @@ impl Scope {
         // The lines, a column of pixels at a time: first, lowest, highest and last value, so a
         // million samples draw as fast as a thousand and no peak is lost.
         let columns = area.width().max(1.) as usize;
+        // The samples just outside the time in view give the lines their ends; none of it is
+        // drawn over the axis.
+        let curves = painter.with_clip_rect(area.expand(1.).intersect(painter.clip_rect()));
         let draw = |channel: usize, top: f32, bottom: f32, (lo, hi): (f64, f64), step: bool| {
             let Some(values) = self.values.get(channel) else { return };
             let factor = factor(channel);
@@ -3993,9 +4024,9 @@ impl Scope {
                 flush(&mut points, done);
             }
             if points.len() > 1 {
-                painter.add(egui::Shape::line(points, Stroke::new(1.6_f32, color(channel))));
+                curves.add(egui::Shape::line(points, Stroke::new(1.6_f32, color(channel))));
             } else if let Some(p) = points.first() {
-                painter.circle_filled(*p, 2., color(channel));
+                curves.circle_filled(*p, 2., color(channel));
             }
         };
         // A smoothed channel's raw curve, scaled, faintly behind it (0.999.205).
@@ -4012,7 +4043,7 @@ impl Scope {
             let y_of = |v: f64| plot.bottom() - ((v * factor - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * plot.height();
             let points = trace(samples, range.len(), area, start, span, y_of, false);
             if points.len() > 1 {
-                painter.add(egui::Shape::line(points, Stroke::new(1_f32, color(channel).gamma_multiply(0.35))));
+                curves.add(egui::Shape::line(points, Stroke::new(1_f32, color(channel).gamma_multiply(0.35))));
             }
         }
         for &channel in &analog {
@@ -4050,7 +4081,7 @@ impl Scope {
                 let y_of = |v: f64| bottom - ((v * factor - lo) / (hi - lo)).clamp(-0.05, 1.05) as f32 * (bottom - top);
                 let points = trace(samples, range.len(), area, start, span, y_of, step);
                 if points.len() > 1 {
-                    painter.add(egui::Shape::line(points, Stroke::new(1.2_f32, color(channel).gamma_multiply(0.4))));
+                    curves.add(egui::Shape::line(points, Stroke::new(1.2_f32, color(channel).gamma_multiply(0.4))));
                 }
             };
             for &channel in &analog {
@@ -4336,10 +4367,34 @@ impl Scope {
     pub(crate) fn chosen_window(&self) -> Option<f64> {
         self.follow.then_some(self.window)
     }
-    pub(crate) fn set_window(&mut self, seconds: f64) {
-        if seconds.is_finite() && seconds > 0. {
+    /// The time in view when the user goes from the plots or a view to a view with `seconds` of
+    /// its own (none: as it is), or back to the plots.
+    pub(crate) fn change_time(&mut self, from_plots: bool, to_plots: bool, seconds: Option<f64>) {
+        let now = self.time_view();
+        if to_plots {
+            let Some(away) = self.away.take() else { return };
+            self.window = away.window;
+            if !self.follow {
+                let unmoved = !away.follow && self.view == away.opened;
+                let span = if away.follow { away.window } else { away.view.1 - away.view.0 };
+                self.view = if unmoved { away.view } else { around(now, span) };
+            }
+            return;
+        }
+        if from_plots {
+            self.away = Some(Away { window: self.window, follow: self.follow, view: now, opened: now });
+        }
+        let moved = self.away.as_ref().is_some_and(|away| away.opened != now);
+        if let Some(seconds) = seconds.filter(|s| s.is_finite() && *s > 0.) {
             self.window = seconds;
-            self.follow = true;
+            if !self.follow {
+                // Around cursor A when it is in view: that is what the user looks at.
+                let cursor = self.cursors[0].filter(|t| (now.0..=now.1).contains(t));
+                self.view = around(cursor.map_or(now, |t| (t, t)), seconds);
+            }
+        }
+        if let Some(away) = self.away.as_mut().filter(|_| !moved) {
+            away.opened = self.view;
         }
     }
     /// The samples an analysis reads, at most `most`, and the moment cursor A stands at when it
@@ -4379,6 +4434,15 @@ impl Scope {
     }
     pub(crate) fn values_in(&self, channel: usize, rows: std::ops::Range<usize>) -> Vec<f64> {
         self.values.get(channel).map(|v| rows.map(|row| v.get(row).copied().unwrap_or(f64::NAN)).collect()).unwrap_or_default()
+    }
+    #[cfg(test)]
+    pub(crate) fn look_for_test(&mut self, start: f64, end: f64) {
+        self.view = (start, end);
+        self.follow = false;
+    }
+    #[cfg(test)]
+    pub(crate) fn time_for_test(&self) -> (f64, f64) {
+        self.time_view()
     }
     #[cfg(test)]
     pub(crate) fn stop_for_test(&mut self) {

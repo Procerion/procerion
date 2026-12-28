@@ -5899,3 +5899,5 @@ Velg en library.toml for å se på et bibliotek og installere det. Studios egne 
 Ingen variabler å vise ennå	No variables to show yet	Noch keine Variablen	Pas encore de variables
 Ingen kanaler ennå	No channels yet	Noch keine Kanäle	Pas encore de canaux
 Språk og tekster	Languages and texts	Sprachen und Texte	Langues et textes
+pauset / historiske verdier	paused / historical values	angehalten / historische Werte	en pause / valeurs historiques
+Programmet har {} variabler, og runtimen leser {} om gangen. Søk etter de andre og kryss av for dem.	The program has {} variables, and the runtime reads {} at a time. Search for the others and tick them.	Das Programm hat {} Variablen, und die Runtime liest {} auf einmal. Suchen Sie die übrigen und wählen Sie sie aus.	Le programme a {} variables et le runtime en lit {} à la fois. Cherchez les autres et cochez-les.

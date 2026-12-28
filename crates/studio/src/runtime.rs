@@ -1053,6 +1053,13 @@ impl RuntimePanel {
     pub fn connected(&self) -> bool {
         self.snapshot.is_some()
     }
+    /// Watch holds as many variables as the connected runtime reads at once.
+    fn watch_what_the_runtime_reads(&mut self) {
+        let limit = self.watch_symbol_limit();
+        let variables = self.artifact.as_ref().map(|a| a.variables.as_slice()).unwrap_or_default();
+        self.watch_selection.set_limit(limit, variables);
+    }
+
     /// How many variables the connected runtime reads at once (64 until it says).
     fn read_limit(&self) -> usize {
         match self.watch_symbol_limit() {
@@ -2726,8 +2733,6 @@ impl RuntimePanel {
     pub fn watch_ui(&mut self, ui: &mut egui::Ui, pop_out: bool) -> bool {
         if let Some(artifact)=&self.artifact { self.watch_trend.configure(&artifact.variables,&self.watch_selection.paths,&artifact.md5,self.watch_selection.limit()); }
         use crate::watch_format::Format;
-        // Watch holds as many variables as the connected runtime reads at once.
-        self.watch_selection.limit = self.watch_symbol_limit();
         let preview_reads = self
             .visu_paths_at
             .is_some_and(|at| at.elapsed() < Duration::from_secs(2));
@@ -2926,7 +2931,7 @@ impl RuntimePanel {
                         "Sist lest for {} sekunder siden · {}",
                         &[
                             &format!("{:.1}", updated.elapsed().as_secs_f32()),
-                            if active { "aktiv" } else { "pauset / historiske verdier" },
+                            crate::i18n::tr(if active { "aktiv" } else { "pauset / historiske verdier" }),
                         ],
                     ));
                 }
@@ -5129,6 +5134,7 @@ impl RuntimePanel {
         self.scope_trace_request();
     }
     pub fn trend_window(&mut self,ctx:&egui::Context) {
+        self.watch_what_the_runtime_reads();
         self.scope_tick(ctx);
         self.service_log_tick(ctx);
         self.service_log.window(ctx);

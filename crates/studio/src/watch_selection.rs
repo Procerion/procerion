@@ -7,6 +7,8 @@ pub struct Selection {
     /// 512); 0 until a runtime is connected, which means 64.
     pub limit: usize,
     pub search: String,
+    /// The user has chosen the variables; until then Studio keeps the list full (0.999.368).
+    chosen: bool,
     initialized: bool,
     message: String,
 }
@@ -33,8 +35,31 @@ impl Selection {
     pub fn rebuild(&mut self, variables: &[Variable]) {
         if !self.initialized {
             self.reset(variables);
+        } else if !self.chosen {
+            // The build's variables, new ones too; those that are gone go.
+            let there: BTreeSet<&str> = variables.iter().map(|v| v.path.as_str()).collect();
+            self.paths.retain(|path| there.contains(path.as_str()));
+            self.fill(variables);
         }
-        // Keep requested names across builds; resolve addresses from the current map.
+        // Keep names the user requested across builds; resolve addresses from the current map.
+    }
+    /// The connected runtime tells how many it reads at once. The list was filled before that was
+    /// known, so without this the rest came only as programs were opened.
+    pub fn set_limit(&mut self, limit: usize, variables: &[Variable]) {
+        if limit == 0 || limit == self.limit {
+            return;
+        }
+        self.limit = limit;
+        if self.initialized && !self.chosen {
+            self.fill(variables);
+        }
+    }
+    /// Adds variables, the outermost first, until the list holds what the runtime reads.
+    fn fill(&mut self, variables: &[Variable]) {
+        let mut ordered: Vec<&Variable> = variables.iter().filter(|v| !self.paths.contains(&v.path)).collect();
+        ordered.sort_by_key(|v| depth(&v.path));
+        let room = self.limit().saturating_sub(self.paths.len());
+        self.paths.extend(ordered.into_iter().take(room).map(|v| v.path.clone()));
     }
     pub fn reset(&mut self, variables: &[Variable]) {
         // Globals and program variables before the members of FB instances inside them, so a
@@ -43,6 +68,7 @@ impl Selection {
         ordered.sort_by_key(|v| depth(&v.path));
         self.paths = ordered.into_iter().take(self.limit()).map(|v| v.path.clone()).collect();
         self.initialized = true;
+        self.chosen = false;
     }
     /// Make room for the variables the editor shows online for one program instance
     /// (`prefix` = `"<INSTANCE>."`, upper case): globals and the instance's own variables, not
@@ -96,6 +122,7 @@ impl Selection {
         }
         self.paths = list.variables;
         self.initialized = true;
+        self.chosen = true;
         Ok(())
     }
     pub fn request(&self, artifact: &Artifact) -> Option<Artifact> {
@@ -156,12 +183,19 @@ impl Selection {
                     );
                     if ui.button(crate::i18n::tr("Tøm utvalg")).clicked() {
                         self.paths.clear();
+                        self.chosen = true;
                     }
                     if ui.button(format!("{} {}", crate::i18n::tr("Velg de første"), self.limit())).clicked() {
                         self.reset(variables);
                     }
                     ui.label(format!("{} / {}", self.paths.len(), self.limit()));
                 });
+                if !self.chosen && variables.len() > self.paths.len() {
+                    crate::theme::note(ui, crate::i18n::format(
+                        "The program has {} variables, and the runtime reads {} at a time. Search for the others and tick them.",
+                        &[&variables.len().to_string(), &self.limit().to_string()],
+                    ));
+                }
                 let missing: Vec<_> = self
                     .paths
                     .iter()
@@ -176,6 +210,7 @@ impl Selection {
                         );
                         if ui.small_button(crate::i18n::tr("Fjern")).clicked() {
                             self.paths.remove(&path);
+                            self.chosen = true;
                         }
                     });
                 }
@@ -206,6 +241,7 @@ impl Selection {
                             if changed {response.mark_changed();}
                             response.dnd_set_drag_payload(crate::watch_trend::Signal{path:variable.path.clone(),kind:variable.kind.clone(),program:program.into(),target});
                             if response.changed() {
+                                self.chosen = true;
                                 if selected {
                                     self.paths.insert(variable.path.clone());
                                 } else {
@@ -223,6 +259,28 @@ mod tests {
     use super::*;
     fn variable(path: String) -> Variable {
         Variable { address: None, array: 0, element: 0, path, kind: "BOOL".into(), size: 1 }
+    }
+    /// The user's report of 28 December: Watch lacked variables until programs were opened.
+    #[test]
+    fn the_list_fills_up_when_the_runtime_tells_what_it_reads() {
+        let mut variables: Vec<_> = (0..428).map(|i| variable(format!("MAIN.V{i:03}"))).collect();
+        let mut selection = Selection::default();
+        selection.rebuild(&variables);
+        assert_eq!(selection.paths.len(), 64, "not connected yet");
+        selection.set_limit(512, &variables);
+        assert_eq!(selection.paths.len(), 428);
+        // A new build: what came is there, what went is not.
+        variables.remove(0);
+        variables.push(variable("MAIN.New".into()));
+        selection.rebuild(&variables);
+        assert_eq!(selection.paths.len(), 428);
+        assert!(selection.paths.contains("MAIN.New") && !selection.paths.contains("MAIN.V000"));
+        // The user's own choice stays as it is.
+        selection.paths = ["MAIN.V001".to_owned(), "MAIN.Gone".to_owned()].into();
+        selection.chosen = true;
+        selection.set_limit(256, &variables);
+        selection.rebuild(&variables);
+        assert_eq!(selection.paths.len(), 2);
     }
     #[test]
     fn program_signals_come_before_the_members_of_a_large_fb_instance() {
@@ -300,6 +358,7 @@ mod tests {
         assert_eq!(selection.request(&artifact).unwrap().variables.len(), 64);
         selection.paths.clear();
         selection.paths.insert("MAIN.V79".into());
+        selection.chosen = true;
         let request = selection.request(&artifact).unwrap();
         assert_eq!(request.variables[0].element, 79);
         assert_eq!(request.md5, "test-id");

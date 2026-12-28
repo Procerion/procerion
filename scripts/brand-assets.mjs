@@ -3,7 +3,8 @@
 //   crates/ui/assets/procerion.res   the same icon as a Windows resource, linked into the programs
 //   crates/ui/assets/mark.alpha      the logo's coverage, 280 × 200, for windows and pages
 //   crates/studio/assets/banner-*.png  the banner for the splash, on dark and on light
-//   branding/Procerion-Ladder-on-light.svg, branding/social-preview.png
+//   branding/Procerion-Ladder-on-light.svg, branding/social-preview.png,
+//   branding/profile-picture.png
 // Run it again when the logo changes: node scripts/brand-assets.mjs
 // It draws with Microsoft Edge or Chrome (PROCERION_BROWSER), and needs no packages.
 import { execFileSync } from "node:child_process";
@@ -218,6 +219,13 @@ try {
     const rgba = Buffer.alloc(1280 * 640 * 4, 255);
     for (let i = 0; i < 1280 * 640; i++) picture.pixels.copy(rgba, i * 4, i * picture.channels, i * picture.channels + 3);
     writeFileSync(join(root, "branding/social-preview.png"), encode(1280, 640, rgba));
+    // The profile picture of the organisation: the logo on the dark of the banner, 1024 × 1024.
+    const path = logo.slice(logo.indexOf(">") + 1, logo.lastIndexOf("</svg>"));
+    const profile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52.5 -80.5 300 300"><rect x="-53" y="-81" width="301" height="301" fill="#0e1319"/>${path}</svg>`;
+    const square1024 = shot(profile, 1024, 1024, "#0e1319");
+    const filled = Buffer.alloc(1024 * 1024 * 4, 255);
+    for (let i = 0; i < 1024 * 1024; i++) square1024.pixels.copy(filled, i * 4, i * square1024.channels, i * square1024.channels + 3);
+    writeFileSync(join(root, "branding/profile-picture.png"), encode(1024, 1024, filled));
     console.log(`Icon with ${SIZES.join(", ")} px, mark, banners and social preview written`);
 } finally {
     rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

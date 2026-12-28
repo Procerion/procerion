@@ -464,13 +464,13 @@ impl Scope {
         if index == self.boards.active {
             return;
         }
+        let from_plots = self.boards.active.is_none();
         self.boards.active = index;
+        let seconds = self.boards.view().and_then(|v| v.seconds);
+        self.change_time(from_plots, index.is_none(), seconds);
         self.boards.dock = None;
         self.boards.proposed = None;
         self.boards.rename = None;
-        if let Some(seconds) = self.boards.view().and_then(|v| v.seconds) {
-            self.set_window(seconds);
-        }
     }
 
     /// The tabs over the toolbar: the plots, the views, and a new one.
@@ -1600,5 +1600,52 @@ pub(crate) mod tests {
                 std::fs::write(folder.join(format!("compare-{theme}-{language}.svg")), picture).unwrap();
             }
         }
+    }
+
+    /// The user's report of 28 December: Phasors changed the time of the plots.
+    #[test]
+    fn a_view_has_its_own_length_of_time_and_the_plots_keep_theirs() {
+        let mut scope = Scope::default();
+        scope.add("G.A", "REAL");
+        let times: Vec<u64> = (0..6000).map(|i| i * 10_000_000).collect();
+        let values = vec![times.iter().map(|_| 1.).collect()];
+        scope.feed_for_test(plc_runtime_client::scope::ScopeData { recording: 1, values, next: 6000, times_ns: times, running: true, ..Default::default() });
+        scope.add_board(View { name: "Phasors".into(), seconds: Some(0.2), layout: Layout::tabs(["scope.time"]), ..Default::default() });
+        assert_eq!(scope.chosen_window(), Some(0.2));
+        scope.show_board(None);
+        assert_eq!(scope.chosen_window(), Some(10.), "the plots follow with their own ten seconds");
+
+        // Looking at a part of the recording: the view shows the middle of it, and the plots
+        // come back exactly as they were.
+        let near = |(a, b): (f64, f64), (c, d): (f64, f64)| (a - c).abs() < 1e-9 && (b - d).abs() < 1e-9;
+        scope.look_for_test(20., 24.);
+        scope.show_board(Some(0));
+        assert_eq!(scope.chosen_window(), None, "it does not jump to the newest");
+        assert!(near(scope.time_for_test(), (21.9, 22.1)), "{:?}", scope.time_for_test());
+        scope.show_board(None);
+        assert_eq!(scope.time_for_test(), (20., 24.));
+
+        // Moved in the view: the plots show that place, with their own length.
+        scope.show_board(Some(0));
+        scope.look_for_test(40., 40.2);
+        scope.show_board(None);
+        assert!(near(scope.time_for_test(), (38.1, 42.1)), "{:?}", scope.time_for_test());
+
+        // Cursor A in view is what the user looks at.
+        scope.place_cursor_a(41.);
+        scope.show_board(Some(0));
+        assert!(near(scope.time_for_test(), (40.9, 41.1)), "{:?}", scope.time_for_test());
+        assert_eq!(scope.boards.views[0].seconds, Some(0.2));
+    }
+
+    #[test]
+    fn looking_at_another_view_does_not_change_the_trace() {
+        let mut scope = Scope::default();
+        scope.add("G.A", "REAL");
+        scope.new_trace("CO2").unwrap();
+        scope.add_board(View { name: "Phasors".into(), layout: Layout::tabs(["scope.time"]), ..Default::default() });
+        assert!(!scope.trace_changed());
+        scope.show_board(None);
+        assert!(!scope.trace_changed());
     }
 }
