@@ -188,16 +188,23 @@ dine mot skjemaet i egne tester.
 ## Installer og prøv
 
 1. Bygg pakken så programfilene er på plass (`build.mjs` i eksemplet).
-2. I Studio: **Verktøy → Utvidelser → Bla gjennom …**, velg `package.toml`, les
-   forhåndsvisningen og bekreft at du stoler på kilden (pakken har programmer).
-3. **Installer pakke** kopierer den til pakkemappa di:
-   `Documents/Procerion/Packages` i hjemmemappa, eller mappa i
-   `PROCERION_PACKAGES`. **Pakkemappa mi** åpner den.
+2. I Studio: **Utvidelser** → **Fra fil** → **Installer fra en mappe (package.toml) …**, les hva den
+   har og bekreft at du stoler på kilden (pakken har programmer).
+3. **Installer** kopierer den til pakkemappa di: `Documents/Procerion/Packages` i hjemmemappa,
+   eller mappa i `PROCERION_PACKAGES`. **Pakkemappa mi** i samme meny åpner den.
 4. Legg til enheten med **Legg til enhet**. Punktene til en enhetsadapter
    vises i Watch; et verktøy ligger under **Verktøy → Åpne i …**.
 
-For å installere en ny versjon lukker du Studio, sletter pakkens mappe i
-pakkemappa og installerer på nytt. Oppdatering fra Studio er planlagt.
+Installer på nytt for å erstatte den med en ny versjon; lukk vinduene som bruker den først.
+
+## Det siden for utvidelser viser
+
+`store.toml` ved siden av `package.toml` (Studio 0.999.364) forteller den som velger en utvidelse,
+hva den er: `category` (scope, plc, engineering, motion, runtime; ellers under Annet), `icon`
+(power, step, air, car, phone, house, drawing, mill, plc eller et ikon fra skopvisningene),
+`publisher`, `license`, `homepage` (https), `studio` (eldste versjon den virker med) og `summary`,
+én setning på høyst 200 tegn, med `[i18n.<språk>] summary`. Den er en egen fil fordi en eldre
+Studio avviser ukjente felt i `package.toml`, og kan utelates. Et eksempel står på den engelske siden.
 
 ## En tjeneste for PLS-en
 
@@ -403,15 +410,16 @@ Kort fortalt:
 
 ## Del pakken
 
-- Gi folk pakkemappa (for eksempel som zip) med programfilene for
-  operativsystemene du støtter. De installerer den med **Bla gjennom …**.
-- Pakker signeres ikke ennå, og Studio ber brukeren stole på kilden til en
-  pakke med programmer. Si på nedlastingssiden hvem som har laget pakken og
-  hvordan den kan sjekkes.
+- Gi folk pakken som en zip med den ene mappa (`org.example.x/package.toml` …) og programfilene for
+  operativsystemene du støtter. De installerer den med **Fra fil**.
+- Studio kan ikke se hvem som har laget en pakke fra en fil, og ber brukeren stole på kilden til en med
+  programmer. Si på nedlastingssiden hvem som har laget pakken og hvordan den kan sjekkes.
+- Katalogen på utvidelsessiden har det Procerion publiserer og signerer. Vil du ha utvidelsen din der,
+  åpner du en sak i `procerion-extensions`.
 - En adapter kjører med brukerens rettigheter. Den er ikke isolert i en
   sandkasse.
-- Arkivpakker (`.procerion-package`), signaturer, oppdatering og en pakkebutikk
-  er planlagt; se [PAKKER-OG-APP-STORE.nb.md](PAKKER-OG-APP-STORE.nb.md).
+- Signaturer fra andre utgivere og tillatelser per pakke er planlagt; se
+  [PAKKER-OG-APP-STORE.nb.md](PAKKER-OG-APP-STORE.nb.md).
 
 ## Lisens
 

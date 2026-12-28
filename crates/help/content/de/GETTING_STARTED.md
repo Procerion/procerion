@@ -25,5 +25,6 @@ Vom leeren Projekt zum Programm, das auf der Steuerung läuft: Programm schreibe
 - Kommen Sie nicht weiter, fragen Sie den Assistenten: [[ASSISTANT]].
 - Fenster anordnen und zum Standardlayout zurückkehren: [[LAYOUT]].
 - Eigene Vorlagen erstellen und teilen: [[TEMPLATES]].
+- Erweiterungen und die Einstellungen von Studio: [[EXTENSIONS]].
 - Berichte über das Projekt, seine E/A-Adressen und die Konfiguration auf der SPS: [[REPORTS]].
 - Werte, die die SPS von Webdiensten holt (Preise, Wetter): [[DATA_SOURCES]].

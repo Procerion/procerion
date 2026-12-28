@@ -489,6 +489,47 @@ mod tests {
                             let _ = crate::online_change::window(ctx, &pending);
                         });
                     }
+                    if wanted("extensions") {
+                        let shipped = plc_catalog::RuntimeCatalog::discover(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages"));
+                        // Some installed, some only in the catalog, one with a newer version there.
+                        let offers = shipped.packages.iter().map(|p| {
+                            let mut offer = plc_catalog::store::Offer::new(p, &plc_catalog::store::Info::of(p), "https://example.org/x.zip", &[0; 4_200_000]);
+                            if p.id == "org.procerion.power" {
+                                offer.version = "0.9.0".into();
+                            }
+                            offer
+                        });
+                        let offers: Vec<_> = offers.collect();
+                        for (name, shown) in [("extensions", None), ("extension", Some("org.procerion.power"))] {
+                            let mut studio = crate::template_brewing::studio();
+                            studio.runtimes = plc_catalog::RuntimeCatalog { packages: shipped.packages.clone(), warnings: Vec::new() };
+                            studio.runtimes.packages.retain(|p| !["homekit", "hvac", "openecraft", "eagle"].iter().any(|n| p.id.ends_with(n)));
+                            studio.extensions = crate::extension_store::Store::with_offers(offers.clone());
+                            if let Some(id) = shown {
+                                studio.extensions.show_for_test(id);
+                            }
+                            studio.open(Tab::Runtimes);
+                            let ctx = egui::Context::default();
+                            crate::theme::set_for_test(&ctx, theme);
+                            studio.layouts.set_width(size.x);
+                            let svg = render(&ctx, size, |ctx| studio.dock(ctx, None));
+                            std::fs::write(folder.join(format!("{name}-{language}-{theme_name}-{size_name}.svg")), svg).unwrap();
+                        }
+                    }
+                    if wanted("preferences") {
+                        for page in crate::preferences::Page::ALL {
+                            let mut studio = crate::template_brewing::studio();
+                            studio.preferences.open(page);
+                            let ctx = egui::Context::default();
+                            crate::theme::set_for_test(&ctx, theme);
+                            studio.layouts.set_width(size.x);
+                            let svg = render(&ctx, size, |ctx| {
+                                studio.dock(ctx, None);
+                                studio.preferences_window(ctx);
+                            });
+                            std::fs::write(folder.join(format!("preferences-{page:?}-{language}-{theme_name}-{size_name}.svg")), svg).unwrap();
+                        }
+                    }
                     if wanted("add-device") {
                         let mut studio = crate::template_brewing::studio();
                         studio.runtimes = plc_catalog::RuntimeCatalog::discover(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages"));

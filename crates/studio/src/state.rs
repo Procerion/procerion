@@ -23,11 +23,21 @@ static DIR: OnceLock<PathBuf> = OnceLock::new();
 pub fn dir() -> &'static Path {
     DIR.get_or_init(|| {
         choose(
-            Path::new("."),
+            &resources(),
             std::env::var_os("PROCERION_STATE").map(PathBuf::from),
             user_data(),
         )
     })
+}
+
+/// Studio's resource folder: the one it works in, or for a program started elsewhere, such as
+/// Procerion Visu, the installation it lies in.
+fn resources() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_owned))
+        .filter(|folder| folder.join(INSTALLED).is_file())
+        .unwrap_or_else(|| ".".into())
 }
 
 /// A file or folder in [`dir`], for example `path("recent-projects.toml")`.

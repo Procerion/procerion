@@ -21,6 +21,20 @@ pub const NAMES: [&str; 4] = ["English", "Norsk", "Deutsch", "Français"];
 /// The file Studio stores the chosen language in, relative to the working folder.
 pub const LANGUAGE_FILE: &str = ".studio/language";
 
+static LANGUAGE_PATH: OnceLock<std::path::PathBuf> = OnceLock::new();
+
+/// Keeps the language in `path` instead of [`LANGUAGE_FILE`], for a program whose own folder
+/// cannot be written, such as an installed Studio. Call before the language is loaded.
+pub fn set_language_file(path: std::path::PathBuf) {
+    let _ = LANGUAGE_PATH.set(path);
+}
+
+fn language_file() -> &'static std::path::Path {
+    LANGUAGE_PATH
+        .get()
+        .map_or(std::path::Path::new(LANGUAGE_FILE), |p| p.as_path())
+}
+
 static LANGUAGE: AtomicUsize = AtomicUsize::new(0);
 static CATALOGS: OnceLock<Vec<&'static str>> = OnceLock::new();
 
@@ -36,7 +50,7 @@ pub fn install(catalogs: &[&'static str]) {
 /// Reads the language Studio stored in [`LANGUAGE_FILE`]. A missing or invalid file
 /// keeps the current language.
 pub fn load_language_file() {
-    if let Some(index) = std::fs::read_to_string(LANGUAGE_FILE)
+    if let Some(index) = std::fs::read_to_string(language_file())
         .ok()
         .and_then(|s| s.trim().parse::<usize>().ok())
     {
@@ -47,10 +61,10 @@ pub fn load_language_file() {
 /// Stores the language in [`LANGUAGE_FILE`] so the next start, and tools started from
 /// the same folder, use it too.
 pub fn save_language_file() -> std::io::Result<()> {
-    if let Some(parent) = std::path::Path::new(LANGUAGE_FILE).parent() {
+    if let Some(parent) = language_file().parent() {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(LANGUAGE_FILE, index().to_string())
+    std::fs::write(language_file(), index().to_string())
 }
 
 /// The current language as an index into [`CODES`].

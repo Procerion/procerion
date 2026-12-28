@@ -92,6 +92,9 @@ Architecture: [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md).
   first version is new and may change until extensions outside this project use it. Remaining:
   changes to diagrams, tasks and the device view, diagrams as pictures for drawings, and
   permissions and signatures for packages.
+- **Extensions and settings:** a page with a signed catalog to install, update and remove extensions
+  from, and one window for Studio's settings ([UTVIDELSER.md](UTVIDELSER.md)). Remaining: several
+  versions side by side, permissions, and signatures of other publishers.
 - **Scope:** done in several phases (triggers, black box, analysis, harmonics, flicker); see
   [SCOPE.md](SCOPE.md).
 - **Assistant and MCP:** a read-only MCP server and a chat assistant exist; see [MCP.md](MCP.md)

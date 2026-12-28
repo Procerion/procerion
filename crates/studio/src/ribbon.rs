@@ -503,7 +503,7 @@ impl RibbonTab {
                                 C::PaneAssistant,
                             ],
                         ),
-                        Group::new(Title::Layout, &[C::Layout], &[]),
+                        Group::new(Title::Layout, &[C::Layout], &[C::Preferences]),
                         Group::new(Title::Documents, &[C::Beside, C::Below], &[C::Windows]),
                         Group::new(
                             Title::Help,
@@ -670,6 +670,7 @@ pub enum Command {
     CrossReference,
     GoToSymbol,
     SearchCommands,
+    Preferences,
     Main,
     Tasks,
     Libraries,
@@ -782,6 +783,7 @@ impl Command {
             Self::CrossReference => tr("Kryssreferanse …"),
             Self::GoToSymbol => tr("Gå til symbol"),
             Self::SearchCommands => tr("Find a command"),
+            Self::Preferences => tr("Preferences…"),
             Self::Main => "Main (PRG)",
             Self::Tasks => tr("Task-konfigurasjon"),
             Self::Libraries => tr("Biblioteker"),
@@ -863,6 +865,8 @@ impl Command {
             Self::Recipes => tr("Sets of values for the PLC's variables, written or read at once"),
             Self::Alarms => tr("Alarms evaluated in the PLC program, with acknowledgement"),
             Self::DataSources => tr("Values the PLC fetches from web services (JSON over HTTP) into its variables (Procerion runtime)"),
+            Self::Preferences => tr("Language, theme, editor, assistant, extensions and folders on this computer"),
+            Self::Extensions => tr("Find, install and update extensions: views for the scope, services on the PLC, tools and devices"),
             Self::PlcExtension => tr("A program of an extension that runs on the PLC beside the runtime, such as Home Assistant, set up in the extension's own window (Procerion runtime)"),
             Self::DeviceView => tr("Rack og adresseoversikt for PLS-en og koblerne"),
             Self::Scope => tr("Every cycle recorded by the runtime on its own clock, with cursors and zoom."),
@@ -888,6 +892,7 @@ impl Command {
             Self::PreviousMatch => "Alt+Shift+F3",
             Self::GoToSymbol => "Ctrl+T",
             Self::SearchCommands => "Ctrl+Shift+P",
+            Self::Preferences => "Ctrl+,",
             Self::HelpContents => "F1",
             Self::Diagram(tool) => tool.shortcut(),
             _ => "",
@@ -930,6 +935,7 @@ impl Command {
             Self::DeviceDescriptions => Tree(I::Catalog),
             Self::DeviceTools => Glyph("build"),
             Self::AddDevice => Tree(I::Device),
+            Self::Preferences => Scope(S::Settings),
             Self::AddGvl => Tree(I::Gvl),
             Self::AddDut => Tree(I::Dut),
             Self::AddInterface => Tree(I::Interface),
@@ -991,12 +997,14 @@ fn fold_key() -> Id {
 
 /// Folded to the row of tabs: the user's choice, kept between sessions.
 pub fn folded(ctx: &egui::Context) -> bool {
-    ctx.data_mut(|d| d.get_persisted::<bool>(fold_key()))
+    ctx.data(|d| d.get_temp::<bool>(fold_key()))
         .unwrap_or(false)
 }
 
-fn set_folded(ctx: &egui::Context, folded: bool) {
-    ctx.data_mut(|d| d.insert_persisted(fold_key(), folded));
+pub fn set_folded(ctx: &egui::Context, folded: bool) {
+    ctx.data_mut(|d| d.insert_temp(fold_key(), folded));
+    // One that cannot be written is only forgotten at the next start.
+    let _ = crate::preferences::change(|p| p.ribbon_folded = folded);
 }
 
 fn text_width(ui: &Ui, text: &str, size: f32) -> f32 {
@@ -1332,6 +1340,7 @@ impl Studio {
             Command::CrossReference => self.cross_reference.open = true,
             Command::GoToSymbol => self.symbol_search.begin(),
             Command::SearchCommands => self.ribbon.search = Some(Search::default()),
+            Command::Preferences => self.preferences.open(crate::preferences::Page::General),
             Command::Main => self.open(Tab::Main),
             Command::Tasks => self.open(Tab::Tasks),
             Command::Libraries => self.open(Tab::Libraries),
@@ -1577,10 +1586,13 @@ impl Studio {
                     set_folded(ui.ctx(), !folded);
                     self.ribbon.peek = false;
                 }
-                ui.menu_button(tr("Innstillinger"), |ui| {
-                    crate::i18n::menu(ui);
-                    theme::menu(ui);
-                });
+                if ui
+                    .button(tr("Innstillinger"))
+                    .on_hover_text(tr("Language, theme, editor, assistant, extensions and folders · Ctrl+,"))
+                    .clicked()
+                {
+                    run = Some(Command::Preferences);
+                }
                 // Always at hand, whatever tab is shown. Right to left: Build comes first.
                 for command in [
                     Command::SearchCommands,

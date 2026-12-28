@@ -1,10 +1,15 @@
-# Utvidelser og manuell lokal installasjon
+# Utvidelser i Studio
 
 English: [UTVIDELSER.md](UTVIDELSER.md).
 
-Åpne **Verktøy → Utvidelser**, eller velg Utvidelser i prosjekttreet.
-Den tidligere runtime-pakkelisten er erstattet av en samlet oversikt med søk,
-detaljer, enhetsmodeller og erklærte editor-capabilities.
+Åpne **Online → Utvidelser** i båndet, eller velg Utvidelser i prosjekttreet. Siden viser de
+installerte pakkene og dem i katalogen som kort, med søk, kategorier og en egen side for hver: hva
+den gjør, hvor i Studio den finnes, versjoner, lisens og innhold.
+
+Katalogen (`extensions.json` i siste utgivelse av `procerion-extensions`) hentes når siden åpnes, og
+brukes bare når den er signert med en nøkkel Studio kommer med. En nedlastet pakke må ha størrelsen
+og SHA-256 katalogen oppgir. Ingenting om brukeren eller prosjektet sendes. Den kan slås av i
+Innstillinger → Utvidelser, og `PROCERION_EXTENSION_CATALOG` gir en annen adresse.
 
 En utvidelse kan inneholde adaptere, verktøy (egne programmer med eget vindu) og
 innhold. Se [INTEGRASJONER.md](INTEGRASJONER.md) for begrepene og planen.
@@ -49,46 +54,32 @@ description = "Enhetsinnstillinger."
 Språkkoden er 2–5 små bokstaver (eller bindestrek), høyst 16 språk og 2000 tegn per tekst. Pakkene
 som følger med Studio, har engelsk i de vanlige feltene og norsk, tysk og fransk i `i18n`.
 
-## Browse og forhåndsvisning
+## Fra fil
 
-1. Velg **Bla gjennom …** og finn `package.toml` i en egen pakkemappe. En filsti kan
-   også limes inn og leses med **Forhåndsvis**.
-2. Les navn, ID, versjon, status, modeller, språk, objekter og FBD-blokker.
-3. Åpne fillisten for å se alle filer som vil kopieres. Manglende adapter for
-   vertsoperativsystemet vises, men en ufullstendig/metadatapakke kan fortsatt installeres.
-4. For en pakke med adapterdeklarasjoner kreves valg av tillit til kilden. Denne
-   prototypen verifiserer ikke signatur eller utgiver.
-5. Velg **Installer pakke**. Oversikten oppdateres når kopieringen er ferdig.
-
-Første versjon bruker dagens runtime-manifest med skjema 1. ZIP og filendelsen
-`.procerion-package`, produksjonsskjema 2 og App Store er fortsatt planlagt.
-Det er ikke støtte for generelle pluginroller som compiler/debug ennå.
-
-En ufarlig metadata-demo finnes under
-`examples/packages/org.procerion.catalog-demo/package.toml`.
+**Fra fil** installerer en zip med én pakkemappe, eller mappa til en `package.toml`. Navn, ID, versjon,
+utgiver og alle filene vises før noe kopieres. En pakke med egne programmer krever at du bekrefter at
+du stoler på kilden: Studio kan ikke se hvem som har laget en pakke fra en fil.
 
 ## Hva som faktisk installeres
 
-Alle vanlige filer under manifestets mappe tas med, også dokumentasjon og binærfiler.
-Velg derfor en egen pakkemappe, ikke et helt repository eller en prosjektrot.
-Forhåndsvisningen leser et begrenset øyeblikksbilde i bakgrunnen. Installering bruker
-disse samme byteverdiene, selv om kildefilene senere endres. Pakken publiseres ved
-mappebytte etter at filene er kopiert.
+Alle vanlige filer under manifestets mappe tas med, også dokumentasjon og binærfiler. Velg derfor en
+egen pakkemappe, ikke et helt repository. Installeringen bruker nøyaktig de bytene som ble vist, og
+pakken kommer på plass ved mappebytte når alle filene er skrevet.
 
-Studio installerer i pakkemappa di: `Documents/Procerion/Packages/<pakke-ID>` i
-hjemmemappa, eller mappa i `PROCERION_PACKAGES`. **Pakkemappa mi** åpner den. Pakkene som
-følger med Studio, blir liggende i `packages/` ved siden av Studio og leses først; en pakke i
-mappa di kan ikke erstatte en av dem (den utelates med en advarsel). Eksisterende ID-er og
-mapper overskrives ikke, og det er én installert versjon per ID; for å installere en ny
-versjon sletter du først pakkens mappe i pakkemappa. HMI-gatewayen finner en pakke ved siden
-av seg selv først, så i pakkemappa di.
+Studio installerer i pakkemappa di: `Documents/Procerion/Packages/<pakke-ID>` i hjemmemappa, eller
+mappa i `PROCERION_PACKAGES`. En ny versjon erstatter den installerte, som kommer tilbake hvis den nye
+ikke kan legges på plass. **Fjern …** sletter pakkens mappe der og ingenting annet; det prosjekter har
+satt opp for utvidelsen, blir stående i dem.
+
+Pakkene som følger med Studio, ligger i `packages/` ved siden av Studio. En nyere versjon i mappa di
+brukes i stedet for en av dem, unntatt runtimene Procerion og OpenPLC, som hører til den Studio de kom
+med. HMI-gatewayen finner en pakke ved siden av seg selv først, så i pakkemappa di.
 
 For å lage en pakke selv, se [WRITING-AN-EXTENSION.nb.md](WRITING-AN-EXTENSION.nb.md).
 
-Grenser: 512 filer, 64 MiB, 1024 fil-/mappeelementer og 12 undermappenivåer.
-Manifestet begrenses til 2 MiB. Lenker/junctions og executable-stier utenfor pakken
-avvises. Katalogen ignorerer skjulte staging-mapper. Dette er ikke en OS-sandbox
-eller en komplett produksjonsinstallatør; signering og avhengighetskontroll gjenstår.
+Grenser: 512 filer, 256 MiB, 1024 fil-/mappeelementer, 12 undermappenivåer og et manifest på høyst
+2 MiB. Lenker/junctions og stier utenfor pakken avvises. Dette er ikke en OS-sandbox: programmene i en
+pakke kjører med dine rettigheter når du bruker den.
 
 Installasjon starter ingen adapter, runtime eller PLC-operasjon. **Åpne tilkobling**
 åpner bare innstillingene; tilkobling skjer ved brukerens neste eksplisitte handling.
@@ -101,9 +92,8 @@ deploy- eller debug-støtte. Planlagte/metadatapakker uten operativ adapter blir
 automatisk tilgjengelige som kjørbare enheter i Add Device. Selve IDE-en har fortsatt
 egne grenser for implementerte editorfunksjoner.
 
-App Store, oppdatering og avinstallasjon vises deaktivert med forklaring. Ingen
-katalogtjeneste kontaktes. Prosjektlåsing, flere versjoner og globalt pakkelager
-kommer senere; se [pakkedesign](PAKKER-OG-APP-STORE.md).
+Prosjektlåsing, flere versjoner ved siden av hverandre og tillatelser kommer senere; se
+[pakkedesign](PAKKER-OG-APP-STORE.nb.md).
 
 ## Verifisering
 

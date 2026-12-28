@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "plc-studio"
-version = "0.999.363"
+version = "0.999.364"
 dependencies = [
  "eframe",
  "egui",
@@ -2839,6 +2839,7 @@ dependencies = [
  "regex",
  "reqwest",
  "rfd",
+ "ring",
  "rustls",
  "serde",
  "serde_json",

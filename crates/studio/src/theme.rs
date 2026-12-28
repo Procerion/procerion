@@ -9,7 +9,7 @@ impl Theme {
             "abb" => Some(Self::Red), "wago" => Some(Self::Green), "phoenix-contact" => Some(Self::Teal), _ => None }
     }
     fn key(self) -> &'static str { match self { Self::Dark => "dark", Self::Red => "light-red", Self::Green => "light-green", Self::Teal => "light-teal" } }
-    fn label(self) -> &'static str { match self { Self::Dark => "Procerion Dark", Self::Red => "Procerion Light · Red", Self::Green => "Procerion Light · Green", Self::Teal => "Procerion Light · Teal" } }
+    pub fn label(self) -> &'static str { match self { Self::Dark => "Procerion Dark", Self::Red => "Procerion Light · Red", Self::Green => "Procerion Light · Green", Self::Teal => "Procerion Light · Teal" } }
 }
 thread_local! { static CURRENT: std::cell::Cell<Theme> = const { std::cell::Cell::new(Theme::Dark) }; }
 pub fn light() -> bool { CURRENT.get() != Theme::Dark }
@@ -61,30 +61,41 @@ pub fn restore(ctx: &egui::Context) {
     let file=args.windows(2).find(|p|p[0]=="--theme-file").map(|p|p[1].clone()).or_else(||if args.iter().any(|a|a=="--theme"){None}else{saved.strip_prefix("file:").map(str::to_owned)});
     if let Some(file)=file{if let Err(error)=custom(ctx,std::path::Path::new(&file)){ctx.data_mut(|d|d.insert_temp(egui::Id::new("theme-save-error"),Some(format!("Custom theme could not be loaded: {error}"))));}}
 }
-pub fn menu(ui: &mut egui::Ui) {
-    ui.menu_button(crate::i18n::tr("Theme"), |ui| {
-        ui.weak(crate::i18n::tr("Appearance"));
-        for theme in [Theme::Dark, Theme::Red, Theme::Green, Theme::Teal] {
-            if ui.selectable_label(CURRENT.get() == theme && ui.ctx().data(|d|d.get_temp::<Option<String>>(egui::Id::new("custom-theme-file"))).flatten().is_none(), theme.label()).clicked() {
-                choose(ui.ctx(), theme);
-                let error = plc_studio::state::create().and_then(|_| std::fs::write(plc_studio::state::path("ui-theme"), theme.key())).err().map(|error| format!("Theme changed, but preference could not be saved: {error}"));
-                ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new("theme-save-error"), error));
-                ui.close_menu();
-            }
+/// What Preferences shows of a theme: its bar, panel, editor, accent and text.
+#[derive(Clone, Copy)]
+pub struct Sample { pub bar: Color32, pub panel: Color32, pub editor: Color32, pub accent: Color32, pub text: Color32 }
+impl Theme {
+    pub const ALL: [Self; 4] = [Self::Dark, Self::Red, Self::Green, Self::Teal];
+    pub fn sample(self) -> Sample {
+        let rgb = Color32::from_rgb;
+        let accent = match self { Self::Dark => rgb(255, 165, 36), Self::Red => rgb(196, 0, 24), Self::Green => rgb(52, 110, 0), Self::Teal => rgb(0, 105, 103) };
+        if self == Self::Dark {
+            Sample { bar: rgb(26, 32, 40), panel: rgb(23, 29, 36), editor: rgb(14, 19, 25), accent, text: rgb(225, 233, 242) }
+        } else {
+            Sample { bar: rgb(226, 231, 236), panel: rgb(240, 243, 246), editor: Color32::WHITE, accent, text: rgb(28, 36, 45) }
         }
-        ui.separator();
-        if ui.button(crate::i18n::tr("Load theme definition…")).clicked(){
-            if let Some(path)=rfd::FileDialog::new().add_filter("Theme definition", &["toml"]).pick_file(){
-                let result=custom(ui.ctx(),&path).and_then(|_|{let path=path.canonicalize().map_err(|e|e.to_string())?;plc_studio::state::create().and_then(|_|std::fs::write(plc_studio::state::path("ui-theme"),format!("file:{}",path.display()))).map_err(|e|e.to_string())});
-                ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("theme-save-error"),result.err()));
-            }
-        }
-        if let Some(Some(path))=ui.ctx().data(|d|d.get_temp::<Option<String>>(egui::Id::new("custom-theme-file"))){
-            ui.small(&path);if ui.button(crate::i18n::tr("Reload active definition")).clicked(){let error=custom(ui.ctx(),std::path::Path::new(&path)).err();ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("theme-save-error"),error));}
-        }
-        ui.small(crate::i18n::tr("Appearance profiles · device support is unchanged."));
-        if let Some(Some(error)) = ui.ctx().data(|data| data.get_temp::<Option<String>>(egui::Id::new("theme-save-error"))) { ui.label(error); }
-    });
+    }
+}
+fn save(text: String) -> Result<(), String> {
+    if cfg!(test) { return Ok(()); }
+    plc_studio::state::create().and_then(|()| std::fs::write(plc_studio::state::path("ui-theme"), text)).map_err(|e| e.to_string())
+}
+pub fn current() -> Theme { CURRENT.get() }
+/// The user's own theme file, when one is in use.
+pub fn own_file(ctx: &egui::Context) -> Option<String> { ctx.data(|d| d.get_temp::<Option<String>>(egui::Id::new("custom-theme-file"))).flatten() }
+/// Why the chosen theme could not be used at the start.
+pub fn startup_error(ctx: &egui::Context) -> Option<String> { ctx.data(|d| d.get_temp::<Option<String>>(egui::Id::new("theme-save-error"))).flatten() }
+/// Uses one of Studio's themes and remembers it.
+pub fn select(ctx: &egui::Context, theme: Theme) -> Result<(), String> {
+    choose(ctx, theme);
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new("theme-save-error"), None::<String>));
+    save(theme.key().into())
+}
+/// Uses the user's own theme file and remembers it.
+pub fn select_file(ctx: &egui::Context, path: &std::path::Path) -> Result<(), String> {
+    custom(ctx, path)?;
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new("theme-save-error"), None::<String>));
+    save(format!("file:{}", path.canonicalize().map_err(|e| e.to_string())?.display()))
 }
 
 pub fn apply(ctx: &egui::Context) {

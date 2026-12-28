@@ -1,12 +1,30 @@
-# Extensions and manual local installation
+# Extensions in Studio
 
 How packages are seen and installed in Studio. The Norwegian original is
 [UTVIDELSER.nb.md](UTVIDELSER.nb.md). What an extension can contain (adapters, tools,
 content) is described in [INTEGRASJONER.md](INTEGRASJONER.md), and the planned package format
 and app store in [PAKKER-OG-APP-STORE.md](PAKKER-OG-APP-STORE.md).
 
-Open **Tools → Extensions**, or choose Extensions in the project tree. The overview lists the
-local packages with search, details, device models and declared editor capabilities.
+Open **Online → Extensions** in the ribbon, or choose Extensions in the project tree. The page shows
+the installed packages and those in the catalog as cards, with search, categories and a page for
+each: what it does, where in Studio it is found, versions, licence and what it holds.
+
+## The catalog
+
+The catalog is `extensions.json` in the newest release of
+[procerion-extensions](https://github.com/Procerion/procerion-extensions/releases), with
+`SHA256SUMS` and `SHA256SUMS.sig`. Studio fetches it when the page is opened (it can be turned off in
+Preferences → Extensions) and uses it only when
+
+- the signature is by a key Studio comes with (`crates/procerion-runtime/update-keys.pub`, the keys
+  of the runtime's updates), and `SHA256SUMS` has the hash of the catalog;
+- a downloaded package has the size and the SHA-256 the catalog tells, and the ID and version.
+
+Nothing about the user or the project is sent. The last catalog is kept in Studio's state folder
+and checked again when it is read. `PROCERION_EXTENSION_CATALOG` is another address to fetch it from,
+for example a company's own mirror; the signature must still match. The catalog is made and signed
+with `scripts/sign-extensions.ps1`. An extension that needs a newer Studio, or has no programs for the
+operating system, is shown without an Install button.
 
 ## Tools from an extension
 
@@ -56,43 +74,33 @@ The language code is 2–5 lower-case letters (or a hyphen), at most 16 language
 characters per text. The packages that come with Studio have English in the plain fields and
 Norwegian, German and French in `i18n`.
 
-## Browse and preview
+## From a file
 
-1. Choose **Browse…** and find `package.toml` in its own package folder. A path can also be
-   pasted and read with **Preview**.
-2. Read name, ID, version, status, models, languages, objects and blocks.
-3. Open the file list to see every file that will be copied. A missing adapter for the host
-   operating system is shown, but an incomplete or metadata package can still be installed.
-4. A package with adapters or other executables requires you to confirm that you trust its
-   source. Signatures and publishers are not verified yet.
-5. Choose **Install package**. The overview is refreshed when copying is done.
-
-The manifest is schema 1. Archives (`.procerion-package`), schema 2 and the app store are
-planned. The harmless metadata demo `examples/packages/org.procerion.catalog-demo/package.toml`
-and the integration example `examples/packages/integration-example` can be used to try it.
+**From a file** installs a zip with one package folder, or the folder of a `package.toml`. Studio reads
+it in the background and shows the name, ID, version, publisher and every file before anything is
+copied. A package with programs of its own requires you to confirm that you trust its source: Studio
+cannot tell who made a package from a file.
 
 ## What is installed
 
-Every ordinary file below the manifest's folder is included, also documentation and binaries,
-so choose a separate package folder, not a whole repository or project root. The preview reads
-a limited snapshot in the background, and installation uses exactly those bytes even if the
-source files change afterwards. The package appears through a folder rename once the files are
-copied.
+Every ordinary file below the manifest's folder is included, also documentation and binaries, so
+choose a separate package folder, not a whole repository. Installation uses exactly the bytes that
+were shown, and the package appears through a folder rename once all files are written.
 
-Studio installs into your own package folder: `Documents/Procerion/Packages/<package-id>` in
-your home folder, or the folder in `PROCERION_PACKAGES`. **My package folder** opens it. The
-packages that come with Studio stay in `packages/` beside Studio and are read first; a package
-in your folder cannot replace one of them (it is left out with a warning). Existing IDs and
-folders are not overwritten, and there is one installed version per ID; to install a new
-version, delete the package's folder in your package folder first. The HMI gateway finds a
-package beside itself first, then in your package folder.
+Studio installs into your own package folder: `Documents/Procerion/Packages/<package-id>` in your
+home folder, or the folder in `PROCERION_PACKAGES`. A new version replaces the installed one, which
+comes back if the new one cannot be put in place. **Remove…** deletes the package's folder there and
+nothing else; what projects have set up for the extension stays in them.
+
+The packages that come with Studio are in `packages/` beside Studio. A newer version in your folder is
+used instead of one of them, except the Procerion and OpenPLC runtimes, which belong to the Studio
+they came with. The HMI gateway finds a package beside itself first, then in your package folder.
 
 To make a package yourself, see [WRITING-AN-EXTENSION.md](WRITING-AN-EXTENSION.md).
 
-Limits: 512 files, 64 MiB, 1024 file and folder entries, 12 folder levels, and a manifest of at
-most 2 MiB. Links, junctions and executable paths outside the package are rejected, and hidden
-staging folders are ignored. This is not an OS sandbox or a full production installer; signing
-and dependency checks remain.
+Limits: 512 files, 256 MiB, 1024 file and folder entries, 12 folder levels, and a manifest of at
+most 2 MiB. Links, junctions and paths outside the package are rejected, and hidden staging folders
+are ignored. This is not an OS sandbox: a package's programs run with your rights when you use it.
 
 Installation starts no adapter, runtime or PLC operation. **Open connection** only opens the
 settings; connecting happens on your next explicit action.
@@ -101,7 +109,6 @@ settings; connecting happens on your next explicit action.
 
 A package's editor capabilities are declarations, not proof of compiler, deploy or debug
 support, and Studio offers only what it implements itself. Packages without a working adapter
-do not become programmable devices in **Add device**. Updating and uninstalling are shown
-disabled with an explanation, and no catalogue service is contacted.
+do not become programmable devices in **Add device**.
 
 `--show-extensions` opens the overview for visual checks.

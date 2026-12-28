@@ -25,5 +25,6 @@ From an empty project to a program running on the controller: write the program,
 - Stuck? Ask the assistant: [[ASSISTANT]].
 - Arrange the panels and go back to the default layout: [[LAYOUT]].
 - Make your own templates and share them: [[TEMPLATES]].
+- Extensions and the settings of Studio: [[EXTENSIONS]].
 - Reports of the project, its I/O addresses and the configuration on the PLC: [[REPORTS]].
 - Values the PLC fetches from web services (prices, weather): [[DATA_SOURCES]].

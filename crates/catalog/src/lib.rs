@@ -4,6 +4,7 @@
 pub const CATALOG: &str = include_str!("translations.tsv");
 pub mod device_library;
 pub mod local_package;
+pub mod store;
 use quick_xml::{events::Event, Reader};
 use serde::Deserialize;
 use std::{

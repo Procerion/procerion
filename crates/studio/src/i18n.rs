@@ -1,11 +1,12 @@
 //! Studio's UI catalog on top of the shared `procerion-i18n` crate.
 //! Untranslated technical diagnostics retain their source text.
-pub use procerion_i18n::{code, index, menu};
+pub use procerion_i18n::{code, index, set_index, save_language_file, NAMES};
 const CATALOG: &str = include_str!("translations.tsv");
 /// Installs Studio's catalog and the language stored by the last session, or the one given
 /// with `--language <code>` for this run only (the stored choice is not changed).
 pub fn load() {
     procerion_i18n::install(&[CATALOG, plc_runtime_client::CATALOG, plc_catalog::CATALOG, procerion_codegen::CATALOG]);
+    procerion_i18n::set_language_file(plc_studio::state::path("language"));
     procerion_i18n::load_language_file();
     let args: Vec<String> = std::env::args().collect();
     procerion_i18n::apply_language_argument(&args);

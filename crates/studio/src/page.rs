@@ -34,6 +34,52 @@ pub fn empty(ui: &mut egui::Ui, icon: Icon, title: &str, text: &str, action: Opt
     procerion_ui::empty(ui, picture, title, text, action)
 }
 
+/// A row in the list to the left of a page or a window: the name, how many there are, and a
+/// bar at the one that is shown.
+pub fn navigation(ui: &mut egui::Ui, text: &str, count: Option<usize>, selected: bool) -> egui::Response {
+    navigation_button(ui, text, count, selected, true)
+}
+
+pub fn navigation_button(
+    ui: &mut egui::Ui,
+    text: &str,
+    count: Option<usize>,
+    selected: bool,
+    enabled: bool,
+) -> egui::Response {
+    ui.add_enabled_ui(enabled, |ui| {
+        let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::click());
+        response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, selected, text));
+        if selected {
+            ui.painter().rect_filled(rect, 4, crate::theme::selection());
+            let bar = egui::Rect::from_min_size(rect.min, egui::vec2(3.0, rect.height()));
+            ui.painter().rect_filled(bar, 1, crate::theme::accent());
+        } else if response.hovered() || response.has_focus() {
+            ui.painter().rect_filled(rect, 4, crate::theme::text().gamma_multiply(0.08));
+        }
+        let mut room = rect.width() - 20.0;
+        if let Some(count) = count {
+            let count = ui.painter().text(
+                egui::pos2(rect.right() - 10.0, rect.center().y),
+                egui::Align2::RIGHT_CENTER,
+                count,
+                egui::FontId::proportional(12.0),
+                crate::theme::muted(),
+            );
+            room -= count.width() + 8.0;
+        }
+        let mut job = egui::text::LayoutJob::simple(text.to_owned(), egui::FontId::proportional(14.0), crate::theme::text(), room);
+        job.wrap.max_rows = 1;
+        job.wrap.break_anywhere = true;
+        let galley = ui.fonts(|fonts| fonts.layout_job(job));
+        let cut = galley.elided;
+        ui.painter().galley(egui::pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, crate::theme::text());
+        let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+        if cut { response.on_hover_text(text) } else { response }
+    })
+    .inner
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

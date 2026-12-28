@@ -1,0 +1,16 @@
+# What Studio's extension page tells about the package (docs/WRITING-AN-EXTENSION.md).
+category = "runtime"
+icon = "plc"
+publisher = "Procerion"
+license = "Sustainable Use License 1.0"
+homepage = "https://github.com/Procerion/procerion"
+summary = "Programs for OpenPLC Runtime v4, over its own web interface."
+
+[i18n.nb]
+summary = "Programmer for OpenPLC Runtime v4, gjennom dens eget nettgrensesnitt."
+
+[i18n.de]
+summary = "Programme für OpenPLC Runtime v4 über deren eigene Weboberfläche."
+
+[i18n.fr]
+summary = "Programmes pour OpenPLC Runtime v4, par sa propre interface web."

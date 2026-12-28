@@ -24,7 +24,9 @@ mod devices;
 mod document_tab;
 mod editor;
 mod execute_edit;
-mod extensions;
+mod extension_catalog;
+mod extension_store;
+mod preferences;
 mod fb_interface;
 mod fbd;
 mod fbd_arrange;
@@ -416,7 +418,8 @@ struct Studio {
     codesys_import: Option<codesys_import::State>,
     electrical_import: electrical_import::Dialog,
     electrical_watch: electrical_files::Watch,
-    extensions: extensions::Extensions,
+    extensions: extension_store::Store,
+    preferences: preferences::Window,
 }
 
 impl Studio {
@@ -542,7 +545,8 @@ impl Studio {
             codesys_import: None,
             electrical_import: Default::default(),
             electrical_watch: Default::default(),
-            extensions: extensions::Extensions::default(),
+            extensions: extension_store::Store::default(),
+            preferences: preferences::Window::default(),
         };
         let args: Vec<_> = std::env::args().collect();
         if let Some(id) = args
@@ -1209,6 +1213,10 @@ impl Studio {
         if ui.add_enabled(native_sfc, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native SFC)…")))
             .on_hover_text(crate::i18n::tr("Steps, transitions, selection and simultaneous branches, jumps and actions with ST conditions and code. Other tools draw the layout their own way.")).clicked() {
             self.export_plcopen_sfc();
+            ui.close_menu();
+        }
+        if ui.button(crate::i18n::tr("Preferences…")).clicked() {
+            self.preferences.open(preferences::Page::General);
             ui.close_menu();
         }
         if ui.button(crate::i18n::tr("Avslutt")).clicked() {
@@ -2891,10 +2899,14 @@ impl Studio {
             Tab::DeviceView => self.device_view_ui(ui),
             Tab::Scope => self.current_runtime_mut().scope_ui(ui),
             Tab::Runtimes => {
-                if let Some(package) = self.extensions.show(ui, &mut self.runtimes) {
-                    self.select_device(None);
-                    self.runtime.select(package);
-                    self.open(Tab::Connection);
+                match self.extensions.show(ui, &mut self.runtimes) {
+                    Some(extension_store::Wanted::Connect(package)) => {
+                        self.select_device(None);
+                        self.runtime.select(*package);
+                        self.open(Tab::Connection);
+                    }
+                    Some(extension_store::Wanted::Preferences) => self.preferences.open(preferences::Page::Extensions),
+                    None => {}
                 }
             }
         }
@@ -3556,6 +3568,8 @@ impl eframe::App for Studio {
         self.template_dialog_window(ctx);
         self.template_import_window(ctx);
         self.command_search_window(ctx);
+        self.preferences_tick(ctx);
+        self.preferences_window(ctx);
         self.symbol_dialogs(ctx);
         self.recipe_dialogs(ctx);
         self.alarm_dialogs(ctx);
@@ -3636,6 +3650,9 @@ fn main() -> eframe::Result {
                 // The user's panel layout; screenshot runs keep the default and change nothing.
                 studio.layouts = dock_layout::Layouts::load_and_persist();
                 studio.flags_from_layout();
+                preferences::load();
+                studio.auto_check.enabled = preferences::get().live_st;
+                ribbon::set_folded(&cc.egui_ctx, preferences::get().ribbon_folded);
             }
             let args: Vec<_> = std::env::args().collect();
             studio.splash = splash::State::native(&args);
@@ -3652,6 +3669,12 @@ fn main() -> eframe::Result {
                 studio.source.clear();
                 studio.local_main.clear();
                 studio.start.visible = true;
+                // The start window is there when there is no such project or it cannot be opened.
+                if preferences::get().start == preferences::Start::LastProject && args.len() == 1 {
+                    if let Some(path) = recent::load().into_iter().find(|p| p.is_file()) {
+                        studio.start.visible = !studio.load_project(&path);
+                    }
+                }
             } else if args.iter().any(|a| a == "--show-start") {
                 studio.start.visible = true;
             }

@@ -1618,7 +1618,7 @@ impl Studio {
         }
     }
 
-    fn assistant_settings_ui(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn assistant_settings_ui(&mut self, ui: &mut egui::Ui) {
         let before = self.assistant.settings();
         self.assistant_service_ui(ui);
         if self.assistant.settings() != before {

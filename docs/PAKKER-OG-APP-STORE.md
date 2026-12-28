@@ -9,11 +9,11 @@ The design of the next package system, with what exists today. The Norwegian ori
   editor capabilities, build chain, executables and tools.
 - Runtime packages start their adapter as a process with JSON-RPC over stdio
   ([PLUGIN-API.md](PLUGIN-API.md)); integration packages can have a device adapter and tools.
-- Package folders can be previewed and installed by hand under **Extensions**
-  ([UTVIDELSER.md](UTVIDELSER.md)): into the project's `packages` folder, one version per ID,
-  without overwriting.
-- Not built yet: installation archives, schema 2, permission enforcement, signatures, several
-  versions side by side, project lock files and the app store.
+- The page **Extensions** ([UTVIDELSER.md](UTVIDELSER.md)) shows the installed packages and a catalog
+  signed by Procerion, and installs, updates and removes them; a zip or a folder can be installed by
+  hand. One version per ID is installed.
+- Not built yet: schema 2, permission enforcement, signatures of other publishers, several versions
+  side by side and project lock files.
 
 ## Architecture and responsibility
 

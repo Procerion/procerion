@@ -1163,6 +1163,7 @@ fn main() -> eframe::Result<()> {
     i18n::install(&[include_str!("../translations.tsv")]);
     // Without a language of its own, the one chosen in the Studio of the same folder.
     if language.is_empty() || !i18n::set_code(&language) {
+        i18n::set_language_file(plc_studio::state::path("language"));
         i18n::load_language_file();
     }
     plc_studio::visu_native::set_language(&language);

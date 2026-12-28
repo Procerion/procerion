@@ -2,12 +2,11 @@
 
 English: [PAKKER-OG-APP-STORE.md](PAKKER-OG-APP-STORE.md).
 
-Dette er designet for neste pakkesystem. **Dagens implementasjon** oppdager
-lokale `packages/*/package.toml`, leser editor-capabilities og kan starte OpenPLC-
-adapteren via JSON-RPC over stdio. Installasjonsarkiv, utvidet manifest, generisk
-driver-UI, tillatelseshåndheving og App Store er ikke implementert.
-
-Første manuelle installasjon av schema-1-pakkemapper er nå implementert i Utvidelser, med Browse til package.toml, forhåndsvisning og bakgrunnskopiering. Lageret er prosjektets packages-mappe, med én versjon per ID og uten overskriving. Se [gjeldende veiledning](UTVIDELSER.md). Arkiv-/App Store-design nedenfor er fortsatt framtidig.
+Dette er designet for neste pakkesystem. **I dag** oppdager Studio `packages/*/package.toml` (skjema 1),
+og siden **Utvidelser** ([UTVIDELSER.nb.md](UTVIDELSER.nb.md)) viser de installerte pakkene og en katalog
+signert av Procerion, og installerer, oppdaterer og fjerner dem. En zip eller en mappe kan installeres for
+hånd. Skjema 2, tillatelseshåndheving, signaturer fra andre utgivere, flere versjoner ved siden av
+hverandre og prosjektlåsing er ikke laget.
 
 ## Arkitektur og ansvar
 

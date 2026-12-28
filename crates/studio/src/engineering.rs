@@ -194,7 +194,21 @@ impl Engineering {
         })
     }
 
-    fn trust(&mut self, key: &str, yes: bool) -> Result<(), String> {
+    /// What may change the project without asking: the key and a name for it.
+    pub(crate) fn allowed(&mut self) -> Vec<(String, String)> {
+        let keys = self.trusted().clone();
+        if keys.is_empty() {
+            return Vec::new();
+        }
+        let installed = installed();
+        let name = |key: &String| match key.strip_prefix("design:") {
+            Some(file) => file.to_owned(),
+            None => installed.iter().find(|i| i.key == *key).map_or_else(|| key.clone(), |i| i.name.clone()),
+        };
+        keys.iter().map(|key| (key.clone(), name(key))).collect()
+    }
+
+    pub(crate) fn trust(&mut self, key: &str, yes: bool) -> Result<(), String> {
         let trusted = self.trusted();
         if yes {
             trusted.insert(key.to_owned());

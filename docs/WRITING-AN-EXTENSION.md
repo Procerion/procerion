@@ -191,16 +191,36 @@ messages against the schema in your own tests.
 
 1. Build the package so its executables are in place (`build.mjs` in the
    example).
-2. In Studio: **Tools → Extensions → Browse…**, choose `package.toml`, read the
-   preview and confirm that you trust the source (the package has programs).
-3. **Install package** copies it to your package folder:
-   `Documents/Procerion/Packages` in your home folder, or the folder in
-   `PROCERION_PACKAGES`. **My package folder** opens it.
+2. In Studio: **Extensions** → **From a file** → **Install from a folder (package.toml)…**, read
+   what it holds and confirm that you trust the source (the package has programs).
+3. **Install** copies it to your package folder: `Documents/Procerion/Packages` in your home
+   folder, or the folder in `PROCERION_PACKAGES`. **My package folder** in the same menu opens it.
 4. Add the device with **Add device**. A device adapter's points appear in
    Watch; a tool is under **Tools → Open in …**.
 
-To install a new version, close Studio, delete the package's folder from your
-package folder and install again. Updating from Studio is planned.
+Install again to replace it with a new version; close the windows that use it first.
+
+## What the extension page shows
+
+`store.toml` beside `package.toml` (Studio 0.999.364) tells the person choosing an extension what
+it is. It is a file of its own because an older Studio refuses unknown fields in `package.toml`,
+and it can be left out: the page then shows what the manifest has.
+
+```toml
+category = "engineering"   # scope, plc, engineering, motion or runtime; else it is under Other
+icon = "plc"               # power, step, air, car, phone, house, drawing, mill, plc, or an icon of a scope view
+publisher = "Example AS"
+license = "MIT"
+homepage = "https://example.org/extension"
+studio = "0.999.364"       # the oldest Studio it works with
+summary = "Settings of the Example relay in the project."
+
+[i18n.nb]
+summary = "Innstillingene til Example-releet i prosjektet."
+```
+
+The summary is one sentence of at most 200 characters. The longer description on the
+extension's page is that of its service or first tool.
 
 ## A service for the PLC
 
@@ -517,14 +537,15 @@ your extension, as a step the user takes on purpose.
 
 ## Distribute
 
-- Give people the package folder (for example as a zip) with the executables
-  for the operating systems you support. They install it with **Browse…**.
-- Packages are not signed yet, and Studio asks the user to trust the source of
-  a package with programs. Say on your download page who made the package and
-  how to check it.
+- Give people the package as a zip with its one folder (`org.example.x/package.toml` …) and the
+  executables for the operating systems you support. They install it with **From a file**.
+- Studio cannot tell who made a package from a file, and asks the user to trust the source of
+  one with programs. Say on your download page who made the package and how to check it.
+- The catalog on the extension page holds what Procerion publishes and signs. If you want your
+  extension there, open an issue in `procerion-extensions`.
 - An adapter runs with the user's rights. It is not sandboxed.
-- Archive packages (`.procerion-package`), signatures, updates and a package
-  store are planned; see [PAKKER-OG-APP-STORE.md](PAKKER-OG-APP-STORE.md).
+- Signatures of other publishers and permissions per package are planned; see
+  [PAKKER-OG-APP-STORE.md](PAKKER-OG-APP-STORE.md).
 
 ## Licence
 

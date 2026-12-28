@@ -149,17 +149,8 @@ Ingen tasks er konfigurert for prosjektet.	No tasks are configured in this proje
 Ingen målprofil eller I/O-kanaler er tilknyttet prosjektet.	No target profile or I/O channels are assigned to this project.	Dem Projekt sind kein Zielprofil und keine E/A-Kanäle zugeordnet.	Aucun profil cible ni canal E/S n’est affecté à ce projet.
 Åpne enhetskatalog	Open device catalog	Gerätekatalog öffnen	Ouvrir le catalogue des appareils
 Sjekk status	Check status	Status prüfen	Vérifier l’état
-Arbeider i bakgrunnen …	Working in the background…	Hintergrundverarbeitung …	Traitement en arrière-plan…
-Installer pakke	Install package	Paket installieren	Installer le paquet
 Jeg stoler på kilden til denne pakken	I trust the source of this package	Ich vertraue der Quelle dieses Pakets	Je fais confiance à la source de ce paquet
-Installert / tilgjengelig lokalt	Installed / available locally	Installiert / lokal verfügbar	Installé / disponible localement
-Ingen pakker funnet	No packages found	Keine Pakete gefunden	Aucun paquet trouvé
-Enhetsmodeller og editorfunksjoner	Device models and editor features	Gerätemodelle und Editorfunktionen	Modèles d’appareils et fonctions de l’éditeur
 Filer som installeres	Files to install	Zu installierende Dateien	Fichiers à installer
-Adaptere per operativsystem	Adapters by operating system	Adapter nach Betriebssystem	Adaptateurs par système
-Ingen bibliotekpakker deklarert	No library packages declared	Keine Bibliothekspakete deklariert	Aucun paquet de bibliothèque déclaré
-Ingen enhetsmodeller er deklarert	No device models declared	Keine Gerätemodelle deklariert	Aucun modèle d’appareil déclaré
-Ingen kjørbare adaptere i manifestet	No adapter executables in manifest	Keine ausführbaren Adapter im Manifest	Aucun adaptateur exécutable dans le manifeste
 Ingen modeller samsvarer med søket. Installer en pakke eller endre filteret.	No models match. Install a package or change the filter.	Keine passenden Modelle. Paket installieren oder Filter ändern.	Aucun modèle correspondant. Installer un paquet ou modifier le filtre.
 Bruk syntetisk demofil	Use synthetic demo file	Synthetische Demodatei verwenden	Utiliser le fichier de démonstration
 Les og forhåndsvis	Read and preview	Lesen und Vorschau	Lire et prévisualiser
@@ -1981,12 +1972,8 @@ Faktisk hastighet	Actual speed	Istgeschwindigkeit	Vitesse réelle
 Importer CODESYS-prosjekt – forhåndsvisning	Import CODESYS project — preview	CODESYS-Projekt importieren – Vorschau	Importer un projet CODESYS – aperçu
 Importer alt	Import all	Alles importieren	Tout importer
 Kopier rapporten	Copy report	Bericht kopieren	Copier le rapport
-Forhåndsvisning · ikke installert	Preview · not installed	Vorschau · nicht installiert	Aperçu · non installé
-Pakke-ID finnes allerede. Oppdatering og overskriving er ikke tilgjengelig i denne versjonen.	The package ID already exists. Updating and overwriting are not available in this version.	Die Paket-ID existiert bereits. Aktualisieren und Überschreiben sind in dieser Version nicht verfügbar.	L’ID du paquet existe déjà. La mise à jour et l’écrasement ne sont pas disponibles dans cette version.
-Tilgjengelig via Legg til enhet. Studio står for engineering-grensesnittet; bygging og nedlasting av program er ikke tilgjengelig.	Available through Add device. The engineering interface is provided by Studio; program build and deployment are unavailable.	Über Gerät hinzufügen verfügbar. Studio stellt die Engineering-Oberfläche; Programmbuild und Übertragung sind nicht verfügbar.	Disponible via Ajouter un appareil. Studio fournit l’interface d’ingénierie ; compilation et déploiement indisponibles.
 Åpner tilkoblingsinnstillinger. Adapteren startes først ved tilkobling.	Opens the connection settings. The adapter starts only when connecting.	Öffnet die Verbindungseinstellungen. Der Adapter startet erst beim Verbinden.	Ouvre les paramètres de connexion. L’adaptateur ne démarre qu’à la connexion.
 Utviklingsprofil / offline-editor	Development profile / offline editor	Entwicklungsprofil / Offline-Editor	Profil de développement / éditeur hors ligne
-Ingen erklært	None declared	Keine deklariert	Aucune déclarée
 Juster venstre kanter	Align left edges	Linke Kanten ausrichten	Aligner les bords gauches
 Oppdaterer lokalt prosjekt	Updating local project	Lokales Projekt wird aktualisiert	Mise à jour du projet local
 Bruker gjennomgått Git-endring. Editorer og lagring er låst så lenge.	Applying reviewed Git change. Editors and saving are temporarily locked.	Geprüfte Git-Änderung wird übernommen. Editoren und Speichern sind vorübergehend gesperrt.	Application du changement Git vérifié. Éditeurs et enregistrement sont temporairement verrouillés.
@@ -2091,7 +2078,6 @@ Tema	Theme	Design	Thème
 Utseende	Appearance	Darstellung	Apparence
 Hent temadefinisjon …	Load theme definition…	Designdefinition laden …	Charger une définition de thème…
 Hent aktiv definisjon på nytt	Reload active definition	Aktive Definition neu laden	Recharger la définition active
-Utseendeprofiler · støtten for enheter endres ikke.	Appearance profiles · device support is unchanged.	Darstellungsprofile · die Geräteunterstützung bleibt unverändert.	Profils d’apparence · la prise en charge des appareils ne change pas.
 +  Legg til nettverk	+  Add network	+  Netzwerk hinzufügen	+  Ajouter un réseau
 Legg til et nytt nettverk sist	Append a new network	Neues Netzwerk anhängen	Ajouter un réseau à la fin
 Aktiv	Active	Aktiv	Actif
@@ -2135,11 +2121,6 @@ Leses med {}. Mål: {}	Read with {}. Destination: {}	Gelesen mit {}. Ziel: {}	Lu
 {}: {} + {} bit inn, {} + {} bit ut	{}: {} + {} bits in, {} + {} bits out	{}: {} + {} Bit ein, {} + {} Bit aus	{} : {} + {} bits en entrée, {} + {} bits en sortie
 {} · {} XML · {} enheter · {} avvist	{} · {} XML · {} devices · {} rejected	{} · {} XML · {} Geräte · {} abgelehnt	{} · {} XML · {} appareils · {} rejetés
 {} steder	{} locations	{} Fundstellen	{} emplacements
-{} filer · {} MiB	{} files · {} MiB	{} Dateien · {} MiB	{} fichiers · {} Mio
-Kilde: {}	Source: {}	Quelle: {}	Source : {}
-Adapter på denne maskinen: {}	Adapter on this computer: {}	Adapter auf diesem Rechner: {}	Adaptateur sur cet ordinateur : {}
-Pakkestatus: {}	Package status: {}	Paketstatus: {}	État du paquet : {}
-Mappe: {}	Folder: {}	Ordner: {}	Dossier : {}
 Biblioteker: {}	Libraries: {}	Bibliotheken: {}	Bibliothèques : {}
 {}\n{}\nKlikk for å åpne kilden. Lokale FBD-kontroller; kompilatorsjekk trengs fortsatt.	{}\n{}\nClick to open the source. Local FBD checks; compiler checks are still required.	{}\n{}\nKlicken öffnet die Quelle. Lokale FBD-Prüfungen; Compilerprüfungen weiterhin nötig.	{}\n{}\nCliquez pour ouvrir la source. Contrôles FBD locaux ; la vérification du compilateur reste nécessaire.
 Execute · {}	Execute · {}	Execute · {}	Execute · {}
@@ -2338,21 +2319,7 @@ Velg en modell fra listen for å se detaljer.	Choose a model in the list to see 
 Å legge til en enhet starter ingen adapter eller runtime. Enheten lagres i prosjektfila når du lagrer prosjektet.	Adding a device starts no adapter or runtime. The device is stored in the project file when you save the project.	Das Hinzufügen eines Geräts startet keinen Adapter und keine Runtime. Das Gerät wird beim Speichern des Projekts in der Projektdatei gespeichert.	L’ajout d’un appareil ne démarre ni adaptateur ni runtime. L’appareil est enregistré dans le fichier du projet lorsque vous enregistrez le projet.
 Støttede par: BOOL ↔ INT, INT ↔ REAL, INT ↔ DINT og DINT ↔ REAL.	Supported pairs: BOOL ↔ INT, INT ↔ REAL, INT ↔ DINT and DINT ↔ REAL.	Unterstützte Paare: BOOL ↔ INT, INT ↔ REAL, INT ↔ DINT und DINT ↔ REAL.	Paires prises en charge : BOOL ↔ INT, INT ↔ REAL, INT ↔ DINT et DINT ↔ REAL.
 Lukk visningen; teksten beholdes i minnet	Close the view; the text is kept in memory	Ansicht schließen; der Text bleibt im Speicher	Fermer la vue ; le texte reste en mémoire
-Installer adaptere og enhetsprofiler uten å bygge IDE-en på nytt.	Install adapters and device profiles without rebuilding the IDE.	Adapter und Geräteprofile installieren, ohne die IDE neu zu erstellen.	Installez des adaptateurs et des profils d'appareil sans recompiler l'IDE.
-Lokale pakker	Local packages	Lokale Pakete	Paquets locaux
-App Store …	App Store…	App Store …	App Store…
-Katalogtjenesten er planlagt. Lokal installasjon fungerer uten konto.	The catalog service is planned. Local installation works without an account.	Der Katalogdienst ist geplant. Die lokale Installation funktioniert ohne Konto.	Le service de catalogue est prévu. L'installation locale fonctionne sans compte.
-Oppdater oversikt	Refresh overview	Übersicht aktualisieren	Actualiser la vue d'ensemble
-Velg package.toml i en egen pakkemappe. Alle filene i mappen følger med (maks. 512 filer / 64 MiB). Arkivpakker støttes senere.	Choose package.toml in its own package folder. All files in the folder are included (at most 512 files / 64 MiB). Archive packages come later.	Wählen Sie package.toml in einem eigenen Paketordner. Alle Dateien im Ordner werden übernommen (höchstens 512 Dateien / 64 MiB). Archivpakete folgen später.	Choisissez package.toml dans son propre dossier de paquet. Tous les fichiers du dossier sont inclus (512 fichiers / 64 Mio au maximum). Les paquets d'archive viendront plus tard.
-Sti til package.toml	Path to package.toml	Pfad zu package.toml	Chemin de package.toml
-Velg package.toml i pakkemappen	Choose package.toml in the package folder	package.toml im Paketordner wählen	Choisir package.toml dans le dossier du paquet
-Søk etter pakke …	Search packages…	Pakete suchen …	Rechercher des paquets…
-Pakken inneholder en ekstern adapter. Signaturkontroll er ikke implementert.	The package contains an external adapter. Signature checking is not implemented.	Das Paket enthält einen externen Adapter. Eine Signaturprüfung ist nicht implementiert.	Le paquet contient un adaptateur externe. La vérification de signature n'est pas implémentée.
 Installasjon kopierer pakken til prosjektets packages-mappe. Ingen programmer startes.	Installing copies the package into the project's packages folder. No program is started.	Die Installation kopiert das Paket in den packages-Ordner des Projekts. Es wird kein Programm gestartet.	L'installation copie le paquet dans le dossier packages du projet. Aucun programme n'est démarré.
-Oppdater / avinstaller …	Update / uninstall…	Aktualisieren / deinstallieren …	Mettre à jour / désinstaller…
-Versjonsbytte og avhengighetskontroll er planlagt	Version switching and dependency checks are planned	Versionswechsel und Abhängigkeitsprüfung sind geplant	Le changement de version et le contrôle des dépendances sont prévus
-Velg en lokal pakke eller bruk Browse for å forhåndsvise en ny.	Choose a local package, or use Browse to preview a new one.	Wählen Sie ein lokales Paket oder verwenden Sie Durchsuchen, um ein neues anzusehen.	Choisissez un paquet local ou utilisez Parcourir pour en prévisualiser un nouveau.
-Dette er pakkens erklæringer. Editorstøtte bekrefter ikke kompilering, deploy eller PLC-debugging.	These are the package's declarations. Editor support does not confirm compilation, deployment or PLC debugging.	Dies sind die Angaben des Pakets. Editorunterstützung bestätigt weder Kompilierung noch Download oder SPS-Debugging.	Ce sont les déclarations du paquet. La prise en charge de l'éditeur ne confirme ni la compilation, ni le déploiement, ni le débogage de l'automate.
 Klikk i et network for å plassere blokken. Esc avbryter.	Click in a network to place the block. Esc cancels.	Klicken Sie in ein Netzwerk, um den Baustein zu platzieren. Esc bricht ab.	Cliquez dans un réseau pour placer le bloc. Échap annule.
 Slett network	Delete network	Netzwerk löschen	Supprimer le réseau
 Sletter network med alle blokker og koblinger. Minst ett network beholdes.	Deletes the network with all blocks and wires. At least one network is kept.	Löscht das Netzwerk mit allen Bausteinen und Verbindungen. Mindestens ein Netzwerk bleibt erhalten.	Supprime le réseau avec tous ses blocs et liaisons. Au moins un réseau est conservé.
@@ -2685,7 +2652,6 @@ Det eksisterende oppsettet er aktivert. Tilkoblingen blir med i neste bygg/oppla
 Oppsettet forblir deaktivert. Aktiver det under Enhetsoppsett > Runtime-I/O i bygg når du er klar til å bygge/laste opp.	The setup remains disabled. Enable it under Device setup > Runtime I/O in builds when ready to build/upload.	Die Konfiguration bleibt deaktiviert. Aktivieren Sie sie unter Gerätekonfiguration > Runtime-E/A in Builds, wenn Sie bereit zum Erstellen/Hochladen sind.	La configuration reste désactivée. Activez-la dans Configuration de l'appareil > E/S runtime dans les compilations quand vous êtes prêt à compiler/téléverser.
 Objekter	Objects	Objekte	Objets
 FBD-blokker	FBD blocks	FBD-Bausteine	Blocs FBD
-Dynamisk timer-PT	Dynamic timer PT	Dynamische Timer-PT	PT de temporisateur dynamique
 LD-blokker	LD blocks	LD-Bausteine	Blocs LD
 Legg til POU	Add POU	POU hinzufügen	Ajouter un POU
 Oversikt	Overview	Übersicht	Vue d'ensemble
@@ -3061,9 +3027,6 @@ Main har ingen PROGRAM-deklarasjon.	Main has no PROGRAM declaration.	Main hat ke
 Main har ingen END_PROGRAM.	Main has no END_PROGRAM.	Main hat kein END_PROGRAM.	Main n'a pas de END_PROGRAM.
 Main er tom.	Main is empty.	Main ist leer.	Main est vide.
 Velg en modul i racken.	Select a module in the rack.	Wählen Sie ein Modul im Rack.	Sélectionnez un module dans le rack.
-Leser pakken …	Reading the package…	Paket wird gelesen …	Lecture du paquet…
-Forhåndsvisning klar. Ingen programmer er startet.	Preview ready. No programs have been started.	Vorschau bereit. Es wurden keine Programme gestartet.	Aperçu prêt. Aucun programme n'a été démarré.
-Installert i {}. Ingen adapter eller runtime er startet.	Installed in {}. No adapter or runtime has been started.	Installiert in {}. Kein Adapter und keine Runtime wurden gestartet.	Installé dans {}. Aucun adaptateur ni runtime n'a été démarré.
 Pakkejobben ble avsluttet uten resultat	The package job ended without a result	Der Paketauftrag endete ohne Ergebnis	La tâche du paquet s'est terminée sans résultat
 Ukjent skjema eller for stort diagram	Unknown schema or diagram too large	Unbekanntes Schema oder Diagramm zu groß	Schéma inconnu ou diagramme trop grand
 Ugyldig blokk-ID, navn eller posisjon	Invalid block ID, name or position	Ungültige Baustein-ID, ungültiger Name oder ungültige Position	ID de bloc, nom ou position non valide
@@ -4621,8 +4584,6 @@ Sammenlign med nå	Compare with now	Mit jetzt vergleichen	Comparer avec maintena
 Vis eldre versjoner	Show older versions	Ältere Versionen anzeigen	Afficher les versions plus anciennes
 Pakkemappa mi	My package folder	Mein Paketordner	Mon dossier de paquets
 Pakker du installerer, havner her: {}	Packages you install go here: {}	Installierte Pakete landen hier: {}	Les paquets que vous installez vont ici : {}
-Installasjon kopierer pakken til {}. Ingen programmer startes.	Installing copies the package to {}. No program is started.	Die Installation kopiert das Paket nach {}. Es wird kein Programm gestartet.	L’installation copie le paquet dans {}. Aucun programme n’est démarré.
-Installert av deg	Installed by you	Von Ihnen installiert	Installé par vous
 Følger med Studio	Comes with Studio	Gehört zu Studio	Fourni avec Studio
 Observatør	Viewer	Betrachter	Observateur
 Operatør	Operator	Bediener	Opérateur
@@ -4952,12 +4913,6 @@ Stopp meldingen til Home Assistant	Stop announcing to Home Assistant	Anmeldung a
 Oppsettet og entitetene slettes fra prosjektet; MQTT-megleren blir stående. Home Assistant beholder entitetene den allerede har funnet til enheten slettes der (Innstillinger → Enheter og tjenester → MQTT).	The setup and its entities are deleted from the project; the MQTT broker stays. Home Assistant keeps the entities it has already found until the device is deleted there (Settings → Devices & services → MQTT).	Die Einrichtung und ihre Entitäten werden aus dem Projekt gelöscht; der MQTT-Broker bleibt. Home Assistant behält die bereits gefundenen Entitäten, bis das Gerät dort gelöscht wird (Einstellungen → Geräte & Dienste → MQTT).	La configuration et ses entités sont supprimées du projet ; le broker MQTT reste. Home Assistant garde les entités déjà trouvées jusqu'à ce que l'appareil y soit supprimé (Paramètres → Appareils et services → MQTT).
 {} entiteter har ingen variabel ennå: de sendes ikke til PLS-en før de får en.	{} entities have no variable yet: they are not sent to the PLC until they get one.	{} Entitäten haben noch keine Variable: Sie werden erst an die SPS gesendet, wenn sie eine haben.	{} entités n'ont pas encore de variable : elles ne sont envoyées à l'automate qu'une fois qu'elles en ont une.
 Home Assistant tar bare disse enhetene for klassen.	Home Assistant takes only these units for the class.	Home Assistant akzeptiert für die Klasse nur diese Einheiten.	Home Assistant n'accepte que ces unités pour la classe.
-Planlagt	Planned	Geplant	Prévu
-Kun metadata	Metadata only	Nur Metadaten	Métadonnées seulement
-Adapter deklarert	Adapter declared	Adapter deklariert	Adaptateur déclaré
-Engineering-integrasjon	Engineering integration	Engineering-Integration	Intégration d’ingénierie
-Tjeneste for PLS-en	Service for the PLC	Dienst für die SPS	Service pour l'automate
-Studio installerer tjenesten på PLS-en når et program bruker den, og oppdaterer den når pakken er nyere enn den på PLS-en.	Studio installs the service on the PLC when a program uses it, and updates it when the package is newer than the one on the PLC.	Studio installiert den Dienst auf der SPS, wenn ein Programm ihn nutzt, und aktualisiert ihn, wenn das Paket neuer ist als das auf der SPS.	Studio installe le service sur l'automate quand un programme l'utilise, et le met à jour quand le paquet est plus récent que celui de l'automate.
 Den tilkoblede runtimen kan ikke kjøre Home Assistant på PLS-en (runtime v0.79.0 eller nyere kjører utvidelser). Oppdater runtimen.	The connected runtime cannot run Home Assistant on the PLC (runtime v0.79.0 or newer runs extensions). Update the runtime.	Die verbundene Runtime kann Home Assistant nicht auf der SPS ausführen (Runtime v0.79.0 oder neuer führt Erweiterungen aus). Aktualisieren Sie die Runtime.	Le runtime connecté ne peut pas exécuter Home Assistant sur l'automate (le runtime v0.79.0 ou plus récent exécute les extensions). Mettez le runtime à jour.
 Den tilkoblede runtimen ({}) kan ikke kjøre tjenester fra utvidelser, som Home Assistant (runtime v0.79.0 eller nyere). Oppdater runtimen.	The connected runtime ({}) cannot run services of extensions such as Home Assistant (runtime v0.79.0 or newer). Update the runtime.	Die verbundene Runtime ({}) kann keine Dienste von Erweiterungen wie Home Assistant ausführen (Runtime v0.79.0 oder neuer). Aktualisieren Sie die Runtime.	Le runtime connecté ({}) ne peut pas exécuter les services d'extensions comme Home Assistant (runtime v0.79.0 ou plus récent). Mettez le runtime à jour.
 Home Assistant trenger Procerion-runtimen.	Home Assistant needs the Procerion runtime.	Home Assistant benötigt die Procerion-Runtime.	Home Assistant nécessite le runtime Procerion.
@@ -5009,7 +4964,6 @@ Studio har ingen pakke for verktøyet {}, som prosjektet har data for (Utvidelse
 ikke satt opp	not set up	nicht eingerichtet	non configuré
 {}: åpnes i sitt eget vindu. Dataene lagres med prosjektet.	{}: opens in its own window. Its data is saved with the project.	{}: öffnet sich in einem eigenen Fenster. Seine Daten werden mit dem Projekt gespeichert.	{} : s'ouvre dans sa propre fenêtre. Ses données sont enregistrées avec le projet.
 CNC-oppsettet ligger nå i CNC-verktøyet (Verktøy i prosjekttreet). Lagre for å beholde det der.	The CNC setup is now kept by the CNC tool (Tools in the project tree). Save to keep it there.	Die CNC-Einrichtung liegt jetzt im CNC-Werkzeug (Werkzeuge im Projektbaum). Speichern Sie, um sie dort zu behalten.	La configuration CNC est désormais conservée par l'outil CNC (Outils dans l'arborescence du projet). Enregistrez pour la conserver.
-Verktøy for prosjektet	Tools for the project	Werkzeuge für das Projekt	Outils pour le projet
 Koble til PLS-en først: «Bygg og last opp» laster opp til den tilkoblede runtimen.	Connect to the PLC first: «Build and upload» uploads to the connected runtime.	Zuerst mit der SPS verbinden: «Erstellen und übertragen» überträgt auf die verbundene Runtime.	Connectez d’abord l’automate : « Compiler et charger » charge sur le runtime connecté.
 Den tilkoblede runtimen tar ikke imot programmer.	The connected runtime does not take programs.	Die verbundene Runtime nimmt keine Programme an.	Le runtime connecté n’accepte pas de programmes.
 Runtimen kan ikke ta imot et program nå.	The runtime cannot take a program now.	Die Runtime kann gerade kein Programm annehmen.	Le runtime ne peut pas recevoir de programme maintenant.
@@ -5838,3 +5792,105 @@ Brukes ikke slik de andre innstillingene står.	Not used with the other settings
 Bruk standardverdien	Use the default	Standardwert verwenden	Utiliser la valeur par défaut
 Ta inn endringer når tegningen lagres	Take in changes when the design is saved	Änderungen beim Speichern der Planung übernehmen	Reprendre les modifications à l'enregistrement de l'étude
 Studio tar selv inn nye kort, kanaler og tekster når ingenting krever et valg, og åpner importvinduet ellers. Bare prosjektet endres: ingenting lastes opp.	Studio takes in new cards, channels and texts by itself when nothing needs a decision, and opens the import window otherwise. Only the project changes: nothing is uploaded.	Studio übernimmt neue Karten, Kanäle und Texte selbst, wenn nichts zu entscheiden ist, und öffnet sonst das Importfenster. Nur das Projekt ändert sich: Es wird nichts hochgeladen.	Studio reprend lui-même les nouvelles cartes, voies et textes si rien ne demande de décision, et ouvre sinon la fenêtre d'import. Seul le projet change : rien n'est téléversé.
+Redigering	Editor	Editor	Éditeur
+Mapper og byggeverktøy	Folders and build tools	Ordner und Build-Werkzeuge	Dossiers et outils de compilation
+Assistenten svarer på spørsmål om prosjektet og foreslår endringer. Nøkkelen ligger i systemets nøkkelring.	The assistant answers questions about the project and proposes changes. Its key is kept in the system's keyring.	Der Assistent beantwortet Fragen zum Projekt und schlägt Änderungen vor. Sein Schlüssel liegt im Schlüsselbund des Systems.	L’assistant répond aux questions sur le projet et propose des modifications. Sa clé est conservée dans le trousseau du système.
+Innstillingen kunne ikke lagres: {}	The setting could not be saved: {}	Die Einstellung konnte nicht gespeichert werden: {}	Le réglage n’a pas pu être enregistré : {}
+Når Studio starter	When Studio starts	Beim Start von Studio	Au démarrage de Studio
+Vis startvinduet med maler og nylige prosjekter	Show the start window with templates and recent projects	Startfenster mit Vorlagen und zuletzt verwendeten Projekten zeigen	Afficher la fenêtre de démarrage avec les modèles et les projets récents
+Åpne prosjektet jeg jobbet med sist	Open the project I worked on last	Das zuletzt bearbeitete Projekt öffnen	Ouvrir le dernier projet utilisé
+En theme.toml med firmaets farger og logo	A theme.toml with your company's colours and logo	Eine theme.toml mit den Farben und dem Logo Ihrer Firma	Un theme.toml avec les couleurs et le logo de votre société
+Ctrl og + eller − hvor som helst i Studio gjør det samme.	Ctrl and + or − anywhere in Studio does the same.	Strg und + oder − bewirkt überall in Studio dasselbe.	Ctrl et + ou − font la même chose partout dans Studio.
+Bånd	Ribbon	Menüband	Ruban
+Vis bare fanene i båndet til en av dem trykkes (Ctrl+F1)	Show only the ribbon's tabs until one is pressed (Ctrl+F1)	Nur die Registerkarten des Menübands zeigen, bis eine gedrückt wird (Strg+F1)	N’afficher que les onglets du ruban jusqu’à ce que l’un d’eux soit cliqué (Ctrl+F1)
+Setter prosjekttreet, meldingene og de andre panelene tilbake der de var fra starten.	Puts the project tree, the messages and the other panels back where they were from the start.	Setzt den Projektbaum, die Meldungen und die anderen Bereiche an ihren ursprünglichen Platz zurück.	Remet l’arborescence du projet, les messages et les autres panneaux à leur place d’origine.
+Tilbakestill oppsettet	Reset the layout	Anordnung zurücksetzen	Réinitialiser la disposition
+Kontrollerer programmet og det det bruker mens du skriver, et øyeblikk etter siste tast. Ingenting bygges eller lastes opp.	Checks the program and what it uses while you write, a moment after the last key. Nothing is built or uploaded.	Prüft das Programm und was es verwendet, während Sie schreiben, kurz nach der letzten Taste. Nichts wird gebaut oder hochgeladen.	Contrôle le programme et ce qu’il utilise pendant la saisie, un instant après la dernière touche. Rien n’est compilé ni transféré.
+Kontroller mens jeg skriver	Check while I write	Beim Schreiben prüfen	Contrôler pendant la saisie
+Åpne siden for utvidelser	Open the page of extensions	Seite der Erweiterungen öffnen	Ouvrir la page des extensions
+Katalogen leses fra GitHub, og ingenting om deg eller prosjektet sendes. Uten dette trykker du på oppdater-knappen på siden.	The catalog is read from GitHub, and nothing about you or the project is sent. Without it, press the refresh button on the page.	Der Katalog wird von GitHub gelesen, und nichts über Sie oder das Projekt wird gesendet. Ohne dies drücken Sie auf der Seite die Schaltfläche zum Aktualisieren.	Le catalogue est lu sur GitHub, et rien sur vous ou le projet n’est envoyé. Sans cela, utilisez le bouton d’actualisation de la page.
+Se etter nye utvidelser og versjoner når siden åpnes	Look for new extensions and versions when the page is opened	Beim Öffnen der Seite nach neuen Erweiterungen und Versionen suchen	Rechercher de nouvelles extensions et versions à l’ouverture de la page
+Kan endre prosjektet uten å spørre	May change the project without asking	Darf das Projekt ohne Rückfrage ändern	Peut modifier le projet sans demander
+Utvidelser og elektriske tegninger du har latt endre prosjektet med en gang. Alle andre viser hvert forslag først.	Extensions and electrical drawings you have let change the project at once. All others show each proposal first.	Erweiterungen und Elektropläne, denen Sie sofortige Änderungen am Projekt erlaubt haben. Alle anderen zeigen jeden Vorschlag zuerst.	Extensions et schémas électriques que vous avez autorisés à modifier le projet aussitôt. Toutes les autres montrent d’abord chaque proposition.
+Spør igjen	Ask again	Wieder fragen	Demander à nouveau
+Studios innstillinger og arbeidsfiler	Studio's settings and work files	Einstellungen und Arbeitsdateien von Studio	Réglages et fichiers de travail de Studio
+Mine utvidelser	My extensions	Meine Erweiterungen	Mes extensions
+Mine enheter	My devices	Meine Geräte	Mes appareils
+Mine skopvisninger	My scope views	Meine Oszilloskop-Ansichten	Mes vues d’oscilloscope
+Byggeverktøy	Build tools	Build-Werkzeuge	Outils de compilation
+Studio henter ST-kompilatoren og C++-kompilatoren første gang et program bygges, og kontrollerer dem mot kjent SHA-256.	Studio fetches the ST compiler and the C++ compiler the first time a program is built, and checks them against their known SHA-256.	Studio lädt den ST-Compiler und den C++-Compiler beim ersten Bauen eines Programms und prüft sie gegen ihre bekannte SHA-256.	Studio télécharge le compilateur ST et le compilateur C++ à la première compilation d’un programme et les vérifie avec leur SHA-256 connu.
+Hentes ved første bygg	Fetched at the first build	Wird beim ersten Bauen geladen	Téléchargé à la première compilation
+Sett inn → Utvidelse på PLS-en … setter den opp. Studio installerer den på PLS-en når et program som bruker den, lastes opp.	Insert → Extension on the PLC… sets it up. Studio installs it on the PLC when a program that uses it is uploaded.	Einfügen → Erweiterung auf der SPS … richtet sie ein. Studio installiert sie auf der SPS, wenn ein Programm hochgeladen wird, das sie verwendet.	Insertion → Extension sur l’automate… la configure. Studio l’installe sur l’automate au transfert d’un programme qui l’utilise.
+I skopet: «+ Visning», under sitt fagområde.	In the scope: «+ View», under its field of work.	Im Oszilloskop: „+ Ansicht“, unter ihrem Fachgebiet.	Dans l’oscilloscope : « + Vue », sous son domaine.
+Prosjekt → Importer elektrisk prosjektering … leser tegningene.	Project → Import electrical design… reads its drawings.	Projekt → Elektroplanung importieren … liest die Pläne.	Projet → Importer l’étude électrique… lit ses schémas.
+Prosjekttreet → Enhetsinnstillinger, og forslagene kommer opp av seg selv.	Project tree → Device settings, and its proposals come up by themselves.	Projektbaum → Geräteeinstellungen; ihre Vorschläge erscheinen von selbst.	Arborescence → Réglages d’appareils ; ses propositions s’affichent d’elles-mêmes.
+Prosjekttreet → Verktøy.	Project tree → Tools.	Projektbaum → Werkzeuge.	Arborescence → Outils.
+Enhetsverktøy i båndet, med enheten valgt.	Device tools in the ribbon, with its device selected.	Gerätewerkzeuge im Menüband, wenn ihr Gerät ausgewählt ist.	Outils d’appareil dans le ruban, avec son appareil sélectionné.
+Enhetene står i Legg til enhet …	Its devices are in Add device…	Ihre Geräte stehen unter Gerät hinzufügen …	Ses appareils se trouvent dans Ajouter un appareil…
+{} er installert og klar til bruk.	{} is installed and ready to use.	{} ist installiert und einsatzbereit.	{} est installée et prête à l’emploi.
+{} er fjernet.	{} is removed.	{} wurde entfernt.	{} a été supprimée.
+Utvidelser gir visninger i skopet, tjenester på PLS-en, verktøy og enheter. De i katalogen er signert av Procerion; andre kan installeres fra en fil. Ingenting kjører mens en utvidelse installeres.	Extensions add views to the scope, services on the PLC, tools and devices. Those in the catalog are signed by Procerion; others can be installed from a file. Nothing runs while an extension is installed.	Erweiterungen bringen Ansichten für das Oszilloskop, Dienste auf der SPS, Werkzeuge und Geräte. Die im Katalog sind von Procerion signiert; andere lassen sich aus einer Datei installieren. Beim Installieren wird nichts ausgeführt.	Les extensions ajoutent des vues à l’oscilloscope, des services sur l’automate, des outils et des appareils. Celles du catalogue sont signées par Procerion ; les autres s’installent depuis un fichier. Rien ne s’exécute pendant l’installation.
+Søk i utvidelser …	Search extensions…	Erweiterungen suchen …	Rechercher des extensions…
+Henter katalogen …	Fetching the catalog…	Katalog wird geladen …	Téléchargement du catalogue…
+Hent katalogen på nytt	Fetch the catalog again	Katalog erneut laden	Télécharger à nouveau le catalogue
+Fra fil	From a file	Aus einer Datei	Depuis un fichier
+Installer en pakke (.zip) …	Install a package (.zip)…	Paket installieren (.zip) …	Installer un paquet (.zip)…
+Utvidelsespakke	Extension package	Erweiterungspaket	Paquet d’extension
+Installer fra en mappe (package.toml) …	Install from a folder (package.toml)…	Aus einem Ordner installieren (package.toml) …	Installer depuis un dossier (package.toml)…
+Innstillinger for utvidelser	Settings for extensions	Einstellungen für Erweiterungen	Réglages des extensions
+Katalogen er ikke publisert ennå. Utvidelsene som følger med Studio, står under, og andre kan installeres fra en fil.	The catalog is not published yet. The extensions that come with Studio are below, and others can be installed from a file.	Der Katalog ist noch nicht veröffentlicht. Die mit Studio gelieferten Erweiterungen stehen unten, andere lassen sich aus einer Datei installieren.	Le catalogue n’est pas encore publié. Les extensions livrées avec Studio sont ci-dessous, et d’autres peuvent être installées depuis un fichier.
+Katalogen fra forrige gang vises.	The catalog from last time is shown.	Der Katalog vom letzten Mal wird gezeigt.	Le catalogue de la dernière fois est affiché.
+Alle utvidelser	All extensions	Alle Erweiterungen	Toutes les extensions
+Oppdateringer	Updates	Aktualisierungen	Mises à jour
+Kategorier	Categories	Kategorien	Catégories
+Ingen utvidelse passer til søket	No extension matches the search	Keine Erweiterung passt zur Suche	Aucune extension ne correspond à la recherche
+Alt er oppdatert	Everything is up to date	Alles ist aktuell	Tout est à jour
+Utvidelser med en nyere versjon i katalogen vises her.	Extensions with a newer version in the catalog are shown here.	Hier stehen Erweiterungen, für die der Katalog eine neuere Version hat.	Les extensions dont le catalogue a une version plus récente s’affichent ici.
+Ingen utvidelser her	No extensions here	Keine Erweiterungen hier	Aucune extension ici
+Oppdater til {}	Update to {}	Auf {} aktualisieren	Mettre à jour vers {}
+Ikke for dette operativsystemet	Not for this operating system	Nicht für dieses Betriebssystem	Pas pour ce système d’exploitation
+Krever Studio {}	Needs Studio {}	Benötigt Studio {}	Nécessite Studio {}
+‹ Alle utvidelser	‹ All extensions	‹ Alle Erweiterungen	‹ Toutes les extensions
+Her finner du den	Where to find it	Wo Sie sie finden	Où la trouver
+Om utvidelsen	About the extension	Über die Erweiterung	À propos de l’extension
+Installert versjon	Installed version	Installierte Version	Version installée
+Versjon i katalogen	Version in the catalog	Version im Katalog	Version du catalogue
+Nedlasting	Download	Download	Téléchargement
+Kjører på	Runs on	Läuft unter	Fonctionne sous
+Eldste Studio	Oldest Studio	Ältestes Studio	Studio le plus ancien
+Signert av	Signed by	Signiert von	Signé par
+Utgiver	Publisher	Herausgeber	Éditeur de l’extension
+Lisens	Licence	Lizenz	Licence
+Hjemmeside	Homepage	Webseite	Page d’accueil
+Mappe	Folder	Ordner	Dossier
+Installer en utvidelse	Install an extension	Erweiterung installieren	Installer une extension
+{} filer, {}	{} files, {}	{} Dateien, {}	{} fichiers, {}
+Denne Studio bruker versjonen den kommer med, så pakken kan ikke installeres.	This Studio uses the version it comes with, so the package cannot be installed.	Dieses Studio verwendet die mitgelieferte Version, das Paket kann daher nicht installiert werden.	Ce Studio utilise la version livrée avec lui, le paquet ne peut donc pas être installé.
+Studio kommer med denne versjonen eller en nyere, så det er ingenting å installere.	Studio comes with this version or a newer one, so there is nothing to install.	Studio bringt diese oder eine neuere Version mit, es gibt also nichts zu installieren.	Studio est livré avec cette version ou une plus récente, il n’y a donc rien à installer.
+Versjon {} er installert og blir erstattet.	Version {} is installed and will be replaced.	Version {} ist installiert und wird ersetzt.	La version {} est installée et sera remplacée.
+Pakken har egne programmer, og Studio kan ikke se hvem som har laget en pakke fra en fil. De kjører med dine rettigheter når du bruker utvidelsen.	The package has programs of its own, and Studio cannot tell who made a package from a file. They run with your rights when you use the extension.	Das Paket enthält eigene Programme, und Studio kann bei einem Paket aus einer Datei nicht erkennen, wer es erstellt hat. Sie laufen mit Ihren Rechten, wenn Sie die Erweiterung benutzen.	Le paquet contient ses propres programmes, et Studio ne peut pas savoir qui a fait un paquet venant d’un fichier. Ils s’exécutent avec vos droits quand vous utilisez l’extension.
+Fjern en utvidelse	Remove an extension	Erweiterung entfernen	Supprimer une extension
+Fjerne {} fra denne datamaskinen? Det prosjekter har satt opp for den, blir stående i dem.	Remove {} from this computer? What projects have set up for it stays in them.	{} von diesem Computer entfernen? Was Projekte dafür eingerichtet haben, bleibt in ihnen erhalten.	Supprimer {} de cet ordinateur ? Ce que les projets ont configuré pour elle y reste.
+En som er installert på en PLS, fortsetter å kjøre der.	One that is installed on a PLC keeps running there.	Auf einer SPS installiert, läuft sie dort weiter.	Installée sur un automate, elle continue d’y fonctionner.
+Versjonen som følger med Studio, brukes igjen.	The version that comes with Studio is used again.	Die mit Studio gelieferte Version wird wieder verwendet.	La version livrée avec Studio est de nouveau utilisée.
+Studio vet ikke hvor pakkemappa di er.	Studio does not know where your package folder is.	Studio weiß nicht, wo Ihr Paketordner liegt.	Studio ne sait pas où se trouve votre dossier de paquets.
+Dette følger med	What it holds	Was sie enthält	Ce qu’elle contient
+Utvidelseskatalogen er ikke signert som den skal, så den brukes ikke.	The extension catalog is not signed as it should be, so it is not used.	Der Erweiterungskatalog ist nicht richtig signiert und wird daher nicht verwendet.	Le catalogue d’extensions n’est pas signé comme il le devrait, il n’est donc pas utilisé.
+Utvidelseskatalogen er signert med nøkkelen {}, som denne Studio ikke kjenner. Oppdater Studio.	The extension catalog is signed with the key {}, which this Studio does not know. Update Studio.	Der Erweiterungskatalog ist mit dem Schlüssel {} signiert, den dieses Studio nicht kennt. Aktualisieren Sie Studio.	Le catalogue d’extensions est signé avec la clé {}, inconnue de ce Studio. Mettez Studio à jour.
+Kunne ikke hente {}: {}	Could not fetch {}: {}	{} konnte nicht geladen werden: {}	Impossible de télécharger {} : {}
+den er større enn den skal være	it is larger than it should be	größer als erwartet	plus volumineux que prévu
+den finnes ikke der	it is not there	nicht vorhanden	introuvable
+Den nedlastede pakken er ikke den som står i katalogen, så den ble ikke installert.	The downloaded package is not the one in the catalog, so it was not installed.	Das geladene Paket ist nicht das im Katalog genannte und wurde daher nicht installiert.	Le paquet téléchargé n’est pas celui du catalogue, il n’a donc pas été installé.
+{} i {} er utelatt: denne Studio bruker den som følger med	{} in {} is left out: this Studio uses the one it comes with	{} in {} wird ausgelassen: Dieses Studio verwendet die mitgelieferte Version	{} dans {} est ignoré : ce Studio utilise la version livrée avec lui
+Innstillinger …	Preferences…	Einstellungen …	Préférences…
+Språk, tema, editor, assistent, utvidelser og mapper på denne datamaskinen	Language, theme, editor, assistant, extensions and folders on this computer	Sprache, Design, Editor, Assistent, Erweiterungen und Ordner auf diesem Computer	Langue, thème, éditeur, assistant, extensions et dossiers sur cet ordinateur
+Finn, installer og oppdater utvidelser: visninger for skopet, tjenester på PLS-en, verktøy og enheter	Find, install and update extensions: views for the scope, services on the PLC, tools and devices	Erweiterungen finden, installieren und aktualisieren: Ansichten für das Oszilloskop, Dienste auf der SPS, Werkzeuge und Geräte	Trouver, installer et mettre à jour des extensions : vues pour l’oscilloscope, services sur l’automate, outils et appareils
+Språk, tema, editor, assistent, utvidelser og mapper · Ctrl+,	Language, theme, editor, assistant, extensions and folders · Ctrl+,	Sprache, Design, Editor, Assistent, Erweiterungen und Ordner · Strg+,	Langue, thème, éditeur, assistant, extensions et dossiers · Ctrl+,
+Rack, moduler og feltenheter med tegninger, brukt i enhetsvisningen i alle prosjekter.	Racks, modules and field devices with their drawings, used in the device view of every project.	Racks, Module und Feldgeräte mit ihren Zeichnungen, verwendet in der Geräteansicht aller Projekte.	Racks, modules et appareils de terrain avec leurs dessins, utilisés dans la vue des appareils de tous les projets.
+Skop og analyse	Scope and analysis	Oszilloskop und Analyse	Oscilloscope et analyse
+Tjenester på PLS-en	Services on the PLC	Dienste auf der SPS	Services sur l’automate
+Prosjektering og enheter	Engineering and devices	Planung und Geräte	Étude et appareils
+Bevegelse og CNC	Motion and CNC	Bewegung und CNC	Mouvement et CNC
+Runtimer	Runtimes	Runtimes	Runtimes
+Annet	Other	Sonstiges	Autres
+Katalogen over utvidelser	The catalog of extensions	Katalog der Erweiterungen	Catalogue des extensions

@@ -174,45 +174,6 @@ impl StartScreen {
         }
     }
     /// A flat row as in the project tree: the text, and a count at the right.
-    fn navigation_button(
-        ui: &mut egui::Ui,
-        text: &str,
-        count: Option<usize>,
-        selected: bool,
-        enabled: bool,
-    ) -> egui::Response {
-        ui.add_enabled_ui(enabled, |ui| {
-            let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::click());
-            response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, selected, text));
-            if selected {
-                ui.painter().rect_filled(rect, 4, theme::selection());
-                let bar = egui::Rect::from_min_size(rect.min, egui::vec2(3.0, rect.height()));
-                ui.painter().rect_filled(bar, 1, theme::accent());
-            } else if response.hovered() || response.has_focus() {
-                ui.painter().rect_filled(rect, 4, theme::text().gamma_multiply(0.08));
-            }
-            let mut room = rect.width() - 20.0;
-            if let Some(count) = count {
-                let count = ui.painter().text(
-                    egui::pos2(rect.right() - 10.0, rect.center().y),
-                    egui::Align2::RIGHT_CENTER,
-                    count,
-                    egui::FontId::proportional(12.0),
-                    theme::muted(),
-                );
-                room -= count.width() + 8.0;
-            }
-            let mut job = egui::text::LayoutJob::simple(text.to_owned(), egui::FontId::proportional(14.0), theme::text(), room);
-            job.wrap.max_rows = 1;
-            job.wrap.break_anywhere = true;
-            let galley = ui.fonts(|fonts| fonts.layout_job(job));
-            let cut = galley.elided;
-            ui.painter().galley(egui::pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, theme::text());
-            let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
-            if cut { response.on_hover_text(text) } else { response }
-        })
-        .inner
-    }
     fn primary_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
         // `add_sized` centres the text, which a least size alone does not.
         let label = crate::i18n::tr(text);
@@ -644,7 +605,7 @@ impl StartScreen {
         }
         for (filter, label, count) in entries {
             let selected = self.filter == filter && self.step.is_none() && !self.show_details;
-            if Self::navigation_button(ui, &label, Some(count), selected, self.loaded).clicked() {
+            if crate::page::navigation_button(ui, &label, Some(count), selected, self.loaded).clicked() {
                 self.filter = filter;
                 self.step = None;
                 self.show_details = false;
@@ -653,20 +614,20 @@ impl StartScreen {
         ui.add_space(14.0);
         caption(ui, "Project");
         // Beside the recent projects there is a button for it already.
-        if !recent_shown && Self::navigation_button(ui, crate::i18n::tr("Open project…"), None, false, true).clicked() {
+        if !recent_shown && crate::page::navigation_button(ui, crate::i18n::tr("Open project…"), None, false, true).clicked() {
             *action = Action::Open;
         }
         if can_continue
-            && Self::navigation_button(ui, crate::i18n::tr("Back to workspace"), None, false, true).clicked()
+            && crate::page::navigation_button(ui, crate::i18n::tr("Back to workspace"), None, false, true).clicked()
         {
             *action = Action::Continue;
         }
-        if Self::navigation_button(ui, crate::i18n::tr("Enhetsbeskrivelser"), None, false, true).clicked() {
+        if crate::page::navigation_button(ui, crate::i18n::tr("Enhetsbeskrivelser"), None, false, true).clicked() {
             *action = Action::Library;
         }
         ui.add_space(14.0);
         caption(ui, "Template files");
-        if Self::navigation_button(ui, crate::i18n::tr("Load template…"), None, false, self.loaded)
+        if crate::page::navigation_button(ui, crate::i18n::tr("Load template…"), None, false, self.loaded)
             .on_hover_text(crate::i18n::tr("Select a template.toml file; resources stay in its folder"))
             .clicked()
         {
@@ -692,17 +653,17 @@ impl StartScreen {
                 }
             }
         }
-        if Self::navigation_button(ui, crate::i18n::tr("Install template…"), None, false, self.loaded)
+        if crate::page::navigation_button(ui, crate::i18n::tr("Install template…"), None, false, self.loaded)
             .on_hover_text(crate::i18n::tr("Install a template package (.procerion-template) into your template folder"))
             .clicked()
         {
             self.choose_package();
         }
-        if Self::navigation_button(ui, crate::i18n::tr("Reload templates"), None, false, true).clicked() {
+        if crate::page::navigation_button(ui, crate::i18n::tr("Reload templates"), None, false, true).clicked() {
             self.begin_loading(ctx);
         }
         if let Some(folder) = crate::user_templates::folder() {
-            if Self::navigation_button(ui, crate::i18n::tr("My template folder"), None, false, true)
+            if crate::page::navigation_button(ui, crate::i18n::tr("My template folder"), None, false, true)
                 .on_hover_text(folder.display().to_string())
                 .clicked()
             {

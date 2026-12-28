@@ -25,5 +25,6 @@ D’un projet vide à un programme qui tourne sur l’automate : écrire le prog
 - Bloqué ? Demandez à l’assistant : [[ASSISTANT]].
 - Disposer les panneaux et revenir à la disposition par défaut : [[LAYOUT]].
 - Créer vos propres modèles et les partager : [[TEMPLATES]].
+- Extensions et préférences de Studio : [[EXTENSIONS]].
 - Rapports sur le projet, ses adresses E/S et la configuration sur l’automate : [[REPORTS]].
 - Valeurs que l’automate récupère de services web (prix, météo) : [[DATA_SOURCES]].

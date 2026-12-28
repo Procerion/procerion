@@ -25,5 +25,6 @@ Fra et tomt prosjekt til et program som kjører på kontrolleren: skriv programm
 - Står du fast, spør assistenten: [[ASSISTANT]].
 - Ordne panelene og gå tilbake til standardoppsettet: [[LAYOUT]].
 - Lag dine egne maler og del dem: [[TEMPLATES]].
+- Utvidelser og innstillingene i Studio: [[EXTENSIONS]].
 - Rapporter over prosjektet, I/O-adressene og oppsettet på PLS-en: [[REPORTS]].
 - Verdier PLS-en henter fra webtjenester (priser, vær): [[DATA_SOURCES]].

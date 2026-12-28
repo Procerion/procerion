@@ -1,0 +1,16 @@
+# What Studio's extension page tells about the package (docs/WRITING-AN-EXTENSION.md).
+category = "runtime"
+icon = "plc"
+publisher = "Procerion"
+license = "Sustainable Use License 1.0"
+homepage = "https://github.com/Procerion/procerion"
+summary = "Procerion’s own PLC runtime, for the WAGO PFC200 and for simulation on this computer."
+
+[i18n.nb]
+summary = "Procerions egen PLS-runtime, for WAGO PFC200 og for simulering på denne datamaskinen."
+
+[i18n.de]
+summary = "Procerions eigene SPS-Laufzeit, für WAGO PFC200 und für die Simulation auf diesem Rechner."
+
+[i18n.fr]
+summary = "Le runtime automate de Procerion, pour le WAGO PFC200 et la simulation sur cet ordinateur."

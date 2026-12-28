@@ -5407,8 +5407,25 @@ impl super::Studio {
 
     /// The device catalog panel: address, version and "fetch", and the result of a fetch.
     fn device_view_catalog_ui(&mut self, ui: &mut eframe::egui::Ui) {
-        use crate::device_catalog::{self, Settings};
-        use eframe::egui;
+        self.device_catalog_result(ui.ctx());
+        if self.device_view.catalog_open {
+            self.device_catalog_settings(ui);
+        }
+    }
+
+    /// The same in Preferences, where the result has no page of its own to stand on.
+    pub(crate) fn device_catalog_page(&mut self, ui: &mut eframe::egui::Ui) {
+        self.device_catalog_result(ui.ctx());
+        crate::theme::note(ui, crate::i18n::tr("Racks, modules and field devices with their drawings, used in the device view of every project."));
+        self.device_catalog_settings(ui);
+        if !self.device_view.message.is_empty() {
+            ui.label(&self.device_view.message);
+        }
+    }
+
+    /// Takes a fetched catalog into use.
+    fn device_catalog_result(&mut self, ctx: &eframe::egui::Context) {
+        use crate::device_catalog;
         let tr = crate::i18n::tr;
         if let Some(error) = device_catalog::startup_error() {
             self.device_view.message = format!(
@@ -5432,15 +5449,17 @@ impl super::Studio {
                     self.device_view.catalog_pending = None;
                 }
                 Err(mpsc::TryRecvError::Empty) => {
-                    ui.ctx()
-                        .request_repaint_after(std::time::Duration::from_millis(200));
+                    ctx.request_repaint_after(std::time::Duration::from_millis(200));
                 }
                 Err(mpsc::TryRecvError::Disconnected) => self.device_view.catalog_pending = None,
             }
         }
-        if !self.device_view.catalog_open {
-            return;
-        }
+    }
+
+    fn device_catalog_settings(&mut self, ui: &mut eframe::egui::Ui) {
+        use crate::device_catalog::{self, Settings};
+        use eframe::egui;
+        let tr = crate::i18n::tr;
         let busy = self.device_view.catalog_pending.is_some();
         let settings = self
             .device_view
