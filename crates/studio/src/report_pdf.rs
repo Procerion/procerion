@@ -78,8 +78,8 @@ impl Exporter {
                     let _ = worker.join();
                 }
                 self.message = match result {
-                    Ok(path) => format!("PDF exported for {}: {}", self.project, path.display()),
-                    Err(error) => format!("PDF export failed for {}: {error}", self.project),
+                    Ok(path) => crate::i18n::format("PDF exported for {}: {}", &[&self.project, &path.display().to_string()]),
+                    Err(error) => crate::i18n::format("PDF export failed for {}: {}", &[&self.project, &error]),
                 };
             }
         }

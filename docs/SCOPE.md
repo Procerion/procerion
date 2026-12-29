@@ -759,8 +759,18 @@ Code: `comtrade.rs`, `records.rs`, `records_ui.rs`.
 **+ Instrument** beside the plot connects a measuring instrument through an extension
 ([contract](WRITING-AN-EXTENSION.md#a-measuring-instrument-for-the-scope)). Its measurements are channels
 named `<instrument>.<channel>`, with a unit, and take part in cursors, math channels, FFT, traces, files
-and analyses like the PLC's. With instruments alone a recording needs no runtime and no build. The first
-package, `org.procerion.instruments`, has a simulated instrument.
+and analyses like the PLC's. With instruments alone a recording needs no runtime and no build. The
+package `org.procerion.instruments`, has these:
+
+- **SCPI instrument** (0.999.372): multimeters, power supplies, power analysers and loggers over the network (port
+  5025), a serial port, or USB and GPIB through the VISA the user has installed (NI-VISA, Keysight IO Libraries, R&S VISA;
+  nothing of it comes with Procerion). *What it is set to measure* sends `READ?` and takes the unit from `FUNC?`; *Its last
+  measurement* sends `FETC?`; *My own questions* is a table with a name, a unit and a question per value. Only
+  questions are sent: a line without `?` is refused, and so are `*CAL?` and `*TST?`. A `MEAS…?` question sets the
+  instrument to that measurement, as SCPI says.
+- **Modbus meter** (0.999.372): TCP or RTU, with a table of registers (kind, address from 0, format, factor) or a known
+  meter: Eastron SDM630, SDM120 and SDM230. Only functions 1 to 4 are used.
+- **Simulated instrument**: an air meter, a power analyser and a multimeter that are not there.
 
 - **One time row.** The fastest source, an instrument or the PLC, decides the samples. The others keep their last
   value until the next, and have none when it is older than three of their periods and half a second.
@@ -775,6 +785,38 @@ package, `org.procerion.instruments`, has a simulated instrument.
 
 Channels from instruments come after the PLC's and before the math channels. At most 8 instruments with 32 channels per recording.
 Code: `scope_instruments.rs`, `plc_runtime_client::instrument`, `extensions/instruments`.
+
+### Files from loggers (0.999.372)
+
+**File → Open recording…** and **Add records…** take a CSV file from a data logger or an instrument. The file tells
+itself how it is written: `;`, tab or comma between the columns, lines above the table, a line of units or units in the
+names (`Temp [°C]`), decimal comma or point, and the time as a date and a time in one or two columns, a time of day, or
+seconds. 03/04/2026 is the third of April unless another row or an AM or PM tells otherwise. Rows with the same second are
+spread evenly, and the first 16 columns are shown. The clock is taken as written, so records can be lined up by their
+clocks. Code: `logger_csv.rs`.
+
+## Adjusting and checking a plant (0.999.373)
+
+Two views in the menu's group *Adjusting and checking*, and a report. The channels come from instruments, the PLC or a
+logger's file; a value can also be read off an instrument and typed. Nothing is written to the PLC.
+
+- **A reading** is the mean of the newest seconds (10 at first) while recording, or of what lies between cursors A and B
+  when nothing is recorded; the end of a recording that has stopped is never taken for now. It is *steady* when the two
+  halves of the time differ by less than a quarter of the tolerance. More than a fifth missing gives no reading.
+- **Sensor against reference** (`scope.sensors`): points of the sensor and the reference, each judged against the tolerance.
+  With the uncertainty of the instrument U a deviation is within when |d| + U ≤ tolerance, outside when |d| − U is over it, and
+  *not certain* between. The correction is the least-squares line from the sensor to the reference; the gain is only worked out
+  when the points span at least ten tolerances, otherwise the offset alone. It is not proposed when points stay outside
+  the tolerance afterwards or the gain is outside 0.5–2. It is given as a line of ST, or as the new ends of the scaling.
+- **Airflow per valve** (`scope.airflow`): the airflow, or q = k · √Δp with the k-factor kept in each reading, in m³/h or l/s. The
+  common ratio is all the air over all of the design. The valve furthest over it is to be closed to design × common ratio;
+  when every valve is within the tolerance of the common ratio, the fan is to go 1/ratio times as fast (pressure ×², power ×³,
+  with every damper as it is). The valve with the lowest ratio stays open, and one that alone gets too little is pointed out.
+- **Report** (`scope.commissioning`): PDF, HTML and CSV in Studio's language, with customer and site from the project
+  information, the instruments used, every point, the airflow as found and as left, and what is still outside.
+
+It is kept as `commissioning` on the device in the project, and left out of a template saved without the project's
+information. Code: `commissioning.rs` (arithmetic), `commissioning_ui.rs`, `commissioning_report.rs`.
 
 ## Tested
 
@@ -827,9 +869,7 @@ Code: `scope_instruments.rs`, `plc_runtime_client::instrument`, `extensions/inst
 
 ## Next (plan)
 
-- **Instruments:** SCPI over the network and serial ports, Modbus meters and logger files (CSV); then VISA for USB and
-  GPIB through the user's own installation; then views for commissioning: a sensor against a reference, airflow against
-  the design per valve, and a report.
+- **Commissioning:** the same for water (flow per valve and circuit), and a valve's own channel, such as a VAV damper's measurement.
 
 - **More fields:** VAV and actuators, process identification, heating curves, hydronics and heat pumps, as packages of
   analyses. Several of them need more than the 16 channels a recording has now.

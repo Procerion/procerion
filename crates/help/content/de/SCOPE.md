@@ -48,11 +48,23 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 ## Messgeräte
 
 - Die Schaltfläche **+ Instrument** neben dem Diagramm verbindet ein Messgerät, und seine Messwerte werden Kanäle neben denen der SPS. Die Geräte kommen mit der Erweiterung Messgeräte; sie enthält ein simuliertes zum Ausprobieren.
+- **SCPI-Messgerät** ist für Multimeter, Netzgeräte, Leistungsanalysatoren und Logger am Netzwerk oder an einer seriellen Schnittstelle, und an USB und GPIB, wenn VISA installiert ist. Ohne andere Wahl wird gelesen, was das Gerät zu messen eingestellt ist; mit eigenen Fragen ist jede Zeile der Tabelle ein Kanal.
+- **Modbus-Zähler** liest Energiezähler und andere Messgeräte über TCP oder RTU, mit einer Tabelle der Register oder einem bekannten Modell.
+- Eine CSV-Datei eines Loggers wird mit Datei, Aufzeichnung öffnen geöffnet.
 - Ohne Kanäle der SPS kann das Oszilloskop das Messgerät allein aufzeichnen, ohne Verbindung und ohne Übersetzung.
 - Das schnellste von SPS und Messgeräten bestimmt die Abtastwerte. Die anderen behalten ihren letzten Wert bis zum nächsten.
 - Unter Aufzeichnungsinformationen steht, wie weit die Zeiten von SPS und Messgerät auseinanderliegen können.
 - Verliert das Messgerät den Kontakt, hat die Kurve eine Lücke, und Studio verbindet sich selbst wieder.
 - Studio liest das Messgerät nur, es stellt nichts daran ein.
+
+## Einregulierung und Prüfung
+
+- **+ Ansicht → Fühler gegen Referenz** hält einen Fühler der Anlage gegen ein Referenzgerät. Die Referenz ist ein Kanal, oder Sie lesen sie am Gerät ab und tippen sie ein.
+- Nehmen Sie einen Punkt bei niedrigen, mittleren und hohen Werten. Studio zeigt die Abweichung gegen Ihre Toleranz und berechnet die Korrektur: den Nullpunkt, oder Nullpunkt und Steigung, wenn die Punkte weit genug auseinander liegen. Kopieren Sie die ST-Zeile oder verwenden Sie die neue Skalierung, nicht beides.
+- **+ Ansicht → Luftmenge je Ventil** enthält die Ventile einer Anlage mit ihrer Soll-Luftmenge. Fügen Sie sie einzeln hinzu oder aus einer Tabelle ein. Messen Sie die Luftmenge, oder den Druck und den k-Faktor des Ventils.
+- Nach jeder Messung geht die Ansicht zum nächsten Ventil. Nächster Schritt sagt, welches Ventil wie weit zu schließen ist, und welche Drehzahl der Ventilator haben soll, wenn die Ventile die Luft wie geplant teilen. ▼ markiert das Ventil, das ganz offen bleibt.
+- Eine Messung ist der Mittelwert der neuesten Sekunden während der Aufzeichnung. Warten Sie auf Stabil. In einer gestoppten oder aus einer Datei geöffneten Aufzeichnung setzen Sie die Cursoren A und B um den gewünschten Teil.
+- **Einregulierungsbericht** erstellt eine PDF- oder HTML-Seite für den Kunden mit den Messgeräten, den Ergebnissen vorher und nachher und Platz für Unterschriften, dazu eine CSV-Datei mit jeder Messung. Die Messungen werden im Projekt gespeichert.
 
 ## Skalierung und Glättung
 

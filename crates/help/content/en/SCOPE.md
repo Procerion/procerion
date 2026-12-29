@@ -48,11 +48,23 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 ## Measuring instruments
 
 - The button **+ Instrument** beside the plot connects a measuring instrument, and its measurements become channels beside the PLC's. Instruments come with the extension Measuring instruments; it has a simulated one to try with.
+- **SCPI instrument** is for multimeters, power supplies, power analysers and loggers on the network or a serial port, and on USB and GPIB when VISA is installed. With nothing else chosen it reads what the instrument is set to measure; with your own questions each row of the table is a channel.
+- **Modbus meter** reads energy meters and other meters over TCP or RTU, with a table of the registers or a known model.
+- A CSV file from a logger is opened with File, Open recording.
 - Without channels from the PLC the scope can record the instrument alone, with no connection and no build.
 - The fastest of the PLC and the instruments decides the samples. The others keep their last value until the next one comes.
 - Recording information says how far apart the times of the PLC and the instrument may be.
 - When the instrument loses contact, the curve has a gap, and Studio connects again by itself.
 - Studio only reads the instrument, it sets nothing on it.
+
+## Adjusting and checking a plant
+
+- **+ View → Sensor against reference** holds a sensor of the plant against a reference instrument. The reference is a channel, or you read it off the instrument and type it.
+- Take a point at low, middle and high values. Studio shows the deviation against your tolerance and works out the correction: an offset, or offset and gain when the points are far enough apart. Copy the line of ST, or use the new scaling, not both.
+- **+ View → Airflow per valve** has the valves of a system with their designed airflow. Add them one by one, or paste them from a spreadsheet. Measure the airflow, or the pressure and the valve's k-factor.
+- After each reading the view goes on to the next valve. Next step says which valve to close and how far, and what the fan's speed should be when the valves share the air as designed. ▼ marks the valve that stays fully open.
+- A reading is the mean of the newest seconds while recording. Wait for Steady. In a recording that is stopped or opened from a file, place cursors A and B around the part to use.
+- **Commissioning report** makes a PDF or HTML page for the customer with the instruments, the results before and after, and room for signatures, and a CSV file with every reading. The readings are saved with the project.
 
 ## Scale and smoothing
 

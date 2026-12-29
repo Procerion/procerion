@@ -376,6 +376,7 @@ mod tests {
                     ..Default::default()
                 }],
             }];
+            scope.commissioning.plan = crate::commissioning_ui::tests::plan();
             scope.open_board(Some("Grid"));
             assert_eq!(scope.new_trace("Start").unwrap(), 0);
             assert!(!scope.trace_changed());
@@ -406,6 +407,8 @@ mod tests {
         let boards = &opened.instances[index].runtime.scope.boards;
         let saved = &studio.instances[studio.device_index(id).unwrap()].runtime;
         assert_eq!(boards.views, saved.scope.boards.views);
+        let plan = &opened.instances[index].runtime.scope.commissioning.plan;
+        assert_eq!(*plan, crate::commissioning_ui::tests::plan());
         assert_eq!(boards.active_name(), None);
         // Opening it sets the scope up again: two channels, the task, every third run, the trigger,
         // and the view it was saved in.

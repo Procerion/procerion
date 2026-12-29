@@ -48,11 +48,23 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 ## Instruments de mesure
 
 - Le bouton **+ Instrument** à côté des courbes connecte un instrument de mesure, et ses mesures deviennent des voies à côté de celles de l’automate. Les instruments viennent avec l’extension Instruments de mesure ; elle en contient un simulé pour essayer.
+- **Instrument SCPI** : multimètres, alimentations, analyseurs de puissance et enregistreurs sur le réseau ou un port série, et sur USB et GPIB si VISA est installé. Sans autre choix, il lit ce que l’instrument est réglé pour mesurer ; avec vos propres questions, chaque ligne du tableau est une voie.
+- **Compteur Modbus** lit des compteurs d’énergie et autres par TCP ou RTU, avec un tableau des registres ou un modèle connu.
+- Un fichier CSV d’un enregistreur s’ouvre avec Fichier, Ouvrir un enregistrement.
 - Sans voie de l’automate, l’oscilloscope peut enregistrer l’instrument seul, sans connexion ni compilation.
 - Le plus rapide de l’automate et des instruments fixe les échantillons. Les autres gardent leur dernière valeur jusqu’à la suivante.
 - Les informations de l’enregistrement disent de combien les temps de l’automate et de l’instrument peuvent différer.
 - Si l’instrument perd le contact, la courbe a un trou, et Studio se reconnecte tout seul.
 - Studio lit seulement l’instrument, il n’y règle rien.
+
+## Réglage et contrôle d’une installation
+
+- **+ Vue → Sonde et référence** compare une sonde de l’installation à un instrument de référence. La référence est une voie, ou vous la lisez sur l’instrument et la saisissez.
+- Prenez un point à des valeurs basses, moyennes et hautes. Studio montre l’écart par rapport à votre tolérance et calcule la correction : le décalage, ou le décalage et le gain quand les points sont assez éloignés. Copiez la ligne de ST, ou utilisez la nouvelle échelle, pas les deux.
+- **+ Vue → Débit par bouche** contient les bouches d’une installation avec leur débit prévu. Ajoutez-les une à une, ou collez-les depuis un tableur. Mesurez le débit, ou la pression et le facteur k de la bouche.
+- Après chaque mesure, la vue passe à la bouche suivante. Étape suivante indique quelle bouche fermer et de combien, et la vitesse du ventilateur quand les bouches se partagent l’air comme prévu. ▼ marque la bouche qui reste entièrement ouverte.
+- Une mesure est la moyenne des dernières secondes pendant l’enregistrement. Attendez Stable. Dans un enregistrement arrêté ou ouvert depuis un fichier, placez les curseurs A et B autour de la partie à utiliser.
+- **Rapport de réglage** crée une page PDF ou HTML pour le client avec les instruments, les résultats avant et après et la place pour les signatures, et un fichier CSV avec chaque mesure. Les mesures sont enregistrées avec le projet.
 
 ## Échelle et lissage
 

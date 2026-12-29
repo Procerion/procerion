@@ -453,7 +453,7 @@ more than 15 seconds ends the process. In Rust, implement the `Analysis` trait a
 A tool with `scope = "instrument"` (Studio 0.999.371, also in a package of `kind = "tools"`) talks to
 an instrument, and Studio shows its measurements as channels in the scope, beside the PLC's or
 alone. It has no window; Studio draws the settings. `extensions/instruments` has a simulated air
-meter, power analyser and multimeter to start from.
+meter, power analyser and multimeter to start from, and SCPI and Modbus over the network and serial ports.
 
 ~~~toml
 [[tools]]
@@ -465,10 +465,12 @@ executables = { windows = "bin/instruments.exe", linux = "bin/instruments" }
 ~~~
 
 Studio starts one process per instrument, writes one JSON object per line to stdin and reads one per
-line from stdout (`plc_runtime_client::instrument`, MIT or Apache-2.0, format 1):
+line from stdout (`plc_runtime_client::instrument`, MIT or Apache-2.0, format 2; a tool of format 1 still works):
 
-- `{"describe":{"format":1,"language":"en"}}` is answered with `{"description":{…}}`: the `settings`,
-  such as an address, each a text, a number between two or one of several choices.
+- `{"describe":{"format":2,"language":"en"}}` is answered with `{"description":{…}}`: the `settings`,
+  such as an address, each a text, a number between two or one of several choices. Format 2 (Studio 0.999.372)
+  adds `table`, rows the user fills in under the given columns (`table_rows` reads the value), and
+  `shown_when`, a setting that is shown only while another has one of some values.
 - `{"connect":{"settings":{"address":"192.168.10.20"}}}` is answered with `{"connected":{…}}`: the
   `identity` the instrument gives, its `channels` (`id`, `name`, `unit`, `on_off`) and the `periods_s` it
   can be asked for, with `period_s` as the one to begin with. The `id` is part of the channel's name in the

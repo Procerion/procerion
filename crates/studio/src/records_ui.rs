@@ -82,7 +82,13 @@ impl Scope {
             if is("dat") && paths.iter().any(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("cfg")) && p.file_stem() == path.file_stem()) {
                 continue;
             }
-            let record = if is("cfg") || is("dat") || is("cff") { crate::records::read_comtrade(path) } else { self.saved_as_record(path, &file) };
+            let record = if is("cfg") || is("dat") || is("cff") {
+                crate::records::read_comtrade(path)
+            } else if is("csv") || is("txt") {
+                crate::logger_csv::read(path)
+            } else {
+                self.saved_as_record(path, &file)
+            };
             if let Err(error) = record.and_then(|r| self.records.add(r)) {
                 wrong.push(format!("{file}: {error}"));
             }
@@ -99,9 +105,10 @@ impl Scope {
 
     fn choose_records(&mut self) {
         let files = rfd::FileDialog::new()
-            .add_filter(tr("Records"), &["cfg", "CFG", "cff", "CFF", "pscope", "json"])
+            .add_filter(tr("Records"), &["cfg", "CFG", "cff", "CFF", "pscope", "json", "csv", "CSV", "txt"])
             .add_filter("COMTRADE", &["cfg", "CFG", "cff", "CFF"])
             .add_filter(tr("Procerion scope"), &["pscope", "json"])
+            .add_filter(tr("CSV from a logger or an instrument"), &["csv", "CSV", "txt"])
             .pick_files();
         if let Some(files) = files {
             self.add_records(&files);

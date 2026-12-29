@@ -1659,6 +1659,7 @@ dependencies = [
  "procerion-bus",
  "procerion-driver",
  "procerion-help",
+ "procerion-serial",
  "rcgen",
  "ring",
  "rustls",
@@ -1688,6 +1689,15 @@ dependencies = [
  "tempfile",
  "tungstenite",
  "webpki-roots",
+]
+
+[[package]]
+name = "procerion-serial"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

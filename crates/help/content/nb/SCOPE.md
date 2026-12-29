@@ -48,11 +48,23 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 ## Måleinstrumenter
 
 - Knappen **+ Instrument** ved siden av kurvene kobler til et måleinstrument, og målingene blir kanaler ved siden av PLS-ens. Instrumentene kommer med utvidelsen Måleinstrumenter; den har et simulert instrument å prøve med.
+- **SCPI-instrument** er multimetre, strømforsyninger, effektanalysatorer og loggere på nettverk eller serieport, og på USB og GPIB når VISA er installert. Uten annet valg leses det instrumentet er stilt til å måle; med egne spørsmål blir hver rad i tabellen en kanal.
+- **Modbus-måler** leser energimålere og andre målere over TCP eller RTU, med en tabell over registrene eller en kjent modell.
+- En CSV-fil fra en logger åpnes med Fil, Åpne opptak.
 - Uten kanaler fra PLS-en kan skopet ta opp instrumentet alene, uten tilkobling og uten bygg.
 - Den raskeste av PLS-en og instrumentene bestemmer samplingene. De andre holder siste verdi til neste kommer.
 - Under Om opptaket står det hvor langt fra hverandre tidene til PLS-en og instrumentet kan være.
 - Mister instrumentet kontakten, får kurven et hull, og Studio kobler til igjen av seg selv.
 - Studio leser bare fra instrumentet, det stiller ingenting på det.
+
+## Innregulering og kontroll
+
+- **+ Visning → Føler mot referanse** holder en føler i anlegget opp mot et referanseinstrument. Referansen er en kanal, eller du leser den av instrumentet og skriver den inn.
+- Ta et punkt ved lave, midlere og høye verdier. Studio viser avviket mot toleransen din og regner ut korreksjonen: nullpunkt, eller nullpunkt og forsterkning når punktene ligger langt nok fra hverandre. Kopier linjen med ST, eller bruk den nye skaleringen, ikke begge.
+- **+ Visning → Luftmengde per ventil** har ventilene i et anlegg med prosjektert luftmengde. Legg dem til én etter én, eller lim dem inn fra et regneark. Mål luftmengden, eller trykket og ventilens k-faktor.
+- Etter hver måling går visningen videre til neste ventil. Neste steg sier hvilken ventil som skal stenges og hvor mye, og hvilken hastighet viften bør ha når ventilene deler luften som prosjektert. ▼ markerer ventilen som skal stå helt åpen.
+- En måling er snittet av de nyeste sekundene under opptak. Vent til det står Stabil. I et opptak som er stoppet eller åpnet fra fil, setter du markørene A og B rundt den delen som skal brukes.
+- **Innreguleringsrapport** lager en PDF- eller HTML-side til kunden med instrumentene, resultatene før og etter og plass til signatur, og en CSV-fil med alle målingene. Målingene lagres i prosjektet.
 
 ## Skala og glatting
 

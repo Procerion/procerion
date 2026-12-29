@@ -7,6 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+procerion-serial = { path = "../serial" }
 procerion-bus = { path = "../bus" }
 procerion-driver = { path = "../driver" }
 wago-dal = { path = "../wago-dal" }
@@ -28,8 +29,7 @@ rcgen = { version = "0.13", default-features = false, features = ["crypto", "pem
 libc = "0.2.191"
 
 [target.'cfg(windows)'.dependencies]
-# COM ports for the Modbus RTU master (runtime v0.23.0).
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Devices_Communication", "Win32_System_Time"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Time"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"

@@ -20,7 +20,8 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::time::{Duration, Instant};
 
-pub const FORMAT: u32 = 1;
+/// Format 2 (Studio 0.999.372) has tables and settings that depend on another.
+pub const FORMAT: u32 = 2;
 /// The longest line either way.
 pub const MAX_LINE_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_CHANNELS: usize = 64;
@@ -86,6 +87,15 @@ pub struct Setting {
     pub standard: String,
     #[serde(default)]
     pub kind: SettingKind,
+    /// Shown only while another setting has one of these values.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shown_when: Option<ShownWhen>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShownWhen {
+    pub setting: String,
+    pub values: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -97,6 +107,45 @@ pub enum SettingKind {
     Number(f64, f64),
     /// One of these.
     Choice(Vec<Choice>),
+    /// Rows the user adds, such as the values to ask for. The setting's value is their text:
+    /// [`table_rows`].
+    Table(Vec<Column>),
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Column {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub hint: String,
+    /// What a new row begins with.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub standard: String,
+    /// What it can be; anything when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<Choice>,
+}
+
+/// The most rows of a table.
+pub const MAX_ROWS: usize = 64;
+
+/// The rows of a table's value: a line each, with a tab between the cells. Every row has
+/// `columns` cells.
+pub fn table_rows(text: &str, columns: usize) -> Vec<Vec<String>> {
+    text.lines()
+        .filter(|line| !line.is_empty())
+        .take(MAX_ROWS)
+        .map(|line| {
+            let mut cells: Vec<String> = line.split('\t').map(str::to_owned).collect();
+            cells.resize(columns, String::new());
+            cells
+        })
+        .collect()
+}
+
+pub fn table_text(rows: &[Vec<String>]) -> String {
+    let clean = |cell: &String| cell.replace(['\t', '\n', '\r'], " ");
+    let row = |row: &Vec<String>| row.iter().map(clean).collect::<Vec<_>>().join("\t");
+    rows.iter().map(row).collect::<Vec<_>>().join("\n")
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -158,7 +207,7 @@ fn distinct<'a>(ids: impl Iterator<Item = &'a str>) -> bool {
 
 impl Description {
     pub fn check(&self) -> Result<(), String> {
-        if self.format != FORMAT {
+        if !(1..=FORMAT).contains(&self.format) {
             return Err(procerion_i18n::format(
                 "The instrument has format {}; this Studio knows {}.",
                 &[&self.format.to_string(), &FORMAT.to_string()],
@@ -168,10 +217,23 @@ impl Description {
             SettingKind::Text => true,
             SettingKind::Number(low, high) => low <= high && s.standard.parse::<f64>().is_ok(),
             SettingKind::Choice(choices) => choices.iter().any(|c| c.value == s.standard),
+            SettingKind::Table(columns) => {
+                let known = |c: &Column| {
+                    c.choices.is_empty() || c.choices.iter().any(|x| x.value == c.standard)
+                };
+                (1..=12).contains(&columns.len()) && columns.iter().all(known)
+            }
+        };
+        let depends = |s: &Setting| {
+            s.shown_when.as_ref().is_none_or(|w| {
+                self.settings
+                    .iter()
+                    .any(|o| o.id == w.setting && o.id != s.id)
+            })
         };
         if self.settings.len() > 64
             || !distinct(self.settings.iter().map(|s| s.id.as_str()))
-            || !self.settings.iter().all(sound)
+            || !self.settings.iter().all(|s| sound(s) && depends(s))
         {
             return Err(
                 procerion_i18n::tr("The instrument describes its settings wrongly.").into(),
@@ -512,7 +574,7 @@ mod tests {
         .check()
         .is_err());
         assert!(Description {
-            format: 2,
+            format: FORMAT + 1,
             settings: vec![]
         }
         .check()
@@ -523,5 +585,37 @@ mod tests {
             ..Default::default()
         };
         assert!(back.check(1).is_err());
+    }
+
+    #[test]
+    fn a_table_is_a_line_per_row() {
+        let rows = vec![
+            vec!["Power".to_owned(), "k\tW".into()],
+            vec![String::new(), String::new()],
+        ];
+        let text = table_text(&rows);
+        assert_eq!(text, "Power\tk W\n\t");
+        assert_eq!(table_rows(&text, 2)[1], ["", ""]);
+        assert_eq!(table_rows("a", 3), [["a", "", ""]]);
+        let mut description = Description {
+            format: 2,
+            settings: vec![Setting {
+                id: "values".into(),
+                kind: SettingKind::Table(vec![Column::default()]),
+                shown_when: Some(ShownWhen {
+                    setting: "model".into(),
+                    values: vec!["own".into()],
+                }),
+                ..Default::default()
+            }],
+        };
+        assert!(description.check().is_err(), "there is no model");
+        description.settings[0].shown_when = None;
+        description.check().unwrap();
+        let text = serde_json::to_string(&description).unwrap();
+        assert_eq!(
+            serde_json::from_str::<Description>(&text).unwrap(),
+            description
+        );
     }
 }

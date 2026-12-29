@@ -33,14 +33,7 @@ const MAX_BLOCKS: usize = 16;
 /// How often an unchanged write block is sent again.
 const REFRESH: Duration = Duration::from_secs(1);
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Parity {
-    None,
-    #[default]
-    Even,
-    Odd,
-}
+pub use procerion_serial::Parity;
 
 /// The port settings and slaves (`bus` of the remote I/O source).
 #[derive(Clone, Debug, PartialEq, Deserialize)]

@@ -387,10 +387,10 @@ Format 3 (Studio 0.999.361). En eldre Studio avviser en beskrivelse med `format`
 Et verktøy med `scope = "instrument"` (Studio 0.999.371, også i en pakke med `kind = "tools"`) snakker
 med et instrument, og Studio viser målingene som kanaler i skopet, ved siden av PLS-ens eller alene. Det
 har ikke eget vindu; Studio tegner innstillingene. `extensions/instruments` har en simulert luftmåler,
-effektanalysator og et multimeter å begynne med.
+effektanalysator og et multimeter å begynne med, og SCPI og Modbus over nettverk og serieport.
 
 Studio starter én prosess per instrument, og de to skriver ett JSON-objekt per linje
-(`plc_runtime_client::instrument`, format 1): `describe` → innstillingene, `connect` → hvem som svarte,
+(`plc_runtime_client::instrument`, format 2): `describe` → innstillingene, `connect` → hvem som svarte,
 kanalene og hvor ofte det kan måle, `start` → samplinger av seg selv til `stop`. Meldingene står i
 [den engelske siden](WRITING-AN-EXTENSION.md#a-measuring-instrument-for-the-scope).
 

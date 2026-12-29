@@ -511,6 +511,20 @@ pub struct Scope {
     pub records: crate::records::Records,
     /// Measuring instruments beside the PLC (0.999.371).
     pub instruments: Instruments,
+    /// Sensors against a reference and the airflow per valve (0.999.373).
+    pub commissioning: crate::commissioning_ui::Commissioning,
+}
+
+/// The samples a reading is the mean of.
+pub(crate) struct Stretch {
+    pub rows: std::ops::Range<usize>,
+    pub seconds: f64,
+    /// The whole time asked for is there.
+    pub full: bool,
+    /// They are coming in now; otherwise between cursors A and B.
+    pub live: bool,
+    /// The file the recording was opened from.
+    pub from: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -645,6 +659,7 @@ impl Default for Scope {
             boards: Default::default(),
             records: crate::records::Records::new(),
             instruments: Default::default(),
+            commissioning: Default::default(),
         }
     }
 }
@@ -693,6 +708,30 @@ pub(crate) fn ticks(min: f64, max: f64, count: usize) -> Vec<f64> {
         value += step;
     }
     out
+}
+
+/// The marks of a time axis: whole minutes, hours and days when minutes or more are shown.
+fn time_ticks(start: f64, end: f64, count: usize) -> Vec<f64> {
+    const STEPS: [f64; 17] = [10., 15., 30., 60., 120., 300., 600., 900., 1800., 3600., 7200., 10800., 21600., 43200., 86400., 172800., 604800.];
+    let step = STEPS.into_iter().find(|s| *s * count.max(1) as f64 >= end - start);
+    let Some(step) = step.filter(|_| end - start > 120.) else { return ticks(start, end, count) };
+    let first = (start / step).ceil() as i64;
+    (first..=(end / step).floor() as i64).map(|n| n as f64 * step).collect()
+}
+
+/// A time on the axis: as [`time_text`], but 1:05:00 when minutes or more are shown.
+fn axis_time(seconds: f64, span: f64) -> String {
+    if span <= 120. {
+        return time_text(seconds, span);
+    }
+    let whole = seconds.abs().round() as u64;
+    let sign = if seconds < 0. && whole > 0 { "-" } else { "" };
+    let (days, hours, minutes, rest) = (whole / 86400, whole / 3600 % 24, whole / 60 % 60, whole % 60);
+    match (days, hours) {
+        (0, 0) => format!("{sign}{minutes}:{rest:02}"),
+        (0, _) => format!("{sign}{hours}:{minutes:02}:{rest:02}"),
+        _ => format!("{sign}{days} d {hours}:{minutes:02}"),
+    }
 }
 
 /// A time in seconds, in s or ms as the span asks.
@@ -2221,12 +2260,12 @@ impl Scope {
         let t_of = |x: f32| first + ((x - track.left()) / track.width()).clamp(0., 1.) as f64 * span;
         let middle = track.center().y;
         painter.line_segment([egui::pos2(track.left(), middle), egui::pos2(track.right(), middle)], Stroke::new(2_f32, crate::theme::border()));
-        for t in ticks(first, last, ((track.width() / 120.) as usize).max(2)) {
+        for t in time_ticks(first, last, ((track.width() / 120.) as usize).max(2)) {
             let x = x_of(t);
             painter.line_segment([egui::pos2(x, middle + 3.), egui::pos2(x, middle + 7.)], Stroke::new(1_f32, muted));
             // At the ends the label keeps inside.
             let align = if x < track.left() + 20. { Align2::LEFT_TOP } else if x > track.right() - 20. { Align2::RIGHT_TOP } else { Align2::CENTER_TOP };
-            painter.text(egui::pos2(x, track.bottom() + 2.), align, time_text(t, span), FontId::proportional(10.), muted);
+            painter.text(egui::pos2(x, track.bottom() + 2.), align, axis_time(t, span), FontId::proportional(10.), muted);
         }
         // The part in view.
         let (start, end) = self.time_view();
@@ -2270,7 +2309,7 @@ impl Scope {
             }
         }
         if let Some(p) = pointer {
-            let text = near.map_or_else(|| time_text(t_of(p.x), span), |(_, text)| text);
+            let text = near.map_or_else(|| axis_time(t_of(p.x), span), |(_, text)| text);
             response.clone().on_hover_text_at_pointer(text);
         }
         // A click centres the view there; a drag moves it.
@@ -2535,10 +2574,12 @@ impl Scope {
         }
         if ui.add_enabled(!self.recording(), egui::Button::new(crate::i18n::tr("Open recording…"))).clicked() {
             ui.close_menu();
-            if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Recordings"), &["pscope", "json", "cfg", "CFG", "cff", "CFF"]).pick_file() {
-                let comtrade = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("cfg") || e.eq_ignore_ascii_case("cff"));
-                let result = if comtrade {
+            if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Recordings"), &["pscope", "json", "cfg", "CFG", "cff", "CFF", "csv", "CSV", "txt"]).pick_file() {
+                let is = |ends: [&str; 2]| path.extension().is_some_and(|e| ends.iter().any(|end| e.eq_ignore_ascii_case(end)));
+                let result = if is(["cfg", "cff"]) {
                     crate::records::read_comtrade(&path).and_then(|record| self.open_record(&record))
+                } else if is(["csv", "txt"]) {
+                    crate::logger_csv::read(&path).and_then(|record| self.open_record(&record))
                 } else {
                     std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|text| self.open_text(&text))
                 };
@@ -2821,6 +2862,9 @@ impl Scope {
         let origin = (-start * 1e9).round().max(0.) as u64;
         let period = times.get(1).copied().unwrap_or(0);
         self.load(channels, origin, times, values, Vec::new(), (record.name.clone(), period));
+        for (channel, wave) in self.channels.iter_mut().zip(record.waves.iter().filter(|w| w.visible)) {
+            channel.unit = wave.unit.clone();
+        }
         self.triggered = true;
         self.show_level = false;
         self.windows = 0;
@@ -4030,10 +4074,10 @@ impl Scope {
         let grid = Stroke::new(1_f32, crate::theme::border().gamma_multiply(0.6));
         let small = FontId::proportional(11.);
         // Time axis.
-        for t in ticks(start, end, ((area.width() / 110.) as usize).max(2)) {
+        for t in time_ticks(start, end, ((area.width() / 110.) as usize).max(2)) {
             let x = x_of(t);
             painter.line_segment([egui::pos2(x, area.top()), egui::pos2(x, area.bottom())], grid);
-            painter.text(egui::pos2(x, area.bottom() + 3.), Align2::CENTER_TOP, time_text(t, span), small.clone(), muted);
+            painter.text(egui::pos2(x, area.bottom() + 3.), Align2::CENTER_TOP, axis_time(t, span), small.clone(), muted);
         }
         // The analog channels' scales.
         let factor = |channel: usize| self.channels.get(channel).map_or(1., |c| on_axis(&c.kind));
@@ -4326,7 +4370,7 @@ impl Scope {
             if area.contains(pointer) && self.dragging_cursor.is_none() {
                 painter.line_segment([egui::pos2(pointer.x, area.top()), egui::pos2(pointer.x, area.bottom())], Stroke::new(1_f32, muted.gamma_multiply(0.6)));
                 if let Some(row) = self.nearest(t) {
-                    let mut lines = vec![time_text(self.seconds(self.times[row]), span)];
+                    let mut lines = vec![axis_time(self.seconds(self.times[row]), span)];
                     for (index, channel) in self.channels.iter().enumerate().filter(|(_, c)| c.visible) {
                         if let Some(v) = self.values.get(index).and_then(|c| c.get(row)) {
                             lines.push(format!("{}: {}", channel.path, channel.text(*v)));
@@ -4451,6 +4495,37 @@ impl Scope {
     }
     pub(crate) fn has_samples(&self) -> bool {
         !self.times.is_empty()
+    }
+    /// What a reading is taken from: the newest `seconds` while recording, otherwise what lies
+    /// between cursors A and B. Never the end of a recording that has stopped, which looks like
+    /// now and is not.
+    pub(crate) fn stretch(&self, seconds: f64) -> Result<Stretch, &'static str> {
+        let live = self.recording();
+        if live && self.triggered {
+            return Err("Switch the trigger off to take readings while recording.");
+        }
+        let (Some((first, last)), [a, b]) = (self.extent(), self.cursors) else {
+            return Err("Press Record to measure, or open a recording and place cursors A and B.");
+        };
+        let (start, end) = match (live, a, b) {
+            (true, ..) => (last - seconds, last),
+            (_, Some(a), Some(b)) if a != b => (a.min(b), a.max(b)),
+            _ => return Err("Press Record to measure, or place cursors A and B around the part to use."),
+        };
+        let row = |t: f64| self.times.partition_point(|&ns| self.seconds(ns) < t);
+        let rows = row(start)..self.times.partition_point(|&ns| self.seconds(ns) <= end);
+        let covered = (end.min(last) - start.max(first)).max(0.);
+        Ok(Stretch {
+            full: !live || covered >= seconds * 0.95,
+            seconds: covered,
+            live,
+            from: if live { String::new() } else { self.opened.as_ref().map(|(file, _)| file.clone()).unwrap_or_default() },
+            rows: rows.start..rows.end.max(rows.start),
+        })
+    }
+    /// The channels a reading can be taken from, with their units.
+    pub(crate) fn measured_channels(&self) -> Vec<(String, String)> {
+        self.channels.iter().filter(|c| c.kind != "BOOL" && c.kind != "TIME").map(|c| (c.path.clone(), c.shown_unit().to_owned())).collect()
     }
     pub(crate) fn has_events(&self) -> bool {
         !self.events.is_empty()
@@ -5090,8 +5165,8 @@ Y {}", number_text(vx), number_text(vy)));
         let image = Rect::from_min_max(egui::pos2(x_of(left), area.top()), egui::pos2(x_of(right), area.bottom()));
         painter.with_clip_rect(area).image(texture.id(), image, Rect::from_min_max(egui::pos2(0., 0.), egui::pos2(1., 1.)), Color32::WHITE);
         let grid = Stroke::new(1_f32, crate::theme::border().gamma_multiply(0.6));
-        for t in ticks(start, end, ((area.width() / 110.) as usize).max(2)) {
-            painter.text(egui::pos2(x_of(t), area.bottom() + 3.), Align2::CENTER_TOP, time_text(t, span), FontId::proportional(11.), muted);
+        for t in time_ticks(start, end, ((area.width() / 110.) as usize).max(2)) {
+            painter.text(egui::pos2(x_of(t), area.bottom() + 3.), Align2::CENTER_TOP, axis_time(t, span), FontId::proportional(11.), muted);
         }
         let y_of = |f: f64| area.bottom() - axis.unit(f) as f32 * area.height();
         // None at the very bottom: it would sit on the first time.
@@ -6612,6 +6687,9 @@ mod tests {
         assert_eq!(ticks(-0.3, 0.3, 3), [-0.2, 0., 0.2]);
         assert_eq!(time_text(0.25, 1.), "250 ms");
         assert_eq!(time_text(3.25, 10.), "3.2 s");
+        assert_eq!(time_ticks(0., 7200., 5), [0., 1800., 3600., 5400., 7200.]);
+        assert_eq!(time_ticks(-0.3, 0.3, 3), ticks(-0.3, 0.3, 3));
+        assert_eq!([axis_time(3900., 7200.), axis_time(-90., 300.), axis_time(90000., 200000.), axis_time(5., 10.)], ["1:05:00", "-1:30", "1 d 1:00", "5.0 s"]);
         assert_eq!(value_text("BOOL", 1.), "TRUE");
         assert_eq!(value_text("TIME", 1_500_000.), "1.5 ms");
     }

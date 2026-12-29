@@ -5961,3 +5961,141 @@ Instrumentet sendte noe Studio ikke kan lese: {}	The instrument sent something S
 Instrumentet svarte ikke innen {} s.	The instrument did not answer within {} s.	Das Instrument hat nicht innerhalb von {} s geantwortet.	L’instrument n’a pas répondu en {} s.
 Utvidelsen for dette instrumentet er ikke installert: {}	The extension for this instrument is not installed: {}	Die Erweiterung für dieses Instrument ist nicht installiert: {}	L’extension pour cet instrument n’est pas installée : {}
 PLS-en trigger, så en trigger trenger en kanal fra PLS-en.	The PLC triggers, so a trigger needs a channel from the PLC.	Die SPS triggert, daher braucht ein Trigger einen Kanal der SPS.	C’est l’automate qui déclenche : il faut une voie de l’automate.
+CSV fra en logger eller et instrument	CSV from a logger or an instrument	CSV von einem Logger oder Messgerät	CSV d’un enregistreur ou d’un instrument
+Ingen tabell med tid og målinger ble funnet i fila.	No table with a time and measurements was found in the file.	In der Datei wurde keine Tabelle mit Zeit und Messwerten gefunden.	Aucun tableau avec un temps et des mesures n’a été trouvé dans le fichier.
+Kolonne {}	Column {}	Spalte {}	Colonne {}
+Disse linjene mangler ventil, rom eller luftmengde: {}	These lines have no valve, room and airflow: {}	Diesen Zeilen fehlt Ventil, Raum oder Luftmenge: {}	Il manque bouche, pièce ou débit dans ces lignes : {}
+Lim inn minst én linje med ventil, rom og luftmengde.	Paste at least one line with valve, room and airflow.	Fügen Sie mindestens eine Zeile mit Ventil, Raum und Luftmenge ein.	Collez au moins une ligne avec bouche, pièce et débit.
+Innenfor toleransen	Within the tolerance	Innerhalb der Toleranz	Dans la tolérance
+Ikke sikkert	Not certain	Nicht sicher	Incertain
+Utenfor toleransen	Outside the tolerance	Außerhalb der Toleranz	Hors tolérance
+{} ventiler mangler fortsatt måling eller prosjektert luftmengde.	{} valves still have no reading or no designed airflow.	{} Ventile haben noch keine Messung oder keine Soll-Luftmenge.	{} bouches n’ont pas encore de mesure ou de débit prévu.
+Steng {} til den gir omtrent {} {}. De andre får da mer, så mål dem på nytt.	Close {} until it gives about {} {}. The others then get more, so measure them again.	{} schließen, bis etwa {} {} erreicht sind. Die anderen bekommen dann mehr, also erneut messen.	Fermez {} jusqu’à environ {} {}. Les autres reçoivent alors plus : mesurez-les de nouveau.
+Bare {} får for lite. Åpne den helt, og se etter et stengt spjeld eller en lekkasje i kanalen.	{} alone gets too little. Open it fully, and look for a closed damper or a leak in its duct.	Nur {} bekommt zu wenig. Ganz öffnen und nach einer geschlossenen Klappe oder einem Leck im Kanal suchen.	Seule {} reçoit trop peu. Ouvrez-la entièrement et cherchez un registre fermé ou une fuite dans le conduit.
+Ventilene deler luften som prosjektert. Juster nå viftehastigheten: × {}.	The valves share the air as designed. Now change the fan's speed: × {}.	Die Ventile teilen die Luft wie geplant. Jetzt die Ventilatordrehzahl ändern: × {}.	Les bouches se partagent l’air comme prévu. Changez maintenant la vitesse du ventilateur : × {}.
+Luftmengden er riktig i hver ventil og totalt.	The airflow is right at every valve and in total.	Die Luftmenge stimmt an jedem Ventil und insgesamt.	Le débit est juste à chaque bouche et au total.
+Velg en kanal	Choose a channel	Kanal wählen	Choisir une voie
+Skopet har ingen kanaler ennå. Legg dem til ved siden av kurvene, fra PLS-en eller med «+ Instrument».	The scope has no channels yet. Add them beside the plot, from the PLC or with «+ Instrument».	Das Oszilloskop hat noch keine Kanäle. Fügen Sie sie neben den Kurven hinzu, aus der SPS oder mit «+ Messgerät».	L’oscilloscope n’a pas encore de voies. Ajoutez-les à côté des courbes, depuis l’automate ou avec « + Instrument ».
+Skopet har ikke denne kanalen nå.	The scope does not have this channel now.	Das Oszilloskop hat diesen Kanal gerade nicht.	L’oscilloscope n’a pas cette voie en ce moment.
+Avvik	Deviation	Abweichung	Écart
+Fjernes av korreksjonen	Corrected away	Durch die Korrektur behoben	Retiré par la correction
+Toleranse	Tolerance	Toleranz	Tolérance
+Før justering	As found	Vor der Einstellung	Avant réglage
+Ikke målt	Not measured	Nicht gemessen	Non mesuré
+Snitt over	Mean of	Mittelwert über	Moyenne sur
+Under opptak: de nyeste sekundene. Lengre tid jevner ut mer.	While recording: the newest seconds. Longer evens out more.	Während der Aufzeichnung: die neuesten Sekunden. Länger glättet mehr.	Pendant l’enregistrement : les dernières secondes. Plus long lisse davantage.
+{} s mellom markør A og B	{} s between cursors A and B	{} s zwischen den Cursoren A und B	{} s entre les curseurs A et B
+Stabil	Steady	Stabil	Stable
+Endrer seg fortsatt	Still changing	Ändert sich noch	Varie encore
+Siste halvdel av tiden avviker fra den første. Vent til verdien har roet seg.	The second half of the time differs from the first. Wait until it settles.	Die zweite Hälfte der Zeit weicht von der ersten ab. Warten Sie, bis der Wert ruhig ist.	La seconde moitié du temps diffère de la première. Attendez la stabilisation.
+Ta opp anleggets føler og et referanseinstrument side om side, eller skriv inn det instrumentet viser. Studio regner ut avviket og korreksjonen til PLS-programmet.	Record the plant's sensor and a reference instrument side by side, or type what the instrument shows. Studio works out the deviation and the correction for the PLC program.	Zeichnen Sie den Fühler der Anlage und ein Referenzgerät nebeneinander auf, oder tippen Sie ein, was das Gerät zeigt. Studio berechnet Abweichung und Korrektur für das SPS-Programm.	Enregistrez la sonde de l’installation et un instrument de référence côte à côte, ou saisissez ce que l’instrument affiche. Studio calcule l’écart et la correction pour le programme.
+Ingen følere å kontrollere ennå	No sensors to check yet	Noch keine Fühler zu prüfen	Aucune sonde à contrôler
++ Føler	+ Sensor	+ Fühler	+ Sonde
+Hva som sammenlignes	What is compared	Was verglichen wird	Ce qui est comparé
+Anleggets føler	The plant's sensor	Fühler der Anlage	Sonde de l’installation
+Leses av instrumentet og skrives inn	Read off the instrument and typed	Am Gerät abgelesen und eingetippt	Lu sur l’instrument et saisi
+Instrumentet selv	The instrument itself	Das Messgerät selbst	L’instrument lui-même
+Fra databladet eller kalibreringsbeviset til instrumentet. Et avvik så nær toleransen vises som ikke sikkert.	From the instrument's data sheet or calibration. A deviation this near the tolerance is shown as not certain.	Aus Datenblatt oder Kalibrierschein des Geräts. Eine Abweichung so nahe an der Toleranz gilt als nicht sicher.	D’après la fiche technique ou l’étalonnage de l’instrument. Un écart aussi proche de la tolérance est indiqué comme incertain.
+Føleren er i {} og referansen i {}. Gi en av dem en skala, så de blir like.	The sensor is in {} and the reference in {}. Give one of them a scale so they are the same.	Der Fühler ist in {} und die Referenz in {}. Geben Sie einem davon eine Skala, damit sie gleich sind.	La sonde est en {} et la référence en {}. Donnez une échelle à l’une d’elles pour qu’elles concordent.
+Instrumentet viser	The instrument shows	Das Gerät zeigt	L’instrument affiche
+Føleren har ligget mellom {} og {}	The sensor has been between {} and {}	Der Fühler lag zwischen {} und {}	La sonde est restée entre {} et {}
+, referansen mellom {} og {}	, the reference between {} and {}	, die Referenz zwischen {} und {}	, la référence entre {} et {}
+Ta punktet	Take the point	Punkt übernehmen	Prendre le point
+Ta punkter ved lave, midlere og høye verdier for å korrigere både nullpunkt og forsterkning.	Take points at low, middle and high values to correct both the offset and the gain.	Nehmen Sie Punkte bei niedrigen, mittleren und hohen Werten, um Nullpunkt und Steigung zu korrigieren.	Prenez des points à des valeurs basses, moyennes et hautes pour corriger le décalage et le gain.
+Merknad til rapporten	Remark for the report	Bemerkung für den Bericht	Remarque pour le rapport
+Anlegg	System	Anlage	Installation
+List opp ventilene i et ventilasjonsanlegg med prosjektert luftmengde, og mål dem én etter én. Studio viser hvilken ventil du skal justere neste gang, og hva viften bør gjøre.	List the valves of a ventilation system with their designed airflow, and measure them one by one. Studio shows which valve to change next and what the fan should do.	Listen Sie die Ventile einer Lüftungsanlage mit ihrer Soll-Luftmenge auf und messen Sie eines nach dem anderen. Studio zeigt, welches Ventil als Nächstes dran ist und was der Ventilator tun soll.	Listez les bouches d’une installation de ventilation avec leur débit prévu et mesurez-les une à une. Studio indique la prochaine bouche à régler et ce que doit faire le ventilateur.
+Ingen ventilasjonsanlegg ennå	No ventilation systems yet	Noch keine Lüftungsanlagen	Aucune installation de ventilation
++ Anlegg	+ System	+ Anlage	+ Installation
+Hvordan det måles	How it is measured	Wie gemessen wird	Comment on mesure
+Luftmengde	Airflow	Luftmenge	Débit d’air
+Målehette eller vingehjul, eller spjeldets egen måling	A flow hood or a vane, or the damper's own measurement	Messhaube oder Flügelrad, oder die eigene Messung der Klappe	Un balomètre ou une hélice, ou la mesure du registre
+Trykk og k-faktor	Pressure and k-factor	Druck und k-Faktor	Pression et facteur k
+Luftmengden er k ganger kvadratroten av trykket i Pa. K-faktoren står i databladet til ventilen, ofte for hver åpning.	The airflow is k times the square root of the pressure in Pa. The k-factor is in the valve's data sheet, often for each opening.	Die Luftmenge ist k mal die Wurzel des Drucks in Pa. Der k-Faktor steht im Datenblatt des Ventils, oft für jede Öffnung.	Le débit est k fois la racine carrée de la pression en Pa. Le facteur k figure dans la fiche de la bouche, souvent pour chaque ouverture.
+Per ventil	Per valve	Je Ventil	Par bouche
+Det kontrakten krever	What the contract asks for	Was der Vertrag verlangt	Ce que demande le contrat
+totalt	in total	insgesamt	au total
+Måler nå: {}	Measuring now: {}	Messung jetzt: {}	Mesure en cours : {}
+Trykkforskjell	Pressure	Druck	Pression
+Prosjektert	Designed	Soll	Prévu
+Av prosjektert	Of the design	Vom Soll	Du débit prévu
+Kanalen er i {}, som ikke er {}.	The channel is in {}, which is not {}.	Der Kanal ist in {}, das ist nicht {}.	La voie est en {}, ce qui n’est pas {}.
+et trykk	a pressure	ein Druck	une pression
+en luftmengde	an airflow	eine Luftmenge	un débit
+Gi ventilen k-faktoren i tabellen.	Give the valve its k-factor in the table.	Tragen Sie den k-Faktor des Ventils in die Tabelle ein.	Indiquez le facteur k de la bouche dans le tableau.
+Ta målingen	Take the reading	Messung übernehmen	Prendre la mesure
+Angre siste måling	Undo the last reading	Letzte Messung verwerfen	Annuler la dernière mesure
+Rapporten får med følerne og ventilene du har tatt målinger av.	The report has the sensors and the valves you have taken readings of.	Der Bericht enthält die Fühler und Ventile, die Sie gemessen haben.	Le rapport contient les sondes et les bouches que vous avez mesurées.
+Målt av	Measured by	Gemessen von	Mesuré par
+Instrumenter brukt	Instruments used	Verwendete Messgeräte	Instruments utilisés
+Merke og modell	Make and model	Marke und Modell	Marque et modèle
+Serienummer	Serial number	Seriennummer	Numéro de série
+Kalibrert	Calibrated	Kalibriert	Étalonné
+Kunde og anleggssted hentes fra prosjektinformasjonen.	Customer and site come from the project information.	Kunde und Standort kommen aus den Projektinformationen.	Le client et le site viennent des informations du projet.
+En rett linje gjør ikke føleren riktig: {} {} står igjen. Se på føleren, plasseringen og koblingen før du korrigerer den.	A straight line does not make the sensor right: {} {} are left. Look at the sensor, its place and its wiring before correcting it.	Eine Gerade macht den Fühler nicht richtig: {} {} bleiben übrig. Prüfen Sie Fühler, Einbauort und Verdrahtung vor der Korrektur.	Une droite ne corrige pas la sonde : il reste {} {}. Vérifiez la sonde, son emplacement et son câblage avant de la corriger.
+Føleren er innenfor toleransen og trenger ingen korreksjon.	The sensor is within the tolerance and needs no correction.	Der Fühler liegt innerhalb der Toleranz und braucht keine Korrektur.	La sonde est dans la tolérance et n’a pas besoin de correction.
+Etter korreksjonen ligger punktene innenfor {} {}.	After the correction the points are within {} {}.	Nach der Korrektur liegen die Punkte innerhalb von {} {}.	Après la correction, les points sont à {} {} près.
+Korreksjonen går gjennom alle punktene, så ingenting bekrefter den ennå. Ta ett punkt til og se om den holder.	The correction goes through every point, so nothing tests it yet. Take one more to see that it holds.	Die Korrektur geht durch jeden Punkt, also prüft sie noch nichts. Nehmen Sie einen weiteren Punkt, um sie zu bestätigen.	La correction passe par tous les points, rien ne la vérifie donc encore. Prenez-en un de plus pour la confirmer.
+Bare nullpunktet korrigeres: punktene ligger for nær hverandre til å si noe om forsterkningen.	Only the offset is corrected: the points are too near each other to tell the gain.	Nur der Nullpunkt wird korrigiert: Die Punkte liegen zu nah beieinander, um die Steigung zu bestimmen.	Seul le décalage est corrigé : les points sont trop proches pour déterminer le gain.
+Korreksjon	Correction	Korrektur	Correction
+Én linje ST etter at programmet har skalert føleren. Studio endrer ingenting av seg selv.	One line of ST after the program has scaled the sensor. Studio changes nothing by itself.	Eine Zeile ST, nachdem das Programm den Fühler skaliert hat. Studio ändert nichts von selbst.	Une ligne de ST après la mise à l’échelle de la sonde. Studio ne change rien de lui-même.
+Eller endre skaleringen	Or change the scaling	Oder die Skalierung ändern	Ou changer l’échelle
+Oppgi hva PLS-en skalerer laveste og høyeste signal til nå, så får du verdiene som skal brukes i stedet	Give what the PLC scales the sensor's lowest and highest signal to now, and get the values to use instead	Geben Sie an, worauf die SPS das niedrigste und höchste Signal jetzt skaliert, und Sie erhalten die neuen Werte	Indiquez les valeurs actuelles pour le signal le plus bas et le plus haut, et obtenez celles à utiliser
+Bruk én av de to, ikke begge.	Use one of the two, not both.	Verwenden Sie eines von beiden, nicht beides.	Utilisez l’un des deux, pas les deux.
+Ventiler	Valves	Ventile	Bouches
+Lim inn liste …	Paste list…	Liste einfügen …	Coller une liste…
+Fra et regneark: ventil, rom, luftmengde og k-faktor	From a spreadsheet: valve, room, airflow and k-factor	Aus einer Tabelle: Ventil, Raum, Luftmenge und k-Faktor	Depuis un tableur : bouche, pièce, débit et facteur k
++ Ventil	+ Valve	+ Ventil	+ Bouche
+Legg til ventilene med prosjektert luftmengde, eller lim dem inn fra et regneark.	Add the valves with their designed airflow, or paste them from a spreadsheet.	Fügen Sie die Ventile mit Soll-Luftmenge hinzu, oder fügen Sie sie aus einer Tabelle ein.	Ajoutez les bouches avec leur débit prévu, ou collez-les depuis un tableur.
+Stilling	Position	Stellung	Position
+Mål denne ventilen	Measure this valve	Dieses Ventil messen	Mesurer cette bouche
+For åpningen ventilen har nå. Målinger du alt har tatt, beholder k-faktoren de hadde.	For the valve's opening now. Readings already taken keep the k-factor they had.	Für die jetzige Öffnung des Ventils. Bereits genommene Messungen behalten ihren k-Faktor.	Pour l’ouverture actuelle de la bouche. Les mesures déjà prises gardent leur facteur k.
+Hvordan ventilen står, for eksempel åpning i mm eller skalatall	How the valve stands, such as its opening in mm or its scale	Wie das Ventil steht, etwa Öffnung in mm oder Skalenwert	Réglage de la bouche, par exemple ouverture en mm ou graduation
+Får minst av det som er prosjektert: denne ventilen skal stå helt åpen.	Gets the least beside its design: this valve stays fully open.	Bekommt im Verhältnis zum Soll am wenigsten: Dieses Ventil bleibt ganz offen.	Reçoit le moins par rapport au débit prévu : cette bouche reste entièrement ouverte.
+Neste steg	Next step	Nächster Schritt	Étape suivante
+Etter viftelovene, med alle spjeld som nå: trykket endres × {} og effekten omtrent × {}. Kontroller at motoren tåler det.	After the fan laws, with every damper as it is: the pressure changes × {} and the power about × {}. Check that the motor can take it.	Nach den Ventilatorgesetzen, alle Klappen unverändert: Der Druck ändert sich × {} und die Leistung etwa × {}. Prüfen Sie, ob der Motor das verträgt.	D’après les lois des ventilateurs, registres inchangés : la pression change × {} et la puissance environ × {}. Vérifiez que le moteur le supporte.
+Totalt {} av {} {}	In total {} of {} {}	Insgesamt {} von {} {}	Au total {} sur {} {}
+Fjerne {}?	Remove {}?	{} entfernen?	Supprimer {} ?
+Målingene forsvinner også.	The readings go with it.	Die Messungen gehen mit verloren.	Les mesures disparaissent aussi.
+Lim inn en liste over ventiler	Paste a list of valves	Ventilliste einfügen	Coller une liste de bouches
+Én linje per ventil: ventil, rom, prosjektert luftmengde og, om du har den, k-faktoren. Kopier kolonnene fra et regneark, eller skriv ; mellom dem.	One line per valve: valve, room, designed airflow and, if you have it, the k-factor. Copy the columns from a spreadsheet, or write ; between them.	Eine Zeile je Ventil: Ventil, Raum, Soll-Luftmenge und, falls vorhanden, der k-Faktor. Kopieren Sie die Spalten aus einer Tabelle, oder schreiben Sie ; dazwischen.	Une ligne par bouche : bouche, pièce, débit prévu et, si vous l’avez, le facteur k. Copiez les colonnes d’un tableur, ou séparez-les par ;.
+Legg til ventilene	Add the valves	Ventile hinzufügen	Ajouter les bouches
+innregulering	commissioning	einregulierung	reglage
+Innreguleringsrapport	Commissioning report	Einregulierungsbericht	Rapport de réglage
+Rapporten er lagret: {}	Report exported: {}	Bericht gespeichert: {}	Rapport enregistré : {}
+Rapporten ble ikke lagret: {}	Report export failed: {}	Der Bericht wurde nicht gespeichert: {}	Le rapport n’a pas été enregistré : {}
+Anleggssted	Site	Standort	Site
+Rapport laget	Report made	Bericht erstellt	Rapport établi
+Resultater	Results	Ergebnisse	Résultats
+Resultat	Result	Ergebnis	Résultat
+Følere mot referanse	Sensors against a reference	Fühler gegen Referenz	Sondes et référence
+Dato og signatur, entreprenør	Date and signature, contractor	Datum und Unterschrift, Auftragnehmer	Date et signature, entreprise
+Dato og signatur, kunde	Date and signature, customer	Datum und Unterschrift, Kunde	Date et signature, client
+. Instrumentet selv: {}	. The instrument itself: {}	. Das Messgerät selbst: {}	. L’instrument lui-même : {}
+Toleranse ± {} {}	Tolerance ± {} {}	Toleranz ± {} {}	Tolérance ± {} {}
+Foreslått korreksjon	Proposed correction	Vorgeschlagene Korrektur	Correction proposée
+eller skaleringen {} i stedet for {}	or the scaling {} instead of {}	oder die Skalierung {} statt {}	ou l’échelle {} au lieu de {}
+Toleranse ± {} % per ventil og ± {} % totalt	Tolerance ± {} % per valve and ± {} % in total	Toleranz ± {} % je Ventil und ± {} % insgesamt	Tolérance ± {} % par bouche et ± {} % au total
+Luftmengden er regnet ut fra trykket og ventilens k-faktor	The airflow is worked out from the pressure and the valve's k-factor	Die Luftmenge ist aus dem Druck und dem k-Faktor des Ventils berechnet	Le débit est calculé à partir de la pression et du facteur k de la bouche
+Etter justering	As left	Nach der Einstellung	Après réglage
+Det som gjenstår	What is left	Was noch zu tun ist	Ce qui reste à faire
+Punkt	Point	Punkt	Point
+Referanse eller prosjektert	Reference or design	Referenz oder Soll	Référence ou prévu
+Målt	Measured	Gemessen	Mesuré
+Trykk [Pa]	Pressure [Pa]	Druck [Pa]	Pression [Pa]
+k-faktor	k-factor	k-Faktor	facteur k
+Sekunder	Seconds	Sekunden	Secondes
+Lest fra fil	From file	Aus Datei	Du fichier
+Innregulering	Adjusting and checking	Einregulierung und Prüfung	Réglage et contrôle
+PDF lagret for {}: {}	PDF exported for {}: {}	PDF gespeichert für {}: {}	PDF enregistré pour {} : {}
+PDF ble ikke lagret for {}: {}	PDF export failed for {}: {}	PDF nicht gespeichert für {}: {}	Le PDF n’a pas été enregistré pour {} : {}
+Slå av triggeren for å ta målinger under opptak.	Switch the trigger off to take readings while recording.	Schalten Sie den Trigger aus, um während der Aufzeichnung zu messen.	Désactivez le déclencheur pour prendre des mesures pendant l’enregistrement.
+Trykk Ta opp for å måle, eller åpne et opptak og sett markørene A og B.	Press Record to measure, or open a recording and place cursors A and B.	Drücken Sie Aufzeichnen, um zu messen, oder öffnen Sie eine Aufzeichnung und setzen Sie die Cursoren A und B.	Appuyez sur Enregistrer pour mesurer, ou ouvrez un enregistrement et placez les curseurs A et B.
+Trykk Ta opp for å måle, eller sett markørene A og B rundt den delen som skal brukes.	Press Record to measure, or place cursors A and B around the part to use.	Drücken Sie Aufzeichnen, um zu messen, oder setzen Sie die Cursoren A und B um den gewünschten Teil.	Appuyez sur Enregistrer pour mesurer, ou placez les curseurs A et B autour de la partie à utiliser.
+Føler mot referanse	Sensor against reference	Fühler gegen Referenz	Sonde et référence
+Luftmengde per ventil	Airflow per valve	Luftmenge je Ventil	Débit par bouche
+En føler i anlegget ved siden av et referanseinstrument: avvik, toleranse og korreksjonen som bør brukes	A sensor of the plant beside a reference instrument: deviation, tolerance and the correction to use	Ein Fühler der Anlage neben einem Referenzgerät: Abweichung, Toleranz und die passende Korrektur	Une sonde de l’installation à côté d’un instrument de référence : écart, tolérance et correction à utiliser
+Målt luftmengde i hver ventil mot prosjektert, hvilken ventil som skal justeres neste gang, og viften	The airflow measured at each valve against the design, which valve to change next, and the fan	Gemessene Luftmenge je Ventil gegen das Soll, welches Ventil als Nächstes dran ist, und der Ventilator	Débit mesuré à chaque bouche par rapport au débit prévu, la prochaine bouche à régler, et le ventilateur
+Føler	Sensor	Fühler	Sonde
+Kontrollert	What was checked	Geprüft	Contrôlé
+Skriv den inn her	Type it here	Hier eintippen	Saisissez-la ici

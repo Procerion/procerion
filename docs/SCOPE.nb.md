@@ -1249,7 +1249,8 @@ Kode: `comtrade.rs`, `records.rs`, `records_ui.rs`. Ekte filer: `real_records_ar
 **+ Instrument** ved siden av kurvene kobler til et måleinstrument gjennom en utvidelse; målingene er kanaler med navnet
 `<instrument>.<kanal>` og enhet. Med bare instrumenter trengs verken runtime eller bygg. Den raskeste kilden
 bestemmer samplingene, de andre holder siste verdi. Klokkene stilles mot datamaskinens, og «Om opptaket» viser hvor langt fra
-hverandre de kan være. Triggeren og svart boks går på PLS-en og trenger dens kanaler. Mer i
+hverandre de kan være. Fra 0.999.372 har pakken også SCPI-instrument og Modbus-måler
+(nettverk eller serieport), og «Åpne opptak…» leser CSV-filer fra loggere. Triggeren og svart boks går på PLS-en og trenger dens kanaler. Mer i
 [den engelske siden](SCOPE.md#measuring-instruments-0999371).
 
 ## Videre (plan)

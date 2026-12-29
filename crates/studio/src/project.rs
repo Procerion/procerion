@@ -1019,6 +1019,9 @@ struct Device {
     /// The scope's measuring instruments (Studio 0.999.371).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     instruments: Vec<crate::scope::InstrumentConfig>,
+    /// Sensors against a reference and the airflow per valve (Studio 0.999.373).
+    #[serde(default, skip_serializing_if = "crate::commissioning::Plan::is_default")]
+    commissioning: crate::commissioning::Plan,
     /// What the HMI gateway on the PLC may reach (Studio 0.999.193).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     symbols: Option<crate::symbol_config::Settings>,
@@ -1197,6 +1200,7 @@ impl Studio {
                     traces: d.runtime.scope.traces.clone(),
                     scope_views: d.runtime.scope.boards.views.clone(),
                     instruments: d.runtime.scope.instruments.configs(),
+                    commissioning: d.runtime.scope.commissioning.plan.clone(),
                     symbols: d.runtime.symbols.clone(),
                     recipes: d.runtime.recipes.clone(),
                     alarms: d.runtime.alarms.clone(),
@@ -1673,6 +1677,8 @@ impl Studio {
             instance.runtime.scope.black_box = device.blackbox;
             instance.runtime.scope.boards.views = device.scope_views;
             instance.runtime.scope.instruments.set(device.instruments);
+            device.commissioning.check()?;
+            instance.runtime.scope.commissioning.plan = device.commissioning;
             instance.runtime.scope.set_view(device.scope);
             instance.runtime.scope.traces = device.traces;
             instance.runtime.symbols = device.symbols;

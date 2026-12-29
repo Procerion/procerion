@@ -24,7 +24,7 @@ const LIST: Duration = Duration::from_secs(5);
 /// The most samples a request brings an analysis that wants each once.
 const FRESH_ROWS: usize = 20_000;
 /// The scope's own panels.
-const OWN: [(&str, &str); 9] = [
+const OWN: [(&str, &str); 12] = [
     ("scope.time", "Channels over time"),
     ("scope.xy", "XY"),
     ("scope.fft", "FFT"),
@@ -34,6 +34,9 @@ const OWN: [(&str, &str); 9] = [
     ("scope.compare", "Compared records"),
     ("scope.records", "Records"),
     ("scope.sequence", "Sequence of events"),
+    ("scope.sensors", "Sensor against reference"),
+    ("scope.airflow", "Airflow per valve"),
+    ("scope.commissioning", "Commissioning report"),
 ];
 
 /// The scope's own views in the menu: id, name, icon and what they show.
@@ -44,12 +47,20 @@ const GENERAL: [(&str, &str, &str, &str); 4] = [
     ("compare", "Events and comparison", "events", "Records of relays (COMTRADE), saved recordings and this one on one time axis, with one list of events"),
 ];
 
+/// The scope's own views for setting a plant right (0.999.373).
+const COMMISSIONING: [(&str, &str, &str, &str); 2] = [
+    ("sensors", "Sensor against reference", "gauge", "A sensor of the plant beside a reference instrument: deviation, tolerance and the correction to use"),
+    ("airflow", "Airflow per valve", "airflow", "The airflow measured at each valve against the design, which valve to change next, and the fan"),
+];
+
 fn general_layout(id: &str) -> Layout {
     let one = |panel: &str| Layout::tabs([panel]);
     match id {
         "fft" => Layout::beside(0.76, Layout::stacked(0.45, one("scope.time"), Layout::tabs(["scope.fft", "scope.spectrogram"])), one("scope.channels")),
         "xy" => Layout::beside(0.76, Layout::stacked(0.62, one("scope.xy"), one("scope.time")), one("scope.channels")),
         "compare" => Layout::beside(0.74, Layout::stacked(0.68, one("scope.compare"), one("scope.sequence")), one("scope.records")),
+        "sensors" => Layout::beside(0.6, one("scope.sensors"), Layout::stacked(0.55, one("scope.time"), Layout::tabs(["scope.channels", "scope.commissioning"]))),
+        "airflow" => Layout::beside(0.64, one("scope.airflow"), Layout::stacked(0.55, one("scope.time"), Layout::tabs(["scope.channels", "scope.commissioning"]))),
         _ => Layout::beside(0.76, one("scope.time"), one("scope.channels")),
     }
 }
@@ -94,7 +105,7 @@ pub(crate) fn split(panel: &str) -> Option<(&str, &str)> {
 enum Ask {
     Open(Option<usize>),
     New,
-    /// One of the scope's own views (`GENERAL`).
+    /// One of the scope's own views (`GENERAL`, `COMMISSIONING`).
     General(&'static str),
     Template(Box<Template>),
     SaveTemplate,
@@ -213,8 +224,11 @@ impl Boards {
     /// The menu's groups: the scope's own views, those of the analyses by their field of work,
     /// and the user's templates in the field they are for.
     fn groups(&mut self) -> Vec<Group> {
-        let general = GENERAL.iter().map(|(id, name, icon, hint)| (Glyph::named(icon), tr(name).to_owned(), tr(hint).to_owned(), Ask::General(id))).collect();
-        let mut groups: Vec<Group> = vec![(Field { id: "general".into(), name: tr("General").into() }, general)];
+        let own = |views: &[(&'static str, &str, &str, &str)]| views.iter().map(|(id, name, icon, hint)| (Glyph::named(icon), tr(name).to_owned(), tr(hint).to_owned(), Ask::General(id))).collect();
+        let mut groups: Vec<Group> = vec![
+            (Field { id: "general".into(), name: tr("General").into() }, own(&GENERAL)),
+            (Field { id: "commissioning".into(), name: tr("Adjusting and checking").into() }, own(&COMMISSIONING)),
+        ];
         for tool in self.installed() {
             let Some(description) = self.description(&tool.key).filter(|_| self.trouble(&tool.key).is_none()) else { continue };
             // An analysis that names no field stands under its own name.
@@ -399,6 +413,12 @@ impl Viewer<'_> {
                             self.scope.legend(ui);
                         } else if panel == "scope.records" {
                             self.scope.records_ui(ui);
+                        } else if panel == "scope.sensors" {
+                            self.scope.sensors_ui(ui);
+                        } else if panel == "scope.airflow" {
+                            self.scope.airflow_ui(ui);
+                        } else if panel == "scope.commissioning" {
+                            self.scope.commissioning_ui(ui);
                         } else if self.scope.has_events() {
                             self.scope.events_ui(ui, true);
                         } else {
@@ -454,6 +474,16 @@ impl Viewer<'_> {
 }
 
 impl Scope {
+    #[cfg(test)]
+    pub(crate) fn only_panel_for_test(&mut self, panel: &str) {
+        self.boards.view_mut().expect("a view").layout = Layout::tabs([panel]);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn general_view_for_test(&mut self, id: &'static str) {
+        self.carry_out(Some(Ask::General(id)));
+    }
+
     /// Opens the view called `name`; none, or one that is gone: the plots.
     pub(crate) fn open_board(&mut self, name: Option<&str>) {
         let index = name.and_then(|name| self.boards.views.iter().position(|v| v.name == name));
@@ -632,7 +662,7 @@ impl Scope {
                 self.add_board(View { name, layout: Layout::tabs(["scope.time"]), ..Default::default() });
             }
             Ask::General(id) => {
-                let name = GENERAL.iter().find(|(known, ..)| *known == id).map_or(id, |(_, name, ..)| tr(name));
+                let name = GENERAL.iter().chain(&COMMISSIONING).find(|(known, ..)| *known == id).map_or(id, |(_, name, ..)| tr(name));
                 let name = self.boards.free_name(name);
                 self.add_board(View { name, layout: general_layout(id), ..Default::default() });
             }
@@ -1255,14 +1285,14 @@ pub(crate) mod tests {
     #[test]
     fn the_scopes_own_views_have_panels_it_knows() {
         let mut scope = scope();
-        for (id, ..) in GENERAL {
+        for (id, ..) in GENERAL.into_iter().chain(COMMISSIONING) {
             let layout = general_layout(id);
             layout.check().unwrap();
             assert!(layout.all().into_iter().all(own_panel), "{id}");
             scope.carry_out(Some(Ask::General(id)));
             frame(&egui::Context::default(), &mut scope);
         }
-        assert_eq!(scope.boards.views.len(), GENERAL.len());
+        assert_eq!(scope.boards.views.len(), GENERAL.len() + COMMISSIONING.len());
     }
 
     #[test]

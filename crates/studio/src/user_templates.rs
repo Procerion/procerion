@@ -230,6 +230,10 @@ pub fn for_template(text: &str, keep_information: bool) -> Result<String, String
     if let Some(toml::Value::Array(devices)) = project.get_mut("devices") {
         for device in devices {
             clear(device.get_mut("connection"));
+            // What was measured belongs to the plant, not to the template.
+            if let Some(table) = device.as_table_mut().filter(|_| !keep_information) {
+                table.remove("commissioning");
+            }
         }
     }
     toml::to_string(&project).map_err(|e| e.to_string())

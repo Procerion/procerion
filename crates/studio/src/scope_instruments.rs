@@ -17,7 +17,8 @@ use crate::scope_analysis::Installed;
 use crate::scope_icons::{Glyph, IconButton};
 use eframe::egui;
 use plc_runtime_client::instrument::{
-    self, Connect, Connected, Describe, Description, Message, Request, SettingKind, Start,
+    self, table_rows, table_text, Choice, Column, Connect, Connected, Describe, Description,
+    Message, Request, Setting, SettingKind, Start,
 };
 use plc_runtime_client::scope::{ScopeData, ScopeStarted, MAX_SCOPE_READ};
 use serde::{Deserialize, Serialize};
@@ -389,6 +390,14 @@ impl Live {
         )
     }
 
+    /// A setting that depends on another is shown while that one says so.
+    fn is_shown(&self, setting: &Setting) -> bool {
+        setting.shown_when.as_ref().is_none_or(|when| {
+            self.setting(&when.setting)
+                .is_some_and(|value| when.values.contains(&value))
+        })
+    }
+
     fn all_settings(&self) -> BTreeMap<String, String> {
         let settings = self.description.iter().flat_map(|d| &d.settings);
         settings
@@ -689,6 +698,101 @@ impl Instruments {
 }
 
 /// Why `name` cannot be an instrument's name; `taken` says what else has it.
+fn choice_box(
+    ui: &mut egui::Ui,
+    id: impl std::hash::Hash,
+    width: f32,
+    choices: &[Choice],
+    value: &mut String,
+) {
+    let shown = choices
+        .iter()
+        .find(|c| c.value == *value)
+        .map_or(value.as_str(), |c| c.name.as_str())
+        .to_owned();
+    egui::ComboBox::from_id_salt(id)
+        .width(width)
+        .truncate()
+        .selected_text(shown)
+        .show_ui(ui, |ui| {
+            for choice in choices {
+                ui.selectable_value(value, choice.value.clone(), &choice.name);
+            }
+        });
+}
+
+/// The rows of a table setting: a field or a choice per cell, and a button for another row.
+fn table(ui: &mut egui::Ui, setting: &Setting, columns: &[Column], value: &mut String) {
+    let mut rows = table_rows(value, columns.len());
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(&setting.name).strong());
+        if ui
+            .add_enabled(
+                rows.len() < instrument::MAX_ROWS,
+                egui::Button::new(tr("+ Row")),
+            )
+            .clicked()
+        {
+            rows.push(columns.iter().map(|c| c.standard.clone()).collect());
+        }
+    });
+    if !setting.hint.is_empty() {
+        crate::theme::note(ui, setting.hint.as_str());
+    }
+    // A question is long, a unit is short: the last text column gets the room of three.
+    let width = |n: usize| match (&columns[n].choices[..], columns.len()) {
+        ([], 1..=3) if n + 1 == columns.len() => 230.,
+        ([], _) if n == 0 => 120.,
+        ([], _) => 58.,
+        _ => 150.,
+    };
+    let mut removed = None;
+    if !rows.is_empty() {
+        egui::ScrollArea::vertical()
+            .id_salt(&setting.id)
+            .max_height(230.)
+            .show(ui, |ui| {
+                egui::Grid::new(("instrument-table", &setting.id))
+                    .spacing([6., 5.])
+                    .show(ui, |ui| {
+                        for (n, column) in columns.iter().enumerate() {
+                            // The heading holds the width the fields get.
+                            ui.vertical(|ui| {
+                                ui.set_min_width(width(n));
+                                let label = crate::theme::column(ui, &column.name);
+                                if !column.hint.is_empty() {
+                                    label.on_hover_text(&column.hint);
+                                }
+                            });
+                        }
+                        ui.end_row();
+                        for (at, row) in rows.iter_mut().enumerate() {
+                            for (n, column) in columns.iter().enumerate() {
+                                if column.choices.is_empty() {
+                                    let field = crate::theme::field(&mut row[n]);
+                                    let field = ui.add(field.desired_width(width(n)));
+                                    if !column.hint.is_empty() {
+                                        field.on_hover_text(&column.hint);
+                                    }
+                                } else {
+                                    let id = ("cell", at, n);
+                                    choice_box(ui, id, width(n), &column.choices, &mut row[n]);
+                                }
+                            }
+                            if ui.button("×").on_hover_text(tr("Remove the row")).clicked() {
+                                removed = Some(at);
+                            }
+                            ui.end_row();
+                        }
+                    });
+            });
+    }
+    if let Some(at) = removed {
+        rows.remove(at);
+    }
+    *value = table_text(&rows);
+}
+
 fn name_problem(name: &str, taken: bool) -> Option<&'static str> {
     if name.is_empty()
         || name.chars().count() > 40
@@ -1447,6 +1551,9 @@ impl Scope {
                     .has_focus();
                 ui.end_row();
                 for setting in live.description.iter().flat_map(|d| &d.settings) {
+                    if matches!(setting.kind, SettingKind::Table(_)) || !live.is_shown(setting) {
+                        continue;
+                    }
                     let label = ui.label(&setting.name);
                     if !setting.hint.is_empty() {
                         label.on_hover_text(&setting.hint);
@@ -1462,14 +1569,8 @@ impl Scope {
                                 value = number.to_string();
                             }
                         }
-                        SettingKind::Choice(choices) => {
-                            let shown = choices.iter().find(|c| c.value == value).map_or(value.as_str(), |c| c.name.as_str()).to_owned();
-                            egui::ComboBox::from_id_salt(&setting.id).width(230.).truncate().selected_text(shown).show_ui(ui, |ui| {
-                                for choice in choices {
-                                    ui.selectable_value(&mut value, choice.value.clone(), &choice.name);
-                                }
-                            });
-                        }
+                        SettingKind::Choice(choices) => choice_box(ui, &setting.id, 230., choices, &mut value),
+                        SettingKind::Table(_) => {}
                     });
                     if value == setting.standard {
                         live.config.settings.remove(&setting.id);
@@ -1497,13 +1598,27 @@ impl Scope {
                     }
                 }
             });
+            for setting in live.description.iter().flat_map(|d| &d.settings) {
+                let SettingKind::Table(columns) = &setting.kind else { continue };
+                if !live.is_shown(setting) {
+                    continue;
+                }
+                let mut value = live.config.settings.get(&setting.id).unwrap_or(&setting.standard).clone();
+                ui.add_space(6.);
+                ui.add_enabled_ui(!recording, |ui| table(ui, setting, columns, &mut value));
+                if value == setting.standard {
+                    live.config.settings.remove(&setting.id);
+                } else {
+                    live.config.settings.insert(setting.id.clone(), value);
+                }
+            }
             let (state, tint) = live.state();
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new("●").color(tint));
                 ui.label(live.connected.as_ref().filter(|_| live.phase == Phase::Measuring).map_or(state, |c| c.identity.as_str()));
             });
             if !live.problem.is_empty() {
-                ui.colored_label(crate::theme::error(), &live.problem);
+                ui.add(egui::Label::new(egui::RichText::new(&live.problem).color(crate::theme::error())).wrap());
             }
             ui.add_space(4.);
             crate::page::dialog_buttons(ui, |ui| {
@@ -1580,7 +1695,6 @@ impl Scope {
     }
     /// The settings window as it is with the simulated instrument, for the previews.
     pub(crate) fn instrument_settings_for_test(&mut self) {
-        use plc_runtime_client::instrument::{Choice, Setting};
         let live = &mut self.instruments.list[0];
         live.description = Some(Description {
             format: instrument::FORMAT,
@@ -1606,6 +1720,38 @@ impl Scope {
                     name: "Noise".into(),
                     standard: "1".into(),
                     kind: SettingKind::Number(0., 20.),
+                    ..Default::default()
+                },
+                Setting {
+                    id: "values".into(),
+                    name: "Values".into(),
+                    hint: "The registers stand in the meter's manual".into(),
+                    standard: "Power\tkW\treal\t52\t0.001\nEnergy\tkWh\treal\t72\t1".into(),
+                    kind: SettingKind::Table(
+                        ["Name", "Unit", "Format", "Address", "Factor"]
+                            .map(|name| Column {
+                                name: name.into(),
+                                standard: if name == "Format" { "real" } else { "" }.into(),
+                                choices: (name == "Format")
+                                    .then(|| Choice {
+                                        value: "real".into(),
+                                        name: "REAL (32 bits)".into(),
+                                    })
+                                    .into_iter()
+                                    .collect(),
+                                ..Default::default()
+                            })
+                            .into(),
+                    ),
+                    ..Default::default()
+                },
+                Setting {
+                    id: "hidden".into(),
+                    name: "Hidden".into(),
+                    shown_when: Some(instrument::ShownWhen {
+                        setting: "model".into(),
+                        values: vec!["other".into()],
+                    }),
                     ..Default::default()
                 },
             ],
@@ -2132,5 +2278,60 @@ mod tests {
         });
         scope.instruments.list[0].disconnect();
         assert!(scope.instruments.list[0].runner.is_none());
+    }
+
+    /// A multimeter on this computer, asked through the package's own program with the user's
+    /// table of questions.
+    #[test]
+    #[ignore = "needs the built package org.procerion.instruments"]
+    fn a_scpi_instrument_is_recorded_through_its_program() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let mut output = stream.try_clone().unwrap();
+                for line in BufReader::new(stream).lines().map_while(Result::ok) {
+                    let answer = match line.as_str() {
+                        "*IDN?" => "Example,DMM,1",
+                        "MEAS:ALL?" => "230.5,10.25",
+                        _ => continue,
+                    };
+                    if writeln!(output, "{answer}").is_err() {
+                        break;
+                    }
+                }
+            }
+        });
+        let ctx = egui::Context::default();
+        let mut scope = Scope::default();
+        let rows = [["U", "V"], ["I", "A"]]
+            .map(|r| vec![r[0].to_owned(), r[1].to_owned(), "MEAS:ALL?".to_owned()]);
+        let given = [
+            ("address", address),
+            ("what", "own".to_owned()),
+            ("questions", table_text(&rows)),
+        ];
+        scope.instruments.set(vec![Config {
+            name: "DMM".into(),
+            tool: "org.procerion.instruments/scpi".into(),
+            period_s: Some(0.05),
+            settings: given.map(|(k, v)| (k.to_owned(), v)).into(),
+        }]);
+        scope.instruments.list[0].fresh = true;
+        scope.instruments.list[0].connect();
+        let since = Instant::now();
+        while scope.samples() < 20 {
+            assert!(
+                since.elapsed() < Duration::from_secs(20),
+                "{}",
+                scope.instruments.list[0].problem
+            );
+            scope.start_requested = scope.can_record_alone() && !scope.recording();
+            scope.instruments_tick(&ctx);
+            std::thread::sleep(Duration::from_millis(15));
+        }
+        assert_eq!(scope.channels[1].path, "DMM.I");
+        assert_eq!(scope.channels[1].unit, "A");
+        assert_eq!((scope.values[0][5], scope.values[1][5]), (230.5, 10.25));
     }
 }
