@@ -59,6 +59,9 @@ pub enum ToolScope {
     /// Works out panels for a view of the scope from its samples
     /// (`plc_runtime_client::analysis`, over stdin and stdout), Studio 0.999.357. No window.
     Analysis,
+    /// Reads a measuring instrument for channels in the scope
+    /// (`plc_runtime_client::instrument`, over stdin and stdout), Studio 0.999.371. No window.
+    Instrument,
     /// Reads the open project and proposes changes to it, and knows the settings files in
     /// `settings` (`plc_runtime_client::engineering`, over stdin and stdout), Studio 0.999.363.
     Engineering,
@@ -509,7 +512,7 @@ impl Tool {
                 && (!self.files.is_empty()
                     || !self.folders.is_empty()
                     || self.arguments.iter().any(|a| a.contains("{input}") || a.contains("{output}"))))
-            || (matches!(self.scope, ToolScope::Analysis | ToolScope::Engineering) && !self.models.is_empty())
+            || (matches!(self.scope, ToolScope::Analysis | ToolScope::Instrument | ToolScope::Engineering) && !self.models.is_empty())
             || (self.scope != ToolScope::Engineering && !self.settings.is_empty())
             || self.settings.len() > 32
             || !self.settings.iter().all(SettingsFile::valid)
@@ -570,6 +573,10 @@ impl RuntimePackage {
     /// The analyses for the scope of this package (`scope = "analysis"`).
     pub fn analysis_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
         self.tools.iter().filter(|tool| tool.scope == ToolScope::Analysis)
+    }
+    /// The instruments for the scope of this package (`scope = "instrument"`).
+    pub fn instrument_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
+        self.tools.iter().filter(|tool| tool.scope == ToolScope::Instrument)
     }
     /// The extensions of this package that work on the project (`scope = "engineering"`).
     pub fn engineering_tools(&self) -> impl Iterator<Item = &Tool> + '_ {
@@ -1137,6 +1144,10 @@ name = \"Again\"
         let package = |tool: &str| format!("schema_version = 1\nid = \"org.example.power\"\nname = \"Power\"\nversion = \"0.1.0\"\nkind = \"tools\"\nstatus = \"tools-ready\"\n[[tools]]\nid = \"power\"\nname = \"Power\"\nscope = \"analysis\"\n{tool}");
         let parsed = super::RuntimePackage::parse(&package("")).unwrap();
         assert_eq!(parsed.analysis_tools().count(), 1);
+        assert_eq!(parsed.instrument_tools().count(), 0);
+        let instrument = super::RuntimePackage::parse(&package("").replace("\"analysis\"", "\"instrument\"")).unwrap();
+        assert_eq!((instrument.instrument_tools().count(), instrument.analysis_tools().count()), (1, 0));
+        assert!(super::RuntimePackage::parse(&package("models = [\"box\"]\n").replace("\"analysis\"", "\"instrument\"")).is_err());
         assert_eq!(parsed.tools_for("box").count() + parsed.project_tools().count() + parsed.design_tools().count(), 0);
         for bad in ["models = [\"box\"]\n", "files = [\"csv\"]\n", "arguments = [\"{data}\"]\n", "arguments = [\"{input}\"]\n"] {
             assert!(super::RuntimePackage::parse(&package(bad)).is_err(), "{bad}");

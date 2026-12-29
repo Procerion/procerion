@@ -1,6 +1,6 @@
 use eframe::egui;
 use std::{
-    collections::{BTreeMap, BTreeSet, VecDeque},
+    collections::{BTreeMap, VecDeque},
     time::Instant,
 };
 type Sample = (Instant, Option<f64>, Option<String>);
@@ -25,9 +25,8 @@ pub struct Trend {
     popout: bool,
     normalize: bool,
     id: u64,
-    allowed: BTreeMap<String, (String, bool)>,
-    /// How many variables Watch reads at a time (the runtime's `max_symbols`).
-    limit: usize,
+    /// The build's variables and their types.
+    known: BTreeMap<String, String>,
 }
 impl Default for Trend {
     fn default() -> Self {
@@ -41,12 +40,11 @@ impl Default for Trend {
             popout: false,
             normalize: false,
             id: NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
-            allowed: BTreeMap::new(),
-            limit: 64,
+            known: BTreeMap::new(),
         }
     }
 }
-fn number(kind: &str, text: &str) -> Option<f64> {
+pub fn number(kind: &str, text: &str) -> Option<f64> {
     let value = match (kind, text) {
         ("BOOL", "TRUE") => 1.,
         ("BOOL", "FALSE") => 0.,
@@ -109,39 +107,16 @@ impl Trend {
         self.additional.clear();
         self.clear();
     }
-    pub fn configure(
-        &mut self,
-        variables: &[crate::build::Variable],
-        selected: &BTreeSet<String>,
-        program: &str,
-        limit: usize,
-    ) {
-        self.limit = limit.max(1);
+    pub fn configure(&mut self, variables: &[crate::build::Variable], program: &str) {
         if self.program != program {
             self.clear();
             self.program = program.into();
         }
-        self.allowed = variables
-            .iter()
-            .map(|v| {
-                (
-                    v.path.clone(),
-                    (
-                        v.kind.clone(),
-                        selected.contains(&v.path) || selected.len() < self.limit,
-                    ),
-                )
-            })
-            .collect();
+        self.known = variables.iter().map(|v| (v.path.clone(), v.kind.clone())).collect();
         let invalid: Vec<_> = self
             .lines()
             .iter()
-            .filter(|(path, kind, _)| {
-                !self
-                    .allowed
-                    .get(*path)
-                    .is_some_and(|(allowed, _)| allowed == kind)
-            })
+            .filter(|(path, kind, _)| self.known.get(*path).is_none_or(|known| known != kind))
             .map(|(path, _, _)| (*path).to_owned())
             .collect();
         for path in invalid {
@@ -173,24 +148,15 @@ impl Trend {
             return;
         }
         if !supported(&kind) {
-            self.message = "Only BOOL, numeric and TIME signals can be plotted.".into();
+            self.message = crate::i18n::tr("Only BOOL, numbers and TIME can be drawn.").into();
             return;
         }
         if self.paths().count() >= 8 {
-            self.message =
-                "A graph supports up to eight signals. Remove a signal before adding another."
-                    .into();
+            self.message = crate::i18n::tr("The graph has eight signals already. Remove one first.").into();
             return;
         }
-        if !self
-            .allowed
-            .get(&path)
-            .is_some_and(|(allowed, capacity)| *allowed == kind && *capacity)
-        {
-            self.message = format!(
-                "Select this variable in Watch first; the Watch limit is {} variables.",
-                self.limit
-            );
+        if self.known.get(&path).is_none_or(|known| *known != kind) {
+            self.message = crate::i18n::tr("This variable belongs to another build.").into();
             return;
         }
         if self.selected.is_none() {
@@ -204,9 +170,24 @@ impl Trend {
         }
         self.message.clear();
     }
+    /// What a drop of `signal` does, or why it cannot be done.
+    fn accepts(&self, signal: &Signal) -> Result<String, String> {
+        let refused = |text: &str| Err(crate::i18n::tr(text).to_owned());
+        if signal.program != self.program || signal.target != self.id {
+            refused("This variable belongs to another build.")
+        } else if self.paths().any(|path| path == signal.path) {
+            refused("It is in the graph already.")
+        } else if !supported(&signal.kind) {
+            refused("Only BOOL, numbers and TIME can be drawn.")
+        } else if self.paths().count() >= 8 {
+            refused("The graph has eight signals already. Remove one first.")
+        } else {
+            Ok(crate::i18n::tr("Add to graph").to_owned())
+        }
+    }
     fn receive(&mut self, signal: &Signal) {
         if signal.program != self.program || signal.target != self.id {
-            self.message = "This dragged variable belongs to a different build or target.".into();
+            self.message = crate::i18n::tr("This variable belongs to another build.").into();
             return;
         }
         self.add(signal.path.clone(), signal.kind.clone());
@@ -344,7 +325,7 @@ impl Trend {
         if let Some(path) = remove {
             self.remove(&path);
         }
-        crate::theme::note(ui, if popped{crate::i18n::tr("Drag variables from Watch or Variables / Signals · up to 8 signals · 300 readings each · time is IDE receipt time")}else{crate::i18n::tr("Drop variables here · up to 8 signals · 300 samples each")});
+        crate::theme::note(ui, if popped{crate::i18n::tr("Drag variables here from Watch · up to 8 signals · 300 readings each · time is IDE receipt time")}else{crate::i18n::tr("Drop variables here · up to 8 signals · 300 samples each")});
         if !self.message.is_empty() {
             ui.colored_label(crate::theme::warning(), &self.message);
         }
@@ -367,14 +348,8 @@ impl Trend {
                 egui::Stroke::new(1_f32, crate::theme::border()),
             );
         }
-        if response.contains_pointer() && egui::DragAndDrop::has_payload_of_type::<Signal>(ui.ctx())
-        {
-            painter.rect_stroke(
-                rect,
-                3.,
-                egui::Stroke::new(2_f32, crate::theme::accent()),
-                egui::StrokeKind::Inside,
-            );
+        if let Some(signal) = crate::variable_drag::dragged(ui.ctx()) {
+            crate::variable_drag::target(ui, rect, self.accepts(&signal));
         }
         if let Some(signal) = response.dnd_release_payload::<Signal>() {
             self.receive(&signal);
@@ -578,7 +553,7 @@ mod tests {
             variable("B", "BOOL"),
             variable("Text", "STRING"),
         ];
-        trend.configure(&variables, &BTreeSet::new(), "build-a", 64);
+        trend.configure(&variables, "build-a");
         trend.add("A".into(), "INT".into());
         let now = Instant::now();
         trend.sample(now, &BTreeMap::from([("A".into(), "7".into())]), "build-a");
@@ -605,43 +580,28 @@ mod tests {
             program: "build-a".into(),
             target: trend.id + 1,
         });
-        assert!(trend.message.contains("different build or target"));
+        assert!(trend.message.contains(crate::i18n::tr("This variable belongs to another build.")));
         trend.add("Text".into(), "STRING".into());
-        assert!(trend.message.contains("Only BOOL"));
+        assert!(trend.message.contains(crate::i18n::tr("Only BOOL, numbers and TIME can be drawn.")));
         trend.configure(
             &[variable("A", "INT"), variable("B", "REAL")],
-            &BTreeSet::new(),
             "build-b",
-            64,
         );
         assert_eq!(trend.paths().collect::<Vec<_>>(), vec!["A"]);
         assert!(trend.points.is_empty());
     }
     #[test]
-    fn signal_and_watch_limits_are_enforced_without_clearing_existing_samples() {
+    fn the_signal_limit_is_enforced_without_clearing_existing_samples() {
         let mut trend = Trend::default();
         let variables: Vec<_> = (0..10)
             .map(|index| variable(&format!("V{index}"), "REAL"))
             .collect();
-        let selected: BTreeSet<_> = (0..64).map(|index| format!("Selected{index}")).collect();
-        trend.configure(&variables, &selected, "build", 64);
-        trend.add("V0".into(), "REAL".into());
-        assert!(trend.selected.is_none());
-        assert!(trend.message.contains("limit is 64"));
-        // A runtime that reads more at a time (Procerion: 512) leaves room in the graph.
-        trend.configure(&variables, &selected, "build", 512);
-        trend.add("V0".into(), "REAL".into());
-        assert_eq!(trend.paths().collect::<Vec<_>>(), vec!["V0"]);
-        trend.remove("V0");
-        trend.configure(&variables, &selected, "build", 64);
-        trend.add("V1".into(), "REAL".into());
-        assert!(trend.message.contains("limit is 64"));
-        trend.configure(&variables, &BTreeSet::new(), "build", 64);
+        trend.configure(&variables, "build");
         for variable in &variables {
             trend.add(variable.path.clone(), variable.kind.clone());
         }
         assert_eq!(trend.paths().count(), 8);
-        assert!(trend.message.contains("eight signals"));
+        assert!(trend.message.contains(crate::i18n::tr("The graph has eight signals already. Remove one first.")));
         let now = Instant::now();
         for index in 0..305 {
             trend.sample(

@@ -123,7 +123,9 @@ try {
             }
         }
         if ($setup) { Remove-Item -Force $setup.FullName }
-        node (Join-Path $projectRoot 'scripts/release-installer.mjs') --tree $top.FullName --out $assets --packages $extensions
+        # The version of the release itself: this tree may already be on the next one.
+        if ($top.Name -notmatch '^procerion-(\d[\d.]*)-windows-x86_64$') { throw "The Windows zip holds $($top.Name), which names no version." }
+        node (Join-Path $projectRoot 'scripts/release-installer.mjs') --tree $top.FullName --out $assets --packages $extensions --version $Matches[1]
         if ($LASTEXITCODE -ne 0) { throw 'The installer was not made (Inno Setup 6: winget install JRSoftware.InnoSetup, or give -NoInstaller).' }
     }
 

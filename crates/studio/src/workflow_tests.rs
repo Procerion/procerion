@@ -1304,6 +1304,10 @@ fn simulate_starts_connects_builds_uploads_and_stops() {
     }
     assert!(panel.simulation_text().unwrap().contains("127.0.0.1"));
     assert_eq!(panel.project_settings().endpoint, plc, "the PLC's settings are untouched");
+    // A simulated instrument beside the PLC's counter in the scope (Studio 0.999.371).
+    if catalog.packages.iter().any(|p| p.id == "org.procerion.instruments" && p.directory.join("bin").exists()) {
+        record_with_an_instrument(&mut panel, &ctx);
+    }
     let port = panel.simulation.as_ref().unwrap().port;
     panel.stop_simulation();
     for _ in 0..40 {
@@ -1313,6 +1317,34 @@ fn simulate_starts_connects_builds_uploads_and_stops() {
     assert!(panel.simulation.is_none());
     assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_err(), "the runtime has ended");
     let _ = std::fs::remove_dir_all(crate::simulation::folder(&project));
+}
+
+/// Records the running program's counter with the simulated air meter for a few seconds.
+fn record_with_an_instrument(panel: &mut runtime::RuntimePanel, ctx: &egui::Context) {
+    let count = panel.last_artifact().unwrap().variables.iter().find(|v| v.path.ends_with(".COUNT")).unwrap().clone();
+    let frame = |panel: &mut runtime::RuntimePanel| {
+        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            panel.poll(ctx);
+            panel.trend_window(ctx);
+        });
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    };
+    panel.scope.connect_simulated_for_test();
+    let since = std::time::Instant::now();
+    while panel.scope.channel_count() < 4 {
+        frame(panel);
+        assert!(since.elapsed().as_secs() < 15, "the instrument did not connect");
+    }
+    panel.scope_take(&[(count.path.clone(), count.kind.clone())]).unwrap();
+    panel.scope.start_for_test();
+    let since = std::time::Instant::now();
+    while since.elapsed().as_secs() < 5 {
+        frame(panel);
+    }
+    let (rows, filled, apart_ms) = panel.scope.joined_for_test();
+    eprintln!("{rows} rows, {filled} with the instrument, apart {apart_ms} ms");
+    assert!(rows > 30 && filled as f64 > 0.8 * rows as f64, "{rows} rows, {filled} with the instrument");
+    assert!(apart_ms > 0. && apart_ms < 60., "{apart_ms}");
 }
 
 /// PLC services from Studio (Studio 0.999.126, runtime v0.24.0, adapter 0.9.6): the build

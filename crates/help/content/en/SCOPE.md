@@ -8,7 +8,7 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 ## Recording
 
 - Open the scope with Debug → Scope, or with Scope in Watch.
-- Add channels: drag variables here from Watch or Variables / Signals, or choose Add to scope in Watch's context menu. Up to 16 channels: BOOL, numbers and TIME.
+- Add channels: search in the field above the channels, which finds every variable of the program, drag a variable here from Watch, or right-click it in Watch or in a program and choose Add to scope. Up to 16 channels: BOOL, numbers and TIME.
 - Choose the task, every n-th run and the number of samples, and press Record. Stop ends it.
 - Analog channels share an axis, or get one each with Own scales. BOOL channels are digital lanes below.
 - The wheel zooms, dragging moves, a double click shows everything. Follow keeps the newest seconds in view. The timeline under the plot shows the whole recording.
@@ -44,6 +44,15 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 - Place only cursor A to see one moment, or A and B for the samples between them.
 - Curves need a fast task and a fast input: 1 ms gives 20 samples per 50 Hz period. With a measuring module, let the channels hold RMS values instead.
 - + View → Events and comparison puts records of relays (COMTRADE), saved recordings and this one on one time axis, lined up by clocks, triggers, waveforms or by hand, with one list of every event. Open in the scope lets the cursors, FFT and Power analysis work on a relay's record.
+
+## Measuring instruments
+
+- The button **+ Instrument** beside the plot connects a measuring instrument, and its measurements become channels beside the PLC's. Instruments come with the extension Measuring instruments; it has a simulated one to try with.
+- Without channels from the PLC the scope can record the instrument alone, with no connection and no build.
+- The fastest of the PLC and the instruments decides the samples. The others keep their last value until the next one comes.
+- Recording information says how far apart the times of the PLC and the instrument may be.
+- When the instrument loses contact, the curve has a gap, and Studio connects again by itself.
+- Studio only reads the instrument, it sets nothing on it.
 
 ## Scale and smoothing
 

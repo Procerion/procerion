@@ -35,6 +35,7 @@ mod device;
 mod error;
 mod sampler;
 pub mod analysis;
+pub mod instrument;
 pub mod scope;
 pub mod blackbox;
 pub mod alarms;

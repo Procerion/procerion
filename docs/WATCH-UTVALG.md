@@ -14,13 +14,14 @@ with the addresses of another build. The last build is remembered per project fi
 device, so Watch works again after reopening the project as long as the program on the PLC
 is the same.
 
-- **Selection**: choose variables by name or type (**Variables** column or tab). The number
-  is limited by the connected runtime (`max_symbols`, at most 512; 64 before a runtime is
-  connected). When a build has more variables than fit, globals and program variables come
-  before members deep inside FB instances.
-- **Online values in the editors** (FBD, Ladder, SFC, ST) are read in addition to the
-  selection.
-- Variables that are missing from a new build are marked and can be removed.
+- **Selection**: only what the user has chosen; the list starts empty and is saved per PLC
+  in the project file (`watch`). Add with the search field (name or type), with **Choose
+  variables…** for many at once, or by right-clicking a variable in ST, FBD, Ladder, SFC,
+  the symbols panel or a GVL. At most 512 variables.
+- **Online values in the editors** (FBD, Ladder, SFC, ST) are read first, without being in
+  the selection. The selection gets the room that is left of what the runtime reads at a
+  time (`max_symbols`); Watch says how many of its variables have to wait.
+- Variables that are missing from a new build are marked and stay until they are removed.
 
 ## Reading
 
@@ -38,12 +39,13 @@ is the same.
 - **Number format**: decimal, hexadecimal (`16#`) or binary (`2#`), at the declared width;
   negative numbers in two's complement. BOOL, REAL and TIME are unchanged.
 - **Filter** on name and type. Right-click a name to copy the name or the shown value.
-- A wide pane shows values, trace and variables side by side; a narrow one shows them as
-  tabs. **Open in own window** moves Watch to a separate window.
+- Each row has a small curve of the latest readings when there is room.
+- **Open in own window** moves Watch to a separate window.
 
 ## Trend
 
-Right-click a variable → **Show trend** draws its received values over time (BOOL as steps,
+For runtimes without the scope, a graph can be shown beside the list; with the Procerion
+Runtime the scope takes its place. Right-click a variable → **Show trend** draws its received values over time (BOOL as steps,
 TIME in ms), with min, max and the time span; hover reads the nearest point. The trend uses
 the same variable limit as Watch, can be exported to CSV and is cleared by a new build. For
 exact timing use the scope.

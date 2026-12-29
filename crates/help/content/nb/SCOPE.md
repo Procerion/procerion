@@ -8,7 +8,7 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 ## Ta opp
 
 - Åpne skopet med Feilsøking → Skop, eller med Skop i Watch.
-- Legg til kanaler: dra variabler hit fra Watch eller Variabler / Signaler, eller velg Legg til i scope i høyreklikkmenyen i Watch. Opptil 16 kanaler: BOOL, tall og TIME.
+- Legg til kanaler: søk i feltet over kanalene, som finner alle variablene i programmet, dra en variabel hit fra Watch, eller høyreklikk den i Watch eller et program og velg Legg til i scope. Opptil 16 kanaler: BOOL, tall og TIME.
 - Velg task, hver n-te kjøring og antall samplinger, og trykk Ta opp. Stopp avslutter.
 - Analoge kanaler deler akse, eller får hver sin med Egne skalaer. BOOL-kanaler står som digitale baner under.
 - Hjulet zoomer, dra flytter, dobbeltklikk viser alt. Følg holder de nyeste sekundene i bildet. Tidslinjen under plottet viser hele opptaket.
@@ -44,6 +44,15 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 - Sett bare markør A for å se ett øyeblikk, eller A og B for samplingene mellom dem.
 - Kurver krever en rask task og en rask inngang: 1 ms gir 20 samplinger per periode ved 50 Hz. Med en målemodul lar du kanalene holde RMS-verdier i stedet.
 - + Visning → Hendelser og sammenligning legger opptak fra vern (COMTRADE), lagrede opptak og dette på én tidsakse, justert etter klokker, triggere, kurveform eller for hånd, med én liste over alle hendelser. Åpne i skopet lar markører, FFT og Kraftanalyse virke på et vernopptak.
+
+## Måleinstrumenter
+
+- Knappen **+ Instrument** ved siden av kurvene kobler til et måleinstrument, og målingene blir kanaler ved siden av PLS-ens. Instrumentene kommer med utvidelsen Måleinstrumenter; den har et simulert instrument å prøve med.
+- Uten kanaler fra PLS-en kan skopet ta opp instrumentet alene, uten tilkobling og uten bygg.
+- Den raskeste av PLS-en og instrumentene bestemmer samplingene. De andre holder siste verdi til neste kommer.
+- Under Om opptaket står det hvor langt fra hverandre tidene til PLS-en og instrumentet kan være.
+- Mister instrumentet kontakten, får kurven et hull, og Studio kobler til igjen av seg selv.
+- Studio leser bare fra instrumentet, det stiller ingenting på det.
 
 ## Skala og glatting
 

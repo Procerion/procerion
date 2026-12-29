@@ -50,6 +50,11 @@ pub struct TraceChannel {
     pub scale: Option<crate::scope_filter::Scale>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub smoothing: Option<crate::scope_filter::Smoothing>,
+    /// The measuring instrument it comes from, and its unit (Studio 0.999.371).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub instrument: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub unit: String,
 }
 
 /// The trigger of a trace, its channel by path.
@@ -182,6 +187,8 @@ mod tests {
                         seconds: 2.5,
                         show_raw: false,
                     }),
+                    instrument: None,
+                    unit: String::new(),
                 },
                 TraceChannel {
                     path: "MAININSTANCE.RUN".into(),
@@ -191,6 +198,8 @@ mod tests {
                     limits: Limits::default(),
                     scale: None,
                     smoothing: None,
+                    instrument: None,
+                    unit: String::new(),
                 },
                 TraceChannel {
                     path: "rms(FLOW, 1)".into(),
@@ -207,6 +216,8 @@ mod tests {
                     limits: Limits::default(),
                     scale: None,
                     smoothing: None,
+                    instrument: None,
+                    unit: String::new(),
                 },
             ],
             trigger: Some(TraceTrigger {

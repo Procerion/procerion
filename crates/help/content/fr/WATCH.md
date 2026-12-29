@@ -9,7 +9,12 @@ Watch affiche les valeurs des variables du programme pendant qu’il tourne sur 
 
 - Compilez et transférez d’abord le programme, pour que Studio connaisse ses variables.
 - Lire les valeurs en continu (lecture seule) met les valeurs à jour en permanence ; Lire une fois prend un instantané.
+- Watch affiche les variables que vous avez choisies, et est vide au départ. Cherchez dans le champ du haut par nom ou par type, et choisissez avec Entrée ou un clic. Choisir des variables… ouvre une fenêtre pour en ajouter plusieurs à la fois.
+- Dans un programme (ST, FBD, Ladder, SFC) ou une liste de variables : faites un clic droit sur une variable et choisissez Ajouter à Watch ou Ajouter au scope.
+- Liste → Ajouter les variables du programme ouvert prend tout le programme. × dans la ligne retire la variable. La liste est enregistrée avec le projet.
+- La courbe de la ligne montre les dernières lectures. Glissez la variable dans l’oscilloscope pour l’enregistrer à chaque cycle ; l’étiquette qui suit le pointeur dit si elle peut y être déposée.
 - Les valeurs modifiées sont mises en évidence. Survolez une valeur pour voir la précédente.
+- Les valeurs en ligne d’un programme ouvert sont lues en premier, sans modifier la liste Watch. Si le programme a plus de variables que le runtime n’en lit à la fois, la liste reçoit la place restante.
 
 ## Forçage
 

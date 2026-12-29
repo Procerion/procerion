@@ -633,6 +633,13 @@ pub fn paint_glyph(p: &egui::Painter, rect: Rect, kind: &str, color: Color32) {
             let points = [(0.65, 0.), (0.2, 0.58), (0.5, 0.58), (0.35, 1.), (0.8, 0.42), (0.5, 0.42), (0.65, 0.)];
             p.add(egui::Shape::line(points.iter().map(|&(x, y)| pt(x, y)).collect(), stroke));
         }
+        "graph" => {
+            line((0., 0.), (0., 1.));
+            line((0., 1.), (1., 1.));
+            line((0.15, 0.75), (0.4, 0.35));
+            line((0.4, 0.35), (0.65, 0.6));
+            line((0.65, 0.6), (1., 0.1));
+        }
         "pop-out" => {
             line((0.45, 0.15), (0., 0.15));
             line((0., 0.15), (0., 1.));

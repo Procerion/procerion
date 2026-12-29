@@ -9,7 +9,12 @@ Watch viser verdiene til programmets variabler mens det kjører på kontrolleren
 
 - Bygg og last opp programmet først, så Studio kjenner variablene.
 - Les verdier løpende (bare lesing) oppdaterer verdiene hele tiden; Les én gang tar ett øyeblikksbilde.
+- Watch viser variablene du har valgt, og starter tom. Søk i feltet øverst på navn eller type, og velg med Enter eller klikk. Velg variabler … åpner et vindu for å legge til mange på én gang.
+- I et program (ST, FBD, Ladder, SFC) eller en variabelliste: høyreklikk en variabel og velg Legg til i Watch eller Legg til i scope.
+- Liste → Legg til variablene i det åpne programmet tar hele programmet. × i raden tar variabelen ut igjen. Listen lagres med prosjektet.
+- Kurven i raden viser de siste avlesningene. Dra variabelen over i skopet for å ta den opp i hver syklus; lappen som følger pekeren, sier om den kan slippes der.
 - Endrede verdier fremheves. Hold musen over en verdi for å se den forrige.
+- Online-verdiene i et åpent program leses først, uten å endre Watch-listen. Har programmet flere variabler enn runtimen leser om gangen, får listen plassen som er igjen.
 
 ## Force
 

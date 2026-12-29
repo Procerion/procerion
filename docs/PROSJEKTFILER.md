@@ -45,7 +45,7 @@ bus cycle task, event tasks), its connection profile and, when used:
 - `remote_io` (couplers and fieldbus devices with modules, address areas, points, BACnet objects, EtherNet/IP
   settings, PROFINET parameters) and `local_io` (the controller's own K-bus modules)
 - `runtime_io`, `knx`, `plc_hmi` (the HMI gateway on the PLC), `plc_services` (Modbus server, status page,
-  Modbus RTU), `blackbox`, `scope` (the scope's view), `traces`, `symbols` (symbol configuration), `recipes`,
+  Modbus RTU), `blackbox`, `scope` (the scope's view), `watch` (the Watch list), `traces`, `instruments` (measuring instruments in the scope), `symbols` (symbol configuration), `recipes`,
   `alarms`, `data_sources`
 
 Each **object** has its owner device (or none), name, kind (PRG, FB, FUN, GVL, DUT, interface, method,

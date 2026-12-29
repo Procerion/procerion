@@ -392,6 +392,23 @@ fn online(ui: &egui::Ui, name: &str) -> Option<(bool, Option<String>)> {
 
 /// Paints a step box: initial with a double border, selected in the accent, active online in
 /// green with its time beside it.
+/// What a step shows: whether it is active, for how long, and the variables in its actions.
+fn watched_names(step: &crate::sfc::Step) -> Vec<String> {
+    let mut names = vec![format!("{}_X", step.name), format!("{}_T", step.name)];
+    for action in &step.actions {
+        let text = match &action.target {
+            Target::Variable(text) | Target::Code(text) => text,
+        };
+        for name in crate::watch_requests::names_in(text) {
+            if !names.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
+                names.push(name);
+            }
+        }
+    }
+    names.truncate(20);
+    names
+}
+
 fn paint_step(ui: &egui::Ui, painter: &egui::Painter, rect: Rect, step: &crate::sfc::Step, selected: bool) {
     let live = online(ui, &step.name);
     let active = live.as_ref().is_some_and(|(on, _)| *on);
@@ -542,6 +559,7 @@ fn canvas(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, o
             *open = Some(step.id);
         }
         paint_step(ui, &painter, box_rect, step, selected);
+        response.context_menu(|ui| crate::watch_requests::menu(ui, &watched_names(step), None));
         response.on_hover_text(if step.comment.is_empty() { step.name.clone() } else { step.comment.clone() });
         // Actions to the right, joined to the step.
         for (k, action) in step.actions.iter().enumerate() {
@@ -568,6 +586,7 @@ fn canvas(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, o
             let selected = *selection == Some(Selection::Transition(transition.id));
             let hit = Rect::from_min_max(Pos2::new(x - 30., y - 4.), Pos2::new(rect.right() - 8., y + 34.));
             let response = ui.interact(hit, ui.id().with(("sfc-transition", step.id, transition.id)), Sense::click());
+            response.context_menu(|ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(&transition.condition), None));
             if response.clicked() {
                 *selection = Some(Selection::Transition(transition.id));
             }
@@ -879,7 +898,9 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
         let condition = transition.condition.trim();
         let galley = painter.layout_no_wrap(condition.to_string(), font.clone(), text);
         let hit = Rect::from_min_max(Pos2::new(bar_x - 24., bar_y - 9.), Pos2::new(bar_x + 30. + galley.size().x, bar_y + 9.));
-        if ui.interact(hit, ui.id().with(("sfc-bar", transition.id)), Sense::click()).clicked() {
+        let bar = ui.interact(hit, ui.id().with(("sfc-bar", transition.id)), Sense::click());
+        bar.context_menu(|ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(condition), None));
+        if bar.clicked() {
             *selection = Some(Selection::Transition(transition.id));
         }
         if selected {
@@ -944,6 +965,7 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
             }
         }
         grip.on_hover_text(crate::i18n::tr("Drag to a step to add a transition to it"));
+        response.context_menu(|ui| crate::watch_requests::menu(ui, &watched_names(step), None));
         response.on_hover_text(if step.comment.is_empty() { step.name.clone() } else { step.comment.clone() });
         paint_actions(&painter, step, box_rect, muted, text, &small);
         if chart.outgoing(step.id).next().is_none() {

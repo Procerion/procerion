@@ -977,6 +977,9 @@ struct Device {
     /// Builds carry the debugger (Studio 0.999.336); a value, so before the tables.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     debug: bool,
+    /// The Watch list (Studio 0.999.370); values, so before the tables.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    watch: Vec<String>,
     #[serde(default)]
     task: crate::task::Settings,
     connection: profiles::Profile,
@@ -1013,6 +1016,9 @@ struct Device {
     /// The scope's views of one's own, with their analyses (Studio 0.999.357).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     scope_views: Vec<crate::scope_views::View>,
+    /// The scope's measuring instruments (Studio 0.999.371).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    instruments: Vec<crate::scope::InstrumentConfig>,
     /// What the HMI gateway on the PLC may reach (Studio 0.999.193).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     symbols: Option<crate::symbol_config::Settings>,
@@ -1184,11 +1190,13 @@ impl Studio {
                     plc_opcua: d.runtime.plc_opcua.clone(),
                     profile: d.runtime.profile,
                     debug: d.runtime.debug.on,
+                    watch: d.runtime.watch_list(),
                     plc_services: d.runtime.plc_services.clone(),
                     blackbox: d.runtime.scope.black_box.clone(),
                     scope: d.runtime.scope.view(),
                     traces: d.runtime.scope.traces.clone(),
                     scope_views: d.runtime.scope.boards.views.clone(),
+                    instruments: d.runtime.scope.instruments.configs(),
                     symbols: d.runtime.symbols.clone(),
                     recipes: d.runtime.recipes.clone(),
                     alarms: d.runtime.alarms.clone(),
@@ -1660,9 +1668,11 @@ impl Studio {
             instance.runtime.plc_opcua = device.plc_opcua;
             instance.runtime.profile = device.profile;
             instance.runtime.debug.on = device.debug;
+            instance.runtime.set_watch_list(device.watch);
             instance.runtime.plc_services = device.plc_services;
             instance.runtime.scope.black_box = device.blackbox;
             instance.runtime.scope.boards.views = device.scope_views;
+            instance.runtime.scope.instruments.set(device.instruments);
             instance.runtime.scope.set_view(device.scope);
             instance.runtime.scope.traces = device.traces;
             instance.runtime.symbols = device.symbols;

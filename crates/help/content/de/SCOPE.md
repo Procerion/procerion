@@ -8,7 +8,7 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 ## Aufzeichnen
 
 - Öffnen Sie das Scope mit Debuggen → Oszilloskop oder mit Oszilloskop in Watch.
-- Kanäle hinzufügen: Variablen aus Watch oder Variablen / Signale hierher ziehen, oder Zum Scope hinzufügen im Kontextmenü von Watch wählen. Bis zu 16 Kanäle: BOOL, Zahlen und TIME.
+- Kanäle hinzufügen: im Feld über den Kanälen suchen, das alle Variablen des Programms findet, eine Variable aus Watch hierher ziehen, oder sie in Watch oder in einem Programm mit der rechten Maustaste anklicken und Zum Scope hinzufügen wählen. Bis zu 16 Kanäle: BOOL, Zahlen und TIME.
 - Task, jeden n-ten Lauf und die Anzahl Samples wählen und Aufzeichnen drücken. Stopp beendet.
 - Analoge Kanäle teilen eine Achse oder erhalten mit Eigene Skalen je eine. BOOL-Kanäle stehen als digitale Spuren darunter.
 - Das Rad zoomt, Ziehen verschiebt, ein Doppelklick zeigt alles. Folgen hält die neuesten Sekunden im Bild. Die Zeitleiste unter dem Plot zeigt die ganze Aufzeichnung.
@@ -44,6 +44,15 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 - Nur Cursor A setzen zeigt einen Augenblick, A und B die Samples dazwischen.
 - Kurven brauchen eine schnelle Task und einen schnellen Eingang: 1 ms gibt 20 Samples je 50-Hz-Periode. Mit einem Messmodul enthalten die Kanäle stattdessen Effektivwerte.
 - + Ansicht → Ereignisse und Vergleich stellt Aufzeichnungen von Schutzgeräten (COMTRADE), gespeicherte und diese auf eine Zeitachse, ausgerichtet nach Uhren, Triggern, Kurvenformen oder von Hand, mit einer Liste aller Ereignisse. Im Oszilloskop öffnen macht Cursor, FFT und Netzanalyse für eine solche Aufzeichnung nutzbar.
+
+## Messgeräte
+
+- Die Schaltfläche **+ Instrument** neben dem Diagramm verbindet ein Messgerät, und seine Messwerte werden Kanäle neben denen der SPS. Die Geräte kommen mit der Erweiterung Messgeräte; sie enthält ein simuliertes zum Ausprobieren.
+- Ohne Kanäle der SPS kann das Oszilloskop das Messgerät allein aufzeichnen, ohne Verbindung und ohne Übersetzung.
+- Das schnellste von SPS und Messgeräten bestimmt die Abtastwerte. Die anderen behalten ihren letzten Wert bis zum nächsten.
+- Unter Aufzeichnungsinformationen steht, wie weit die Zeiten von SPS und Messgerät auseinanderliegen können.
+- Verliert das Messgerät den Kontakt, hat die Kurve eine Lücke, und Studio verbindet sich selbst wieder.
+- Studio liest das Messgerät nur, es stellt nichts daran ein.
 
 ## Skalierung und Glättung
 

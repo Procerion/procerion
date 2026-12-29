@@ -1,8 +1,5 @@
 Fil	File	Datei	Fichier
-Velg Watch-variabler	Select Watch variables	Watch-Variablen auswählen	Sélectionner les variables Watch
-Søk etter variabel eller type …	Search variable or type…	Variable oder Typ suchen …	Rechercher une variable ou un type…
 Tøm utvalg	Clear selection	Auswahl leeren	Effacer la sélection
-Velg de første 64	Select first 64	Erste 64 auswählen	Sélectionner les 64 premières
 Les én gang	Read once	Einmal lesen	Lire une fois
 Bygg aktivt program	Build active program	Aktives Programm erstellen	Compiler le programme actif
 Bygg aktivt program · F7	Build active program · F7	Aktives Programm erstellen · F7	Compiler le programme actif · F7
@@ -174,7 +171,6 @@ Markerte verdier er endret siden forrige avlesning. Intervallet kommer i tillegg
 Tallformat	Number format	Zahlenformat	Format numérique
 Filtrer Watch-tabellen …	Filter Watch table…	Watch-Tabelle filtern …	Filtrer le tableau Watch…
 Tøm filter	Clear filter	Filter löschen	Effacer le filtre
-Kopier synlige rader (CSV)	Copy visible rows (CSV)	Sichtbare Zeilen kopieren (CSV)	Copier les lignes visibles (CSV)
 Kopier variabelnavn	Copy variable name	Variablenname kopieren	Copier le nom de variable
 Kopier vist verdi	Copy displayed value	Angezeigten Wert kopieren	Copier la valeur affichée
 Ingen Watch-variabler samsvarer med filteret.	No Watch variables match the filter.	Keine Watch-Variablen entsprechen dem Filter.	Aucune variable Watch ne correspond au filtre.
@@ -314,12 +310,9 @@ Lokale variabler	Local variables	Lokale Variablen	Variables locales
 Ingen lokale variabler i dette området	No local variables in this scope	Keine lokalen Variablen in diesem Bereich	Aucune variable locale dans cette portée
 Deklarasjoner fra kildekoden. Runtime-verdier vises i Watch.	Source declarations. Runtime values are shown in Watch.	Quelldeklarationen. Laufzeitwerte werden in Watch angezeigt.	Déclarations source. Les valeurs runtime sont affichées dans Watch.
 Bare lesing	Read only	Nur Lesen	Lecture seule
-Runtime-avlesninger	Runtime samples	Laufzeitmesswerte	Échantillons runtime
-Byggesymboler	Build symbols	Build-Symbole	Symboles de compilation
 Variabler / Signaler	Variables / Signals	Variablen / Signale	Variables / Signaux
 Ingen bygg lastet	No build loaded	Kein Build geladen	Aucune compilation chargée
 Bygg et ST-, FBD-, Ladder- eller SFC-program for å finne variablene.	Build an ST, FBD, Ladder or SFC program to discover its variables.	Erstellen Sie ein ST-, FBD-, Ladder- oder SFC-Programm, um Variablen zu ermitteln.	Compilez un programme ST, FBD, Ladder ou SFC pour découvrir ses variables.
-Signaler blir tilgjengelige etter vellykket bygging.	Signals become available after a successful build.	Signale sind nach erfolgreichem Build verfügbar.	Les signaux sont disponibles après une compilation réussie.
 Høyreklikk på en Watch-variabel og velg Vis trend.	Right-click a Watch variable and choose Show trend.	Klicken Sie mit der rechten Maustaste auf eine Watch-Variable und wählen Sie Trend anzeigen.	Faites un clic droit sur une variable Watch et choisissez Afficher la tendance.
 Ingen trend valgt	No trace selected	Kein Trend ausgewählt	Aucune courbe sélectionnée
 Symboler	Symbols	Symbole	Symboles
@@ -764,7 +757,6 @@ Blokkene trenger bibliotekene:	The blocks need the libraries:	Die Bausteine brau
 Variablene finnes allerede.	The variables already exist.	Die Variablen existieren bereits.	Les variables existent déjà.
 finnes allerede i Main	already exists in Main	existiert bereits in Main	existe déjà dans Main
 et annet objekt har dette navnet	another object has this name	ein anderes Objekt hat diesen Namen	un autre objet porte ce nom
-Velg de første	Select the first	Die ersten auswählen:	Sélectionner les premières
 Området er endret fra	The area was changed from	Der Bereich wurde geändert von	La zone a été modifiée depuis
 deklarasjoner bruker de gamle adressene.	declarations use the old addresses.	Deklarationen verwenden die alten Adressen.	déclarations utilisent les anciennes adresses.
 Flytt deklarasjonene	Move the declarations	Deklarationen verschieben	Déplacer les déclarations
@@ -2093,7 +2085,6 @@ Eksporter CSV …	Export CSV…	CSV exportieren …	Exporter en CSV…
 Normaliser hvert signal	Normalize each signal	Jedes Signal normieren	Normaliser chaque signal
 Skaler hvert signal for seg fra eget minimum til maksimum. Verdiene i verktøytips og CSV endres ikke.	Scale each signal independently from its own minimum to maximum. Values in the tooltip and CSV remain unchanged.	Jedes Signal einzeln von seinem Minimum bis Maximum skalieren. Werte im Tooltip und in der CSV bleiben unverändert.	Mettre chaque signal à l’échelle de son minimum à son maximum. Les valeurs de l’infobulle et du CSV ne changent pas.
 Fjern signalet fra grafen (blir i Watch)	Remove signal from graph (keeps it in Watch)	Signal aus dem Diagramm entfernen (bleibt in Watch)	Retirer le signal du graphique (reste dans Watch)
-Dra variabler fra Watch eller Variabler / Signaler · opptil 8 signaler · 300 avlesninger hver · tiden er når Studio mottok dem	Drag variables from Watch or Variables / Signals · up to 8 signals · 300 readings each · time is IDE receipt time	Variablen aus Watch oder Variablen / Signale ziehen · bis zu 8 Signale · je 300 Messwerte · Zeit ist die Empfangszeit in Studio	Glissez des variables depuis Watch ou Variables / Signaux · 8 signaux max · 300 lectures chacun · heure de réception par Studio
 Venter på avlesninger fra Watch. Slå på lesing eller bruk Les én gang.	Waiting for Watch readings. Enable reading or use Read once.	Warte auf Watch-Messwerte. Lesen einschalten oder Einmal lesen nutzen.	En attente de lectures Watch. Activez la lecture ou utilisez Lire une fois.
 Watch-graf	Watch graph	Watch-Diagramm	Graphique Watch
 Tilbakestill zoom (100 %)	Reset zoom (100%)	Zoom zurücksetzen (100 %)	Réinitialiser le zoom (100 %)
@@ -3374,10 +3365,9 @@ Trend	Trace	Trend	Tendance
 Et nytt bygg: start opptaket igjen.	A new build: start the recording again.	Ein neuer Build: starten Sie die Aufzeichnung erneut.	Une nouvelle compilation : relancez l’enregistrement.
 Bare BOOL, tall og TIME kan tas opp.	Only BOOL, numbers and TIME can be recorded.	Nur BOOL, Zahlen und TIME können aufgezeichnet werden.	Seuls BOOL, les nombres et TIME peuvent être enregistrés.
 Et opptak har høyst {} kanaler.	A recording has at most {} channels.	Eine Aufzeichnung hat höchstens {} Kanäle.	Un enregistrement a au plus {} canaux.
-Legg til variabler først: dra dem hit fra Watch.	Add variables first: drag them here from Watch.	Zuerst Variablen hinzufügen: aus Watch hierher ziehen.	Ajoutez d’abord des variables : faites-les glisser ici depuis Watch.
 Ta opp	Record	Aufzeichnen	Enregistrer
 Runtimen tar opp kanalene etter hver kjøring av tasken, på sin egen klokke; ingenting går tapt mellom to avlesninger.	The runtime records the channels after every run of the task, on its own clock; nothing is lost between two reads.	Die Runtime zeichnet die Kanäle nach jedem Lauf der Task auf, mit ihrer eigenen Uhr; zwischen zwei Lesungen geht nichts verloren.	Le runtime enregistre les canaux après chaque exécution de la tâche, sur sa propre horloge ; rien n’est perdu entre deux lectures.
-Koble til runtimen og dra variabler hit fra Watch.	Connect to the runtime and drag variables here from Watch.	Mit der Runtime verbinden und Variablen aus Watch hierher ziehen.	Connectez-vous au runtime et faites glisser des variables ici depuis Watch.
+Legg til variabler og koble til runtimen, eller koble til et instrument og kryss av kanalene.	Add variables and connect to the runtime, or connect an instrument and tick its channels.	Variablen hinzufügen und mit der Runtime verbinden, oder ein Instrument verbinden und seine Kanäle ankreuzen.	Ajoutez des variables et connectez-vous au runtime, ou connectez un instrument et cochez ses voies.
 Task	Task	Task	Tâche
 hver	every	jede	toutes les
 Hver n-te kjøring av tasken (1: hver kjøring).	Every n-th run of the task (1: every run).	Jeder n-te Lauf der Task (1: jeder Lauf).	Une exécution sur n de la tâche (1 : chaque exécution).
@@ -3391,7 +3381,6 @@ Hver analog kanal fra sitt eget minimum til maksimum; aksen viser den første.	E
 Markør {}	Cursor {}	Cursor {}	Curseur {}
 Klikk for å sette den i plottet, dra den der for å flytte den; klikk her igjen for å fjerne den.	Click to place it in the plot, drag it there to move it; click here again to remove it.	Klicken, um ihn in die Grafik zu setzen, dort ziehen, um ihn zu verschieben; hier erneut klicken, um ihn zu entfernen.	Cliquez pour le placer dans le tracé, faites-le glisser pour le déplacer ; cliquez ici à nouveau pour le retirer.
 Opptaket er lagret.	Recording saved.	Aufzeichnung gespeichert.	Enregistrement sauvegardé.
-Dra variabler hit fra Watch eller Variabler / Signaler, og trykk Ta opp.	Drag variables here from Watch or Variables / Signals, then Record.	Variablen aus Watch oder Variablen / Signale hierher ziehen, dann Aufzeichnen.	Faites glisser des variables ici depuis Watch ou Variables / Signaux, puis Enregistrer.
 Starter …	Starting…	Startet …	Démarrage…
 Tar opp etter {} hvert {} · {} samplinger · {} tapt	Recording after {} every {} · {} samples · {} lost	Aufzeichnung nach {} alle {} · {} Abtastungen · {} verloren	Enregistrement après {} toutes les {} · {} échantillons · {} perdus
 Stoppet · {} samplinger · {} tapt	Stopped · {} samples · {} lost	Gestoppt · {} Abtastungen · {} verloren	Arrêté · {} échantillons · {} perdus
@@ -5900,4 +5889,75 @@ Ingen variabler å vise ennå	No variables to show yet	Noch keine Variablen	Pas 
 Ingen kanaler ennå	No channels yet	Noch keine Kanäle	Pas encore de canaux
 Språk og tekster	Languages and texts	Sprachen und Texte	Langues et textes
 pauset / historiske verdier	paused / historical values	angehalten / historische Werte	en pause / valeurs historiques
-Programmet har {} variabler, og runtimen leser {} om gangen. Søk etter de andre og kryss av for dem.	The program has {} variables, and the runtime reads {} at a time. Search for the others and tick them.	Das Programm hat {} Variablen, und die Runtime liest {} auf einmal. Suchen Sie die übrigen und wählen Sie sie aus.	Le programme a {} variables et le runtime en lit {} à la fois. Cherchez les autres et cochez-les.
+{} av disse leses ikke nå: programmene som er åpne, kommer først, og runtimen leser {} om gangen.	{} of these are not read now: the open programs come first, and the runtime reads {} at a time.	{} davon werden gerade nicht gelesen: Die geöffneten Programme kommen zuerst, und die Runtime liest {} auf einmal.	{} d’entre elles ne sont pas lues en ce moment : les programmes ouverts passent d’abord, et le runtime en lit {} à la fois.
+Slipp den på en graf	Drop it on a graph	Auf einem Diagramm ablegen	Déposez-la sur un graphe
+Ingen variabel passer. Er den med i siste bygg?	No variable matches. Is it in the latest build?	Keine Variable passt. Ist sie im letzten Build?	Aucune variable ne correspond. Est-elle dans la dernière compilation ?
+De første {} av {} treff	The first {} of {} hits	Die ersten {} von {} Treffern	Les {} premiers résultats sur {}
+Enter eller klikk velger, Esc lukker	Enter or click chooses, Esc closes	Enter oder Klick wählt, Esc schließt	Entrée ou clic choisit, Échap ferme
+Søk på navn eller type, for eksempel «motor bool»	Search by name or type, for example «motor bool»	Nach Name oder Typ suchen, zum Beispiel „motor bool“	Cherchez par nom ou type, par exemple « motor bool »
+Hver variabel i listen under	Every variable in the list below	Jede Variable in der Liste unten	Toutes les variables de la liste ci-dessous
+Alle er valgt.	All of them are chosen.	Alle sind gewählt.	Toutes sont choisies.
+Det er plass til {} til. Søk så du får færre.	There is room for {} more. Search for fewer.	Es ist Platz für {} weitere. Suchen Sie enger.	Il reste de la place pour {}. Affinez la recherche.
+Fjern alle {}	Remove all {}	Alle {} entfernen	Retirer les {}
+Legg til i Watch	Add to Watch	Zu Watch hinzufügen	Ajouter à Watch
+Alle sammen	All of them	Alle	Toutes
+{} er ikke med i siste bygg. Bygg programmet først.	{} is not in the latest build. Build the program first.	{} ist nicht im letzten Build. Kompilieren Sie zuerst das Programm.	{} n’est pas dans la dernière compilation. Compilez d’abord le programme.
+Ingen av disse er med i siste bygg. Bygg programmet først.	None of these are in the latest build. Build the program first.	Keine davon ist im letzten Build. Kompilieren Sie zuerst das Programm.	Aucune n’est dans la dernière compilation. Compilez d’abord le programme.
+{} er i Watch.	{} is in Watch.	{} ist in Watch.	{} est dans Watch.
+{} har medlemmer. Velg ett av dem for skopet.	{} has members. Choose one of them for the scope.	{} hat Elemente. Wählen Sie eines für das Oszilloskop.	{} a des membres. Choisissez-en un pour l’oscilloscope.
+{} er en kanal i skopet ({} kanaler). Åpne det med Feilsøking → Skop.	{} is a channel in the scope ({} channels). Open it with Debug → Scope.	{} ist ein Kanal im Oszilloskop ({} Kanäle). Öffnen mit Debug → Oszilloskop.	{} est une voie de l’oscilloscope ({} voies). Ouvrez-le avec Débogage → Oscilloscope.
+Åpne et program først, og legg så til variablene i det.	Open a program first, then add its variables.	Öffnen Sie zuerst ein Programm und fügen Sie dann dessen Variablen hinzu.	Ouvrez d’abord un programme, puis ajoutez ses variables.
+Ingen task kjører {}, så det har ingen verdier.	No task runs {}, so it has no values.	Keine Task führt {} aus, daher gibt es keine Werte.	Aucune tâche n’exécute {}, il n’a donc pas de valeurs.
+Siste bygg har ingen variabler fra dette programmet. Bygg det først.	The latest build has no variables from this program. Build it first.	Der letzte Build hat keine Variablen aus diesem Programm. Kompilieren Sie es zuerst.	La dernière compilation n’a pas de variables de ce programme. Compilez-le d’abord.
+Watch har plass til {} variabler til, og dette er {}. Fjern noen først.	Watch has room for {} more variables, and these are {}. Remove some first.	Watch hat Platz für {} weitere Variablen, und das sind {}. Entfernen Sie zuerst einige.	Watch peut encore recevoir {} variables, et il y en a {}. Retirez-en d’abord.
+Bare BOOL, tall og TIME kan tegnes.	Only BOOL, numbers and TIME can be drawn.	Nur BOOL, Zahlen und TIME können gezeichnet werden.	Seuls BOOL, les nombres et TIME peuvent être tracés.
+Grafen har alt åtte signaler. Fjern ett først.	The graph has eight signals already. Remove one first.	Das Diagramm hat bereits acht Signale. Entfernen Sie zuerst eines.	Le graphe a déjà huit signaux. Retirez-en d’abord un.
+Den er alt i grafen.	It is in the graph already.	Sie ist bereits im Diagramm.	Elle est déjà dans le graphe.
+Dra variabler hit fra Watch · opptil 8 signaler · 300 avlesninger hver · tiden er når Studio fikk verdien	Drag variables here from Watch · up to 8 signals · 300 readings each · time is IDE receipt time	Variablen aus Watch hierher ziehen · bis zu 8 Signale · je 300 Messwerte · Zeit des Empfangs in Studio	Glissez ici des variables depuis Watch · 8 signaux au plus · 300 lectures chacun · heure de réception dans Studio
+Graf ved siden av listen	Graph beside the list	Diagramm neben der Liste	Graphe à côté de la liste
+Bygg programmet for å finne variablene	Build the program to find its variables	Programm kompilieren, um die Variablen zu finden	Compilez le programme pour trouver ses variables
+Legg til en variabel: søk i alle {} …	Add a variable: search all {} …	Variable hinzufügen: alle {} durchsuchen …	Ajouter une variable : chercher parmi {}…
+Velg variabler …	Choose variables…	Variablen wählen …	Choisir des variables…
+Alle variablene i programmet i et vindu, for å legge til mange på én gang	All of the program's variables in a window, to add many at once	Alle Variablen des Programms in einem Fenster, um viele auf einmal hinzuzufügen	Toutes les variables du programme dans une fenêtre, pour en ajouter plusieurs à la fois
+Liste	List	Liste	Liste
+Legg til variablene i det åpne programmet	Add the open program's variables	Variablen des geöffneten Programms hinzufügen	Ajouter les variables du programme ouvert
+Velg variabler for Watch	Choose variables for Watch	Variablen für Watch wählen	Choisir des variables pour Watch
+Ingenting i Watch ennå	Nothing in Watch yet	Noch nichts in Watch	Rien dans Watch pour l’instant
+Søk over, eller høyreklikk en variabel i et program og velg Legg til i Watch. Åpne programmer viser verdiene sine uten Watch.	Search above, or right-click a variable in a program and choose Add to Watch. Open programs show their values without Watch.	Oben suchen oder eine Variable in einem Programm rechtsklicken und „Zu Watch hinzufügen“ wählen. Geöffnete Programme zeigen ihre Werte auch ohne Watch.	Cherchez ci-dessus, ou faites un clic droit sur une variable dans un programme et choisissez Ajouter à Watch. Les programmes ouverts montrent leurs valeurs sans Watch.
+Kurve	Curve	Kurve	Courbe
+Siste bygg har ingen slik variabel. Den blir stående i listen til et bygg har den.	The latest build has no such variable. It stays in the list for a build that has it.	Der letzte Build hat diese Variable nicht. Sie bleibt in der Liste für einen Build, der sie hat.	La dernière compilation n’a pas cette variable. Elle reste dans la liste pour une compilation qui l’a.
+Ta ut av Watch	Remove from Watch	Aus Watch entfernen	Retirer de Watch
+Kopier verdiene (CSV)	Copy the values (CSV)	Werte kopieren (CSV)	Copier les valeurs (CSV)
+Den er alt en kanal i skopet.	It is a channel in the scope already.	Sie ist bereits ein Kanal im Oszilloskop.	C’est déjà une voie de l’oscilloscope.
+Legg til en kanal: søk i alle {} …	Add a channel: search all {} …	Kanal hinzufügen: alle {} durchsuchen …	Ajouter une voie : chercher parmi {}…
+Legg til som kanal	Add as a channel	Als Kanal hinzufügen	Ajouter comme voie
+Legg til kanaler først: søk etter en variabel ved siden av kurvene.	Add channels first: search for a variable beside the plot.	Fügen Sie zuerst Kanäle hinzu: Suchen Sie eine Variable neben dem Diagramm.	Ajoutez d’abord des voies : cherchez une variable à côté du graphe.
+Søk etter en variabel ved siden av kurvene, dra en hit fra Watch, eller høyreklikk den i et program. Trykk så Ta opp.	Search for a variable beside the plot, drag one here from Watch, or right-click it in a program. Then Record.	Suchen Sie eine Variable neben dem Diagramm, ziehen Sie eine aus Watch hierher oder rechtsklicken Sie sie in einem Programm. Dann Aufnehmen.	Cherchez une variable à côté du graphe, glissez-en une depuis Watch, ou faites un clic droit dessus dans un programme. Puis Enregistrer.
+Instrumenter	Instruments	Instrumente	Instruments
++ Instrument	+ Instrument	+ Instrument	+ Instrument
+Instrument	Instrument	Instrument	Instrument
+Målinger fra et instrument som kanaler, ved siden av PLS-ens eller alene	Measurements from an instrument as channels, beside the PLC's or alone	Messwerte eines Instruments als Kanäle, neben denen der SPS oder allein	Les mesures d’un instrument comme voies, à côté de celles de l’automate ou seules
+Ingen utvidelse for instrumenter er installert. De ligger på siden Utvidelser, under Skop og analyse.	No extension for instruments is installed. They are on the page Extensions, under Scope and analysis.	Keine Erweiterung für Instrumente ist installiert. Sie stehen auf der Seite Erweiterungen, unter Oszilloskop und Analyse.	Aucune extension pour instruments n’est installée. Elles sont sur la page Extensions, sous Oscilloscope et analyse.
+I skopet: «+ Instrument», ved siden av kurvene.	In the scope: «+ Instrument», beside the plot.	Im Oszilloskop: „+ Instrument“, neben dem Diagramm.	Dans l’oscilloscope : « + Instrument », à côté du graphe.
+Fjern instrumentet og kanalene fra det	Remove the instrument and its channels	Das Instrument und seine Kanäle entfernen	Retirer l’instrument et ses voies
+Adresse, innstillinger og hvor ofte det måler	Address, settings and how often it measures	Adresse, Einstellungen und wie oft es misst	Adresse, réglages et fréquence des mesures
+Måler nå	Measuring	Misst	Mesure en cours
+Mistet kontakten, prøver igjen	Lost, trying again	Kontakt verloren, neuer Versuch	Contact perdu, nouvel essai
+Måler hvert	Measures every	Misst alle	Mesure toutes les
+Koble til på nytt	Connect again	Neu verbinden	Reconnecter
+Kanalene heter <navn>.<kanal>, for eksempel i en regnekanal.	The channels are called <name>.<channel>, for example in a math channel.	Die Kanäle heißen <Name>.<Kanal>, zum Beispiel in einem Rechenkanal.	Les voies s’appellent <nom>.<voie>, par exemple dans une voie calculée.
+Et navn har 1 til 40 bokstaver, sifre, mellomrom, - og _.	A name has 1 to 40 letters, digits, spaces, - and _.	Ein Name hat 1 bis 40 Buchstaben, Ziffern, Leerzeichen, - und _.	Un nom a 1 à 40 lettres, chiffres, espaces, - et _.
+Noe annet har dette navnet.	Something else has this name.	Etwas anderes hat diesen Namen.	Autre chose porte ce nom.
+Fjern regnekanalene som bruker instrumentet, før du gir det nytt navn.	Remove the math channels that use the instrument before you rename it.	Entfernen Sie die Rechenkanäle, die das Instrument verwenden, bevor Sie es umbenennen.	Retirez les voies calculées qui utilisent l’instrument avant de le renommer.
+Koble til et instrument og kryss av kanalene først.	Connect an instrument and tick its channels first.	Verbinden Sie zuerst ein Instrument und kreuzen Sie seine Kanäle an.	Connectez d’abord un instrument et cochez ses voies.
+Et opptak har høyst {} kanaler fra instrumenter.	A recording has at most {} channels from instruments.	Eine Aufzeichnung hat höchstens {} Kanäle von Instrumenten.	Un enregistrement a au plus {} voies d’instruments.
+Tid mellom PLS og instrument	PLC and instrument apart	Zeit zwischen SPS und Instrument	Écart automate – instrument
+inntil {} ms	up to {} ms	bis zu {} ms	jusqu’à {} ms
+ikke kjent	not known	nicht bekannt	inconnu
+Instrumentets program har verken inngang eller utgang.	The instrument's program has no input or output.	Das Programm des Instruments hat weder Ein- noch Ausgabe.	Le programme de l’instrument n’a ni entrée ni sortie.
+Instrumentets program avsluttet.	The instrument's program ended.	Das Programm des Instruments wurde beendet.	Le programme de l’instrument s’est arrêté.
+Instrumentet sendte for mye på én gang.	The instrument sent too much at once.	Das Instrument hat zu viel auf einmal gesendet.	L’instrument a trop envoyé à la fois.
+Instrumentet sendte noe Studio ikke kan lese: {}	The instrument sent something Studio cannot read: {}	Das Instrument hat etwas gesendet, das Studio nicht lesen kann: {}	L’instrument a envoyé quelque chose que Studio ne peut pas lire : {}
+Instrumentet svarte ikke innen {} s.	The instrument did not answer within {} s.	Das Instrument hat nicht innerhalb von {} s geantwortet.	L’instrument n’a pas répondu en {} s.
+Utvidelsen for dette instrumentet er ikke installert: {}	The extension for this instrument is not installed: {}	Die Erweiterung für dieses Instrument ist nicht installiert: {}	L’extension pour cet instrument n’est pas installée : {}
+PLS-en trigger, så en trigger trenger en kanal fra PLS-en.	The PLC triggers, so a trigger needs a channel from the PLC.	Die SPS triggert, daher braucht ein Trigger einen Kanal der SPS.	C’est l’automate qui déclenche : il faut une voie de l’automate.

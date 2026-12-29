@@ -31,13 +31,22 @@ pub struct Installed {
 
 /// The analyses of the installed packages, in the language chosen.
 pub fn installed() -> Vec<Installed> {
+    installed_of(plc_catalog::ToolScope::Analysis)
+}
+
+/// The instruments of the installed packages (Studio 0.999.371).
+pub fn installed_instruments() -> Vec<Installed> {
+    installed_of(plc_catalog::ToolScope::Instrument)
+}
+
+fn installed_of(scope: plc_catalog::ToolScope) -> Vec<Installed> {
     let language = crate::i18n::code();
     let context = plc_catalog::ToolContext { language: language.into(), ..Default::default() };
     crate::packages::discover()
         .packages
         .iter()
         .flat_map(|package| {
-            package.analysis_tools().map(|tool| Installed {
+            package.tools.iter().filter(|tool| tool.scope == scope).map(|tool| Installed {
                 key: crate::project_tools::key(package, tool),
                 name: tool.name_in(language).to_owned(),
                 description: tool.description_in(language).to_owned(),

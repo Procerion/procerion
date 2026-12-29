@@ -227,6 +227,8 @@ fn traces() -> Vec<scope_trace::Trace> {
         limits: Default::default(),
         scale: None,
         smoothing: None,
+        instrument: None,
+        unit: String::new(),
     };
     vec![Trace {
         name: "Charging".into(),

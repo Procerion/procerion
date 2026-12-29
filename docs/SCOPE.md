@@ -18,7 +18,8 @@ user's guide.
 - Open the scope with "Scope" in the Watch tool bar or under Debug. It is a
   document, and it can be opened in its own window with "Pop out", for example on
   another screen.
-- Add channels by dragging variables here from Watch or Variables / Signals, or
+- Add channels with the search field above them (every variable of the build), by
+  dragging variables here from Watch, by right-clicking them in a program, or
   with "Add to scope" in Watch's context menu. Up to 16 channels: BOOL, numbers
   and TIME.
 - Choose the task (default the bus cycle task), "every" (every n-th run) and the
@@ -753,6 +754,28 @@ scope holds now ("+ This recording"). At most eight; they are not kept in the pr
 A recording of the PLC has no wall clock: it is lined up by its trigger, the waveforms or by hand.
 Code: `comtrade.rs`, `records.rs`, `records_ui.rs`.
 
+## Measuring instruments (0.999.371)
+
+**+ Instrument** beside the plot connects a measuring instrument through an extension
+([contract](WRITING-AN-EXTENSION.md#a-measuring-instrument-for-the-scope)). Its measurements are channels
+named `<instrument>.<channel>`, with a unit, and take part in cursors, math channels, FFT, traces, files
+and analyses like the PLC's. With instruments alone a recording needs no runtime and no build. The first
+package, `org.procerion.instruments`, has a simulated instrument.
+
+- **One time row.** The fastest source, an instrument or the PLC, decides the samples. The others keep their last
+  value until the next, and have none when it is older than three of their periods and half a second.
+- **Clocks.** The instrument's and the PLC's clocks are set against the computer's from when messages are sent
+  and arrive, and follow slowly, so a curve has no steps. *Recording information* says how far apart the PLC and the
+  instruments may be; with a slow connection or a slow task it is tens of milliseconds.
+- **Trigger.** The PLC triggers, so a trigger needs a channel of the PLC; the instruments are shown in the same window.
+  The black box on the PLC has only the PLC's channels.
+- **Lost contact.** The recording goes on with gaps, and Studio connects again by itself.
+- Instruments and their settings are saved with the project (`instruments` on the device) and connect only when
+  asked to. Studio only reads them.
+
+Channels from instruments come after the PLC's and before the math channels. At most 8 instruments with 32 channels per recording.
+Code: `scope_instruments.rs`, `plc_runtime_client::instrument`, `extensions/instruments`.
+
 ## Tested
 
 - COMTRADE: every data type, two rates, time stamps only, one-file records and broken files in unit
@@ -803,6 +826,10 @@ Code: `comtrade.rs`, `records.rs`, `records_ui.rs`.
   three-phase, smoothing, the black box panel) in dark and light theme.
 
 ## Next (plan)
+
+- **Instruments:** SCPI over the network and serial ports, Modbus meters and logger files (CSV); then VISA for USB and
+  GPIB through the user's own installation; then views for commissioning: a sensor against a reference, airflow against
+  the design per valve, and a report.
 
 - **More fields:** VAV and actuators, process identification, heating curves, hydronics and heat pumps, as packages of
   analyses. Several of them need more than the 16 channels a recording has now.

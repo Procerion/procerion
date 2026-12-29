@@ -28,6 +28,11 @@ use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
+/// Measuring instruments (0.999.371).
+#[path = "scope_instruments.rs"]
+mod instruments;
+pub use instruments::{Config as InstrumentConfig, Instruments};
+
 /// How often a running recording is read.
 const POLL: Duration = Duration::from_millis(200);
 /// Samples kept in Studio; the oldest go first.
@@ -55,9 +60,22 @@ pub struct Channel {
     /// The recorded values while the channel is scaled or smoothed; `values` then holds what
     /// is shown, which the plot, cursors, statistics, analysis and math channels use.
     raw: Option<VecDeque<f64>>,
+    /// The instrument it comes from (0.999.371); the path is `<instrument>.<channel>`.
+    pub instrument: Option<String>,
+    /// The instrument's unit.
+    pub unit: String,
 }
 
 impl Channel {
+    fn new(path: &str, kind: &str) -> Self {
+        Self { path: path.into(), kind: kind.into(), visible: true, math: None, memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None, instrument: None, unit: String::new() }
+    }
+
+    /// The unit of the shown values: the scale's, or the instrument's.
+    fn shown_unit(&self) -> &str {
+        self.shown_scale().map_or(self.unit.as_str(), |s| s.unit.as_str())
+    }
+
     /// The scale and the smoothing that are switched on and make sense for it.
     fn shown_scale(&self) -> Option<&crate::scope_filter::Scale> {
         self.scale.as_ref().filter(|s| s.valid() && self.math.is_none() && self.kind != "BOOL" && self.kind != "TIME")
@@ -104,7 +122,7 @@ impl Channel {
     /// A value written as `kind`, with the scale's unit.
     fn text_as(&self, kind: &str, value: f64) -> String {
         let text = value_text(kind, value);
-        match self.shown_scale().map(|s| s.unit.as_str()).filter(|u| !u.is_empty()) {
+        match Some(self.shown_unit()).filter(|u| !u.is_empty()) {
             Some(unit) if value.is_finite() => format!("{text} {unit}"),
             _ => text,
         }
@@ -332,6 +350,10 @@ struct FileChannel {
     scale: Option<crate::scope_filter::Scale>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     smoothing: Option<crate::scope_filter::Smoothing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    instrument: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    unit: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -487,6 +509,8 @@ pub struct Scope {
     away: Option<Away>,
     /// Records to compare: of relays, saved ones and what is shown (0.999.358).
     pub records: crate::records::Records,
+    /// Measuring instruments beside the PLC (0.999.371).
+    pub instruments: Instruments,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -620,6 +644,7 @@ impl Default for Scope {
             trace_request: None,
             boards: Default::default(),
             records: crate::records::Records::new(),
+            instruments: Default::default(),
         }
     }
 }
@@ -1488,7 +1513,7 @@ impl Scope {
         }
         self.program = artifact.md5.clone();
         self.variables = artifact.variables.iter().map(|v| (v.path.clone(), v.kind.clone())).collect();
-        let keep: Vec<bool> = self.channels.iter().map(|c| c.math.is_some() || artifact.variables.iter().any(|v| v.path == c.path && v.kind == c.kind)).collect();
+        let keep: Vec<bool> = self.channels.iter().map(|c| c.math.is_some() || c.instrument.is_some() || artifact.variables.iter().any(|v| v.path == c.path && v.kind == c.kind)).collect();
         let all = keep.iter().all(|&k| k);
         let mut index = 0;
         self.values.retain(|_| {
@@ -1507,26 +1532,77 @@ impl Scope {
         }
     }
 
+    /// Why a variable cannot be a new channel now.
+    pub fn refuses(&self, path: &str, kind: &str) -> Option<String> {
+        let reason = if self.channels.iter().any(|c| c.path == path) {
+            crate::i18n::tr("It is a channel in the scope already.")
+        } else if !plottable(kind) {
+            crate::i18n::tr("Only BOOL, numbers and TIME can be recorded.")
+        } else if self.recording() {
+            crate::i18n::tr("Stop the recording to change the channels.")
+        } else if self.plc() >= MAX_SCOPE_CHANNELS {
+            return Some(crate::i18n::format("A recording has at most {} channels.", &[&MAX_SCOPE_CHANNELS.to_string()]));
+        } else {
+            return None;
+        };
+        Some(reason.to_owned())
+    }
+
+    /// How many channels are recorded.
+    pub fn channel_count(&self) -> usize {
+        self.recorded()
+    }
+
+    /// The search among all of the program's variables, over the channels.
+    fn channel_search(&mut self, ui: &mut egui::Ui) {
+        if self.recording() || self.variables.is_empty() {
+            return;
+        }
+        let items: Vec<crate::variable_picker::Item> = self
+            .variables
+            .iter()
+            .filter(|(_, kind)| plottable(kind))
+            .map(|(path, kind)| crate::variable_picker::Item { path, kind, chosen: self.channels.iter().any(|c| c.path == *path) })
+            .collect();
+        let hint = crate::i18n::format("Add a channel: search all {} …", &[&items.len().to_string()]);
+        let width = (ui.available_width() - 20.).max(80.);
+        let pick = crate::variable_picker::field(ui, ui.id().with(("scope-picker", self.id())), width, &hint, &items, &self.program, 0);
+        ui.add_space(4.);
+        let Some(pick) = pick else { return };
+        if !pick.chosen {
+            self.add(&pick.path, &pick.kind);
+        } else if let Some(index) = self.channels.iter().position(|c| c.path == pick.path) {
+            self.remove(index);
+        }
+    }
+
+    /// What a drop of `signal` does, or why it cannot be done.
+    pub(crate) fn accepts(&self, signal: &crate::watch_trend::Signal) -> Result<String, String> {
+        if signal.program != self.program && !self.program.is_empty() {
+            return Err(crate::i18n::tr("This variable belongs to another build.").into());
+        }
+        match self.refuses(&signal.path, &signal.kind) {
+            Some(reason) => Err(reason),
+            None => Ok(crate::i18n::tr("Add as a channel").into()),
+        }
+    }
+
     /// Adds a variable of the build, if it can be drawn and there is room.
     pub fn add(&mut self, path: &str, kind: &str) {
         if self.channels.iter().any(|c| c.path == path) {
             return;
         }
-        if !plottable(kind) {
-            self.message = crate::i18n::tr("Only BOOL, numbers and TIME can be recorded.").into();
+        if let Some(reason) = self.refuses(path, kind) {
+            self.message = reason;
             return;
         }
-        if self.recording() {
-            self.message = crate::i18n::tr("Stop the recording to change the channels.").into();
-            return;
-        }
-        let index = self.recorded();
-        if index >= MAX_SCOPE_CHANNELS {
-            self.message = crate::i18n::format("A recording has at most {} channels.", &[&MAX_SCOPE_CHANNELS.to_string()]);
-            return;
-        }
-        // Recorded channels come before the math channels; the new one has no samples yet.
-        self.channels.insert(index, Channel { path: path.into(), kind: kind.into(), visible: true, math: None, memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None });
+        self.insert(self.plc(), Channel::new(path, kind));
+    }
+
+    /// Puts a recorded channel in: the PLC's come first, then the instruments', then the math
+    /// channels. The new one has no samples yet.
+    fn insert(&mut self, index: usize, channel: Channel) {
+        self.channels.insert(index, channel);
         if index <= self.values.len() && !self.values.is_empty() {
             self.values.insert(index, std::iter::repeat_n(f64::NAN, self.times.len()).collect());
         }
@@ -1609,7 +1685,7 @@ impl Scope {
             channel.kind = kind;
             channel.math = Some(math);
         } else if self.channels.len() - self.recorded() < MAX_MATH {
-            self.channels.push(Channel { path, kind, visible: true, math: Some(math), memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None });
+            self.channels.push(Channel { math: Some(math), ..Channel::new(&path, &kind) });
         }
         self.recompute_math();
     }
@@ -1780,11 +1856,11 @@ impl Scope {
             let variables: Vec<crate::build::Variable> = self
                 .channels
                 .iter()
-                .filter(|c| c.math.is_none())
+                .take(self.plc())
                 .filter_map(|c| artifact.variables.iter().find(|v| v.path == c.path && v.kind == c.kind).cloned())
                 .collect();
             if variables.is_empty() {
-                self.message = crate::i18n::tr("Add variables first: drag them here from Watch.").into();
+                self.message = crate::i18n::tr("Add channels first: search for a variable beside the plot.").into();
                 return None;
             }
             self.inflight = true;
@@ -1796,7 +1872,7 @@ impl Scope {
                 "samples": self.buffer.clamp(10, plc_runtime_client::scope::MAX_SCOPE_SAMPLES),
             });
             let trigger = &self.trigger;
-            if trigger.mode != TriggerMode::Off && self.trigger_supported && trigger.channel < self.channels.len() {
+            if trigger.mode != TriggerMode::Off && self.trigger_supported && trigger.channel < self.plc() {
                 let bool_channel = self.channels[trigger.channel].kind == "BOOL";
                 start["trigger"] = json!({
                     "channel": trigger.channel,
@@ -1823,6 +1899,9 @@ impl Scope {
             }
             return Some((SCOPE_START_METHOD, start));
         }
+        if self.local() {
+            return None;
+        }
         let State::Recording { id, after, .. } = &self.state else { return None };
         if std::mem::take(&mut self.stop_requested) {
             self.inflight = true;
@@ -1839,6 +1918,7 @@ impl Scope {
     /// The runtime's answer to a request from [`Self::request`].
     pub fn receive(&mut self, method: &str, result: Result<Value, String>) {
         self.inflight = false;
+        let asked = self.asked;
         // The black box's answers leave the recording as it is.
         if matches!(method, BLACKBOX_LIST_METHOD | BLACKBOX_GET_METHOD | BLACKBOX_SAVE_METHOD | BLACKBOX_DELETE_METHOD) {
             match (method, result) {
@@ -1877,28 +1957,9 @@ impl Scope {
         match method {
             SCOPE_START_METHOD => match serde_json::from_value::<ScopeStarted>(value) {
                 Ok(started) => {
-                    self.times.clear();
-                    self.values = vec![VecDeque::new(); self.channels.len()];
-                    for channel in &mut self.channels {
-                        channel.raw = None;
-                    }
-                    self.origin = None;
-                    self.lost = 0;
-                    self.follow = true;
-                    self.cursors = [None, None];
-                    self.message.clear();
-                    self.polled = None;
-                    self.windows = 0;
-                    self.windows_lost = 0;
-                    self.armed = None;
-                    self.events.clear();
-                    self.revision += 1;
-                    self.recording_id = Some(started.recording);
-                    self.generation += 1;
-                    self.source = (started.task.clone(), started.period_ns);
-                    self.started_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
-                    self.opened = None;
-                    self.state = State::Recording { id: started.recording, after: 0, task: started.task, period_ns: started.period_ns };
+                    let period = started.period_ns;
+                    self.begin(started);
+                    self.begin_join_now(period);
                 }
                 Err(error) => {
                     self.message = error.to_string();
@@ -1908,10 +1969,36 @@ impl Scope {
             // Read at once what is left; the read after says it has ended.
             SCOPE_STOP_METHOD => self.polled = None,
             _ => match serde_json::from_value::<ScopeData>(value) {
-                Ok(data) => self.append(data),
+                Ok(data) => self.take_samples(data, asked),
                 Err(error) => self.message = error.to_string(),
             },
         }
+    }
+
+    /// A recording has started: what was shown before goes.
+    fn begin(&mut self, started: ScopeStarted) {
+        self.times.clear();
+        self.values = vec![VecDeque::new(); self.channels.len()];
+        for channel in &mut self.channels {
+            channel.raw = None;
+        }
+        self.origin = None;
+        self.lost = 0;
+        self.follow = true;
+        self.cursors = [None, None];
+        self.message.clear();
+        self.polled = None;
+        self.windows = 0;
+        self.windows_lost = 0;
+        self.armed = None;
+        self.events.clear();
+        self.revision += 1;
+        self.recording_id = Some(started.recording);
+        self.generation += 1;
+        self.source = (started.task.clone(), started.period_ns);
+        self.started_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
+        self.opened = None;
+        self.state = State::Recording { id: started.recording, after: 0, task: started.task, period_ns: started.period_ns };
     }
 
     fn append(&mut self, data: ScopeData) {
@@ -2231,6 +2318,7 @@ impl Scope {
             rows.push(("Sample period", format!("{} · {} Hz", time_text(step, step), significant(1. / step))));
         }
         rows.push(("Samples", samples.to_string()));
+        rows.extend(self.instrument_info());
         let share = if samples > 0 { self.lost as f64 / (samples as u64 + self.lost) as f64 * 100. } else { 0. };
         rows.push(("Lost", format!("{} ({:.3} %)", self.lost, share)));
         if let Some((first, last)) = self.extent() {
@@ -2276,11 +2364,11 @@ impl Scope {
                         self.stop_requested = true;
                     }
                 } else {
-                    let can = connected && !self.channels.is_empty();
+                    let can = (connected && self.plc() > 0) || self.can_record_alone();
                     if ui
                         .add_enabled(can, IconButton::new(Glyph::Record, crate::i18n::tr("Record")))
                         .on_hover_text(crate::i18n::tr("The runtime records the channels after every run of the task, on its own clock; nothing is lost between two reads."))
-                        .on_disabled_hover_text(crate::i18n::tr("Connect to the runtime and drag variables here from Watch."))
+                        .on_disabled_hover_text(crate::i18n::tr("Add variables and connect to the runtime, or connect an instrument and tick its channels."))
                         .clicked()
                     {
                         self.start_requested = true;
@@ -2387,7 +2475,7 @@ impl Scope {
         let status = match &self.state {
             // The empty plot says it itself.
             State::Idle if self.channels.is_empty() && self.mode == ViewMode::Time && self.boards.active.is_none() => String::new(),
-            State::Idle => crate::i18n::tr("Drag variables here from Watch or Variables / Signals, then Record.").to_string(),
+            State::Idle => crate::i18n::tr("Search for a variable beside the plot, drag one here from Watch, or right-click it in a program. Then Record.").to_string(),
             State::Starting => crate::i18n::tr("Starting…").to_string(),
             State::Recording { .. } if self.triggered => {
                 let channel = self.channels.get(self.trigger.channel).map_or("", |c| c.path.as_str());
@@ -2504,7 +2592,7 @@ impl Scope {
     /// before it and how long a window.
     fn trigger_row(&mut self, ui: &mut egui::Ui) {
         let recording = self.recording();
-        let channels: Vec<(String, bool)> = self.channels.iter().filter(|c| c.math.is_none()).map(|c| (c.path.clone(), c.kind == "BOOL")).collect();
+        let channels: Vec<(String, bool)> = self.channels[..self.plc()].iter().map(|c| (c.path.clone(), c.kind == "BOOL")).collect();
         let auto_supported = self.auto_supported;
         let trigger = &mut self.trigger;
         ui.add_enabled_ui(!recording, |ui| {
@@ -2519,6 +2607,10 @@ impl Scope {
                     ui.selectable_value(&mut trigger.mode, mode, crate::i18n::tr(label)).on_hover_text(crate::i18n::tr(hint));
                 }
                 if trigger.mode == TriggerMode::Off {
+                    return;
+                }
+                if channels.is_empty() {
+                    crate::theme::note(ui, crate::i18n::tr("The PLC triggers, so a trigger needs a channel from the PLC."));
                     return;
                 }
                 ui.separator();
@@ -2563,7 +2655,7 @@ impl Scope {
 
     /// The black box's setup from what the scope records now: its channels, task and trigger.
     fn black_box_from_scope(&self) -> BlackBoxConfig {
-        let trigger = (self.trigger.on_channel() && self.trigger.channel < self.channels.len()).then(|| BlackBoxTrigger {
+        let trigger = (self.trigger.on_channel() && self.trigger.channel < self.plc()).then(|| BlackBoxTrigger {
             channel: self.trigger.channel as u32,
             edge: self.trigger.edge,
             level: if self.channels[self.trigger.channel].kind == "BOOL" { 0.5 } else { self.raw_level(self.trigger.channel, self.trigger.level) },
@@ -2571,7 +2663,7 @@ impl Scope {
         let old = self.black_box.as_ref();
         BlackBoxConfig {
             format: 1,
-            channels: self.channels.iter().filter(|c| c.math.is_none()).map(|c| BlackBoxChannel { path: c.path.clone(), kind: c.kind.clone() }).collect(),
+            channels: self.channels[..self.plc()].iter().map(|c| BlackBoxChannel { path: c.path.clone(), kind: c.kind.clone() }).collect(),
             task: self.task.clone(),
             every: self.every.max(1),
             window: old.map_or(2000, |b| b.window),
@@ -2612,7 +2704,7 @@ impl Scope {
         let own_math = channels.iter().any(|c| c.2.is_some());
         let kept: Vec<Channel> = if own_math { Vec::new() } else { self.channels.drain(..).filter(|c| c.math.is_some()).collect() };
         let (recorded, math): (Vec<_>, Vec<_>) = channels.into_iter().partition(|c| c.2.is_none());
-        self.channels = recorded.into_iter().chain(math).map(|(path, kind, math)| Channel { path, kind, visible: true, math, memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None }).collect();
+        self.channels = recorded.into_iter().chain(math).map(|(path, kind, math)| Channel { math, ..Channel::new(&path, &kind) }).collect();
         self.channels.extend(kept);
         self.origin = Some(origin);
         self.generation += 1;
@@ -2640,7 +2732,7 @@ impl Scope {
             channels: self
                 .channels
                 .iter()
-                .map(|c| FileChannel { path: c.path.clone(), kind: c.kind.clone(), math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing })
+                .map(|c| FileChannel { path: c.path.clone(), kind: c.kind.clone(), math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing, instrument: c.instrument.clone(), unit: c.unit.clone() })
                 .collect(),
             times_ns: self.times.iter().copied().collect(),
             values: self.values.iter().zip(&self.channels).take(recorded).map(|(column, c)| c.raw.as_ref().unwrap_or(column).iter().copied().collect()).collect(),
@@ -2659,14 +2751,16 @@ impl Scope {
             if file.format != 1 {
                 return Err(crate::i18n::format("The file has format {}; this Studio knows 1.", &[&file.format.to_string()]));
             }
-            let shown: Vec<_> = file.channels.iter().map(|c| (c.path.clone(), c.limits, c.scale.clone(), c.smoothing)).collect();
+            let shown: Vec<_> = file.channels.iter().map(|c| (c.path.clone(), c.limits, c.scale.clone(), c.smoothing, c.instrument.clone(), c.unit.clone())).collect();
             let channels = file.channels.into_iter().map(|c| (c.path, c.kind, c.math)).collect();
             self.load(channels, file.origin_ns, file.times_ns, file.values, file.events, (file.task, file.period_ns));
-            for (path, limits, scale, smoothing) in shown {
+            for (path, limits, scale, smoothing, instrument, unit) in shown {
                 if let Some(channel) = self.channels.iter_mut().find(|c| c.path == path) {
                     channel.limits = limits;
                     channel.scale = scale;
                     channel.smoothing = smoothing;
+                    channel.instrument = instrument;
+                    channel.unit = unit;
                 }
             }
             self.apply_transforms();
@@ -2695,7 +2789,7 @@ impl Scope {
             .channels
             .iter()
             .zip(&self.values)
-            .map(|(c, v)| (c.path.clone(), c.kind.clone(), c.shown_scale().map(|s| s.unit.clone()).unwrap_or_default(), v.iter().copied().collect()))
+            .map(|(c, v)| (c.path.clone(), c.kind.clone(), c.shown_unit().to_owned(), v.iter().copied().collect()))
             .collect();
         let notes = self.events.iter().map(|e| (self.seconds(e.time_ns), event_name(&e.kind).to_owned(), e.text.clone())).collect();
         crate::records::from_scope(name, times, channels, notes)
@@ -2920,7 +3014,7 @@ impl Scope {
             channels: self
                 .channels
                 .iter()
-                .map(|c| TraceChannel { path: c.path.clone(), kind: c.kind.clone(), visible: c.visible, math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing })
+                .map(|c| TraceChannel { path: c.path.clone(), kind: c.kind.clone(), visible: c.visible, math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing, instrument: c.instrument.clone(), unit: c.unit.clone() })
                 .collect(),
             trigger,
             view: self.view(),
@@ -2934,12 +3028,13 @@ impl Scope {
         if self.recording() {
             return Err(crate::i18n::tr("Stop the recording to open another trace.").into());
         }
-        let known = |c: &crate::scope_trace::TraceChannel| c.math.is_some() || artifact.is_none_or(|a| a.variables.iter().any(|v| v.path == c.path && v.kind == c.kind));
+        let known = |c: &crate::scope_trace::TraceChannel| c.math.is_some() || c.instrument.is_some() || artifact.is_none_or(|a| a.variables.iter().any(|v| v.path == c.path && v.kind == c.kind));
         let missing: Vec<&str> = trace.channels.iter().filter(|c| !known(c)).map(|c| c.path.as_str()).collect();
-        let channel = |c: &crate::scope_trace::TraceChannel| Channel { path: c.path.clone(), kind: c.kind.clone(), visible: c.visible, math: c.math.clone(), memory: Default::default(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing, raw: None };
-        let recorded = trace.channels.iter().filter(|c| c.math.is_none() && known(c)).take(MAX_SCOPE_CHANNELS).map(channel);
+        let channel = |c: &crate::scope_trace::TraceChannel| Channel { visible: c.visible, math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing, instrument: c.instrument.clone(), unit: c.unit.clone(), ..Channel::new(&c.path, &c.kind) };
+        let recorded = trace.channels.iter().filter(|c| c.math.is_none() && c.instrument.is_none() && known(c)).take(MAX_SCOPE_CHANNELS).map(channel);
+        let measured = trace.channels.iter().filter(|c| c.math.is_none() && c.instrument.is_some()).map(channel);
         let math = trace.channels.iter().filter(|c| c.math.is_some()).take(MAX_MATH).map(channel);
-        self.channels = recorded.chain(math).collect();
+        self.channels = recorded.chain(measured).chain(math).collect();
         self.state = State::Idle;
         self.times.clear();
         self.values.clear();
@@ -2967,7 +3062,7 @@ impl Scope {
         self.every = trace.every.max(1);
         self.buffer = trace.buffer.clamp(10, plc_runtime_client::scope::MAX_SCOPE_SAMPLES);
         self.mode = crate::scope_trace::mode_of(&trace.mode);
-        self.trigger = match trace.trigger.as_ref().and_then(|t| self.channels.iter().position(|c| c.path == t.channel && c.math.is_none()).map(|i| (i, t))) {
+        self.trigger = match trace.trigger.as_ref().and_then(|t| self.channels.iter().position(|c| c.path == t.channel && c.math.is_none() && c.instrument.is_none()).map(|i| (i, t))) {
             Some((channel, t)) => TriggerSettings { mode: if t.single { TriggerMode::Single } else { TriggerMode::Normal }, channel, edge: t.edge, level: t.level, pre: t.pre, window: t.window, source: if t.overrun { TriggerSource::Overrun } else { TriggerSource::Channel }, auto: t.auto },
             None => TriggerSettings { mode: TriggerMode::Off, ..self.trigger },
         };
@@ -3497,6 +3592,8 @@ impl Scope {
         let mut remove = None;
         let mut choice = ChannelChoice::default();
         let mut edit = None;
+        self.channel_search(ui);
+        self.instruments_ui(ui);
         // The analog channels, for «Power with».
         let analog: Vec<(usize, String)> = self.channels.iter().enumerate().filter(|(_, c)| c.kind != "BOOL").map(|(i, c)| (i, c.path.clone())).collect();
         let at = self.cursors[0].and_then(|t| self.nearest(t)).or(self.times.len().checked_sub(1));
@@ -3894,8 +3991,9 @@ impl Scope {
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 3., crate::theme::editor());
         // A variable dragged from Watch or the variable list.
-        if response.contains_pointer() && egui::DragAndDrop::has_payload_of_type::<crate::watch_trend::Signal>(ui.ctx()) {
-            painter.rect_stroke(rect, 3., Stroke::new(2_f32, crate::theme::accent()), egui::StrokeKind::Inside);
+        let dragged = crate::variable_drag::dragged(ui.ctx());
+        if let Some(signal) = &dragged {
+            crate::variable_drag::target(ui, rect, self.accepts(signal));
         }
         if let Some(signal) = response.dnd_release_payload::<crate::watch_trend::Signal>() {
             self.take_signal(&signal);
@@ -3907,7 +4005,7 @@ impl Scope {
             crate::icons::paint_on(&painter, Rect::from_center_size(center, egui::vec2(28., 28.)), crate::icons::Icon::Trace);
             painter.text(center + egui::vec2(0., 46.), Align2::CENTER_TOP, crate::i18n::tr("No channels yet"), FontId::proportional(16.), crate::theme::text());
             let text = painter.layout(
-                crate::i18n::tr("Drag variables here from Watch or Variables / Signals, then Record.").to_owned(),
+                crate::i18n::tr("Search for a variable beside the plot, drag one here from Watch, or right-click it in a program. Then Record.").to_owned(),
                 FontId::proportional(13.),
                 crate::theme::muted(),
                 (rect.width() - 40.).clamp(80., 420.),
@@ -5217,7 +5315,7 @@ impl Scope {
             limits: Limits::default(),
             scale: Some(Scale { raw_low: 0., raw_high: 32760., low: 0., high: 2000., unit: "ppm".into() }),
             smoothing: Some(Smoothing { filter: Filter::Median, seconds: 1., show_raw: true }),
-            raw: None,
+            instrument: None, unit: String::new(), raw: None,
         }];
         self.origin = Some(0);
         self.times = (0..rows).map(|i| i * 10_000_000).collect();
@@ -5259,7 +5357,7 @@ impl Scope {
         self.events = vec![event(60, "force", "MAIN.LEVEL := 10"), event(150, "release", "MAIN.LEVEL"), event(260, "overrun", "Fast: 7.20 ms > 5.00 ms"), event(330, "write", "MAIN.RUN := TRUE"), event(210, "note", "Valve opened by hand")];
         self.note_editor = Some(NoteEdit { index: Some(4), time_ns: 1_050_000_000, text: "Valve opened by hand".into() });
         let mut reference = Scope::default();
-        reference.channels = vec![Channel { path: "MAIN.SPEED".into(), kind: "REAL".into(), visible: true, math: None, memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None }];
+        reference.channels = vec![Channel { path: "MAIN.SPEED".into(), kind: "REAL".into(), visible: true, math: None, memory: Default::default(), limits: Limits::default(), scale: None, smoothing: None, raw: None, instrument: None, unit: String::new() }];
         reference.times = (0..400u64).map(|i| i * 5_000_000).collect();
         reference.values = vec![reference.times.iter().map(|&t| 45. * (t as f64 / 1e9 * std::f64::consts::TAU + 0.4).sin() + 50.).collect()];
         reference.origin = Some(0);

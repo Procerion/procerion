@@ -224,6 +224,9 @@ mod wago_view;
 mod watch_export;
 mod watch_force;
 mod watch_format;
+mod variable_drag;
+mod variable_picker;
+mod watch_requests;
 mod watch_selection;
 mod watch_trend;
 #[cfg(test)]
@@ -2411,6 +2414,7 @@ impl Studio {
                     egui::Window::new(crate::i18n::tr("Watch")).open(&mut open).show(ctx, body);
                 } else {
                     egui::CentralPanel::default().show(ctx, body);
+                    variable_drag::chip(ctx);
                 }
             },
         );
@@ -3537,6 +3541,7 @@ impl eframe::App for Studio {
         self.symbol_search_dialog(ctx);
         self.project_search_requests();
         self.extension_offer_requests();
+        self.watch_requests(ctx);
         self.cross_reference_requests();
         self.runtime_build_requests();
         self.plc_compare_tick();
@@ -3602,6 +3607,8 @@ impl eframe::App for Studio {
         if self.start.visible {
             self.start_ui(ctx);
         }
+        // Last, so it knows what the place under the pointer does with the variable.
+        variable_drag::chip(ctx);
         self.capture.update(ctx);
     }
 }

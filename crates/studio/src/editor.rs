@@ -2232,7 +2232,18 @@ impl StEditor {
         let offer_name = symbol_name(source, context_selection.end, dialect);
         let mut chosen_offer = None;
         let mut chosen_cross = false;
+        let watched: Vec<String> = crate::watch_requests::name_at(
+            source,
+            st_language::char_to_byte(source, context_selection.end),
+            dialect,
+        )
+        .into_iter()
+        .collect();
         output.response.context_menu(|ui| {
+            if !watched.is_empty() {
+                crate::watch_requests::menu(ui, &watched, None);
+                ui.separator();
+            }
             for (label, shortcut, action) in [
                 (
                     crate::i18n::tr("Go to Symbol"),

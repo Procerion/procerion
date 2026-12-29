@@ -24,6 +24,57 @@ mod tests {
         studio
     }
 
+    /// Watch and adding variables to it and the scope (0.999.370).
+    #[test]
+    #[ignore = "writes previews to PROCERION_UI_PREVIEW"]
+    fn write_previews_of_watch() {
+        use crate::runtime::tests::watch_panel;
+        let folder = folder().expect("PROCERION_UI_PREVIEW");
+        let list = ["MAIN_1.SPEED", "MAIN_1.RUN", "MAIN_1.LEVEL", "MAIN_1.PUMP.TOTAL", "MAIN_1.GONE"];
+        for (theme, name) in [(Theme::Dark, "dark"), (Theme::Green, "light")] {
+            let write = |surface: &str, svg: String| std::fs::write(folder.join(format!("{surface}-{name}.svg")), svg).unwrap();
+            for (surface, list, width) in [("watch", &list[..], 1100.), ("watch-empty", &[][..], 1100.), ("watch-narrow", &list[..], 360.)] {
+                let ctx = egui::Context::default();
+                crate::theme::set_for_test(&ctx, theme);
+                let mut panel = watch_panel(list);
+                write(surface, render(&ctx, egui::vec2(width, 330.), |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| panel.watch_ui(ui, true));
+                }));
+            }
+            // The search with its hits, and the scope with a variable on its way in.
+            let ctx = egui::Context::default();
+            crate::theme::set_for_test(&ctx, theme);
+            let names: Vec<(String, &str)> = (0..40).map(|i| (format!("MAIN_1.PRICES.PERIODEND[{i}]"), "LINT")).chain([("MAIN_1.PRICELIMIT".to_owned(), "REAL"), ("GVL_IO.PRICEOK".to_owned(), "BOOL")]).collect();
+            let items: Vec<_> = names.iter().map(|(path, kind)| crate::variable_picker::Item { path, kind, chosen: path.ends_with("LIMIT") }).collect();
+            let id = egui::Id::new("preview-picker");
+            crate::variable_picker::open_for_test(&ctx, id, "price");
+            write("watch-search", render(&ctx, egui::vec2(700., 420.), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| crate::variable_picker::field(ui, id, 380., "", &items, "build", 1));
+            }));
+            let ctx = egui::Context::default();
+            crate::theme::set_for_test(&ctx, theme);
+            let mut browser = crate::variable_picker::Browser { open: true, ..Default::default() };
+            write("watch-browser", render(&ctx, egui::vec2(900., 640.), |ctx| {
+                browser.show(ctx, "Choose variables for Watch", &items, 500, "build", 1);
+            }));
+            for (surface, kind) in [("scope-drop", "REAL"), ("scope-no-drop", "STRING")] {
+                let ctx = egui::Context::default();
+                crate::theme::set_for_test(&ctx, theme);
+                let mut scope = crate::scope::Scope::default();
+                let artifact = crate::scope::tests_artifact();
+                scope.configure(Some(&artifact));
+                scope.add("MAIN.SPEED", "REAL");
+                let moved = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 700.))), events: vec![egui::Event::PointerMoved(egui::pos2(420., 330.))], ..Default::default() };
+                let _ = ctx.run(moved, |_| {});
+                write(surface, render(&ctx, egui::vec2(1200., 700.), |ctx| {
+                    egui::DragAndDrop::set_payload(ctx, crate::watch_trend::Signal { path: "MAIN.PUMP.PRESSURE".into(), kind: kind.into(), program: artifact.md5.clone(), target: 1 });
+                    egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
+                    crate::variable_drag::chip(ctx);
+                }));
+            }
+        }
+    }
+
     /// The surfaces new since the last screenshot round, in the dark and a light theme:
     /// `PROCERION_UI_PREVIEW=folder cargo test ui_preview -- --ignored`.
     #[test]
@@ -61,6 +112,21 @@ mod tests {
             write("scope", render(&ctx, size, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into(), "Fast".into()], true, false));
             }));
+            // A measuring instrument beside the PLC's channels, and its settings (0.999.371).
+            for (name, settings) in [("scope-instrument", false), ("scope-instrument-settings", true)] {
+                let ctx = egui::Context::default();
+                crate::theme::set_for_test(&ctx, theme);
+                let mut scope = crate::scope::Scope::default();
+                scope.configure(Some(&crate::scope::tests_artifact()));
+                scope.add("MAIN.SPEED", "REAL");
+                scope.joined_preview_for_test();
+                if settings {
+                    scope.instrument_settings_for_test();
+                }
+                write(name, render(&ctx, size, |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into(), "Fast".into()], true, false));
+                }));
+            }
             // A triggered window: T at the trigger and on the level.
             let ctx = egui::Context::default();
             crate::theme::set_for_test(&ctx, theme);

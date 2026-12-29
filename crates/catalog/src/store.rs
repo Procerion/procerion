@@ -74,7 +74,7 @@ impl Info {
             let scope = |wanted| package.tools.iter().any(|t| t.scope == wanted);
             self.category = if package.service.is_some() {
                 "plc"
-            } else if scope(ToolScope::Analysis) {
+            } else if scope(ToolScope::Analysis) || scope(ToolScope::Instrument) {
                 "scope"
             } else if scope(ToolScope::Engineering) || scope(ToolScope::Design) {
                 "engineering"

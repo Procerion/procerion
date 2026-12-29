@@ -879,6 +879,9 @@ impl Scope {
                 });
             }
         });
+        if let Some(signal) = crate::variable_drag::dragged(ui.ctx()) {
+            crate::variable_drag::target(ui, area, self.accepts(&signal));
+        }
         // A variable dropped on any panel becomes a channel; the plot over time took its own.
         if ui.rect_contains_pointer(area) && ui.input(|i| i.pointer.any_released()) {
             if let Some(signal) = egui::DragAndDrop::take_payload::<crate::watch_trend::Signal>(ui.ctx()) {

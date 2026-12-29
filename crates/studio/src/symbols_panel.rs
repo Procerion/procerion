@@ -95,10 +95,15 @@ impl Symbols {
                                     ui.close_menu();
                                 }
                                 if item.kind == "variable" {
+                                    let global = item.scope.eq_ignore_ascii_case("GLOBAL");
+                                    crate::watch_requests::menu(
+                                        ui,
+                                        std::slice::from_ref(&item.name),
+                                        Some(if global { crate::online_values::GLOBALS } else { &item.scope }),
+                                    );
                                     if let Some(id) =
                                         crate::extension_setup::offer_menu(ui, &item.datatype)
                                     {
-                                        let global = item.scope.eq_ignore_ascii_case("GLOBAL");
                                         self.offer_request = Some(crate::extension_setup::Chosen {
                                             id,
                                             name: item.name.clone(),

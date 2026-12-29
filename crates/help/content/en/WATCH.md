@@ -9,7 +9,12 @@ Watch shows the values of the program's variables while it runs on the controlle
 
 - Build and upload the program first, so Studio knows its variables.
 - Read live values (read only) updates the values continuously; Read once takes one snapshot.
+- Watch shows the variables you have chosen, and starts empty. Search in the field at the top by name or type, and choose with Enter or a click. Choose variables… opens a window for adding many at once.
+- In a program (ST, FBD, Ladder, SFC) or a variable list: right-click a variable and choose Add to Watch or Add to scope.
+- List → Add the open program's variables takes the whole program. × in the row takes the variable out again. The list is saved with the project.
+- The curve in the row shows the latest readings. Drag the variable to the scope to record it in every cycle; the label that follows the pointer says whether it can be dropped there.
 - Changed values are highlighted. Hover over a value to see the previous one.
+- The online values of an open program are read first, without changing the Watch list. When the program has more variables than the runtime reads at a time, the list gets the room that is left.
 
 ## Force
 

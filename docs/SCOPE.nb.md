@@ -1244,6 +1244,14 @@ feilskrivere, lagrede skopopptak og det skopet har nå. Høyst åtte, og de lagr
 
 Kode: `comtrade.rs`, `records.rs`, `records_ui.rs`. Ekte filer: `real_records_are_read` (`PROCERION_COMTRADE`).
 
+## Måleinstrumenter (Studio 0.999.371)
+
+**+ Instrument** ved siden av kurvene kobler til et måleinstrument gjennom en utvidelse; målingene er kanaler med navnet
+`<instrument>.<kanal>` og enhet. Med bare instrumenter trengs verken runtime eller bygg. Den raskeste kilden
+bestemmer samplingene, de andre holder siste verdi. Klokkene stilles mot datamaskinens, og «Om opptaket» viser hvor langt fra
+hverandre de kan være. Triggeren og svart boks går på PLS-en og trenger dens kanaler. Mer i
+[den engelske siden](SCOPE.md#measuring-instruments-0999371).
+
 ## Videre (plan)
 
 - **Flere fagområder** som analysepakker: VAV og aktuatorer, prosessidentifikasjon, varmekurve, hydronikk og varmepumpe. Flere av dem trenger mer enn de 16 kanalene et opptak har nå.

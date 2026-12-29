@@ -158,6 +158,16 @@ impl WatchSubscription {
                 .all(|(a, b)| a.path == b.path)
     }
 }
+/// The variables of one open program, those that must be read first and the rest.
+struct OnlineReads {
+    at: std::time::Instant,
+    program: String,
+    first: Vec<String>,
+    members: Vec<String>,
+}
+/// How long something that is no longer shown is still read.
+const STILL_SHOWN: Duration = Duration::from_secs(2);
+
 pub struct RuntimePanel {
     pub runtime_io: Option<crate::runtime_io::Config>,
     /// KNX via the signal bus (Procerion runtime); its bus files go into the program package.
@@ -259,7 +269,7 @@ pub struct RuntimePanel {
     status_inflight: bool,
     watch_program: String,
     online_visible: bool,
-    online_instance: String,
+    pub(crate) online_instance: String,
     profile_name: String,
     remember_password: bool,
     package: Option<RuntimePackage>,
@@ -291,6 +301,17 @@ pub struct RuntimePanel {
     /// asked; they are dropped when the preview stops asking.
     visu_paths: std::collections::BTreeSet<String>,
     visu_paths_at: Option<std::time::Instant>,
+    /// What the open programs show online, by instance: read while they are open, beside the
+    /// Watch list (0.999.369).
+    online_reads: std::collections::BTreeMap<String, OnlineReads>,
+    /// The last values of the Watch list's variables, for the small curve on each row.
+    watch_history: std::collections::BTreeMap<String, std::collections::VecDeque<f64>>,
+    /// The window to choose many variables at once.
+    watch_browser: crate::variable_picker::Browser,
+    /// The graph beside the list is shown (for a runtime without the scope).
+    watch_graph: bool,
+    /// The user asked for the open program's variables; Studio knows which program that is.
+    pub watch_open_program: bool,
     /// A command from the Visu preview waiting for the runtime's answer.
     visu_write: Option<(String, Symbol, IecValue, bool)>,
     visu_write_result: Option<Result<String, String>>,
@@ -621,6 +642,11 @@ impl Default for RuntimePanel {
             visu_live_retry: None,
             visu_paths: Default::default(),
             visu_paths_at: None,
+            online_reads: Default::default(),
+            watch_history: Default::default(),
+            watch_browser: Default::default(),
+            watch_graph: false,
+            watch_open_program: false,
             visu_write: None,
             visu_write_result: None,
             visu_resume_watch: false,
@@ -667,7 +693,12 @@ pub(crate) fn card<R>(ui: &mut egui::Ui, title: &str, add: impl FnOnce(&mut egui
 }
 
 /// Below this width the Watch panel shows its three parts as tabs.
-const WATCH_COLUMNS_WIDTH: f32 = 900.;
+const WATCH_COLUMNS_WIDTH: f32 = 820.;
+/// How many readings the small curve on a Watch row shows.
+const HISTORY: usize = 120;
+/// The widths from which the Watch table shows the type and the curve.
+const WATCH_TYPE_WIDTH: f32 = 380.;
+const WATCH_CURVE_WIDTH: f32 = 560.;
 
 impl RuntimePanel {
     pub fn reveal_task_call(&mut self, index: usize) {
@@ -1053,11 +1084,35 @@ impl RuntimePanel {
     pub fn connected(&self) -> bool {
         self.snapshot.is_some()
     }
-    /// Watch holds as many variables as the connected runtime reads at once.
-    fn watch_what_the_runtime_reads(&mut self) {
-        let limit = self.watch_symbol_limit();
-        let variables = self.artifact.as_ref().map(|a| a.variables.as_slice()).unwrap_or_default();
-        self.watch_selection.set_limit(limit, variables);
+    /// The variables the user watches, as the project keeps them.
+    pub fn watch_list(&self) -> Vec<String> {
+        self.watch_selection.paths.iter().cloned().collect()
+    }
+    pub fn set_watch_list(&mut self, paths: Vec<String>) {
+        self.watch_selection.paths = paths.into_iter().filter(|p| !p.is_empty() && p.len() <= 512).take(crate::watch_selection::MAX).collect();
+    }
+    /// Adds variables to Watch. The first ones start the reading when a runtime is connected.
+    pub fn watch_add(&mut self, variables: Vec<(String, String)>) -> Result<(), String> {
+        let first = self.watch_selection.paths.is_empty();
+        self.watch_selection.limit = self.watch_symbol_limit();
+        self.watch_selection.add(variables.into_iter().map(|(path, _)| path))?;
+        if first && self.can_read_variables() {
+            self.watch_enabled = true;
+        }
+        Ok(())
+    }
+    /// Adds channels to the scope without opening it; how many it has then.
+    pub fn scope_take(&mut self, variables: &[(String, String)]) -> Result<usize, String> {
+        if !self.scope.recording() {
+            self.scope.configure(self.artifact.as_ref());
+        }
+        for (path, kind) in variables {
+            if let Some(reason) = self.scope.refuses(path, kind) {
+                return Err(reason);
+            }
+            self.scope.add(path, kind);
+        }
+        Ok(self.scope.channel_count())
     }
 
     /// How many variables the connected runtime reads at once (64 until it says).
@@ -1068,8 +1123,6 @@ impl RuntimePanel {
         }
     }
 
-    /// The variables Watch reads: the live preview's first, then the Watch selection, up to
-    /// what the runtime reads at once, in the build's order.
     /// Whether a variable of `kind` can be sent to the connected runtime: STRING only to one
     /// that announces it (plugin API v1.13), so an older runtime keeps reading the rest.
     fn carries(&self, kind: &str) -> bool {
@@ -1078,21 +1131,46 @@ impl RuntimePanel {
             .is_none_or(|snapshot| snapshot.capabilities.variables.carries(kind))
     }
 
-    fn watch_request(&self, artifact: &crate::build::Artifact) -> Option<crate::build::Artifact> {
-        let preview_active = self
-            .visu_paths_at
-            .is_some_and(|at| at.elapsed() < Duration::from_secs(2));
-        let limit = self.read_limit();
-        let mut chosen: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
-        if preview_active {
-            chosen.extend(self.visu_paths.iter().map(String::as_str).take(limit));
-        }
-        for path in &self.watch_selection.paths {
-            if chosen.len() >= limit {
-                break;
+    fn preview_reads(&self) -> bool {
+        self.visu_paths_at.is_some_and(|at| at.elapsed() < STILL_SHOWN)
+    }
+    /// The open programs that show online values.
+    fn open_programs(&self) -> impl Iterator<Item = &OnlineReads> {
+        let program = self.artifact.as_ref().map(|a| a.md5.as_str()).unwrap_or_default();
+        self.online_reads
+            .values()
+            .filter(move |reads| reads.program == program && reads.at.elapsed() < STILL_SHOWN)
+    }
+    /// The variables to read now, up to what the runtime reads at once. What is on the screen
+    /// comes first: the live preview, the open programs, the curves; then the Watch list, and at
+    /// last the members of the blocks in the open programs.
+    fn watch_reads(&self) -> std::collections::BTreeSet<&str> {
+        fn add<'a>(reads: &mut std::collections::BTreeSet<&'a str>, limit: usize, paths: impl Iterator<Item = &'a str>) {
+            for path in paths {
+                if reads.len() >= limit {
+                    return;
+                }
+                reads.insert(path);
             }
-            chosen.insert(path.as_str());
         }
+        let limit = self.read_limit();
+        let mut reads = std::collections::BTreeSet::new();
+        if self.preview_reads() {
+            add(&mut reads, limit, self.visu_paths.iter().map(String::as_str));
+        }
+        for open in self.open_programs() {
+            add(&mut reads, limit, open.first.iter().map(String::as_str));
+        }
+        add(&mut reads, limit, self.watch_trend.paths());
+        add(&mut reads, limit, self.watch_selection.paths.iter().map(String::as_str));
+        for open in self.open_programs() {
+            add(&mut reads, limit, open.members.iter().map(String::as_str));
+        }
+        reads
+    }
+
+    fn watch_request(&self, artifact: &crate::build::Artifact) -> Option<crate::build::Artifact> {
+        let chosen = self.watch_reads();
         let mut request = artifact.clone();
         request
             .variables
@@ -1473,8 +1551,8 @@ impl RuntimePanel {
             }
             _ => out.push_str(
                 "Connected, but Watch has no values yet. The user builds and uploads the program, \
-                 chooses variables with Select Watch variables and presses the play button (Read \
-                 live values) or Read once in the Watch toolbar.\n",
+                 adds variables to Watch (its search field, or Add to Watch when right-clicking a name \
+                 in a program) and presses the play button if the reading is paused.\n",
             ),
         }
         let forced: Vec<String> = self
@@ -1585,7 +1663,6 @@ impl RuntimePanel {
     /// Uses a build that is already running on the runtime, for the workflow test.
     #[cfg(test)]
     pub(crate) fn use_build_for_test(&mut self, artifact: crate::build::Artifact) {
-        self.watch_selection.rebuild(&artifact.variables);
         self.artifact = Some(artifact);
     }
     /// The HMI setup in the program package when the HMI gateway runs on the PLC. A connected
@@ -2505,7 +2582,6 @@ impl RuntimePanel {
             return;
         }
         if let Some(artifact) = self.build_memory.as_deref().and_then(crate::build::recall) {
-            self.watch_selection.rebuild(&artifact.variables);
             self.build_log = artifact.log.clone();
             self.message = format!("Forrige bygg er hentet ({} variabler i Watch). Bygg på nytt hvis programmet er endret.", artifact.variables.len());
             self.artifact = Some(artifact);
@@ -2731,12 +2807,10 @@ impl RuntimePanel {
     /// The Watch panel. `pop_out`: offer the button that opens Watch in a window of its own;
     /// returns true when it was pressed.
     pub fn watch_ui(&mut self, ui: &mut egui::Ui, pop_out: bool) -> bool {
-        if let Some(artifact)=&self.artifact { self.watch_trend.configure(&artifact.variables,&self.watch_selection.paths,&artifact.md5,self.watch_selection.limit()); }
+        if let Some(artifact)=&self.artifact { self.watch_trend.configure(&artifact.variables,&artifact.md5); }
         use crate::watch_format::Format;
-        let preview_reads = self
-            .visu_paths_at
-            .is_some_and(|at| at.elapsed() < Duration::from_secs(2));
-        if self.watch_selection.paths.is_empty() && !preview_reads {
+        let beside = self.preview_reads() || self.open_programs().next().is_some();
+        if self.watch_selection.paths.is_empty() && !beside {
             self.watch_enabled = false;
         }
         let available = self.can_read_variables()
@@ -2757,7 +2831,7 @@ impl RuntimePanel {
             let live = self.watch_enabled;
             if crate::icons::tool_toggle(
                 ui,
-                available && has_paths,
+                available && (has_paths || beside),
                 live,
                 if live { "pause" } else { "play" },
                 if live { "Pause løpende lesing" } else { "Les verdier løpende (bare lesing)" },
@@ -2874,6 +2948,12 @@ impl RuntimePanel {
                     }
                 }
             }
+            // The graph is for a runtime without the scope, or while something is drawn in it.
+            if self.graph_wanted()
+                && crate::icons::tool_toggle(ui, true, self.watch_graph, "graph", "Graph beside the list").clicked()
+            {
+                self.watch_graph = !self.watch_graph;
+            }
             if force_program.is_some() || self.forces.active().next().is_some() {
                 ui.separator();
                 let warning = crate::i18n::tr(
@@ -2950,16 +3030,22 @@ impl RuntimePanel {
                     hover.push('\n');
                     hover.push_str(crate::i18n::tr("Runtimen sender bare verdier som endres. Watch spør ikke selv."));
                 }
-                ui.add(
-                    egui::Label::new(egui::RichText::new(status).small().color(crate::theme::muted()))
-                        .truncate(),
-                )
-                .on_hover_text(hover);
-                ui.label(egui::RichText::new("●").color(if active {
+                let dot = egui::RichText::new("●").color(if active {
                     crate::theme::success()
                 } else {
                     crate::theme::muted()
-                }));
+                });
+                // A narrow pane keeps the dot, or nothing, instead of drawing over the buttons.
+                if ui.available_width() > 90. {
+                    ui.add(
+                        egui::Label::new(egui::RichText::new(status).small().color(crate::theme::muted()))
+                            .truncate(),
+                    )
+                    .on_hover_text(hover.clone());
+                }
+                if ui.available_width() > 14. {
+                    ui.label(dot).on_hover_text(hover);
+                }
             });
         });
         if !available {
@@ -2973,247 +3059,283 @@ impl RuntimePanel {
         }
         let force_program = force_program.filter(|_| self.forces.enabled);
         ui.separator();
-        let height = ui.available_height().max(190.);
         let mut release = None;
-        // Three columns when there is room; in a narrow pane (a split layout such as
-        // Diagnostics) the three parts are tabs, so none is squeezed.
-        let sections = [crate::i18n::tr("Watch"), crate::i18n::tr("Trace"), crate::i18n::tr("Variables / Signals")];
-        if ui.available_width() >= WATCH_COLUMNS_WIDTH {
-            ui.columns(3, |panels| {
-                for (section, ui) in panels.iter_mut().enumerate() {
-                    self.watch_section(ui, section, height, &force_program, &mut release);
-                }
+        self.watch_add_row(ui);
+        let height = ui.available_height().max(150.);
+        let graph = self.watch_graph && self.graph_wanted();
+        if graph && ui.available_width() >= WATCH_COLUMNS_WIDTH {
+            ui.columns(2, |panels| {
+                self.watch_table(&mut panels[0], height, &force_program, &mut release);
+                self.watch_trend.show(&mut panels[1]);
             });
         } else {
-            let id = ui.id().with("watch-section");
-            let mut section = ui.ctx().data_mut(|d| d.get_temp::<usize>(id)).unwrap_or(0).min(2);
-            ui.horizontal(|ui| {
-                for (index, label) in sections.iter().enumerate() {
-                    if crate::theme::panel_tab(ui, section == index, label).clicked() {
-                        section = index;
-                    }
-                }
-            });
-            ui.ctx().data_mut(|d| d.insert_temp(id, section));
-            self.watch_section(ui, section, height, &force_program, &mut release);
+            if graph {
+                self.watch_trend.show(ui);
+                ui.separator();
+            }
+            self.watch_table(ui, ui.available_height().max(150.), &force_program, &mut release);
         }
         if let Some(command) = release {
             self.send_force(command);
         }
         popped_out
     }
-    /// One part of the Watch panel: 0 the values, 1 the trace, 2 the variables to pick.
-    fn watch_section(&mut self, ui: &mut egui::Ui, section: usize, height: f32, force_program: &Option<String>, release: &mut Option<crate::watch_force::Command>) {
-        match section {
-        0 => {
-            crate::theme::panel_header(
+    /// The graph is offered to a runtime without the scope, and while something is in it.
+    fn graph_wanted(&self) -> bool {
+        self.watch_trend.active() || self.watch_graph || (self.snapshot.is_some() && !self.scope_available())
+    }
+    /// The row above the Watch table: finding and adding variables, and the list's menu.
+    fn watch_add_row(&mut self, ui: &mut egui::Ui) {
+        let empty = Vec::new();
+        let (variables, program) = self.artifact.as_ref().map_or((&empty, ""), |a| (&a.variables, a.md5.as_str()));
+        let items: Vec<crate::variable_picker::Item> = variables
+            .iter()
+            .map(|v| crate::variable_picker::Item { path: &v.path, kind: &v.kind, chosen: self.watch_selection.paths.contains(&v.path) })
+            .collect();
+        let target = self.watch_trend.target();
+        let mut picks = Vec::new();
+        ui.horizontal_wrapped(|ui| {
+            let width = (ui.available_width() - 20.).clamp(120., 380.);
+            let hint = if items.is_empty() {
+                crate::i18n::tr("Build the program to find its variables").to_owned()
+            } else {
+                crate::i18n::format("Add a variable: search all {} …", &[&items.len().to_string()])
+            };
+            picks.extend(crate::variable_picker::field(ui, ui.id().with("watch-picker"), width, &hint, &items, program, target));
+            if ui
+                .add_enabled(!items.is_empty(), egui::Button::new(crate::i18n::tr("Choose variables…")))
+                .on_hover_text(crate::i18n::tr("All of the program's variables in a window, to add many at once"))
+                .clicked()
+            {
+                self.watch_browser.open = true;
+            }
+            ui.menu_button(crate::i18n::tr("List"), |ui| {
+                if ui
+                    .add_enabled(!items.is_empty(), egui::Button::new(crate::i18n::tr("Add the open program's variables")))
+                    .clicked()
+                {
+                    self.watch_open_program = true;
+                    ui.close_menu();
+                }
+                if ui
+                    .add_enabled(self.watch_updated.is_some() && !self.watch_selection.paths.is_empty(), egui::Button::new(crate::i18n::tr("Copy the values (CSV)")))
+                    .clicked()
+                {
+                    if let (Some(artifact), Some(updated)) = (&self.artifact, self.watch_updated) {
+                        ui.ctx().copy_text(crate::watch_export::csv(&artifact.md5, updated.elapsed().as_secs_f32(), &artifact.variables, &self.watch_selection.paths, &self.watch_values));
+                    }
+                    ui.close_menu();
+                }
+                ui.separator();
+                self.watch_selection.menu(ui);
+            });
+            if self.watch_selection.paths.len() > 12 {
+                ui.separator();
+                ui.add(
+                    crate::theme::field(&mut self.watch_filter)
+                        .id_salt("watch-table-filter")
+                        .desired_width(170.)
+                        .hint_text(crate::theme::hint(crate::i18n::tr("Filtrer Watch-tabellen …"))),
+                );
+                if !self.watch_filter.is_empty() && ui.small_button("×").on_hover_text(crate::i18n::tr("Tøm filter")).clicked() {
+                    self.watch_filter.clear();
+                }
+            } else {
+                self.watch_filter.clear();
+            }
+        });
+        let room = self.watch_selection.room();
+        picks.extend(self.watch_browser.show(ui.ctx(), crate::i18n::tr("Choose variables for Watch"), &items, room, program, target));
+        let (gone, new): (Vec<_>, Vec<_>) = picks.into_iter().partition(|p| p.chosen);
+        for pick in gone {
+            self.watch_selection.paths.remove(&pick.path);
+        }
+        if !new.is_empty() {
+            let added = self.watch_add(new.into_iter().map(|p| (p.path, p.kind)).collect());
+            self.watch_selection.say(added.err().unwrap_or_default());
+        }
+        if !self.watch_selection.message().is_empty() {
+            crate::theme::note(ui, self.watch_selection.message());
+        }
+    }
+    /// The Watch table: name, type, value, a small curve, and × to take the variable out.
+    fn watch_table(&mut self, ui: &mut egui::Ui, height: f32, force_program: &Option<String>, release: &mut Option<crate::watch_force::Command>) {
+        let Some(artifact) = &self.artifact else {
+            crate::page::empty(
                 ui,
-                "Watch",
-                crate::i18n::tr(if force_program.is_some() {
-                    "Lesing og force"
-                } else {
-                    "Bare lesing"
-                }),
+                crate::icons::Icon::Trace,
+                crate::i18n::tr("Ingen bygg lastet"),
+                crate::i18n::tr("Bygg et ST-, FBD-, Ladder- eller SFC-program for å finne variablene."),
+                None,
             );
-            if let Some(artifact) = &self.artifact {
-                let filter = self.watch_filter.trim().to_lowercase();
-                let visible: std::collections::BTreeSet<_> = artifact
-                    .variables
-                    .iter()
-                    .filter(|v| self.watch_selection.paths.contains(&v.path))
-                    .filter(|v| {
-                        filter.is_empty()
-                            || v.path.to_lowercase().contains(&filter)
-                            || v.kind.to_lowercase().contains(&filter)
-                    })
-                    .map(|v| v.path.clone())
-                    .collect();
-                ui.horizontal_wrapped(|ui| {
-                    ui.add(
-                        crate::theme::field(&mut self.watch_filter)
-                            .id_salt("watch-table-filter")
-                            .hint_text(crate::theme::hint(crate::i18n::tr("Filtrer Watch-tabellen …"))),
-                    );
-                    if ui.small_button(crate::i18n::tr("Tøm filter")).clicked() {
-                        self.watch_filter.clear();
+            return;
+        };
+        if self.watch_selection.paths.is_empty() {
+            if crate::page::empty(
+                ui,
+                crate::icons::Icon::Trace,
+                crate::i18n::tr("Nothing in Watch yet"),
+                crate::i18n::tr("Search above, or right-click a variable in a program and choose Add to Watch. Open programs show their values without Watch."),
+                Some(crate::i18n::tr("Add the open program's variables")),
+            ) {
+                self.watch_open_program = true;
+            }
+            return;
+        }
+        let filter = self.watch_filter.trim().to_lowercase();
+        let shown: Vec<&crate::build::Variable> = artifact
+            .variables
+            .iter()
+            .filter(|v| self.watch_selection.paths.contains(&v.path))
+            .filter(|v| filter.is_empty() || v.path.to_lowercase().contains(&filter) || v.kind.to_lowercase().contains(&filter))
+            .collect();
+        let known: std::collections::HashSet<&str> = artifact.variables.iter().map(|v| v.path.as_str()).collect();
+        let missing: Vec<String> = self
+            .watch_selection
+            .paths
+            .iter()
+            .filter(|p| !known.contains(p.as_str()) && (filter.is_empty() || p.to_lowercase().contains(&filter)))
+            .cloned()
+            .collect();
+        let reads = self.watch_reads();
+        let waiting = shown.iter().filter(|v| !reads.contains(v.path.as_str())).count();
+        if waiting > 0 {
+            crate::theme::note(ui, crate::i18n::format(
+                "{} of these are not read now: the open programs come first, and the runtime reads {} at a time.",
+                &[&waiting.to_string(), &self.read_limit().to_string()],
+            ));
+        }
+        let graph_wanted = self.graph_wanted();
+        let target = self.watch_trend.target();
+        const ROW: f32 = 26.;
+        let mut remove = None;
+        ui.spacing_mut().item_spacing.y = 0.;
+        let bottom = ui.cursor().top() + height;
+        // The columns take the table's width: the type and the curve only when there is room.
+        let width = ui.available_width().min(ui.clip_rect().width());
+        let kind_width = if width >= WATCH_TYPE_WIDTH { 90. } else { 0. };
+        let curve_width = if width >= WATCH_CURVE_WIDTH { (width * 0.18).clamp(110., 220.) } else { 0. };
+        let rest = (width - kind_width - curve_width - 30.).max(80.);
+        let columns = [rest * 0.6, kind_width, rest * 0.4, curve_width, 30.];
+        crate::theme::table_row(
+            ui,
+            &[
+                crate::i18n::tr("Variabel"),
+                if kind_width > 0. { crate::i18n::tr("Type") } else { "" },
+                crate::i18n::tr("Verdi"),
+                if curve_width > 0. { crate::i18n::tr("Curve") } else { "" },
+                "",
+            ],
+            &columns,
+            0,
+            false,
+            true,
+        );
+        let room = (bottom - ui.cursor().top()).max(ROW * 3.);
+        egui::ScrollArea::vertical()
+            .id_salt("watch-values-scroll")
+            .max_height(room)
+            .auto_shrink([false, true])
+            .show_rows(ui, ROW, shown.len() + missing.len(), |ui, rows| {
+                for index in rows {
+                    let Some(&variable) = shown.get(index) else {
+                        // In the list, but not in this build.
+                        let path = &missing[index - shown.len()];
+                        let row = crate::theme::table_row(ui, &[path, "", crate::i18n::tr("Finnes ikke i dette bygget"), "", ""], &columns, index, false, false)
+                            .on_hover_text(crate::i18n::tr("The latest build has no such variable. It stays in the list for a build that has it."));
+                        if remove_button(ui, &row, path) {
+                            remove = Some(path.clone());
+                        }
+                        continue;
+                    };
+                    let current = self.watch_values.get(&variable.path);
+                    let previous = self.watch_previous.get(&variable.path);
+                    let displayed = self.watch_format.display(&variable.kind, current.map(String::as_str).unwrap_or("—"));
+                    let changed = matches!((current, previous), (Some(value), Some(old)) if value != old);
+                    let forced = self.forces.is_forced(&variable.path);
+                    let mut value = if changed { format!("● {displayed}") } else { displayed.clone() };
+                    if forced {
+                        value.push_str("  [F]");
                     }
-                    ui.label(format!(
-                        "{} / {}",
-                        visible.len(),
-                        self.watch_selection.paths.len()
-                    ));
-                    if ui
-                        .add_enabled(
-                            !visible.is_empty(),
-                            egui::Button::new(crate::i18n::tr("Kopier synlige rader (CSV)")),
-                        )
-                        .clicked()
-                    {
-                        let formatted = artifact
-                            .variables
-                            .iter()
-                            .filter_map(|v| {
-                                self.watch_values.get(&v.path).map(|value| {
-                                    (v.path.clone(), self.watch_format.display(&v.kind, value))
-                                })
-                            })
-                            .collect();
-                        let age = self
-                            .watch_updated
-                            .map(|updated| updated.elapsed().as_secs_f32())
-                            .unwrap_or(0.);
-                        ui.ctx().copy_text(crate::watch_export::csv(
-                            &artifact.md5,
-                            age,
-                            &artifact.variables,
-                            &visible,
-                            &formatted,
-                        ));
+                    let kind = if kind_width > 0. { variable.kind.as_str() } else { "" };
+                    let row = crate::theme::table_row(ui, &[&variable.path, kind, &value, "", ""], &columns, index, false, false);
+                    if curve_width > 0. {
+                        if let Some(points) = self.watch_history.get(&variable.path) {
+                            let left = row.rect.left() + columns[..3].iter().sum::<f32>();
+                            let area = egui::Rect::from_x_y_ranges(left + 6.0..=left + curve_width - 6., row.rect.top() + 5.0..=row.rect.bottom() - 5.);
+                            curve(&ui.painter_at(area.expand(2.)), area, points, variable.kind == "BOOL");
+                        }
                     }
-                });
-                egui::ScrollArea::both()
-                    .id_salt("watch-values-scroll")
-                    .max_height(height - 65.)
-                    .show(ui, |ui| {
-                        crate::theme::table_row(
-                            ui,
-                            &[
-                                crate::i18n::tr("Variabel"),
-                                crate::i18n::tr("Type"),
-                                crate::i18n::tr("Verdi"),
-                            ],
-                            &[5., 2., 3.],
-                            0,
-                            false,
-                            true,
-                        );
-                        for (index, variable) in artifact
-                            .variables
-                            .iter()
-                            .filter(|v| visible.contains(&v.path))
-                            .enumerate()
-                        {
-                            let current = self.watch_values.get(&variable.path);
-                            let previous = self.watch_previous.get(&variable.path);
-                            let displayed = self.watch_format.display(
-                                &variable.kind,
-                                current.map(String::as_str).unwrap_or("—"),
-                            );
-                            let changed =
-                                matches!((current,previous),(Some(value),Some(old)) if value!=old);
-                            let value = if changed {
-                                format!("● {displayed}")
-                            } else {
-                                displayed.clone()
-                            };
-                            let forced = self.forces.is_forced(&variable.path);
-                            let value = if forced { format!("{value}  [F]") } else { value };
-                            let response = crate::theme::table_row(
-                                ui,
-                                &[&variable.path, &variable.kind, &value],
-                                &[5., 2., 3.],
-                                index,
-                                false,
-                                false,
-                            );
-                            let response = if changed {
-                                response.on_hover_text(format!(
-                                    "{}: {}",
-                                    crate::i18n::tr("Forrige verdi"),
-                                    self.watch_format.display(&variable.kind, previous.unwrap())
-                                ))
-                            } else {
-                                response
-                            };
-                            let response=response.interact(egui::Sense::click_and_drag());
-                            response.dnd_set_drag_payload(crate::watch_trend::Signal {path:variable.path.clone(),kind:variable.kind.clone(),program:artifact.md5.clone(),target:self.watch_trend.target()});
-                            response.context_menu(|ui| {
-                                if let Some(program) = &force_program {
-                                    if ui.button(crate::i18n::tr("Force verdi …")).clicked() {
-                                        self.forces.begin(program, variable.symbol(), current.cloned());
-                                        ui.close_menu();
-                                    }
-                                }
-                                if forced && ui.button(crate::i18n::tr("Frigi force")).clicked() {
-                                    let selected = self.forces.active().filter(|f| f.symbol.path == variable.path).cloned().collect();
-                                    *release = Some(crate::watch_force::Command::Release(selected));
-                                    ui.close_menu();
-                                }
-                                if ui.button(crate::i18n::tr("Add to scope")).clicked() {
-                                    if !self.scope.recording() {
-                                        self.scope.configure(Some(artifact));
-                                        self.scope.add(&variable.path, &variable.kind);
-                                    }
-                                    self.scope_requested = true;
-                                    ui.close_menu();
-                                }
-                                if ui.button(crate::i18n::tr("Add to graph")).clicked() {
-                                    self.watch_trend
-                                        .add(variable.path.clone(), variable.kind.clone());
-                                    ui.close_menu();
-                                }
-                                if let Some(id) = crate::extension_setup::offer_menu(ui, &variable.kind) {
-                                    self.offer_request = Some(crate::extension_setup::Chosen {
-                                        id,
-                                        name: variable.path.clone(),
-                                        owner: String::new(),
-                                        kind: variable.kind.clone(),
-                                    });
-                                }
-                                if ui.button(crate::i18n::tr("Kopier variabelnavn")).clicked() {
-                                    ui.ctx().copy_text(variable.path.clone());
-                                    ui.close_menu();
-                                }
-                                if ui
-                                    .add_enabled(
-                                        current.is_some(),
-                                        egui::Button::new(crate::i18n::tr("Kopier vist verdi")),
-                                    )
-                                    .clicked()
-                                {
-                                    ui.ctx().copy_text(displayed.clone());
-                                    ui.close_menu();
-                                }
+                    let mut hover = format!("{} · {}", variable.path, variable.kind);
+                    if let (true, Some(previous)) = (changed, previous) {
+                        hover.push_str(&format!("\n{}: {}", crate::i18n::tr("Forrige verdi"), self.watch_format.display(&variable.kind, previous)));
+                    }
+                    let response = row.interact(egui::Sense::click_and_drag()).on_hover_text(hover);
+                    response.dnd_set_drag_payload(crate::watch_trend::Signal { path: variable.path.clone(), kind: variable.kind.clone(), program: artifact.md5.clone(), target });
+                    if remove_button(ui, &response, &variable.path) {
+                        remove = Some(variable.path.clone());
+                    }
+                    response.context_menu(|ui| {
+                        if let Some(program) = &force_program {
+                            if ui.button(crate::i18n::tr("Force verdi …")).clicked() {
+                                self.forces.begin(program, variable.symbol(), current.cloned());
+                                ui.close_menu();
+                            }
+                        }
+                        if forced && ui.button(crate::i18n::tr("Frigi force")).clicked() {
+                            let selected = self.forces.active().filter(|f| f.symbol.path == variable.path).cloned().collect();
+                            *release = Some(crate::watch_force::Command::Release(selected));
+                            ui.close_menu();
+                        }
+                        if ui.button(crate::i18n::tr("Add to scope")).clicked() {
+                            if !self.scope.recording() {
+                                self.scope.configure(Some(artifact));
+                                self.scope.add(&variable.path, &variable.kind);
+                            }
+                            self.scope_requested = true;
+                            ui.close_menu();
+                        }
+                        if graph_wanted && ui.button(crate::i18n::tr("Add to graph")).clicked() {
+                            self.watch_trend
+                                .add(variable.path.clone(), variable.kind.clone());
+                            self.watch_graph = true;
+                            ui.close_menu();
+                        }
+                        if let Some(id) = crate::extension_setup::offer_menu(ui, &variable.kind) {
+                            self.offer_request = Some(crate::extension_setup::Chosen {
+                                id,
+                                name: variable.path.clone(),
+                                owner: String::new(),
+                                kind: variable.kind.clone(),
                             });
                         }
-                        if visible.is_empty() {
-                            ui.label(crate::i18n::tr(
-                                "Ingen Watch-variabler samsvarer med filteret.",
-                            ));
+                        if ui.button(crate::i18n::tr("Kopier variabelnavn")).clicked() {
+                            ui.ctx().copy_text(variable.path.clone());
+                            ui.close_menu();
+                        }
+                        if ui
+                            .add_enabled(
+                                current.is_some(),
+                                egui::Button::new(crate::i18n::tr("Kopier vist verdi")),
+                            )
+                            .clicked()
+                        {
+                            ui.ctx().copy_text(displayed.clone());
+                            ui.close_menu();
+                        }
+                        ui.separator();
+                        if ui.button(crate::i18n::tr("Remove from Watch")).clicked() {
+                            remove = Some(variable.path.clone());
+                            ui.close_menu();
                         }
                     });
-            } else {
-                ui.label(crate::i18n::tr("Ingen bygg lastet"));
-                crate::theme::note(ui, crate::i18n::tr(
-                    "Bygg et ST-, FBD-, Ladder- eller SFC-program for å finne variablene.",
-                ));
-            }
+                }
+            });
+        if shown.is_empty() && missing.is_empty() {
+            crate::theme::note(ui, crate::i18n::tr("Ingen Watch-variabler samsvarer med filteret."));
         }
-        1 => {
-            crate::theme::panel_header(ui, crate::i18n::tr("Trace"), crate::i18n::tr("Runtime-avlesninger"));
-            self.watch_trend.show(ui);
-        }
-        _ => {
-            crate::theme::panel_header(
-                ui,
-                crate::i18n::tr("Variables / Signals"),
-                crate::i18n::tr("Byggesymboler"),
-            );
-            if let Some(artifact) = &self.artifact {
-                ui.add_enabled_ui(!self.busy(), |ui| {
-                    egui::ScrollArea::vertical()
-                        .id_salt("signals-scroll")
-                        .max_height(height)
-                        .show(ui, |ui| {
-                            self.watch_selection.show(ui, &artifact.variables, &artifact.md5, self.watch_trend.target());
-                        });
-                });
-            } else {
-                crate::theme::note(ui, crate::i18n::tr(
-                    "Signaler blir tilgjengelige etter vellykket bygging.",
-                ));
-            }
-        }
+        if let Some(path) = remove {
+            self.watch_selection.paths.remove(&path);
         }
     }
     pub fn set_profile_name(&mut self, name: &str) {
@@ -3455,6 +3577,17 @@ impl RuntimePanel {
             }
             self.watch_trend
                 .sample(std::time::Instant::now(), &values, &artifact.md5);
+            // The curve on each row: numbers and BOOL of the list, the last ones.
+            let list = &self.watch_selection.paths;
+            self.watch_history.retain(|path, _| list.contains(path));
+            for variable in artifact.variables.iter().filter(|v| list.contains(&v.path)) {
+                let Some(value) = values.get(&variable.path).and_then(|text| crate::watch_trend::number(&variable.kind, text)) else { continue };
+                let points = self.watch_history.entry(variable.path.clone()).or_default();
+                points.push_back(value);
+                if points.len() > HISTORY {
+                    points.pop_front();
+                }
+            }
         }
         self.watch_previous = std::mem::replace(&mut self.watch_values, values);
         self.watch_updated = Some(std::time::Instant::now());
@@ -3743,7 +3876,6 @@ impl RuntimePanel {
                 Ok(Response::Built(result)) => match result {
                     Ok(artifact) => {
                         self.last_build_ok = Some(true);
-                        self.watch_selection.rebuild(&artifact.variables);
                         self.build_log = artifact.log.clone();
                         let platform = artifact.target.clone().unwrap_or_else(|| crate::i18n::tr("denne PC-en").into());
                         self.message = crate::i18n::format("Programbygg fullført for {}. {} variabler tilgjengelige i Watch. Ingen opplasting utført.", &[&platform, &artifact.variables.len().to_string()]);
@@ -3852,7 +3984,6 @@ impl RuntimePanel {
                         .iter()
                         .filter_map(plc_studio::watch_data::Variable::from_symbol)
                         .collect();
-                    self.watch_selection.rebuild(&variables);
                     self.message = crate::i18n::format("{} points listed from the device. Open Watch to read them.", &[&variables.len().to_string()]);
                     if points.truncated {
                         self.message.push(' ');
@@ -4027,7 +4158,7 @@ impl RuntimePanel {
                     .and_then(|a| self.watch_request(a))
                 {
                     self.send(Action::Watch(artifact));
-                } else {
+                } else if self.watch_selection.paths.is_empty() {
                     self.watch_enabled = false;
                 }
             }
@@ -5021,7 +5152,9 @@ impl RuntimePanel {
         if !self.online_visible||!available{return None;}
         let instance=if globals{crate::i18n::tr("Globale variabler").to_owned()}else{self.online_instance.clone()};
         let prefix=format!("{}.",if globals{crate::online_values::GLOBALS.to_ascii_uppercase()}else{self.online_instance.to_ascii_uppercase()});
-        self.watch_selection.include_online(&artifact.variables,&prefix,extra);
+        let (first,members)=crate::watch_selection::online_reads(&artifact.variables,&prefix,extra);
+        self.online_reads.retain(|_,reads|reads.at.elapsed()<STILL_SHOWN);
+        self.online_reads.insert(prefix.clone(),OnlineReads{at:std::time::Instant::now(),program:artifact.md5.clone(),first,members});
         let read=self.watch_updated?;let max_age=Duration::from_millis((self.watch_interval_ms*3).max(2000));
         if self.watch_program!=artifact.md5||read.elapsed()>max_age {
             crate::theme::note(ui, crate::i18n::tr("Waiting for fresh Watch samples. No values are inferred."));return None;
@@ -5050,7 +5183,7 @@ impl RuntimePanel {
         let variables=vec![crate::build::Variable{address:None,array:0,element:0,path:"PREVIEW.SINE".into(),kind:"REAL".into(),size:4},crate::build::Variable{address:None,array:0,element:1,path:"PREVIEW.PULSE".into(),kind:"BOOL".into(),size:1}];
         self.profile_name="OFFLINE PREVIEW DATA".into();
         self.artifact=Some(crate::build::Artifact{runtime_io:None,task:self.task.clone(),source:String::new(),zip:String::new(),sha256:String::new(),md5:"offline-preview-data".into(),variables: variables.clone(),log:"Offline graph preview; no runtime contacted.".into(),target:None,retained:None,services:Vec::new()});
-        self.watch_selection.reset(&variables);self.watch_trend.configure(&variables,&self.watch_selection.paths,"offline-preview-data",self.watch_selection.limit());
+        self.watch_selection.paths=variables.iter().map(|v|v.path.clone()).collect();self.watch_trend.configure(&variables,"offline-preview-data");self.watch_graph=true;
         for variable in &variables{self.watch_trend.add(variable.path.clone(),variable.kind.clone());}
         let start=std::time::Instant::now()-Duration::from_secs(30);
         for index in 0..300 {
@@ -5116,6 +5249,7 @@ impl RuntimePanel {
     /// Each frame: the scope's next request when the connection is free, and its window.
     fn scope_tick(&mut self, ctx: &egui::Context) {
         self.scope.configure(self.artifact.as_ref());
+        self.scope.instruments_tick(ctx);
         self.scope.trigger_supported = self.snapshot.as_ref().is_some_and(|s| s.capabilities.scope_trigger);
         self.scope.auto_supported = self.snapshot.as_ref().is_some_and(|s| s.capabilities.scope_auto);
         self.scope.blackbox_supported = self.snapshot.as_ref().is_some_and(|s| s.capabilities.blackbox);
@@ -5134,17 +5268,48 @@ impl RuntimePanel {
         self.scope_trace_request();
     }
     pub fn trend_window(&mut self,ctx:&egui::Context) {
-        self.watch_what_the_runtime_reads();
+        self.watch_selection.limit=self.watch_symbol_limit();
         self.scope_tick(ctx);
         self.service_log_tick(ctx);
         self.service_log.window(ctx);
         self.online_change_window(ctx);
         if !self.watch_trend.active(){return;}
-        if let Some(artifact)=&self.artifact {self.watch_trend.configure(&artifact.variables,&self.watch_selection.paths,&artifact.md5,self.watch_selection.limit());}
-        else {self.watch_trend.configure(&[],&std::collections::BTreeSet::new(),"",self.watch_selection.limit());}
+        if let Some(artifact)=&self.artifact {self.watch_trend.configure(&artifact.variables,&artifact.md5);}
+        else {self.watch_trend.configure(&[],"");}
         self.watch_trend.window(ctx,&format!("{} · {}",self.profile_name,self.endpoint));
-        for path in self.watch_trend.paths() { if self.watch_selection.paths.len()<self.watch_selection.limit() {self.watch_selection.paths.insert(path.into());} }
     }
+}
+/// The × at the end of a Watch row.
+fn remove_button(ui: &egui::Ui, row: &egui::Response, path: &str) -> bool {
+    let rect = egui::Rect::from_min_max(egui::pos2(row.rect.right() - 30., row.rect.top()), row.rect.max);
+    let response = ui
+        .interact(rect, ui.id().with(("watch-remove", path)), egui::Sense::click())
+        .on_hover_text(crate::i18n::tr("Remove from Watch"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "×"));
+    let color = if response.hovered() { crate::theme::text() } else { crate::theme::muted().gamma_multiply(0.7) };
+    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "×", egui::FontId::proportional(15.), color);
+    response.clicked()
+}
+/// The last readings as a small curve between their own lowest and highest value.
+fn curve(painter: &egui::Painter, area: egui::Rect, points: &std::collections::VecDeque<f64>, steps: bool) {
+    if points.len() < 2 {
+        return;
+    }
+    let (low, high) = points.iter().fold((f64::MAX, f64::MIN), |(l, h), v| (l.min(*v), h.max(*v)));
+    let (low, high) = if steps { (0., 1.) } else { (low, high) };
+    let at = |index: usize, value: f64| {
+        let y = if high > low { ((value - low) / (high - low)) as f32 } else { 0.5 };
+        egui::pos2(area.left() + area.width() * index as f32 / (HISTORY - 1) as f32, area.bottom() - area.height() * y)
+    };
+    let mut line: Vec<egui::Pos2> = Vec::with_capacity(points.len() * 2);
+    for (index, value) in points.iter().enumerate() {
+        let point = at(index, *value);
+        if let (true, Some(last)) = (steps, line.last().copied()) {
+            line.push(egui::pos2(point.x, last.y));
+        }
+        line.push(point);
+    }
+    painter.add(egui::Shape::line(line, egui::Stroke::new(1.4_f32, crate::theme::accent())));
 }
 /// One line with a running task's figures.
 /// A task type's name on the task page.
@@ -5278,7 +5443,7 @@ fn update_offer(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     #[test]
     fn new_bus_drivers_are_offered_beside_the_same_runtime_when_it_takes_them() {
         let driver = |name: &str, version: &str| plc_runtime_client::DriverStatus { name: name.into(), version: version.into(), ..Default::default() };
@@ -5339,24 +5504,55 @@ mod tests {
         texts
     }
 
+    /// A panel with a build of three variables, for the Watch tests and the previews.
+    pub(crate) fn watch_panel(list: &[&str]) -> super::RuntimePanel {
+        let variables = [("MAIN_1.SPEED", "REAL"), ("MAIN_1.RUN", "BOOL"), ("MAIN_1.LEVEL", "INT"), ("MAIN_1.PUMP.TOTAL", "DINT"), ("GRIDPOWER", "REAL")]
+            .iter()
+            .enumerate()
+            .map(|(i, (path, kind))| crate::build::Variable { address: None, array: 0, element: i as u16 as _, path: path.to_string(), kind: kind.to_string(), size: 4 })
+            .collect();
+        let artifact = Some(crate::build::Artifact { runtime_io: None, task: Default::default(), source: String::new(), zip: String::new(), sha256: String::new(), md5: "build".into(), variables, log: String::new(), target: None, retained: None, services: Vec::new() });
+        let mut panel = super::RuntimePanel { artifact, ..Default::default() };
+        panel.set_watch_list(list.iter().map(|p| p.to_string()).collect());
+        for i in 0..90 {
+            let value = |v: f64| format!("{v:.2}");
+            panel.show_watch("build".into(), [
+                ("MAIN_1.SPEED".to_string(), value(50. + 20. * (i as f64 / 9.).sin())),
+                ("MAIN_1.RUN".to_string(), if i % 30 < 18 { "TRUE".into() } else { "FALSE".into() }),
+                ("MAIN_1.LEVEL".to_string(), (i / 3).to_string()),
+                ("GRIDPOWER".to_string(), value(3.2)),
+            ].into());
+        }
+        panel
+    }
+
     #[test]
-    fn watch_shows_columns_when_wide_and_tabs_when_narrow() {
+    fn watch_starts_empty_and_shows_what_the_user_adds_with_a_button_to_remove_it() {
         let has = |texts: &[(String, egui::Pos2)], text: &str| texts.iter().any(|(t, _)| t == text);
         let at = |texts: &[(String, egui::Pos2)], text: &str| texts.iter().find(|(t, _)| t == text).unwrap().1;
-        let (pick, trace) = (crate::i18n::tr("Signaler blir tilgjengelige etter vellykket bygging."), crate::i18n::tr("Clear samples"));
-        // Wide: the three parts side by side.
         let ctx = egui::Context::default();
-        let mut panel = super::RuntimePanel::default();
+        let mut panel = watch_panel(&[]);
         let texts = watch_texts(&ctx, &mut panel, 1400., None);
-        assert!(has(&texts, crate::i18n::tr("Ingen bygg lastet")) && has(&texts, trace) && has(&texts, pick));
-        // Narrow: tabs, the values first; a click on a tab shows that part alone.
+        assert!(has(&texts, crate::i18n::tr("Nothing in Watch yet")), "{texts:?}");
+        assert!(!has(&texts, crate::i18n::tr("Clear samples")), "no graph until it is wanted");
+        // The button asks Studio, which knows the open program.
+        let add = at(&texts, crate::i18n::tr("Add the open program's variables"));
+        watch_texts(&ctx, &mut panel, 1400., Some(add));
+        assert!(std::mem::take(&mut panel.watch_open_program));
+        // The rows, one that this build does not have, and × to take one out.
+        let mut panel = watch_panel(&["MAIN_1.SPEED", "MAIN_1.RUN", "MAIN_1.GONE"]);
         let ctx = egui::Context::default();
-        let mut panel = super::RuntimePanel::default();
-        let texts = watch_texts(&ctx, &mut panel, 600., None);
-        assert!(has(&texts, crate::i18n::tr("Ingen bygg lastet")) && !has(&texts, trace) && !has(&texts, pick));
-        let tab = at(&texts, crate::i18n::tr("Variables / Signals"));
-        let texts = watch_texts(&ctx, &mut panel, 600., Some(tab));
-        assert!(has(&texts, pick) && !has(&texts, crate::i18n::tr("Ingen bygg lastet")), "{texts:?}");
+        let texts = watch_texts(&ctx, &mut panel, 1000., None);
+        assert!(has(&texts, "MAIN_1.SPEED") && has(&texts, "MAIN_1.RUN") && has(&texts, "MAIN_1.GONE"));
+        assert!(has(&texts, crate::i18n::tr("Finnes ikke i dette bygget")) && !has(&texts, "MAIN_1.LEVEL"));
+        assert_eq!(panel.watch_history["MAIN_1.SPEED"].len(), 90);
+        let row = at(&texts, "MAIN_1.SPEED").y;
+        let remove = texts.iter().find(|(t, p)| t == "×" && (p.y - row).abs() < 4.).unwrap().1;
+        watch_texts(&ctx, &mut panel, 1000., Some(remove));
+        assert_eq!(panel.watch_list(), ["MAIN_1.GONE", "MAIN_1.RUN"]);
+        // A narrow pane keeps the name and the value.
+        let texts = watch_texts(&egui::Context::default(), &mut panel, 340., None);
+        assert!(has(&texts, "MAIN_1.RUN") && !has(&texts, "BOOL"), "{texts:?}");
     }
 
     #[test]
@@ -6347,6 +6543,37 @@ mod tests {
         assert!(!panel.watch_enabled);
         assert!(panel.message.contains("abonnementer"));
         assert!(commands.try_recv().is_err());
+    }
+
+    #[test]
+    fn an_open_program_is_read_whole_whatever_was_open_before() {
+        let mut panel=RuntimePanel {online_visible:true,..Default::default()};
+        panel.snapshot=Some(Snapshot{ login: None, drivers: Vec::new(),version:"test".into(),state:RunState::Running,capabilities:plc_runtime_client::Capabilities{variables:plc_runtime_client::VariableAccess{read:true,max_symbols:512,..Default::default()},..Default::default()},test_server:true,target:None,services:Vec::new(),io:None,remote_io:Vec::new(),tasks:Vec::new()});
+        // Eight programs with 200 variables each: far more than the runtime reads at once.
+        let variables:Vec<_>=(0..8).flat_map(|p|(0..200).map(move |v|crate::build::Variable{address:None,array:0,element:p*200+v,path:format!("P{p}.V{v:03}"),kind:"BOOL".into(),size:1})).collect();
+        panel.artifact=Some(crate::build::Artifact{runtime_io:None,task:panel.task.clone(),source:"source".into(),zip:String::new(),sha256:String::new(),md5:"current".into(),variables:variables.clone(),log:String::new(),target:None,retained:None,services:Vec::new()});
+        let count=|panel:&RuntimePanel,p:usize|panel.watch_request(panel.artifact.as_ref().unwrap()).map_or(0,|r|r.variables.iter().filter(|v|v.path.starts_with(&format!("P{p}."))).count());
+        // Nothing on the screen: nothing to read, and Watch is not switched off by it.
+        assert!(panel.watch_request(panel.artifact.as_ref().unwrap()).is_none());
+        let ctx=egui::Context::default();
+        let open=|panel:&mut RuntimePanel,p:usize| {let _=ctx.run(egui::RawInput::default(),|ctx|{egui::CentralPanel::default().show(ctx,|ui|{let _=panel.online_controls(ui,"source",&[format!("P{p}")],&[]);});});};
+        for p in 0..8 {
+            open(&mut panel,p);
+            assert_eq!(count(&panel,p),200,"program {p}");
+            // The tab is left: two seconds later its variables are no longer read.
+            for reads in panel.online_reads.values_mut(){reads.at-=Duration::from_secs(3);}
+            assert_eq!(count(&panel,p),0,"program {p}");
+        }
+        assert!(panel.watch_selection.paths.is_empty(),"opening programs does not change the Watch list");
+        // What the user watches is read after the open program, and the first one starts the reading.
+        open(&mut panel,7);
+        panel.watch_enabled=false;
+        panel.watch_add(vec![("P0.V001".into(),"BOOL".into()),("P1.V001".into(),"BOOL".into())]).unwrap();
+        assert!(panel.watch_enabled);
+        assert_eq!((count(&panel,7),count(&panel,0),count(&panel,1)),(200,1,1));
+        // Programs of an older build are not read.
+        panel.artifact.as_mut().unwrap().md5="next".into();
+        assert_eq!(panel.watch_reads().len(),2);
     }
 
     #[test]

@@ -138,3 +138,7 @@ Enheten har for mange innstillinger	The device has too many settings	Das Gerät 
 Ugyldig del av innstillingene til enheten: {}	Invalid section of the device's settings: {}	Ungültiger Abschnitt der Geräteeinstellungen: {}	Section non valide des réglages de l'appareil : {}
 Ugyldig innstilling: {}	Invalid setting: {}	Ungültige Einstellung: {}	Réglage non valide : {}
 Innstillingene til enheten er større enn 8 MiB	The device's settings are larger than 8 MiB	Die Geräteeinstellungen sind größer als 8 MiB	Les réglages de l'appareil dépassent 8 Mio
+Instrumentet har format {}; dette Studio kjenner {}.	The instrument has format {}; this Studio knows {}.	Das Instrument hat Format {}; dieses Studio kennt {}.	L’instrument a le format {} ; ce Studio connaît {}.
+Instrumentet beskriver innstillingene sine feil.	The instrument describes its settings wrongly.	Das Instrument beschreibt seine Einstellungen falsch.	L’instrument décrit mal ses réglages.
+Instrumentet beskriver kanalene sine feil.	The instrument describes its channels wrongly.	Das Instrument beschreibt seine Kanäle falsch.	L’instrument décrit mal ses voies.
+Instrumentet sendte målinger som ikke passer til kanalene.	The instrument sent samples that do not fit its channels.	Das Instrument hat Messwerte gesendet, die nicht zu seinen Kanälen passen.	L’instrument a envoyé des mesures qui ne correspondent pas à ses voies.

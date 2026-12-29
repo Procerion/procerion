@@ -9,7 +9,12 @@ Watch zeigt die Werte der Programmvariablen, während das Programm auf der Steue
 
 - Erstellen und übertragen Sie das Programm zuerst, damit Studio seine Variablen kennt.
 - Live-Werte lesen (nur Lesen) aktualisiert die Werte laufend; Einmal lesen macht eine Momentaufnahme.
+- Watch zeigt die Variablen, die Sie gewählt haben, und ist am Anfang leer. Suchen Sie im Feld oben nach Name oder Typ und wählen Sie mit Enter oder Klick. Variablen wählen … öffnet ein Fenster, um viele auf einmal hinzuzufügen.
+- In einem Programm (ST, FBD, Ladder, SFC) oder einer Variablenliste: Klicken Sie mit der rechten Maustaste auf eine Variable und wählen Sie Zu Watch hinzufügen oder Zum Scope hinzufügen.
+- Liste → Variablen des geöffneten Programms hinzufügen übernimmt das ganze Programm. × in der Zeile nimmt die Variable wieder heraus. Die Liste wird mit dem Projekt gespeichert.
+- Die Kurve in der Zeile zeigt die letzten Messwerte. Ziehen Sie die Variable in das Oszilloskop, um sie in jedem Zyklus aufzuzeichnen; das Schild am Mauszeiger sagt, ob sie dort abgelegt werden kann.
 - Geänderte Werte werden hervorgehoben. Fahren Sie mit der Maus über einen Wert, um den vorherigen zu sehen.
+- Die Online-Werte eines geöffneten Programms werden zuerst gelesen, ohne die Watch-Liste zu ändern. Hat das Programm mehr Variablen, als die Runtime auf einmal liest, bekommt die Liste den restlichen Platz.
 
 ## Forcen
 

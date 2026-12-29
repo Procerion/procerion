@@ -8,7 +8,7 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 ## Enregistrer
 
 - Ouvrez l’oscilloscope avec Débogage → Oscilloscope, ou avec Oscilloscope dans Watch.
-- Ajouter des voies : faites glisser des variables depuis Watch ou Variables / Signaux, ou choisissez Ajouter au scope dans le menu contextuel de Watch. Jusqu’à 16 voies : BOOL, nombres et TIME.
+- Ajouter des voies : cherchez dans le champ au-dessus des voies, qui trouve toutes les variables du programme, faites glisser une variable depuis Watch, ou faites un clic droit dessus dans Watch ou dans un programme et choisissez Ajouter au scope. Jusqu’à 16 voies : BOOL, nombres et TIME.
 - Choisissez la tâche, une exécution sur n et le nombre d’échantillons, puis appuyez sur Enregistrer. Arrêt termine.
 - Les voies analogiques partagent un axe, ou en ont chacune un avec Échelles propres. Les voies BOOL sont des pistes numériques en dessous.
 - La molette zoome, le glisser déplace, un double clic montre tout. Suivre garde les dernières secondes à l’écran. La frise sous le tracé montre tout l’enregistrement.
@@ -44,6 +44,15 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 - Placez seulement le curseur A pour voir un instant, ou A et B pour les échantillons entre eux.
 - Les courbes demandent une tâche et une entrée rapides : 1 ms donne 20 échantillons par période à 50 Hz. Avec un module de mesure, les voies contiennent plutôt des valeurs efficaces.
 - + Vue → Événements et comparaison place les enregistrements de protections (COMTRADE), les enregistrements sauvegardés et celui-ci sur un axe de temps, alignés par les horloges, les déclenchements, les formes d’onde ou à la main, avec une liste de tous les événements. Ouvrir dans l’oscilloscope permet d’utiliser curseurs, FFT et Analyse de réseau sur un tel enregistrement.
+
+## Instruments de mesure
+
+- Le bouton **+ Instrument** à côté des courbes connecte un instrument de mesure, et ses mesures deviennent des voies à côté de celles de l’automate. Les instruments viennent avec l’extension Instruments de mesure ; elle en contient un simulé pour essayer.
+- Sans voie de l’automate, l’oscilloscope peut enregistrer l’instrument seul, sans connexion ni compilation.
+- Le plus rapide de l’automate et des instruments fixe les échantillons. Les autres gardent leur dernière valeur jusqu’à la suivante.
+- Les informations de l’enregistrement disent de combien les temps de l’automate et de l’instrument peuvent différer.
+- Si l’instrument perd le contact, la courbe a un trou, et Studio se reconnecte tout seul.
+- Studio lit seulement l’instrument, il n’y règle rien.
 
 ## Échelle et lissage
 

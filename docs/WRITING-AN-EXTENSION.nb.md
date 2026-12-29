@@ -21,6 +21,7 @@ Studio bygges aldri på nytt, og ingenting lastes inn i Studios prosess.
 | Kompilator (rollen `compiler`) | Bygger ST-en Studio lager, til et program for runtimen din. | I runtime-adapterens prosess |
 | Verktøy | Et program med eget vindu for innstillinger Studio ikke dekker, startet fra Studio med enhetens adresse. | Egen prosess |
 | Analyse for skopet (`scope = "analysis"`) | Regner ut noe fra skopets samplinger; Studio tegner det som paneler i brukerens visninger. | Egen prosess, startet når en visning bruker den |
+| Måleinstrument for skopet (`scope = "instrument"`) | Leser et instrument; målingene er kanaler ved siden av PLS-ens. | Egen prosess per instrument, mens det er tilkoblet |
 | Utvidelse på prosjektet (`scope = "engineering"`) | Leser det åpne prosjektet, får beskjed når det endres, foreslår endringer brukeren tar inn, og leser, kontrollerer og skriver innstillingsfiler for enheter som ikke er PLS-er, for eksempel vern. | Egen prosess, startet av brukeren eller når innstillingene åpnes |
 | Hjelpesider | Sider i Studios hjelp under *Utvidelser*, åpnes med F1 på nøklene sine. | Leses av Studio |
 | Bussdriver | Driver en feltbuss for Procerion Runtime på PLS-en. | Egen prosess på PLS-en, se [FELTBUSS-OG-ENHETSPAKKER.nb.md](FELTBUSS-OG-ENHETSPAKKER.nb.md) |
@@ -380,6 +381,25 @@ Format 3 (Studio 0.999.361). En eldre Studio avviser en beskrivelse med `format`
   logaritmisk, med områder, kurver (stiplet, prikker, med pil eller etikett) og merker, for eksempel fuktig luft, en
   pumpekurve eller en ventilkarakteristikk. En kurve med `times_s` setter markør A når den klikkes.
 - `lines` kan ha `bands` (en toleranse, et tidsrom) og `flags` (et navngitt øyeblikk).
+
+## Et måleinstrument for skopet
+
+Et verktøy med `scope = "instrument"` (Studio 0.999.371, også i en pakke med `kind = "tools"`) snakker
+med et instrument, og Studio viser målingene som kanaler i skopet, ved siden av PLS-ens eller alene. Det
+har ikke eget vindu; Studio tegner innstillingene. `extensions/instruments` har en simulert luftmåler,
+effektanalysator og et multimeter å begynne med.
+
+Studio starter én prosess per instrument, og de to skriver ett JSON-objekt per linje
+(`plc_runtime_client::instrument`, format 1): `describe` → innstillingene, `connect` → hvem som svarte,
+kanalene og hvor ofte det kan måle, `start` → samplinger av seg selv til `stop`. Meldingene står i
+[den engelske siden](WRITING-AN-EXTENSION.md#a-measuring-instrument-for-the-scope).
+
+Tidene er verktøyets egen klokke, som bare må gå jevnt; `now_s` er den klokka når meldingen skrives, og ut
+fra den finner Studio hvordan den står mot sin egen. Har ikke instrumentet klokke, ta tiden midt mellom
+spørsmål og svar og oppgi halve veien som `uncertainty_s`. Kontrakten leser bare: en utvidelse skal ikke
+sette utganger eller måleområder brukeren ikke har bedt om i innstillingene.
+
+I Rust: implementer `Instrument` og kall `serve`.
 
 ## En utvidelse som arbeider på prosjektet
 

@@ -2926,6 +2926,27 @@ impl FbdEditor {
     }
 }
 
+/// What a block shows online: its outputs, and the variables written on its pins.
+fn watched_names(network: u64, block: &crate::fbd::Block) -> Vec<String> {
+    let signal = crate::fbd_compile::block_signal_name(network, block);
+    let mut names = Vec::new();
+    let mut add = |text: &str| {
+        for name in crate::watch_requests::names_in(text) {
+            if !names.iter().any(|n: &String| n.eq_ignore_ascii_case(&name)) {
+                names.push(name);
+            }
+        }
+    };
+    add(&block.binding);
+    for pin in 0..block.outputs() {
+        add(block.output_value(pin).unwrap_or_default());
+        add(&crate::fbd_compile::output_signal(&signal, pin));
+    }
+    for pin in 0..block.inputs() {
+        add(block.input_value(pin).unwrap_or_default());
+    }
+    names
+}
 fn block_clipboard_menu(
     ui: &mut egui::Ui,
     state: &mut CanvasState,
@@ -3305,6 +3326,11 @@ fn network_canvas_inner(
                     ui.memory_mut(|m| m.request_focus(scope.with("keyboard")));
                 }
                 response.context_menu(|ui| {
+                    if let Some(source) = network.graph.blocks.iter().find(|b| b.id == wire.from) {
+                        let signal = crate::fbd_compile::output_signal(&crate::fbd_compile::block_signal_name(network.id, source), wire.from_pin);
+                        crate::watch_requests::menu(ui, &[signal], None);
+                        ui.separator();
+                    }
                     let name = |id| {
                         network
                             .graph
@@ -3465,6 +3491,8 @@ fn network_canvas_inner(
             body.clone().on_hover_text(&block.comment);
         }
         body.context_menu(|ui| {
+            crate::watch_requests::menu(ui, &watched_names(network.id, block), None);
+            ui.separator();
             block_clipboard_menu(ui, state, network.id, block.id, editable, targets);
             if block.kind == BlockKind::Not {
                 let convert = ui.add_enabled(
@@ -3546,6 +3574,8 @@ fn network_canvas_inner(
             drag.clone().on_hover_text(&block.comment);
         }
         drag.context_menu(|ui| {
+            crate::watch_requests::menu(ui, &watched_names(network.id, block), None);
+            ui.separator();
             block_clipboard_menu(ui, state, network.id, block.id, editable, targets);
             if block.kind == BlockKind::Not {
                 let convert = ui.add_enabled(

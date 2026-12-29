@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "plc-studio"
-version = "0.999.368"
+version = "0.999.371"
 dependencies = [
  "eframe",
  "egui",

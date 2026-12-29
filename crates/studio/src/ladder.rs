@@ -2061,6 +2061,8 @@ impl LadderEditor for Document {
                                 response.context_menu(|ui| {
                                     if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,crate::i18n::format("Branch {} · Contact {}", &[&(branch_index+1).to_string(), &(contact_index+1).to_string()]));ui.close_menu();}
                                     ui.label(&contact.variable);
+                                    crate::watch_requests::menu(ui,&crate::watch_requests::names_in(&contact.variable),None);
+                                    ui.separator();
                                     if ui.button(crate::i18n::tr("Copy contact · Ctrl+C")).clicked() {contact_clipboard=Some(contact.clone());ui.close_menu();}
                                     if ui.add_enabled(editable,egui::Button::new(crate::i18n::tr("Cut contact · Ctrl+X"))).on_hover_text(crate::i18n::tr("Removing the last contact leaves a direct TRUE branch. Declarations stay in the source program.")).clicked() {cut_contact_target=Some((index,branch_index,Some(contact_index)));ui.close_menu();}
                                     if ui.add_enabled(editable&&contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact after"))).clicked() {paste_contact_target=Some(((index,branch_index,Some(contact_index)),false));ui.close_menu();}
@@ -2296,6 +2298,7 @@ impl LadderEditor for Document {
                             painter.text(Pos2::new(x, y - 24.), egui::Align2::CENTER_BOTTOM, &parallel.output, egui::FontId::proportional(13.), crate::theme::text());
                             if let Some(value) = crate::online_values::value(ui.ctx(), &parallel.output) { crate::online_values::badge(ui, Pos2::new(x - 35., y + 20.), &format!("ld-coil-{index}-{number}"), &value); }
                             let response = ui.interact(egui::Rect::from_center_size(Pos2::new(x, y), Vec2::new(100., 65.)), ui.id().with((index, number, "parallel-coil")), Sense::click()).on_hover_text(crate::i18n::tr("Parallel coil. Click to select the coils of this network."));
+                            response.context_menu(|ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(&parallel.output), None));
                             if response.clicked() {
                                 selection=(index,0,None);
                                 ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Coil));
@@ -2317,7 +2320,10 @@ impl LadderEditor for Document {
                         if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());}
                         response.context_menu(|ui| {
                             if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());ui.close_menu();}
-                            ui.label(&rung.output); ui.add_enabled_ui(editable,|ui| {
+                            ui.label(&rung.output);
+                            crate::watch_requests::menu(ui,&crate::watch_requests::names_in(&rung.output),None);
+                            ui.separator();
+                            ui.add_enabled_ui(editable,|ui| {
                             for coil in Coil::ALL {
                                 if ui.selectable_label(rung.coil==coil,crate::i18n::tr(coil.label())).clicked() { coil_action=Some((index,coil)); ui.close_menu(); }
                             }

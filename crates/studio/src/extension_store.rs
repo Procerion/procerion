@@ -174,6 +174,9 @@ fn how_to_use(package: &RuntimePackage) -> Vec<&'static str> {
     if scope(ToolScope::Analysis) {
         ways.push(tr("In the scope: «+ View», under its field of work."));
     }
+    if scope(ToolScope::Instrument) {
+        ways.push(tr("In the scope: «+ Instrument», beside the plot."));
+    }
     if scope(ToolScope::Design) {
         ways.push(tr("Project → Import electrical design… reads its drawings."));
     }

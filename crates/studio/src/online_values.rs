@@ -212,6 +212,14 @@ impl Studio {
         ui.ctx().data_mut(|data| {
             data.remove::<std::sync::Arc<Data>>(id());
         });
+        // «Add to Watch» in the document drawn now belongs to this object.
+        let owner = match self.active {
+            Tab::Main => "@main",
+            Tab::Object(index) if self.objects[index].kind == objects::Kind::Gvl => GLOBALS,
+            Tab::Object(index) => self.objects[index].name.as_str(),
+            _ => "",
+        };
+        crate::watch_requests::document(ui.ctx(), owner);
         let (program, source) = match self.active {
             Tab::Main => ("@main".to_owned(), self.source.clone()),
             // A global variable list: its variables are the build's globals (Studio 0.999.323).

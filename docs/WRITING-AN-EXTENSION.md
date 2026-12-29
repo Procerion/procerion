@@ -23,6 +23,7 @@ process.
 | Tool | A program with its own window for settings Studio does not cover, started from Studio with the device's address. | Own process |
 | Import from a design tool (`scope = "design"`) | Reads the I/O cards and channels of an electrical design for the device view. | Own process, started for each import |
 | Analysis for the scope (`scope = "analysis"`) | Works out something from the scope's samples; Studio draws it as panels in the user's views. | Own process, started when a view uses it |
+| Measuring instrument for the scope (`scope = "instrument"`) | Reads an instrument; its measurements are channels beside the PLC's. | Own process per instrument, while it is connected |
 | Extension on the project (`scope = "engineering"`) | Reads the open project, hears when it changes, proposes changes the user takes in, and reads, checks and writes the settings files of devices that are not PLCs, such as protection relays. | Own process, started by the user or when its settings are opened |
 | Help pages | Pages in Studio's help under *Extensions*, opened with F1 on their keys. | Read by Studio |
 | Bus driver | Drives a fieldbus for the Procerion Runtime on the PLC. | Own process on the PLC, see [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md) |
@@ -446,6 +447,48 @@ uses `field`, `icon`, `hint` and `kind`, which older ones ignore, can keep `form
 
 Studio sends one request at a time and the newest samples after the answer; an answer that takes
 more than 15 seconds ends the process. In Rust, implement the `Analysis` trait and call `serve`.
+
+## A measuring instrument for the scope
+
+A tool with `scope = "instrument"` (Studio 0.999.371, also in a package of `kind = "tools"`) talks to
+an instrument, and Studio shows its measurements as channels in the scope, beside the PLC's or
+alone. It has no window; Studio draws the settings. `extensions/instruments` has a simulated air
+meter, power analyser and multimeter to start from.
+
+~~~toml
+[[tools]]
+id = "simulated"
+name = "Simulated instrument"
+scope = "instrument"
+arguments = ["simulated", "--language", "{language}"]
+executables = { windows = "bin/instruments.exe", linux = "bin/instruments" }
+~~~
+
+Studio starts one process per instrument, writes one JSON object per line to stdin and reads one per
+line from stdout (`plc_runtime_client::instrument`, MIT or Apache-2.0, format 1):
+
+- `{"describe":{"format":1,"language":"en"}}` is answered with `{"description":{…}}`: the `settings`,
+  such as an address, each a text, a number between two or one of several choices.
+- `{"connect":{"settings":{"address":"192.168.10.20"}}}` is answered with `{"connected":{…}}`: the
+  `identity` the instrument gives, its `channels` (`id`, `name`, `unit`, `on_off`) and the `periods_s` it
+  can be asked for, with `period_s` as the one to begin with. The `id` is part of the channel's name in the
+  scope, so it is the same in every language, and best one an analysis knows (`UL1`, `Temperature`).
+- `{"start":{"channels":["Temperature"],"period_s":0.1}}` begins the measuring. From then on
+  `{"samples":{"now_s":…,"times_s":[…],"values":[[…]],"uncertainty_s":…}}` comes by itself, a list of values
+  per channel, until `"stop"` is answered with `"stopped"`. A missing value is `null`.
+- `{"error":"…"}` is a sentence for the user. After it Studio tries to connect again by itself while the
+  instrument was measuring.
+
+The times are the tool's own clock, which only has to go evenly; `now_s` is that clock when the message
+is written, and from it Studio finds how the clock stands to its own. Take the time of a sample as
+close to the measurement as you can: halfway between a question and its answer, with half of the way as
+`uncertainty_s`, when the instrument has no clock. Send at least every tenth of a second while there
+is something to send.
+
+The contract only reads. An extension must not set outputs, ranges or anything else on the instrument
+that the user has not asked for in the settings.
+
+In Rust, implement the `Instrument` trait and call `serve`.
 
 ## An extension that works on the project
 
