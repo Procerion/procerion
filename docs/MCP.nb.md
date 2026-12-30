@@ -1,6 +1,42 @@
-# MCP-server (`procerion-mcp`)
+# MCP-servere
 
 English: [MCP.md](MCP.md).
+
+Det er to, med samme hjelp og maler:
+
+| Server | Leser | Skriver |
+|---|---|---|
+| `procerion-cli mcp <prosjekt>` | hjelpen, malene og ett prosjekt | det prosjektet, med Studios egen kode |
+| `procerion-mcp` | hjelpen og malene, og et lagret prosjekt med `--project` | ingenting |
+
+## Serveren som kan skrive
+
+Med `procerion-cli mcp` (fra Studio 0.999.377) kan en assistent lage et helt prosjekt: programmer i ST, FBD,
+Ladder og SFC, tasks, biblioteker, alarmer, HMI, oppskrifter, datakilder, traces, skopvisninger og tester, og så
+sjekke, bygge og teste det. Prosjektfila trenger ikke finnes fra før.
+
+    { "mcpServers": { "procerion": { "command": "C:\\Procerion\\procerion-cli.exe",
+        "args": ["mcp", "C:\\Prosjekter\\Anlegg.procerion"] } } }
+
+For Claude Code: `claude mcp add procerion -- C:\Procerion\procerion-cli.exe mcp C:\Prosjekter\Anlegg.procerion`.
+
+Fra 0.999.378 kan assistenten også kjøre hele programmet på PC-en med `simulate`: timer med prosess tar sekunder, verdier
+skrives på gitte tidspunkter, og opptaket leses tilbake, også gjennom skopets egne analyser av strøm, regulering og
+ventilasjon. Du åpner det samme opptaket i skopet.
+
+Verktøyene står i [MCP.md](MCP.md). Hva serveren får gjøre:
+
+- Den endrer bare prosjektfila den ble startet med (forrige versjon beholdes som `.bak`), og skriver ellers bare i
+  mappene `exports` og `diagrams` ved siden av.
+- Den snakker ikke med en PLS: tilkobling, opplasting, start og force gjør du i Studio.
+- Den har ingen passord, token eller nøkler. Et oppsett kan navngi en hemmelighet, og du skriver den inn i Studio.
+- C++ i programmet (`{external …}`) avvises, fordi `run_tests` og `simulate` kjører programmet på denne PC-en.
+- I/O-moduler, koblere og KNX leses, men skrives ikke.
+
+Er prosjektet åpent i Studio, merker Studio at fila er endret og spør om den skal lastes, eller om du beholder din
+egen. Lagre en versjon i Studio før assistenten begynner, så kan hele arbeidet sammenlignes og tas tilbake.
+
+## `procerion-mcp`, som bare leser
 
 `procerion-mcp` er Procerions server for Model Context Protocol (MCP), egen prosess.
 Den lar en KI-assistent forklare med samme tekst og eksempler som hjelpen i Studio.
@@ -88,5 +124,4 @@ stdio.
 ## Neste deler (ROADMAP)
 
 Byggeloggen og det ulagrede innholdet i Studio, sjekk og bygg av ST, og Watch-verdier fra simulator
-eller runtime. Endringer går gjennom Studio som forslag med angre; skriving, force og
-opplasting er sperret eller krever bekreftelse for hver handling.
+eller runtime. Bilder av HMI-et og diagrammene, og skriving av I/O-moduler, koblere og KNX. Skriving til en ekte PLS holdes utenfor.

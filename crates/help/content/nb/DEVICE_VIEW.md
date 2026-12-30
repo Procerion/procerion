@@ -78,6 +78,14 @@ Enhetsvisningen viser PLS-en og koblerne slik de henger sammen, med modulene i e
 - Prosjekteringen eier kortene, kanalene og funksjonstekstene; programmet eier navnet på en variabel når den finnes. Adressene er Studios, regnet ut fra modulrekkefølgen, og kan avvike fra dem på tegningen.
 - Prosjektet husker hva hver kanal ble, så neste import av samme prosjektering viser bare det som er endret. Et kort som er borte fra prosjekteringen, beholder modul og variabler til du sier noe annet. Angre importen virker så lenge vinduet er åpent.
 
+## Diagrammer til elektrisk prosjektering
+
+- Prosjekt → Diagrammer for elektrisk prosjektering … skriver FBD- og Ladder-nettverkene og SFC-diagrammene som sider (SVG) i mappa diagrams ved siden av prosjektfila, hver gang prosjektet lagres. OpenECraft eller et annet prosjekteringsverktøy kan vise dem i tegningssettet sitt. DIAGRAM-EXPORT i dokumentasjonen beskriver filene.
+- Hvert diagram har en ID som blir stående når nettverket eller programmet får nytt navn, flyttes eller endres. En kopi får sin egen. Kopier ID gir den til å lime inn i det andre programmet.
+- Velg A3, A4 eller ANSI B. Et diagram som er for stort til å leses på én side, deles mellom blokkene i ark som viser til hverandre. Makrotrinn får egne ark.
+- Bare diagrammer som er endret, skrives på nytt, så det andre programmet ser hva som er nytt.
+- Studio 0.999.373 og eldre kan ikke åpne et prosjekt etter at eksporten har vært slått på.
+
 ## Enheter som stilles inn, ikke programmeres
 
 - Vern, frekvensomformere og lignende kan ha innstillingene sine i prosjektet når en pakke for dem er installert. Enhetsinnstillinger → Innstillinger fra fil i prosjekttreet leser produsentens fil. WRITING-AN-EXTENSION beskriver hvordan en slik pakke lages; repoet har et eksempel med et oppdiktet vern.

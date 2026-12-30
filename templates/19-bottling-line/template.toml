@@ -1,0 +1,18 @@
+schema_version = 1
+id = "org.procerion.bottling-line"
+name = "Bottling line"
+description = "A line in a juice factory: a filler with four nozzles, a capper, a checkweigher, a pusher for the bad bottles and a case packer. A model moves every bottle, and goes through a shift with faults and a change of bottle. Nine scope views are ready, with recordings to open."
+category = "Manufacturing"
+order = 22
+project = "BottlingLine.procerion"
+highlights = [
+    "Procerion Runtime project with two tasks: Control (10 ms) and Supervision (100 ms); ST, FBD, SFC and Ladder",
+    "Five sequences in SFC: the line itself, the filler, the capper, the packer and the demonstration",
+    "Each bottle is followed from its nozzle to the reject bin: which nozzle, how long it was filled, and its cap",
+    "The checkweigher teaches each nozzle how long to stay open, so the weight holds while a nozzle clogs",
+    "A bad bottle is followed by how far the belt has run, and an eye in the bin checks that it fell",
+    "Change of bottle, an order that ends by itself, recipes on the PLC, causes of the stops and OEE",
+    "A model of the whole line: runs with Simulate, without hardware, and in real time",
+    "Nine scope views and eight recordings to open without a PLC; seven traces and a black box",
+    "HMI with seven pages, and a big board that shows every bottle on its way; nine alarms in English and Norwegian; six tests",
+]

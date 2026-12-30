@@ -1,0 +1,3469 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-6e8f4300664a75e05f6cbda147638989"
+name = "Power quality"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = ""
+notes = ""
+
+[[information.visualizations]]
+id = "switchboard"
+name = "Switchboard"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "overview"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 420
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Main switchboard · power quality"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 440
+y = 10
+width = 500
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "BOARD.STATETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1000
+y = 8
+width = 130
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Quality"
+binding = "LIMIT.QUALITYGOOD"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1140
+y = 8
+width = 130
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Event"
+binding = "EVENTACTIVE"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Overview"
+target = "overview"
+icon = "zap"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Quality"
+target = "quality"
+icon = "activity"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Events"
+target = "events"
+icon = "list"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Plant"
+target = "plant"
+icon = "sliders-horizontal"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 700
+height = 330
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 212
+y = 150
+width = 130
+height = 110
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "grid"
+title = "Network [kW]"
+binding = "POWER.ACTIVEKW"
+decimals = 0
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 342
+y = 196
+width = 130
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "POWER.ACTIVEKW"
+flow_scale = "60"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 470
+y = 96
+width = 16
+height = 298
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8796a6"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 420
+y = 370
+width = 50
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "400 V"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 486
+y = 116
+width = 120
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "PLANT.SOLARKW"
+flow_scale = "60"
+reverse_flow = true
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 92
+width = 120
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pv_array"
+title = ""
+binding = "PLANT.SOLARKW"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 96
+width = 140
+height = 64
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Solar"
+binding = "PLANT.SOLARKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 486
+y = 196
+width = 120
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "PLANT.MOTORON"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 640
+y = 176
+width = 60
+height = 60
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "motor"
+title = ""
+binding = "PLANT.MOTORON"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 174
+width = 140
+height = 64
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Current L1"
+binding = "POWER.I1"
+unit = "A"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "140"
+alarm_high = "160"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 486
+y = 274
+width = 120
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "PLANT.RECTIFIERA"
+flow_scale = "60"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 248
+width = 120
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "inverter"
+title = ""
+binding = "PLANT.RECTIFIERA"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 252
+width = 140
+height = 64
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Drive"
+binding = "PLANT.RECTIFIERA"
+unit = "A"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 486
+y = 352
+width = 120
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "CAPACITORSTEPS"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 340
+width = 120
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Capacitors"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 322
+width = 140
+height = 80
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Step 1"
+binding = "BOARD.BANK.CONTACTOR[1]"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Step 2"
+binding = "BOARD.BANK.CONTACTOR[2]"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Step 3"
+binding = "BOARD.BANK.CONTACTOR[3]"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Step 4"
+binding = "BOARD.BANK.CONTACTOR[4]"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 420
+width = 700
+height = 44
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 80
+width = 170
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "L1"
+binding = "POWER.U1"
+unit = "V"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "207"
+warn_low = "216"
+warn_high = "244"
+alarm_high = "253"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1084
+y = 80
+width = 174
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "L2"
+binding = "POWER.U2"
+unit = "V"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "207"
+warn_low = "216"
+warn_high = "244"
+alarm_high = "253"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 186
+width = 170
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "L3"
+binding = "POWER.U3"
+unit = "V"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "207"
+warn_low = "216"
+warn_high = "244"
+alarm_high = "253"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1084
+y = 186
+width = 174
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Frequency"
+binding = "POWER.FREQUENCY"
+unit = "Hz"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "49"
+alarm_high = "51"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 292
+width = 170
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Power"
+binding = "POWER.ACTIVEKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1084
+y = 292
+width = 174
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Reactive"
+binding = "POWER.REACTIVEKVAR"
+unit = "kvar"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 904
+y = 398
+width = 170
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Power factor"
+binding = "POWER.POWERFACTOR"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_low = "0.9"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1084
+y = 398
+width = 174
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Distortion"
+binding = "POWER.THDU"
+unit = "%"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "5"
+alarm_high = "8"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 476
+width = 524
+height = 224
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Power [kW]"
+binding = "POWER.ACTIVEKW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 730
+y = 476
+width = 528
+height = 224
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Lowest voltage [%]"
+binding = "MEASURE.LOWEST"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 256
+height = 200
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Voltage distortion [%]"
+binding = "POWER.THDU"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "5"
+alarm_high = "8"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 80
+width = 256
+height = 200
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Unbalance [%]"
+binding = "POWER.UNBALANCE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1.5"
+alarm_high = "2"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 530
+height = 320
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "Ten periods"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Voltage L1"
+binding = "POWER.U1"
+unit = "V"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Voltage L2"
+binding = "POWER.U2"
+unit = "V"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Voltage L3"
+binding = "POWER.U3"
+unit = "V"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "5th harmonic, voltage"
+binding = "POWER.FIFTHU"
+unit = "%"
+decimals = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "7th harmonic, voltage"
+binding = "POWER.SEVENTHU"
+unit = "%"
+decimals = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Distortion, current"
+binding = "POWER.THDI"
+unit = "%"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "cos φ"
+binding = "POWER.COSPHI"
+decimals = 3
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Frequency"
+binding = "POWER.FREQUENCY"
+unit = "Hz"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 292
+width = 524
+height = 108
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "EN 50160 and the board"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Distortion above its limit"
+binding = "LIMIT.THDHIGH"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Unbalance above its limit"
+binding = "LIMIT.UNBALANCEHIGH"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Low power factor"
+binding = "LIMIT.FACTORLOW"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Overload"
+binding = "LIMIT.OVERLOAD"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 412
+width = 524
+height = 288
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Voltage distortion [%]"
+binding = "POWER.THDU"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 412
+width = 530
+height = 288
+panel = "quality"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Reactive power [kvar]"
+binding = "POWER.REACTIVEKVAR"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 256
+height = 96
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Voltage dips"
+binding = "BOARD.DIPS"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 80
+width = 256
+height = 96
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Swells"
+binding = "BOARD.SWELLS"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 256
+height = 96
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Interruptions"
+binding = "BOARD.INTERRUPTIONS"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 996
+y = 80
+width = 262
+height = 96
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Worst voltage now"
+binding = "EVENTLEVEL"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "90"
+alarm_high = "110"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 188
+width = 792
+height = 280
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "The latest events"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "1"
+binding = "BOARD.LOG[1]"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "2"
+binding = "BOARD.LOG[2]"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "3"
+binding = "BOARD.LOG[3]"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "4"
+binding = "BOARD.LOG[4]"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "5"
+binding = "BOARD.LOG[5]"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "6"
+binding = "BOARD.LOG[6]"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 996
+y = 188
+width = 262
+height = 280
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "List"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Clear the list"
+binding = "BOARD.CLEARLOG"
+unit = "Clear"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 480
+width = 1066
+height = 220
+panel = "events"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Lowest voltage of the last period [%]"
+binding = "MEASURE.LOWEST"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 524
+height = 300
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Demonstration"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Go through the events"
+binding = "DEMORUN.RUN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rounds"
+binding = "DEMORUN.ROUNDS"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Capacitor bank"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Automatic"
+binding = "BOARD.COMPENSATE"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Steps in"
+binding = "CAPACITORSTEPS"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 530
+height = 420
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Plant, when the demonstration is off"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Load"
+binding = "PLANT.LOADKW"
+unit = "kW"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "80"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Reactive load"
+binding = "PLANT.LOADKVAR"
+unit = "kvar"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "60"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Motor 37 kW"
+binding = "PLANT.MOTORON"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Drive"
+binding = "PLANT.RECTIFIERA"
+unit = "A"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "120"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heater on L1"
+binding = "PLANT.HEATERKW"
+unit = "kW"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "15"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Solar"
+binding = "PLANT.SOLARKW"
+unit = "kW"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "80"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Flicker"
+binding = "PLANT.FLICKERPERCENT"
+unit = "%"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "10"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Network voltage"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "L1, 1 = 230 V"
+binding = "PLANT.FACTORL1"
+kind = "number"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "1.3"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "L2, 1 = 230 V"
+binding = "PLANT.FACTORL2"
+kind = "number"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "1.3"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "L3, 1 = 230 V"
+binding = "PLANT.FACTORL3"
+kind = "number"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "1.3"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 524
+height = 308
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Energy and limits"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Bought"
+binding = "BOARD.ENERGY.BOUGHTKWH"
+unit = "kWh"
+decimals = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Sold"
+binding = "BOARD.ENERGY.SOLDKWH"
+unit = "kWh"
+decimals = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Highest hour"
+binding = "BOARD.ENERGY.HIGHESTKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start the highest hour again"
+binding = "BOARD.RESETHIGHEST"
+unit = "Reset"
+kind = "button"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main fuse"
+binding = "LIMIT.CURRENTLIMIT"
+unit = "A"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "16"
+max = "630"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Distortion limit"
+binding = "LIMIT.THDLIMIT"
+unit = "%"
+kind = "number"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1"
+max = "20"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 512
+width = 530
+height = 188
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Current L1 [A]"
+binding = "POWER.I1"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1066
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.tests]]
+name = "A dip is counted with its depth and length"
+pou = "FB_VoltageEvents"
+cycle_ms = 1
+columns = ["U1", "U2", "U3", "CycleTime", "Active", "Kind", "Level", "Finished", "LastKind", "LastLevel", "LastDuration"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Active = "FALSE"
+CycleTime = "T#1ms"
+Kind = "0"
+U1 = "230.0"
+U2 = "230.0"
+U3 = "230.0"
+
+[[information.tests.rows]]
+at_ms = 10
+
+[information.tests.rows.values]
+Active = "TRUE"
+Kind = "1"
+Level = "70 ± 0.1"
+U2 = "161.0"
+
+[[information.tests.rows]]
+at_ms = 110
+
+[information.tests.rows.values]
+Active = "TRUE"
+U2 = "208.0"
+
+[[information.tests.rows]]
+at_ms = 150
+
+[information.tests.rows.values]
+Active = "FALSE"
+Finished = "1"
+LastDuration = "T#140ms"
+LastKind = "1"
+LastLevel = "70 ± 0.1"
+U2 = "228.0"
+
+[[information.tests]]
+name = "An interruption is not a dip"
+pou = "FB_VoltageEvents"
+cycle_ms = 1
+columns = ["U1", "U2", "U3", "Kind", "Finished", "LastKind"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Kind = "0"
+U1 = "230.0"
+U2 = "230.0"
+U3 = "230.0"
+
+[[information.tests.rows]]
+at_ms = 5
+
+[information.tests.rows.values]
+Kind = "1"
+U1 = "60.0"
+U2 = "60.0"
+U3 = "60.0"
+
+[[information.tests.rows]]
+at_ms = 9
+
+[information.tests.rows.values]
+Kind = "3"
+U1 = "0.0"
+U2 = "0.0"
+U3 = "0.0"
+
+[[information.tests.rows]]
+at_ms = 50
+
+[information.tests.rows.values]
+Finished = "1"
+Kind = "3"
+LastKind = "3"
+U1 = "230.0"
+U2 = "230.0"
+U3 = "230.0"
+
+[[information.tests]]
+name = "Capacitor steps go in one by one and out at once"
+pou = "FB_CapacitorBank"
+cycle_ms = 100
+columns = ["Automatic", "ReactiveKvar", "StepKvar", "VoltageOK", "ConnectDelay", "ReleaseDelay", "Steps", "Full"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Automatic = "TRUE"
+ConnectDelay = "T#4s"
+ReactiveKvar = "30.0"
+ReleaseDelay = "T#3s"
+StepKvar = "12.5"
+Steps = "0"
+VoltageOK = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 3900
+
+[information.tests.rows.values]
+Steps = "0"
+
+[[information.tests.rows]]
+at_ms = 4500
+
+[information.tests.rows.values]
+Steps = "1"
+
+[[information.tests.rows]]
+at_ms = 9000
+
+[information.tests.rows.values]
+ReactiveKvar = "5.0"
+Steps = "2"
+
+[[information.tests.rows]]
+at_ms = 20000
+
+[information.tests.rows.values]
+Steps = "2"
+
+[[information.tests.rows]]
+at_ms = 20100
+
+[information.tests.rows.values]
+ReactiveKvar = "-12.0"
+
+[[information.tests.rows]]
+at_ms = 24000
+
+[information.tests.rows.values]
+Steps = "1"
+
+[[information.tests.rows]]
+at_ms = 24100
+
+[information.tests.rows.values]
+Steps = "0"
+VoltageOK = "FALSE"
+
+[[information.tests]]
+name = "Energy each way and the highest period"
+pou = "FB_EnergyMeter"
+cycle_ms = 100
+columns = ["PowerKW", "CycleSeconds", "PeriodSeconds", "BoughtKWh", "SoldKWh", "HighestKW"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+CycleSeconds = "0.1"
+PeriodSeconds = "10.0"
+PowerKW = "36.0"
+
+[[information.tests.rows]]
+at_ms = 9900
+
+[information.tests.rows.values]
+BoughtKWh = "0.1 ± 0.001"
+HighestKW = "36 ± 0.01"
+
+[[information.tests.rows]]
+at_ms = 10000
+
+[information.tests.rows.values]
+PowerKW = "-18.0"
+
+[[information.tests.rows]]
+at_ms = 19900
+
+[information.tests.rows.values]
+BoughtKWh = "0.1 ± 0.001"
+HighestKW = "36 ± 0.01"
+SoldKWh = "0.05 ± 0.001"
+
+[[information.tests]]
+name = "The clock"
+pou = "FC_ClockText"
+cycle_ms = 10
+columns = ["Seconds", "OUT"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+OUT = "13:47:21"
+Seconds = "1798552041"
+
+[[information.tests.rows]]
+at_ms = 10
+
+[information.tests.rows.values]
+OUT = "00:00:00"
+Seconds = "0"
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "(* Runs every 100 ms: energy, the capacitor bank and the list of voltage events. *)\nPROGRAM Main\nVAR\n    Compensate : BOOL := TRUE;      (* the capacitor bank runs by itself *)\n    Bank : FB_CapacitorBank;\n    Energy : FB_EnergyMeter;\n    ResetHighest : BOOL;            (* from the HMI *)\n    Voltage : REAL;                 (* the mean of the phases [V] *)\n    Current : REAL;                 (* the largest [A] *)\n    Dips : UDINT;\n    Swells : UDINT;\n    Interruptions : UDINT;\n    Log : ARRAY[1..6] OF STRING[60];(* the latest events, the newest first *)\n    ClearLog : BOOL;                (* from the HMI *)\n    UtcOffsetMinutes : INT;         (* added to UTC in the list, 60 in Norway in winter *)\n    StateText : STRING[40];\n    Seen : UDINT;\n    Line : STRING[80];\n    K : INT;\nEND_VAR\n\nVoltage := (Power.U1 + Power.U2 + Power.U3) / 3.0;\nCurrent := MAX(MAX(Power.I1, Power.I2), Power.I3);\nEnergy(PowerKW := Power.ActiveKW, Reset := ResetHighest);\n\nBank(Automatic := Compensate, ReactiveKvar := Power.ReactiveKvar, VoltageOK := EventKind <> 3);\nCapacitorSteps := Bank.Steps;\n\nIF EventsDone <> Seen THEN\n    Seen := EventsDone;\n    CASE LastKind OF\n        1:\n            Dips := Dips + 1;\n            Line := 'Dip to ';\n        2:\n            Swells := Swells + 1;\n            Line := 'Swell to ';\n        3:\n            Interruptions := Interruptions + 1;\n            Line := 'Interruption, ';\n    END_CASE;\n    IF LastKind <> 3 THEN\n        Line := CONCAT(Line, DINT_TO_STRING(REAL_TO_DINT(LastLevel)), ' %, ');\n    END_IF;\n    Line := CONCAT(Line, DINT_TO_STRING(TIME_TO_DINT(LastDuration)), ' ms');\n    Line := CONCAT(FC_ClockText(UTC_SECONDS() + INT_TO_LINT(UtcOffsetMinutes) * 60), '  ', Line);\n    FOR K := 6 TO 2 BY -1 DO\n        Log[K] := Log[K - 1];\n    END_FOR;\n    Log[1] := Line;\nEND_IF;\nIF ClearLog THEN\n    FOR K := 1 TO 6 DO\n        Log[K] := '';\n    END_FOR;\n    Dips := 0;\n    Swells := 0;\n    Interruptions := 0;\nEND_IF;\n\nCASE EventKind OF\n    1: StateText := 'Voltage dip';\n    2: StateText := 'Voltage swell';\n    3: StateText := 'No voltage';\nELSE\n    IF Power.ActiveKW < -0.5 THEN\n        StateText := 'Delivers to the network';\n    ELSE\n        StateText := 'Supplied from the network';\n    END_IF;\nEND_CASE;\nEND_PROGRAM\n"
+id = 1
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 1
+name = "Fast"
+instance = "MainInstance"
+
+[[devices.task.calls]]
+program = "Measurement"
+instance = "Measure"
+
+[[devices.task.more]]
+name = "Slow"
+interval_ms = 100
+priority = 5
+
+[[devices.task.more.calls]]
+program = "Demo"
+instance = "DemoRun"
+
+[[devices.task.more.calls]]
+program = "@main"
+instance = "Board"
+
+[[devices.task.more.calls]]
+program = "Limits"
+instance = "Limit"
+
+[devices.connection]
+name = "Procerion"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[devices.blackbox]
+format = 1
+task = "Fast"
+every = 1
+window = 3000
+pre = 40
+on_watchdog = true
+keep = 20
+min_interval_s = 10
+
+[[devices.blackbox.channels]]
+path = "MEASURE.UL1"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "MEASURE.UL2"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "MEASURE.UL3"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "MEASURE.IL1"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "MEASURE.IL2"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "MEASURE.IL3"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "EVENTACTIVE"
+type = "BOOL"
+
+[devices.blackbox.trigger]
+channel = 6
+edge = "rising"
+level = 0.5
+
+[[devices.traces]]
+name = "Waves"
+task = "Fast"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MEASURE.UL1"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.UL2"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.UL3"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL1"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL2"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL3"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "EVENTACTIVE"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "CAPACITORSTEPS"
+type = "INT"
+
+[devices.traces.view]
+board = "Power quality"
+
+[[devices.traces]]
+name = "Voltage event"
+task = "Fast"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MEASURE.UL1"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.UL2"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.UL3"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL1"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL2"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL3"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.LOWEST"
+type = "REAL"
+unit = "%"
+
+[devices.traces.channels.limits]
+low = 90.0
+high = 110.0
+
+[[devices.traces.channels]]
+path = "EVENTACTIVE"
+type = "BOOL"
+
+[devices.traces.trigger]
+channel = "EVENTACTIVE"
+edge = "rising"
+level = 0.5
+pre = 30
+window = 1500
+
+[devices.traces.view]
+board = "Voltage event"
+
+[[devices.traces]]
+name = "Motor start"
+task = "Fast"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MEASURE.UL1"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.UL2"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.UL3"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL1"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL2"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "MEASURE.IL3"
+type = "REAL"
+unit = "A"
+
+[[devices.traces.channels]]
+path = "PLANT.MOTORON"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "MEASURE.LOWEST"
+type = "REAL"
+unit = "%"
+
+[devices.traces.trigger]
+channel = "PLANT.MOTORON"
+edge = "rising"
+level = 0.5
+pre = 10
+window = 3000
+
+[devices.traces.view]
+board = "Power and energy"
+
+[[devices.traces]]
+name = "Day log"
+task = "Slow"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "POWER.ACTIVEKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "POWER.REACTIVEKVAR"
+type = "REAL"
+unit = "kvar"
+
+[[devices.traces.channels]]
+path = "POWER.U1"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "POWER.U2"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "POWER.U3"
+type = "REAL"
+unit = "V"
+
+[[devices.traces.channels]]
+path = "POWER.THDU"
+type = "REAL"
+unit = "%"
+
+[devices.traces.channels.limits]
+high = 8.0
+
+[[devices.traces.channels]]
+path = "POWER.UNBALANCE"
+type = "REAL"
+unit = "%"
+
+[devices.traces.channels.limits]
+high = 2.0
+
+[[devices.traces.channels]]
+path = "CAPACITORSTEPS"
+type = "INT"
+
+[devices.traces.view]
+board = "Slow values"
+
+[[devices.scope_views]]
+name = "Waves"
+seconds = 0.1
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Power quality"
+seconds = 0.2
+
+[devices.scope_views.layout]
+share = 0.52
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:waves_u"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:waves_i"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.34
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:harmonics_u", "org.procerion.power/power:harmonics_i"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.power/power:quality", "org.procerion.power/power:distortion"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.power/power:unbalance"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.power/power"
+
+[devices.scope_views.analyses.inputs]
+i1 = "MEASURE.IL1"
+i2 = "MEASURE.IL2"
+i3 = "MEASURE.IL3"
+u1 = "MEASURE.UL1"
+u2 = "MEASURE.UL2"
+u3 = "MEASURE.UL3"
+
+[devices.scope_views.analyses.settings]
+nominal = "230"
+
+[[devices.scope_views]]
+name = "Phasors"
+seconds = 0.2
+
+[devices.scope_views.layout]
+share = 0.45
+
+[[devices.scope_views.layout.parts]]
+panels = ["org.procerion.power/power:phasors"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.34
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.power/power:positive"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts.parts.parts]]
+panels = ["org.procerion.power/power:negative"]
+
+[[devices.scope_views.layout.parts.parts.parts.parts]]
+panels = ["org.procerion.power/power:zero"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:phases", "org.procerion.power/power:sequences"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.power/power"
+
+[devices.scope_views.analyses.inputs]
+i1 = "MEASURE.IL1"
+i2 = "MEASURE.IL2"
+i3 = "MEASURE.IL3"
+u1 = "MEASURE.UL1"
+u2 = "MEASURE.UL2"
+u3 = "MEASURE.UL3"
+
+[devices.scope_views.analyses.settings]
+nominal = "230"
+
+[[devices.scope_views]]
+name = "Power and energy"
+seconds = 4.0
+
+[devices.scope_views.layout]
+share = 0.55
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["org.procerion.power/power:power_trend", "org.procerion.power/power:energy"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.55
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:voltage_trend"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.power/power:triangle"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.power/power:energy_total", "org.procerion.power/power:power_phases"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.power/power"
+
+[devices.scope_views.analyses.inputs]
+i1 = "MEASURE.IL1"
+i2 = "MEASURE.IL2"
+i3 = "MEASURE.IL3"
+u1 = "MEASURE.UL1"
+u2 = "MEASURE.UL2"
+u3 = "MEASURE.UL3"
+
+[devices.scope_views.analyses.settings]
+nominal = "230"
+
+[[devices.scope_views]]
+name = "Impedance"
+seconds = 1.5
+
+[devices.scope_views.layout]
+share = 0.5
+
+[[devices.scope_views.layout.parts]]
+panels = ["org.procerion.power/power:impedance_plane"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:z_size", "org.procerion.power/power:z_angle"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:impedance"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.power/power"
+
+[devices.scope_views.analyses.inputs]
+i1 = "MEASURE.IL1"
+i2 = "MEASURE.IL2"
+i3 = "MEASURE.IL3"
+u1 = "MEASURE.UL1"
+u2 = "MEASURE.UL2"
+u3 = "MEASURE.UL3"
+
+[devices.scope_views.analyses.settings]
+line_angle = "67"
+nominal = "230"
+reach1 = "0.3"
+reach2 = "0.6"
+resistance = "0.3"
+zones = "show"
+
+[[devices.scope_views]]
+name = "Voltage event"
+seconds = 1.5
+
+[devices.scope_views.layout]
+share = 0.6
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.6
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.power/power:voltage_trend"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.events", "scope.channels"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.power/power"
+
+[devices.scope_views.analyses.inputs]
+i1 = "MEASURE.IL1"
+i2 = "MEASURE.IL2"
+i3 = "MEASURE.IL3"
+u1 = "MEASURE.UL1"
+u2 = "MEASURE.UL2"
+u3 = "MEASURE.UL3"
+
+[devices.scope_views.analyses.settings]
+nominal = "230"
+
+[[devices.scope_views]]
+name = "Frequencies"
+seconds = 2.0
+
+[devices.scope_views.layout]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.fft"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.spectrogram"]
+
+[[devices.scope_views]]
+name = "Voltage against current"
+seconds = 0.1
+
+[devices.scope_views.layout]
+share = 0.5
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.xy"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.channels"]
+
+[[devices.scope_views]]
+name = "Compare events"
+seconds = 1.5
+
+[devices.scope_views.layout]
+share = 0.62
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.compare"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.records"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.sequence"]
+
+[[devices.scope_views]]
+name = "Slow values"
+seconds = 140.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[devices.alarms]
+program = "Limits"
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "VoltageDip"
+message = "Voltage below 90 % in at least one phase"
+severity = "high"
+condition = "expression"
+variable = "EventKind = 1"
+
+[devices.alarms.alarms.messages]
+nb = "Spenning under 90 % i minst én fase"
+
+[[devices.alarms.alarms]]
+name = "VoltageSwell"
+message = "Voltage above 110 % in at least one phase"
+severity = "high"
+condition = "expression"
+variable = "EventKind = 2"
+
+[devices.alarms.alarms.messages]
+nb = "Spenning over 110 % i minst én fase"
+
+[[devices.alarms.alarms]]
+name = "Interruption"
+message = "The network is gone"
+severity = "high"
+condition = "expression"
+variable = "EventKind = 3"
+
+[devices.alarms.alarms.messages]
+nb = "Nettet er borte"
+
+[[devices.alarms.alarms]]
+name = "ShortCircuit"
+message = "Short circuit current"
+severity = "high"
+condition = "on"
+variable = "ShortCircuit"
+
+[devices.alarms.alarms.messages]
+nb = "Kortslutningsstrøm"
+
+[[devices.alarms.alarms]]
+name = "Overload"
+message = "Current above the main fuse"
+severity = "high"
+condition = "on"
+variable = "Overload"
+
+[devices.alarms.alarms.messages]
+nb = "Strøm over hovedsikringen"
+
+[[devices.alarms.alarms]]
+name = "Distortion"
+message = "Voltage distortion above its limit"
+severity = "medium"
+condition = "on"
+variable = "ThdHigh"
+
+[devices.alarms.alarms.messages]
+nb = "Forvrengning i spenningen over grensen"
+
+[[devices.alarms.alarms]]
+name = "Unbalance"
+message = "Voltage unbalance above its limit"
+severity = "medium"
+condition = "on"
+variable = "UnbalanceHigh"
+
+[devices.alarms.alarms.messages]
+nb = "Spenningsubalanse over grensen"
+
+[[devices.alarms.alarms]]
+name = "PowerFactor"
+message = "Low power factor"
+severity = "low"
+condition = "on"
+variable = "FactorLow"
+
+[devices.alarms.alarms.messages]
+nb = "Lav effektfaktor"
+
+[[objects]]
+owner = 1
+name = "ST_Plant"
+kind = "Dut"
+language = "St"
+source = "(* What is connected to the switchboard, and what the network does: written by the demo sequence or\n   from the HMI, read by the model. Without the model these are only for the simulation. *)\nTYPE ST_Plant :\nSTRUCT\n    LoadKW : REAL := 24.0;          (* ordinary three-phase load [kW] *)\n    LoadKvar : REAL := 14.0;        (* and its reactive power [kvar] *)\n    MotorOn : BOOL;                 (* a motor of 37 kW, started direct on line *)\n    RectifierA : REAL;              (* a drive with a six-pulse rectifier [A per phase] *)\n    HeaterKW : REAL;                (* a heater between L1 and neutral [kW] *)\n    SolarKW : REAL;                 (* the solar inverter's production [kW] *)\n    FactorL1 : REAL := 1.0;         (* the network's voltage, 1.0 is nominal *)\n    FactorL2 : REAL := 1.0;\n    FactorL3 : REAL := 1.0;\n    FlickerPercent : REAL;          (* 8.8 Hz variation of the voltage *)\n    ShortCircuit : BOOL;            (* between L2 and neutral *)\n    Frequency : REAL := 50.0;       (* [Hz] *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Power"
+kind = "Dut"
+language = "St"
+source = "(* The measured values, worked out over ten periods. *)\nTYPE ST_Power :\nSTRUCT\n    U1 : REAL;                      (* RMS voltage, phase to neutral [V] *)\n    U2 : REAL;\n    U3 : REAL;\n    I1 : REAL;                      (* RMS current [A] *)\n    I2 : REAL;\n    I3 : REAL;\n    ActiveKW : REAL;                (* active power, positive from the network [kW] *)\n    ReactiveKvar : REAL;            (* reactive power of the fundamental, positive inductive [kvar] *)\n    ApparentKVA : REAL;             (* [kVA] *)\n    PowerFactor : REAL := 1.0;      (* active over apparent power *)\n    CosPhi : REAL := 1.0;           (* of the fundamental *)\n    Frequency : REAL := 50.0;       (* [Hz] *)\n    ThdU : REAL;                    (* the highest of the phases [%] *)\n    ThdI : REAL;\n    FifthU : REAL;                  (* fifth harmonic of the voltage, the highest [%] *)\n    SeventhU : REAL;\n    Unbalance : REAL;               (* negative over positive sequence voltage [%] *)\n    Readings : UDINT;               (* counts up with each new set *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "GVL_Board"
+kind = "Gvl"
+language = "St"
+source = "(* Shared between the fast measurement and the slow supervision. Each variable has one writer. *)\nVAR_GLOBAL\n    Plant : ST_Plant;               (* the demo sequence or the HMI *)\n    Power : ST_Power;               (* Measurement *)\n    CapacitorSteps : INT;           (* Supervision: steps of 12.5 kvar connected *)\n    EventActive : BOOL;             (* Measurement: the voltage is outside its limits now *)\n    EventKind : INT;                (* 0 none, 1 dip, 2 swell, 3 interruption *)\n    EventLevel : REAL := 100.0;     (* the worst voltage of the event [%] *)\n    EventsDone : UDINT;             (* counts up when an event is over *)\n    LastKind : INT;                 (* the event that ended last *)\n    LastLevel : REAL;               (* [%] *)\n    LastDuration : TIME;\nEND_VAR\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_GridModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* The switchboard and the network it hangs on, sampled once per call: voltages and currents of\n   three phases with harmonics. A stand-in for the plant; remove it when real inputs are used.\n\n   The network is 230/400 V behind 0.03 + j0.07 ohm, so a large current pulls the voltage down.\n   The drive's current has 20 % fifth and 14 % seventh harmonic, and distorts the voltage. The\n   capacitors and the network's reactance resonate between the two when all steps are in, and make\n   the distortion several times larger: why such a bank needs reactors in a plant with drives. *)\nFUNCTION_BLOCK FB_GridModel\nVAR_INPUT\n    Plant : ST_Plant;\n    CapacitorSteps : INT;           (* each 12.5 kvar *)\n    CycleSeconds : REAL := 0.001;   (* the task's interval *)\nEND_VAR\nVAR_OUTPUT\n    UL1 : REAL;                     (* [V] *)\n    UL2 : REAL;\n    UL3 : REAL;\n    IL1 : REAL;                     (* [A], positive towards the switchboard *)\n    IL2 : REAL;\n    IL3 : REAL;\nEND_VAR\nVAR CONSTANT\n    TWO_PI : REAL := 6.2831853;\n    THIRD : REAL := 2.0943951;      (* a third of a turn *)\n    ROOT2 : REAL := 1.4142136;\n    NOMINAL : REAL := 230.0;\n    RESISTANCE : REAL := 0.03;\n    REACTANCE : REAL := 0.07;\n    STEP_KVAR : REAL := 12.5;\nEND_VAR\nVAR\n    Phase : REAL;                   (* the angle of L1 *)\n    FlickerPhase : REAL;\n    MotorSpeed : REAL;              (* 0 to 1 *)\n    MotorAmps : REAL;\n    MotorCos : REAL := 0.25;\n    Active : ARRAY[1..3] OF REAL;   (* current in phase with the voltage, RMS *)\n    Reactive : ARRAY[1..3] OF REAL; (* and a quarter behind it *)\n    GoalActive : REAL;\n    GoalReactive : REAL;\n    Rectifier : REAL;\n    Factor : ARRAY[1..3] OF REAL;\n    Voltage : ARRAY[1..3] OF REAL;\n    Current : ARRAY[1..3] OF REAL;\n    OldSteps : INT;\n    Ring : REAL;                    (* the oscillation when a capacitor is connected *)\n    RingPhase : REAL;\n    K : INT;\n    Angle : REAL;\n    C1 : REAL;\n    S1 : REAL;\n    C2 : REAL;                      (* the cosine squared *)\n    C3 : REAL;\n    S5 : REAL;\n    S7 : REAL;\n    Tuning : REAL;                  (* the network's reactance over the capacitors' *)\n    Raise5 : REAL;                  (* what the resonance does to each harmonic *)\n    Raise7 : REAL;\n    C5 : REAL;\n    C7 : REAL;\n    Size : REAL;\n    Flicker : REAL;\nEND_VAR\n\nPhase := Phase + TWO_PI * Plant.Frequency * CycleSeconds;\nIF Phase > TWO_PI THEN Phase := Phase - TWO_PI; END_IF;\nFlickerPhase := FlickerPhase + TWO_PI * 8.8 * CycleSeconds;\nIF FlickerPhase > TWO_PI THEN FlickerPhase := FlickerPhase - TWO_PI; END_IF;\nFlicker := 1.0 + Plant.FlickerPercent / 200.0 * SIN(FlickerPhase);\n\n(* The motor: 62 A and cos phi 0.86 when it runs, five and a half times as much from standstill. *)\nIF Plant.MotorOn THEN\n    MotorSpeed := LIMIT(0.0, MotorSpeed + CycleSeconds / 1.8, 1.0);\n    MotorAmps := 62.0 * (1.0 + 4.5 * (1.0 - MotorSpeed * MotorSpeed * MotorSpeed * MotorSpeed));\n    MotorCos := 0.25 + 0.61 * MotorSpeed * MotorSpeed;\nELSE\n    MotorSpeed := 0.0;\n    MotorAmps := 0.0;\nEND_IF;\nRectifier := Rectifier + (Plant.RectifierA - Rectifier) * CycleSeconds / 0.1;\n\nIF CapacitorSteps > OldSteps THEN\n    Ring := 1.0;\n    RingPhase := 0.0;\nEND_IF;\nOldSteps := CapacitorSteps;\nRing := Ring * 0.85;\nRingPhase := RingPhase + TWO_PI * 330.0 * CycleSeconds;\nIF RingPhase > TWO_PI THEN RingPhase := RingPhase - TWO_PI; END_IF;\n\nTuning := REACTANCE * INT_TO_REAL(CapacitorSteps) * STEP_KVAR * 1000.0 / 3.0 / NOMINAL / NOMINAL;\nRaise5 := 1.0 / SQRT((1.0 - 25.0 * Tuning) * (1.0 - 25.0 * Tuning) + 0.09);\nRaise7 := 1.0 / SQRT((1.0 - 49.0 * Tuning) * (1.0 - 49.0 * Tuning) + 0.09);\n\nFactor[1] := Plant.FactorL1;\nFactor[2] := Plant.FactorL2;\nFactor[3] := Plant.FactorL3;\nFOR K := 1 TO 3 DO\n    GoalActive := (Plant.LoadKW - Plant.SolarKW) * 1000.0 / 3.0 / NOMINAL + MotorAmps * MotorCos + Rectifier;\n    GoalReactive := Plant.LoadKvar * 1000.0 / 3.0 / NOMINAL\n        + MotorAmps * SQRT(1.0 - MotorCos * MotorCos)\n        - INT_TO_REAL(CapacitorSteps) * STEP_KVAR * 1000.0 / 3.0 / NOMINAL * Factor[K];\n    IF K = 1 THEN\n        GoalActive := GoalActive + Plant.HeaterKW * 1000.0 / NOMINAL;\n    ELSIF K = 2 AND Plant.ShortCircuit THEN\n        GoalActive := GoalActive + 420.0;\n        GoalReactive := GoalReactive + 900.0;\n    END_IF;\n    (* Without voltage nothing draws current. *)\n    IF Factor[K] < 0.2 THEN\n        GoalActive := GoalActive * Factor[K];\n        GoalReactive := GoalReactive * Factor[K];\n    END_IF;\n    Active[K] := Active[K] + (GoalActive - Active[K]) * CycleSeconds / 0.006;\n    Reactive[K] := Reactive[K] + (GoalReactive - Reactive[K]) * CycleSeconds / 0.006;\n\n    Angle := Phase - INT_TO_REAL(K - 1) * THIRD;\n    C1 := COS(Angle);\n    S1 := SIN(Angle);\n    C2 := C1 * C1;\n    C3 := C1 * (4.0 * C2 - 3.0);\n    C5 := C1 * ((16.0 * C2 - 20.0) * C2 + 5.0);\n    S5 := S1 * ((16.0 * C2 - 12.0) * C2 + 1.0);\n    S7 := S1 * (((64.0 * C2 - 80.0) * C2 + 24.0) * C2 - 1.0);\n    C7 := C1 * (((64.0 * C2 - 112.0) * C2 + 56.0) * C2 - 7.0);\n\n    Size := NOMINAL * Factor[K] * Flicker - RESISTANCE * Active[K] - REACTANCE * Reactive[K];\n    Voltage[K] := ROOT2 * (Size * (C1 + 0.008 * C5 + 0.004 * C7)\n        + REACTANCE * Rectifier * (Raise5 * S5 + 0.98 * Raise7 * S7)\n        + 60.0 * Ring * COS(RingPhase) * Factor[K]);\n    Current[K] := ROOT2 * (Active[K] * C1 + Reactive[K] * S1\n        + 0.02 * Plant.LoadKW * C3 * Factor[K]\n        + Rectifier * (0.2 * Raise5 * C5 + 0.14 * Raise7 * C7) * Factor[K]\n        + 90.0 * Ring * SIN(RingPhase) * Factor[K]);\nEND_FOR;\n\nUL1 := Voltage[1];\nUL2 := Voltage[2];\nUL3 := Voltage[3];\nIL1 := Current[1];\nIL2 := Current[2];\nIL3 := Current[3];\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_PowerMeter"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Measures three phases over ten periods, as EN 61000-4-30 does: RMS, power, the fundamental and the\n   fifth and seventh harmonic, distortion, unbalance and frequency. Call it once per sample.\n   While Hold is on, a voltage event is going on, and the frequency, the distortion and the\n   unbalance keep what they were, as the standard flags them. With 1 ms between the samples it sees harmonics up to the ninth. *)\nFUNCTION_BLOCK FB_PowerMeter\nVAR_INPUT\n    UL1 : REAL;\n    UL2 : REAL;\n    UL3 : REAL;\n    IL1 : REAL;\n    IL2 : REAL;\n    IL3 : REAL;\n    CycleSeconds : REAL := 0.001;\n    Hold : BOOL;\nEND_VAR\nVAR_OUTPUT\n    Result : ST_Power;\nEND_VAR\nVAR CONSTANT\n    TWO_PI : REAL := 6.2831853;\n    PERIODS : INT := 10;\n    LONGEST : INT := 260;           (* samples; the measurement then ends without periods *)\nEND_VAR\nVAR\n    U : ARRAY[1..3] OF REAL;\n    I : ARRAY[1..3] OF REAL;\n    SumUU : ARRAY[1..3] OF LREAL;\n    SumII : ARRAY[1..3] OF LREAL;\n    SumUI : ARRAY[1..3] OF LREAL;\n    (* Voltage and current against cosine and sine; 1 to 3 the fundamental, 4 to 6 the fifth and\n       7 to 9 the seventh harmonic of the voltage. *)\n    UC : ARRAY[1..9] OF LREAL;\n    US : ARRAY[1..9] OF LREAL;\n    IC : ARRAY[1..3] OF LREAL;\n    IS : ARRAY[1..3] OF LREAL;\n    Angle : REAL;                   (* the meter's own turn, in step with the voltage *)\n    C : ARRAY[1..3] OF REAL;\n    S : ARRAY[1..3] OF REAL;\n    Previous : REAL;\n    Since : INT := 100;             (* samples since the last crossing *)\n    Crossings : INT;\n    Samples : INT;\n    Start : REAL;                   (* part of a sample from the first crossing *)\n    Part : REAL;\n    N : REAL;\n    K : INT;\n    H : INT;\n    Rms : REAL;\n    First : REAL;\n    Total : REAL;\n    Reactive : REAL;\n    Apparent : REAL;\n    Fundamental : REAL;\n    Flagged : BOOL;                 (* Hold was on in these ten periods *)\n    Next : ST_Power;\n    Value : REAL;\n    Re : REAL;\n    Im : REAL;\n    Positive : REAL;\n    Negative : REAL;\n    A1 : REAL;\n    B1 : REAL;\n    A2 : REAL;\n    B2 : REAL;\n    A3 : REAL;\n    B3 : REAL;\nEND_VAR\n\nIF Hold THEN Flagged := TRUE; END_IF;\nU[1] := UL1; U[2] := UL2; U[3] := UL3;\nI[1] := IL1; I[2] := IL2; I[3] := IL3;\n\n(* A rising crossing of L1 ends a period. *)\nIF Since < 1000 THEN Since := Since + 1; END_IF;\nIF Previous <= 0.0 AND UL1 > 0.0 AND Since > 10 THEN\n    Part := UL1 / (UL1 - Previous);\n    Since := 0;\n    Crossings := Crossings + 1;\nEND_IF;\nPrevious := UL1;\n\nIF Crossings > PERIODS OR Samples >= LONGEST THEN\n    IF Samples > 0 THEN\n        N := INT_TO_REAL(Samples);\n        Total := 0.0;\n        Reactive := 0.0;\n        Apparent := 0.0;\n        Fundamental := 0.0;\n        Next := Result;\n        IF NOT Flagged THEN\n            Next.ThdU := 0.0;\n            Next.ThdI := 0.0;\n            Next.FifthU := 0.0;\n            Next.SeventhU := 0.0;\n        END_IF;\n        FOR K := 1 TO 3 DO\n            (* The current. *)\n            Rms := LREAL_TO_REAL(SQRT(SumII[K] / N));\n            CASE K OF\n                1: Next.I1 := Rms;\n                2: Next.I2 := Rms;\n                3: Next.I3 := Rms;\n            END_CASE;\n            Value := LREAL_TO_REAL(SumII[K] / N);\n            First := LREAL_TO_REAL(2.0 * (IC[K] * IC[K] + IS[K] * IS[K])) / N / N;\n            IF Rms > 1.0 AND First > 0.0 AND NOT Flagged THEN\n                Next.ThdI := MAX(Next.ThdI, 100.0 * SQRT(MAX(0.0, Value - First) / First));\n            END_IF;\n            (* The voltage. *)\n            Value := LREAL_TO_REAL(SumUU[K] / N);\n            Rms := SQRT(Value);\n            CASE K OF\n                1: Next.U1 := Rms;\n                2: Next.U2 := Rms;\n                3: Next.U3 := Rms;\n            END_CASE;\n            First := LREAL_TO_REAL(2.0 * (UC[K] * UC[K] + US[K] * US[K])) / N / N;\n            IF Rms > 20.0 AND First > 0.0 AND NOT Flagged THEN\n                Next.ThdU := MAX(Next.ThdU, 100.0 * SQRT(MAX(0.0, Value - First) / First));\n                Value := LREAL_TO_REAL(2.0 * (UC[K + 3] * UC[K + 3] + US[K + 3] * US[K + 3])) / N / N;\n                Next.FifthU := MAX(Next.FifthU, 100.0 * SQRT(Value / First));\n                Value := LREAL_TO_REAL(2.0 * (UC[K + 6] * UC[K + 6] + US[K + 6] * US[K + 6])) / N / N;\n                Next.SeventhU := MAX(Next.SeventhU, 100.0 * SQRT(Value / First));\n            END_IF;\n            (* Power, and that of the fundamental. *)\n            Total := Total + LREAL_TO_REAL(SumUI[K] / N);\n            Apparent := Apparent + Rms * LREAL_TO_REAL(SQRT(SumII[K] / N));\n            Reactive := Reactive + LREAL_TO_REAL(2.0 * (UC[K] * IS[K] - US[K] * IC[K])) / N / N;\n            Fundamental := Fundamental + LREAL_TO_REAL(2.0 * (UC[K] * IC[K] + US[K] * IS[K])) / N / N;\n        END_FOR;\n        Next.ActiveKW := Total / 1000.0;\n        Next.ReactiveKvar := Reactive / 1000.0;\n        Next.ApparentKVA := Apparent / 1000.0;\n        IF Apparent > 100.0 THEN\n            Next.PowerFactor := ABS(Total) / Apparent;\n        ELSE\n            Next.PowerFactor := 1.0;\n        END_IF;\n        Value := SQRT(Fundamental * Fundamental + Reactive * Reactive);\n        IF Value > 100.0 THEN\n            Next.CosPhi := ABS(Fundamental) / Value;\n        ELSE\n            Next.CosPhi := 1.0;\n        END_IF;\n\n        (* Sequence components of the fundamental: L2 and L3 turned a third forwards and back.\n           The sine sum has the opposite sign of the vector's imaginary part. *)\n        A1 := LREAL_TO_REAL(UC[1]); B1 := -LREAL_TO_REAL(US[1]);\n        A2 := LREAL_TO_REAL(UC[2]); B2 := -LREAL_TO_REAL(US[2]);\n        A3 := LREAL_TO_REAL(UC[3]); B3 := -LREAL_TO_REAL(US[3]);\n        Re := A1 - 0.5 * (A2 + A3) - 0.8660254 * (B2 - B3);\n        Im := B1 - 0.5 * (B2 + B3) + 0.8660254 * (A2 - A3);\n        Positive := SQRT(Re * Re + Im * Im);\n        Re := A1 - 0.5 * (A2 + A3) + 0.8660254 * (B2 - B3);\n        Im := B1 - 0.5 * (B2 + B3) - 0.8660254 * (A2 - A3);\n        Negative := SQRT(Re * Re + Im * Im);\n        IF Positive > 1.0 AND NOT Flagged THEN\n            Next.Unbalance := 100.0 * Negative / Positive;\n        END_IF;\n\n        (* Ten whole periods from the first crossing to this one. *)\n        IF Crossings > PERIODS AND NOT Flagged THEN\n            Next.Frequency := INT_TO_REAL(PERIODS) / ((N + Start - Part) * CycleSeconds);\n        END_IF;\n        Next.Readings := Next.Readings + 1;\n        Result := Next;\n    END_IF;\n    IF Crossings > PERIODS THEN Crossings := 1; ELSE Crossings := 0; END_IF;\n    Start := Part;\n    Flagged := FALSE;\n    Samples := 0;\n    Angle := 0.0;\n    FOR K := 1 TO 9 DO\n        UC[K] := 0.0;\n        US[K] := 0.0;\n    END_FOR;\n    FOR K := 1 TO 3 DO\n        SumUU[K] := 0.0;\n        SumII[K] := 0.0;\n        SumUI[K] := 0.0;\n        IC[K] := 0.0;\n        IS[K] := 0.0;\n    END_FOR;\nELSIF Crossings = 0 AND Since > 0 AND Samples = 0 THEN\n    (* Waits for the first crossing, or for a voltage that does not come. *)\n    Start := 0.0;\nEND_IF;\n\nC[1] := COS(Angle);        S[1] := SIN(Angle);\nC[2] := COS(5.0 * Angle);  S[2] := SIN(5.0 * Angle);\nC[3] := COS(7.0 * Angle);  S[3] := SIN(7.0 * Angle);\nFOR K := 1 TO 3 DO\n    SumUU[K] := SumUU[K] + U[K] * U[K];\n    SumII[K] := SumII[K] + I[K] * I[K];\n    SumUI[K] := SumUI[K] + U[K] * I[K];\n    IC[K] := IC[K] + I[K] * C[1];\n    IS[K] := IS[K] + I[K] * S[1];\n    FOR H := 1 TO 3 DO\n        UC[K + 3 * (H - 1)] := UC[K + 3 * (H - 1)] + U[K] * C[H];\n        US[K + 3 * (H - 1)] := US[K + 3 * (H - 1)] + U[K] * S[H];\n    END_FOR;\nEND_FOR;\nSamples := Samples + 1;\nAngle := Angle + TWO_PI * Result.Frequency * CycleSeconds;\nIF Angle > TWO_PI THEN Angle := Angle - TWO_PI; END_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_PeriodRms"
+kind = "FunctionBlock"
+language = "St"
+source = "(* The RMS over the last period, new with every sample: quick enough for dips and swells. *)\nFUNCTION_BLOCK FB_PeriodRms\nVAR_INPUT\n    X : REAL;\nEND_VAR\nVAR_OUTPUT\n    Rms : REAL;\nEND_VAR\nVAR\n    Squares : ARRAY[0..19] OF REAL; (* one period of 50 Hz with 1 ms between the samples *)\n    At1 : INT;\n    Sum : LREAL;\nEND_VAR\nSum := Sum - Squares[At1] + X * X;\nSquares[At1] := X * X;\nAt1 := (At1 + 1) MOD 20;\nRms := LREAL_TO_REAL(SQRT(MAX(Sum / 20.0, 0.0)));\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_VoltageEvents"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Dips, swells and interruptions as EN 50160 counts them: a dip when a phase goes below 90 % of the\n   nominal voltage, a swell above 110 %, an interruption when all are below 5 %. The event is over\n   when every phase is 2 % inside the limits again. *)\nFUNCTION_BLOCK FB_VoltageEvents\nVAR_INPUT\n    U1 : REAL;                      (* RMS of the last period *)\n    U2 : REAL;\n    U3 : REAL;\n    Nominal : REAL := 230.0;\n    CycleTime : TIME := T#1ms;\n    Ready : BOOL := TRUE;           (* FALSE while the RMS is not filled yet *)\nEND_VAR\nVAR_OUTPUT\n    Active : BOOL;\n    Kind : INT;                     (* 0 none, 1 dip, 2 swell, 3 interruption *)\n    Level : REAL := 100.0;          (* the worst so far [%] *)\n    Finished : UDINT;               (* counts up when an event is over *)\n    LastKind : INT;\n    LastLevel : REAL;\n    LastDuration : TIME;\nEND_VAR\nVAR\n    Lowest : REAL;\n    Highest : REAL;\n    Duration : TIME;\nEND_VAR\nLowest := 100.0 * MIN(MIN(U1, U2), U3) / Nominal;\nHighest := 100.0 * MAX(MAX(U1, U2), U3) / Nominal;\nIF NOT Ready THEN\n    RETURN;\nEND_IF;\nIF NOT Active THEN\n    Kind := 0;\n    Level := 100.0;\n    IF Lowest < 90.0 THEN\n        Kind := 1;\n        Level := Lowest;\n    ELSIF Highest > 110.0 THEN\n        Kind := 2;\n        Level := Highest;\n    END_IF;\n    Active := Kind > 0;\n    Duration := T#0ms;\nELSE\n    Duration := Duration + CycleTime;\n    IF Kind = 2 THEN\n        Level := MAX(Level, Highest);\n    ELSE\n        Level := MIN(Level, Lowest);\n        IF Highest < 5.0 THEN Kind := 3; END_IF;\n    END_IF;\n    IF Lowest > 92.0 AND Highest < 108.0 THEN\n        Active := FALSE;\n        LastKind := Kind;\n        LastLevel := Level;\n        LastDuration := Duration;\n        Finished := Finished + 1;\n    END_IF;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_CapacitorBank"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Compensates reactive power with four equal capacitor steps. A step is connected when the network has\n   delivered more than 70 % of a step for ConnectDelay, and one is taken out when it gets as much\n   back for ReleaseDelay. The step that has been used least goes in first, so they wear evenly. *)\nFUNCTION_BLOCK FB_CapacitorBank\nVAR_INPUT\n    Automatic : BOOL := TRUE;\n    ReactiveKvar : REAL;            (* measured, positive is inductive *)\n    StepKvar : REAL := 12.5;\n    VoltageOK : BOOL := TRUE;       (* FALSE takes all steps out at once *)\n    ConnectDelay : TIME := T#4s;\n    ReleaseDelay : TIME := T#3s;\nEND_VAR\nVAR_OUTPUT\n    Contactor : ARRAY[1..4] OF BOOL;\n    Steps : INT;                    (* how many are in *)\n    Connections : ARRAY[1..4] OF UDINT;\n    Full : BOOL;                    (* more is needed than there is *)\nEND_VAR\nVAR\n    More : TON;\n    Less : TON;\n    K : INT;\n    Best : INT;\nEND_VAR\nIF NOT VoltageOK OR NOT Automatic THEN\n    FOR K := 1 TO 4 DO\n        Contactor[K] := FALSE;\n    END_FOR;\n    Steps := 0;\n    Full := FALSE;\n    More(IN := FALSE, PT := ConnectDelay);\n    Less(IN := FALSE, PT := ReleaseDelay);\n    RETURN;\nEND_IF;\n\nMore(IN := ReactiveKvar > 0.7 * StepKvar AND Steps < 4, PT := ConnectDelay);\nLess(IN := ReactiveKvar < -0.7 * StepKvar AND Steps > 0, PT := ReleaseDelay);\nFull := Steps = 4 AND ReactiveKvar > 0.7 * StepKvar;\nBest := 0;\nIF More.Q THEN\n    FOR K := 1 TO 4 DO\n        IF NOT Contactor[K] THEN\n            IF Best = 0 THEN\n                Best := K;\n            ELSIF Connections[K] < Connections[Best] THEN\n                Best := K;\n            END_IF;\n        END_IF;\n    END_FOR;\n    Contactor[Best] := TRUE;\n    Connections[Best] := Connections[Best] + 1;\n    Steps := Steps + 1;\n    More(IN := FALSE);\nELSIF Less.Q THEN\n    (* Out goes the one that has been in most often. *)\n    FOR K := 1 TO 4 DO\n        IF Contactor[K] THEN\n            IF Best = 0 THEN\n                Best := K;\n            ELSIF Connections[K] > Connections[Best] THEN\n                Best := K;\n            END_IF;\n        END_IF;\n    END_FOR;\n    Contactor[Best] := FALSE;\n    Steps := Steps - 1;\n    Less(IN := FALSE);\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_EnergyMeter"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Counts energy each way, and finds the highest average power of a period: what the network\n   tariff is worked out from. *)\nFUNCTION_BLOCK FB_EnergyMeter\nVAR_INPUT\n    PowerKW : REAL;                 (* positive from the network *)\n    CycleSeconds : REAL := 0.1;\n    PeriodSeconds : REAL := 3600.0; (* one hour *)\n    Reset : BOOL;                   (* a rising edge starts the highest average again *)\nEND_VAR\nVAR_OUTPUT\n    BoughtKWh : LREAL;\n    SoldKWh : LREAL;\n    AverageKW : REAL;               (* of the period so far *)\n    HighestKW : REAL;               (* the highest whole period *)\nEND_VAR\nVAR\n    Sum : LREAL;\n    Seconds : LREAL;\n    Edge : R_TRIG;\nEND_VAR\nIF PowerKW >= 0.0 THEN\n    BoughtKWh := BoughtKWh + PowerKW * CycleSeconds / 3600.0;\nELSE\n    SoldKWh := SoldKWh - PowerKW * CycleSeconds / 3600.0;\nEND_IF;\nSum := Sum + PowerKW * CycleSeconds;\nSeconds := Seconds + CycleSeconds;\nAverageKW := LREAL_TO_REAL(Sum / Seconds);\nIF Seconds >= PeriodSeconds - 0.5 * CycleSeconds THEN\n    HighestKW := MAX(HighestKW, AverageKW);\n    Sum := 0.0;\n    Seconds := 0.0;\nEND_IF;\nEdge(CLK := Reset);\nIF Edge.Q THEN HighestKW := 0.0; END_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_ClockText"
+kind = "Function"
+language = "St"
+source = "(* Seconds since 1970 as hh:mm:ss. *)\nFUNCTION FC_ClockText : STRING[8]\nVAR_INPUT\n    Seconds : LINT;\nEND_VAR\nVAR\n    Day : DINT;\n    Two : STRING[3];\n    Text : STRING[12];\nEND_VAR\nDay := LINT_TO_DINT(Seconds MOD 86400);\nTwo := DINT_TO_STRING(100 + Day / 3600);\nText := RIGHT(Two, 2);\nTwo := DINT_TO_STRING(100 + (Day / 60) MOD 60);\nText := CONCAT(Text, ':', RIGHT(Two, 2));\nTwo := DINT_TO_STRING(100 + Day MOD 60);\nFC_ClockText := CONCAT(Text, ':', RIGHT(Two, 2));\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Measurement"
+kind = "Program"
+language = "St"
+source = "(* Runs every millisecond: the waves, the values over ten periods, and the voltage events. *)\nPROGRAM Measurement\nVAR\n    Simulation : BOOL := TRUE;      (* the waves come from the model *)\n    (* With real inputs: turn Simulation off, and fill the waves from the measuring modules here. *)\n    UL1 : REAL;                     (* the waves, as the scope records them [V] *)\n    UL2 : REAL;\n    UL3 : REAL;\n    IL1 : REAL;                     (* [A] *)\n    IL2 : REAL;\n    IL3 : REAL;\n    RmsL1 : FB_PeriodRms;\n    RmsL2 : FB_PeriodRms;\n    RmsL3 : FB_PeriodRms;\n    Lowest : REAL;                  (* the lowest RMS of the last period [%] *)\n    Model : FB_GridModel;\n    Meter : FB_PowerMeter;\n    Events : FB_VoltageEvents;\n    Filled : INT;\nEND_VAR\n\nIF Simulation THEN\n    Model(Plant := Plant, CapacitorSteps := CapacitorSteps);\n    UL1 := Model.UL1;\n    UL2 := Model.UL2;\n    UL3 := Model.UL3;\n    IL1 := Model.IL1;\n    IL2 := Model.IL2;\n    IL3 := Model.IL3;\nEND_IF;\n\nRmsL1(X := UL1);\nRmsL2(X := UL2);\nRmsL3(X := UL3);\nIF Filled < 40 THEN Filled := Filled + 1; END_IF;\nEvents(U1 := RmsL1.Rms, U2 := RmsL2.Rms, U3 := RmsL3.Rms, Ready := Filled >= 40);\nMeter(UL1 := UL1, UL2 := UL2, UL3 := UL3, IL1 := IL1, IL2 := IL2, IL3 := IL3, Hold := Events.Active OR Filled < 40);\nIF Meter.Result.Readings <> Power.Readings THEN\n    Power := Meter.Result;\nEND_IF;\nLowest := MIN(MIN(RmsL1.Rms, RmsL2.Rms), RmsL3.Rms) / 2.3;\nEventActive := Events.Active;\nEventKind := Events.Kind;\nEventLevel := Events.Level;\nLastKind := Events.LastKind;\nLastLevel := Events.LastLevel;\nLastDuration := Events.LastDuration;\nEventsDone := Events.Finished;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Demo"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Demo\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR\n    Run : BOOL := TRUE;             (* goes through the events by itself; off gives the HMI the plant *)\n    Normal : ST_Plant;              (* an ordinary day *)\n    Rounds : UDINT;                 (* whole rounds of the sequence *)\n    SceneText : STRING[60];         (* what happens now *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "NOT Run"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Manual"
+initial = true
+comment = "The HMI decides"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant := Normal;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Manual: choose on the page Plant';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "Quiet"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant := Normal;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'An ordinary load';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "MotorStart"
+initial = false
+comment = "37 kW direct on line"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.MotorOn := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A motor starts direct on line';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "Compensation"
+initial = false
+comment = "The bank connects steps"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.LoadKvar := 26.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Capacitor steps take the reactive power';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "Drive"
+initial = false
+comment = "5th and 7th harmonic"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.RectifierA := 75.0; Plant.LoadKW := 12.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A drive makes harmonics, and the capacitors raise them';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "Unbalance"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.RectifierA := 0.0; Plant.LoadKW := Normal.LoadKW; Plant.HeaterKW := 9.0; Plant.FactorL1 := 0.94;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A large load on L1 only';"
+
+[[objects.sfc.steps]]
+id = 7
+name = "Dip"
+initial = false
+comment = "300 ms, L2 to about 65 %"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.HeaterKW := 0.0; Plant.FactorL1 := 0.92; Plant.FactorL2 := 0.65;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A voltage dip from the network';"
+
+[[objects.sfc.steps]]
+id = 8
+name = "AfterDip"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.FactorL1 := 1.0; Plant.FactorL2 := 1.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Back to normal';"
+
+[[objects.sfc.steps]]
+id = 9
+name = "Swell"
+initial = false
+comment = "400 ms"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.FactorL1 := 1.17; Plant.FactorL2 := 1.17; Plant.FactorL3 := 1.17;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A voltage swell';"
+
+[[objects.sfc.steps]]
+id = 10
+name = "AfterSwell"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.FactorL1 := 1.0; Plant.FactorL2 := 1.0; Plant.FactorL3 := 1.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Back to normal';"
+
+[[objects.sfc.steps]]
+id = 11
+name = "Interruption"
+initial = false
+comment = "The motor's contactor drops out"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.FactorL1 := 0.0; Plant.FactorL2 := 0.0; Plant.FactorL3 := 0.0; Plant.MotorOn := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The network is gone for 1.2 seconds';"
+
+[[objects.sfc.steps]]
+id = 12
+name = "AfterInterruption"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant := Normal;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Back to normal, without the motor';"
+
+[[objects.sfc.steps]]
+id = 13
+name = "Flicker"
+initial = false
+comment = "8.8 Hz, what the eye sees best"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.FlickerPercent := 3.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The voltage varies 8.8 times a second';"
+
+[[objects.sfc.steps]]
+id = 14
+name = "Solar"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.FlickerPercent := 0.0; Plant.SolarKW := 45.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The sun gives more than is used';"
+
+[[objects.sfc.steps]]
+id = 15
+name = "ShortCircuit"
+initial = false
+comment = "200 ms, until the breaker opens"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant.SolarKW := 0.0; Plant.ShortCircuit := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A short circuit on L2';"
+
+[[objects.sfc.steps]]
+id = 16
+name = "AfterFault"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Plant := Normal; Rounds := Rounds + 1;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The breaker has cleared the fault';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "Run"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [2]
+to = [3]
+condition = "Quiet.T >= T#15s"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [3]
+to = [4]
+condition = "MotorStart.T >= T#8s"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [4]
+to = [5]
+condition = "Compensation.T >= T#22s"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [5]
+to = [6]
+condition = "Drive.T >= T#15s"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [6]
+to = [7]
+condition = "Unbalance.T >= T#12s"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [7]
+to = [8]
+condition = "Dip.T >= T#300ms"
+
+[[objects.sfc.transitions]]
+id = 9
+from = [8]
+to = [9]
+condition = "AfterDip.T >= T#6s"
+
+[[objects.sfc.transitions]]
+id = 10
+from = [9]
+to = [10]
+condition = "Swell.T >= T#400ms"
+
+[[objects.sfc.transitions]]
+id = 11
+from = [10]
+to = [11]
+condition = "AfterSwell.T >= T#6s"
+
+[[objects.sfc.transitions]]
+id = 12
+from = [11]
+to = [12]
+condition = "Interruption.T >= T#1200ms"
+
+[[objects.sfc.transitions]]
+id = 13
+from = [12]
+to = [13]
+condition = "AfterInterruption.T >= T#8s"
+
+[[objects.sfc.transitions]]
+id = 14
+from = [13]
+to = [14]
+condition = "Flicker.T >= T#15s"
+
+[[objects.sfc.transitions]]
+id = 15
+from = [14]
+to = [15]
+condition = "Solar.T >= T#12s"
+
+[[objects.sfc.transitions]]
+id = 16
+from = [15]
+to = [16]
+condition = "ShortCircuit.T >= T#200ms"
+
+[[objects.sfc.transitions]]
+id = 17
+from = [16]
+to = [2]
+condition = "AfterFault.T >= T#8s"
+
+[[objects]]
+owner = 1
+name = "Limits"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Limits\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Power : ST_Power;\nEND_VAR\nVAR\n    ThdLimit : REAL := 8.0;         (* EN 50160 [%] *)\n    UnbalanceLimit : REAL := 2.0;   (* EN 50160 [%] *)\n    FactorLimit : REAL := 0.9;\n    CurrentLimit : REAL := 160.0;   (* the main fuse [A] *)\n    LargestCurrent : REAL;\n    ThdHigh : BOOL;\n    UnbalanceHigh : BOOL;\n    FactorLow : BOOL;\n    Overload : BOOL;\n    ShortCircuit : BOOL;\n    QualityGood : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Distortion"
+comment = "Longer than 3 s above the limit"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Gt"
+name = "High"
+x = 97.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Power.ThdU"
+IN2 = "ThdLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 347.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#3s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "ThdHigh"
+x = 597.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "ThdHigh"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Unbalance"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Gt"
+name = "High"
+x = 131.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Power.Unbalance"
+IN2 = "UnbalanceLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 381.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#3s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "UnbalanceHigh"
+x = 631.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "UnbalanceHigh"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "Power factor"
+comment = "Only when there is a load"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Lt"
+name = "Low"
+x = 144.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Power.PowerFactor"
+IN2 = "FactorLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Gt"
+name = "Loaded"
+x = 144.0
+y = 184.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Power.ApparentKVA"
+IN2 = "10.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "Both"
+x = 394.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Ton"
+name = "Lasting"
+x = 647.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#15s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Output"
+name = "FactorLow"
+x = 897.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FactorLow"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Current"
+comment = "The motor may start; a short circuit is told at once"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Max"
+name = "Two"
+x = 84.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Power.I1"
+IN2 = "Power.I2"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Max"
+name = "Largest"
+x = 357.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "Power.I3"
+
+[objects.fbd.networks.graph.blocks.output_values]
+OUT = "LargestCurrent"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Gt"
+name = "High"
+x = 771.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "CurrentLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Ton"
+name = "Lasting"
+x = 1021.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#5s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Output"
+name = "Overload"
+x = 1271.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Overload"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 6
+kind = "Gt"
+name = "Fault"
+x = 771.0
+y = 184.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "500.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 7
+kind = "Output"
+name = "ShortCircuit"
+x = 1021.0
+y = 184.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "ShortCircuit"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 6
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 6
+to = 7
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Quality"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Any"
+x = 117.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "ThdHigh"
+IN2 = "UnbalanceHigh"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Not"
+name = "None"
+x = 367.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "QualityGood"
+x = 617.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "QualityGood"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false

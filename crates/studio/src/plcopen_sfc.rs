@@ -516,7 +516,7 @@ fn parse_chart(sfc: &Node, pou: &Node, depth: usize) -> Result<Chart, String> {
         }
     }
     graph.consumers = consumers;
-    let mut chart = Chart { schema_version: 1, reset: String::new(), steps: Vec::new(), transitions: Vec::new() };
+    let mut chart = Chart { uid: String::new(), schema_version: 1, reset: String::new(), steps: Vec::new(), transitions: Vec::new() };
     let mut step_ids = BTreeMap::new();
     for node in sfc.children.iter().filter(|n| n.name == "step" || n.name == "macroStep") {
         let id = chart.steps.len() as u32 + 1;

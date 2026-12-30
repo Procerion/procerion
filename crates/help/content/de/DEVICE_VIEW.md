@@ -78,6 +78,14 @@ Die Gerätesicht zeigt die SPS und ihre Koppler so, wie sie verbunden sind, mit 
 - Die Planung besitzt Karten, Kanäle und Funktionstexte; das Programm besitzt den Namen einer Variablen, sobald es sie gibt. Die Adressen berechnet Studio aus der Reihenfolge der Module; sie können von denen in der Zeichnung abweichen.
 - Das Projekt merkt sich, was aus jedem Kanal wurde, daher zeigt der nächste Import derselben Planung nur die Änderungen. Fehlt eine Karte in der Planung, bleiben ihr Modul und ihre Variablen stehen, bis Sie etwas anderes sagen. Import rückgängig machen geht, solange das Fenster offen ist.
 
+## Diagramme für die Elektroplanung
+
+- Projekt → Diagramme für die Elektroplanung … schreibt die FBD- und Kontaktplan-Netzwerke und SFC-Diagramme als Seiten (SVG) in den Ordner diagrams neben der Projektdatei, bei jedem Speichern des Projekts. OpenECraft oder ein anderes Planungswerkzeug kann sie in seinem Zeichnungssatz zeigen. DIAGRAM-EXPORT in der Dokumentation beschreibt die Dateien.
+- Jedes Diagramm hat eine ID, die beim Umbenennen, Verschieben oder Ändern des Netzwerks oder Programms bleibt. Eine Kopie erhält ihre eigene. ID kopieren gibt sie zum Einfügen in das andere Programm.
+- Wählen Sie A3, A4 oder ANSI B. Ein Diagramm, das für eine Seite zu groß ist, wird zwischen den Bausteinen in Blätter geteilt, die aufeinander verweisen. Makroschritte erhalten eigene Blätter.
+- Nur geänderte Diagramme werden neu geschrieben, so sieht das andere Programm, was neu ist.
+- Studio 0.999.373 und älter kann ein Projekt nicht öffnen, sobald der Export eingeschaltet war.
+
 ## Geräte, die eingestellt statt programmiert werden
 
 - Schutzrelais, Antriebe und Ähnliches können ihre Einstellungen im Projekt haben, wenn ein Paket dafür installiert ist. Geräteeinstellungen → Einstellungen aus Datei im Projektbaum liest die Herstellerdatei. WRITING-AN-EXTENSION beschreibt, wie ein solches Paket entsteht; das Repository enthält ein Beispiel mit einem erfundenen Relais.

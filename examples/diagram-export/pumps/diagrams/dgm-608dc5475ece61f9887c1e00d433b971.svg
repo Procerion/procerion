@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Pumps · Network 4: Fault lamp · disabled</title>
+<rect x="0" y="0" width="297" height="210" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Pumps · Network 4: Fault lamp · disabled</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#808080" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="16.72,40.32 35.76,40.32" fill="none" stroke="#808080" stroke-width="0.39"/>
+<polyline points="39.68,40.32 58.72,40.32" fill="none" stroke="#808080" stroke-width="0.39"/>
+<polyline points="35.76,36.68 35.76,43.96" fill="none" stroke="#808080" stroke-width="0.62"/>
+<polyline points="39.68,36.68 39.68,43.96" fill="none" stroke="#808080" stroke-width="0.62"/>
+<text x="37.72" y="35.09" font-size="3.36" text-anchor="middle">PumpFault</text>
+<polyline points="11.12,40.32 16.72,40.32" fill="none" stroke="#808080" stroke-width="0.39"/>
+<polyline points="58.72,40.32 72.72,40.32" fill="none" stroke="#808080" stroke-width="0.39"/>
+<polyline points="74.36,37.13 73.67,37.76 73.16,38.53 72.83,39.4 72.72,40.32 72.83,41.24 73.16,42.11 73.67,42.88 74.36,43.51" fill="none" stroke="#808080" stroke-width="0.56"/>
+<polyline points="78.92,37.13 79.61,37.76 80.12,38.53 80.45,39.4 80.56,40.32 80.45,41.24 80.12,42.11 79.61,42.88 78.92,43.51" fill="none" stroke="#808080" stroke-width="0.56"/>
+<polyline points="80.56,40.32 94.56,40.32" fill="none" stroke="#808080" stroke-width="0.39"/>
+<text x="76.64" y="34.81" font-size="3.36" text-anchor="middle">FaultLamp</text>
+<polyline points="11.12,29.12 11.12,47.04" fill="none" stroke="#808080" stroke-width="0.84"/>
+<polyline points="94.56,29.12 94.56,47.04" fill="none" stroke="#808080" stroke-width="0.84"/>
+</g>
+</svg>

@@ -657,6 +657,14 @@ runtimen på PLS-en kan være eldre.
   (`FB_MBUS_METERS` leser en liste av målere hvert intervall gjennom porten, med `FB_MBUS_MASTER` og
   `FB_MBUS_DECODE` inni).
 
+Fra v0.98.0 (adapter 0.11.15, biblioteket Serial 0.1.1) kan porten også være `udp://192.0.2.21:21105`, en enhet som tar
+datagrammer: hvert kall leser ett, og det som står i `TxData`, sendes som ett. Det finnes ingen forbindelse, så porten er
+klar straks, og at ingen svarer, er ikke en feil på porten: protokollen må merke det. `libraries/model-railway` bruker den
+mot sentraler som snakker Z21 LAN-protokollen (`tests/model_railway.rs`, mot en simulert sentral; ikke prøvd mot en ekte).
+
+En funksjonsblokk som gis videre som VAR_IN_OUT, står bare én gang blant programmets variabler, under instansens eget navn
+(adapter 0.11.15). Før kom alle medlemmene igjen under hver blokk som fikk den.
+
 **Testet** (`tests/serial_port.rs`, krever `PROCERION_COMPILER` og `PROCERION_ZIG`): over TCP
 på 127.0.0.1 mottas byte som kommer i biter uten at en scan venter, et svar sendes på `Send`, en
 lukket forbindelse gir −4, porter som ikke kan brukes gir −1/−3 med grunnen, og en Aidon-ramme

@@ -1,0 +1,17 @@
+schema_version = 1
+id = "org.procerion.hydronic-heating"
+name = "Hydronic heating with a heat pump"
+description = "The boiler room of a block of flats: a ground-source heat pump, an electric boiler for the coldest days, a buffer tank, radiators, floor heating and hot water. A model of the plant and the house goes through a winter day, a night and a summer day with faults. Nine scope views are ready, with recordings to open."
+category = "HVAC and building automation"
+order = 21
+project = "HydronicHeating.procerion"
+highlights = [
+    "Procerion Runtime project with two tasks: Control (100 ms) and Supervision (1 s); ST, FBD, SFC and Ladder",
+    "Heating curves after the weather for radiators and floor heating, and a buffer tank no warmer than they need",
+    "The boiler comes in after degree minutes, step by step, and keeps the mean power of the clock hour under a limit",
+    "Hot water with priority, and once a week a programme against legionella",
+    "Safety in Ladder: too little water, alarm from the heat pump, too hot a floor, and two radiator pumps that replace each other",
+    "A model of the plant, the flats and the taps: runs with Simulate, without hardware, 60 times as fast as the clock",
+    "Nine scope views and seven recordings to open without a PLC, among them whole days; seven traces and a black box",
+    "HMI with Overview, Circuits, Hot water, Energy, Settings, Plant and Alarms; nine alarms in English and Norwegian; six tests",
+]

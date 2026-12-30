@@ -318,11 +318,7 @@ impl Definition {
     /// The program the recipes on the PLC are declared in: the chosen one, else the first the
     /// task calls.
     pub fn program_among<'a>(&'a self, calls: &'a [crate::task::Call]) -> Option<&'a str> {
-        if self.program.trim().is_empty() {
-            calls.first().map(|call| call.program.as_str())
-        } else {
-            Some(self.program.trim())
-        }
+        crate::task::program_among(&self.program, calls)
     }
 }
 
@@ -355,23 +351,23 @@ pub fn plc_problems(definitions: &[Definition]) -> Vec<String> {
     problems
 }
 
-/// The declarations of the control variables for the definitions on the PLC in `program`, as
-/// one line (`VAR … END_VAR`), or none.
-pub fn declarations(definitions: &[Definition], calls: &[crate::task::Call], program: &str) -> Option<String> {
+/// The declarations of the control variables for the definitions on the PLC in the program the tasks
+/// call `call`, as one line (`VAR … END_VAR`), or none.
+pub fn declarations(definitions: &[Definition], calls: &[crate::task::Call], call: &str) -> Option<String> {
     let names: Vec<(String, &str)> = definitions
         .iter()
-        .filter(|d| d.on_plc && d.program_among(calls).is_some_and(|p| p.eq_ignore_ascii_case(program)))
+        .filter(|d| d.on_plc && d.program_among(calls).is_some_and(|p| p.eq_ignore_ascii_case(call)))
         .flat_map(|d| d.control_names())
         .map(|name| (name, "INT"))
         .collect();
     procerion_codegen::injected::var_line(&names)
 }
 
-/// `source` with the control variables of the recipes on the PLC that PROGRAM `program`
-/// declares, right after its declarations on that same line (line numbers stay); unchanged when
+/// `source` with the control variables of the recipes on the PLC that PROGRAM `program`, which the
+/// tasks call `call`, declares, right after its declarations on that same line (line numbers stay); unchanged when
 /// it declares none.
-pub fn inject(definitions: &[Definition], calls: &[crate::task::Call], source: &str, program: &str) -> Result<String, String> {
-    let Some(text) = declarations(definitions, calls, program) else {
+pub fn inject(definitions: &[Definition], calls: &[crate::task::Call], source: &str, call: &str, program: &str) -> Result<String, String> {
+    let Some(text) = declarations(definitions, calls, call) else {
         return Ok(source.to_owned());
     };
     if let Some(problem) = plc_problems(definitions).into_iter().next() {
@@ -1434,6 +1430,21 @@ mod tests {
     /// Recipes on the PLC (Studio 0.999.241): the control variables go into the chosen program
     /// on its declarations' line, `recipes.json` carries the values as the runtime writes them,
     /// and what the PLC sends back fills the recipes of the same name.
+    /// The task calls the entry program `@main`, and the setup may say `Main`.
+    #[test]
+    fn the_entry_program_declares_the_recipes_by_either_of_its_names() {
+        let source = "PROGRAM Main\nVAR\n    Level : REAL;\nEND_VAR\nEND_PROGRAM";
+        let call = |program: &str, instance: &str| crate::task::Call { program: program.into(), instance: instance.into() };
+        let calls = [call("@main", "Board"), call("Fill", "Filler")];
+        for chosen in ["", "@main", "Main", "main"] {
+            let definition = Definition { on_plc: true, program: chosen.into(), ..Definition::new("Own") };
+            let all = std::slice::from_ref(&definition);
+            assert_eq!(plc_programs(all, &calls), ["@main"], "{chosen}");
+            assert!(inject(all, &calls, source, "@main", "Main").unwrap().contains("Recipe_Own_Load"));
+            assert_eq!(inject(all, &calls, source, "Fill", "Fill").unwrap(), source);
+        }
+    }
+
     #[test]
     fn recipes_on_the_plc_are_declared_in_the_program_and_go_with_the_package() {
         assert_eq!(identifier(" Øl-oppskrifter 2 "), "Ol_oppskrifter_2");
@@ -1445,11 +1456,11 @@ mod tests {
             crate::task::Call { program: "Fill".into(), instance: "FillInstance".into() },
         ];
         let source = "PROGRAM Main\nVAR\n    Speed : REAL;\nEND_VAR\nSpeed := 1.0;\nEND_PROGRAM\n";
-        let built = inject(std::slice::from_ref(&definition), &calls, source, "Main").unwrap();
+        let built = inject(std::slice::from_ref(&definition), &calls, source, "Main", "Main").unwrap();
         assert_eq!(built.lines().count(), source.lines().count());
         assert!(built.contains("END_VAR VAR Recipe_Products_Load : INT; Recipe_Products_Save : INT; Recipe_Products_Loaded : INT; Recipe_Products_Status : INT; END_VAR\nSpeed"), "{built}");
         // Another program declares nothing; a chosen one is used.
-        assert_eq!(inject(std::slice::from_ref(&definition), &calls, source, "Fill").unwrap(), source);
+        assert_eq!(inject(std::slice::from_ref(&definition), &calls, source, "Fill", "Fill").unwrap(), source);
         definition.program = "Fill".into();
         assert_eq!(plc_programs(std::slice::from_ref(&definition), &calls), ["Fill"]);
         definition.program.clear();

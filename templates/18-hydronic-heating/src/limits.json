@@ -1,0 +1,227 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Water : ST_Water;\n    Radiators : ST_Circuit;\n    FloorHeat : ST_Circuit;\n    Order : ST_Order;\n    PowerLimit : REAL;\n    Forecast : REAL;\n    SensorFailed : BOOL;\nEND_VAR\nVAR\n    PressureLimit : REAL := 1.0;    (* [bar] *)\n    HotWaterLimit : REAL := 40.0;   (* [°C] *)\n    RoomLimit : REAL := 19.0;       (* [°C] *)\n    PressureLow : BOOL;\n    HotWaterCold : BOOL;\n    RoomsCold : BOOL;\n    PowerHigh : BOOL;\n    PumpFault : BOOL;\n    AllGood : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Pressure of the heating water",
+   "comment": "Fill before the pumps run dry",
+   "blocks": [
+    {
+     "kind": "lt",
+     "name": "Low",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Water.Pressure",
+      "IN2": "PressureLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Low"
+      },
+      "PT": "T#5s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "PressureLow",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Hot water",
+   "comment": "",
+   "blocks": [
+    {
+     "kind": "lt",
+     "name": "Low",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Water.T_HotTop",
+      "IN2": "HotWaterLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Low"
+      },
+      "PT": "T#20s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "HotWaterCold",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Rooms",
+   "comment": "The colder of the two parts of the house",
+   "blocks": [
+    {
+     "kind": "min",
+     "name": "Coldest",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Radiators.T_Room",
+      "IN2": "FloorHeat.T_Room"
+     }
+    },
+    {
+     "kind": "lt",
+     "name": "Low",
+     "type": "REAL",
+     "inputs": {
+      "IN1": {
+       "block": "Coldest"
+      },
+      "IN2": "RoomLimit"
+     }
+    },
+    {
+     "kind": "and",
+     "name": "InSeason",
+     "inputs": {
+      "IN1": {
+       "block": "Low"
+      },
+      "IN2": "Order.Heating"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "InSeason"
+      },
+      "PT": "T#30s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "RoomsCold",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Power of the clock hour",
+   "comment": "The forecast is over the limit",
+   "blocks": [
+    {
+     "kind": "gt",
+     "name": "High",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Forecast",
+      "IN2": "PowerLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "High"
+      },
+      "PT": "T#10s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "PowerHigh",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Radiator pumps",
+   "comment": "One of them has stopped",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Any",
+     "inputs": {
+      "IN1": "Water.PumpAFault",
+      "IN2": "Water.PumpBFault"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Any"
+      },
+      "PT": "T#2s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "PumpFault",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "All good",
+   "blocks": [
+    {
+     "kind": "nor",
+     "name": "None",
+     "inputs": {
+      "IN1": "PressureLow",
+      "IN2": "HotWaterCold",
+      "IN3": "RoomsCold",
+      "IN4": "PowerHigh",
+      "IN5": "PumpFault",
+      "IN6": "SensorFailed"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "AllGood",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "None"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

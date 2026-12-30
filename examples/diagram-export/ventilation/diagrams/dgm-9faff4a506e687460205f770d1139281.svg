@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>Ahu · Network 2: Measurements</title>
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Ahu · Network 2: Measurements</text>
+<text x="10" y="19.65" font-size="3.2">Pt1000 inputs give 0.1 °C per digit: INT → REAL, divided by 10. SEL takes the model's value instead while Simulation is TRUE.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="56.91,41.26 59.96,41.26 59.96,41.26 94.07,41.26" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="139.96,41.26 143.01,41.26 143.01,41.26 177.12,41.26" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="56.91,77.96 59.96,77.96 59.96,77.96 94.07,77.96" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="139.96,77.96 143.01,77.96 143.01,77.96 177.12,77.96" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="56.91,114.67 59.96,114.67 59.96,114.67 94.07,114.67" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="139.96,114.67 143.01,114.67 143.01,114.67 177.12,114.67" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="56.91,151.38 59.96,151.38 59.96,151.38 94.07,151.38" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="139.96,151.38 143.01,151.38 143.01,151.38 177.12,151.38" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,44.31 309.11,44.31 309.11,41.26 343.22,41.26" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,81.02 309.11,81.02 309.11,77.96 343.22,77.96" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,117.73 309.11,117.73 309.11,114.67 343.22,114.67" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,154.44 309.11,154.44 309.11,151.38 343.22,151.38" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,191.15 309.11,191.15 309.11,188.09 343.22,188.09" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,227.86 309.11,227.86 309.11,224.8 343.22,224.8" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="306.05,264.57 309.11,264.57 309.11,261.51 343.22,261.51" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="223,41.26 226.06,41.26 226.06,47.37 260.17,47.37" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="223,77.96 226.06,77.96 226.06,84.08 260.17,84.08" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="223,114.67 226.06,114.67 226.06,120.79 260.17,120.79" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="223,151.38 226.06,151.38 226.06,157.5 260.17,157.5" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="56.91,188.09 59.96,188.09 59.96,194.21 260.17,194.21" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="56.91,224.8 59.96,224.8 59.96,230.92 260.17,230.92" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="56.91,261.51 59.96,261.51 59.96,267.63 260.17,267.63" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="11.02" y="29.02" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,35.65 56.91,35.65" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="33.53" font-size="3.31" text-anchor="middle" font-weight="bold">INT IN</text>
+<text x="55.12" y="42.22" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="57.91" font-size="3.06" text-anchor="middle">AiOutdoor</text>
+<rect x="94.07" y="29.02" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="94.07,35.65 139.96,35.65" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="117.01" y="33.53" font-size="3.31" text-anchor="middle" font-weight="bold">INT_TO_REAL</text>
+<text x="95.85" y="42.22" font-size="2.68">IN</text>
+<text x="138.17" y="42.22" font-size="2.68" text-anchor="end">OUT</text>
+<text x="117.01" y="57.91" font-size="3.06" text-anchor="middle">OutdoorReal</text>
+<rect x="177.12" y="29.02" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="177.12,35.65 223,35.65" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="200.06" y="33.53" font-size="3.31" text-anchor="middle" font-weight="bold">DIV · REAL</text>
+<text x="178.9" y="42.22" font-size="2.68">IN1</text>
+<text x="178.9" y="48.34" font-size="2.68">IN2</text>
+<polyline points="174.06,47.37 177.12,47.37" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="173.29" y="48.34" font-size="2.68" text-anchor="end">10.0</text>
+<text x="221.22" y="42.22" font-size="2.68" text-anchor="end">OUT</text>
+<text x="200.06" y="57.91" font-size="3.06" text-anchor="middle">OutdoorScaled</text>
+<rect x="260.17" y="29.02" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,35.65 306.05,35.65" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="33.53" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · REAL</text>
+<text x="261.95" y="42.22" font-size="2.68">G</text>
+<polyline points="257.11,41.26 260.17,41.26" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="42.22" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="48.34" font-size="2.68">IN0</text>
+<text x="261.95" y="54.46" font-size="2.68">IN1</text>
+<polyline points="257.11,53.49 260.17,53.49" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="54.46" font-size="2.68" text-anchor="end">SimOutdoorTemp</text>
+<text x="304.27" y="45.28" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="64.03" font-size="3.06" text-anchor="middle">OutdoorSource</text>
+<rect x="343.22" y="29.02" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,35.65 389.1,35.65" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="33.53" font-size="3.31" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="345" y="42.22" font-size="2.68">IN</text>
+<text x="366.16" y="57.91" font-size="3.06" text-anchor="middle">OutdoorTemp</text>
+<rect x="11.02" y="65.73" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,72.36 56.91,72.36" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="70.24" font-size="3.31" text-anchor="middle" font-weight="bold">INT IN</text>
+<text x="55.12" y="78.93" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="94.62" font-size="3.06" text-anchor="middle">AiSupply</text>
+<rect x="94.07" y="65.73" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="94.07,72.36 139.96,72.36" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="117.01" y="70.24" font-size="3.31" text-anchor="middle" font-weight="bold">INT_TO_REAL</text>
+<text x="95.85" y="78.93" font-size="2.68">IN</text>
+<text x="138.17" y="78.93" font-size="2.68" text-anchor="end">OUT</text>
+<text x="117.01" y="94.62" font-size="3.06" text-anchor="middle">SupplyReal</text>
+<rect x="177.12" y="65.73" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="177.12,72.36 223,72.36" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="200.06" y="70.24" font-size="3.31" text-anchor="middle" font-weight="bold">DIV · REAL</text>
+<text x="178.9" y="78.93" font-size="2.68">IN1</text>
+<text x="178.9" y="85.05" font-size="2.68">IN2</text>
+<polyline points="174.06,84.08 177.12,84.08" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="173.29" y="85.05" font-size="2.68" text-anchor="end">10.0</text>
+<text x="221.22" y="78.93" font-size="2.68" text-anchor="end">OUT</text>
+<text x="200.06" y="94.62" font-size="3.06" text-anchor="middle">SupplyScaled</text>
+<rect x="260.17" y="65.73" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,72.36 306.05,72.36" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="70.24" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · REAL</text>
+<text x="261.95" y="78.93" font-size="2.68">G</text>
+<polyline points="257.11,77.96 260.17,77.96" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="78.93" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="85.05" font-size="2.68">IN0</text>
+<text x="261.95" y="91.16" font-size="2.68">IN1</text>
+<polyline points="257.11,90.2 260.17,90.2" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="91.16" font-size="2.68" text-anchor="end">SimSupplyTemp</text>
+<text x="304.27" y="81.99" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="100.73" font-size="3.06" text-anchor="middle">SupplySource</text>
+<rect x="343.22" y="65.73" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,72.36 389.1,72.36" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="70.24" font-size="3.31" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="345" y="78.93" font-size="2.68">IN</text>
+<text x="366.16" y="94.62" font-size="3.06" text-anchor="middle">SupplyTemp</text>
+<rect x="11.02" y="102.44" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,109.06 56.91,109.06" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="106.94" font-size="3.31" text-anchor="middle" font-weight="bold">INT IN</text>
+<text x="55.12" y="115.64" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="131.32" font-size="3.06" text-anchor="middle">AiExtract</text>
+<rect x="94.07" y="102.44" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="94.07,109.06 139.96,109.06" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="117.01" y="106.94" font-size="3.31" text-anchor="middle" font-weight="bold">INT_TO_REAL</text>
+<text x="95.85" y="115.64" font-size="2.68">IN</text>
+<text x="138.17" y="115.64" font-size="2.68" text-anchor="end">OUT</text>
+<text x="117.01" y="131.32" font-size="3.06" text-anchor="middle">ExtractReal</text>
+<rect x="177.12" y="102.44" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="177.12,109.06 223,109.06" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="200.06" y="106.94" font-size="3.31" text-anchor="middle" font-weight="bold">DIV · REAL</text>
+<text x="178.9" y="115.64" font-size="2.68">IN1</text>
+<text x="178.9" y="121.75" font-size="2.68">IN2</text>
+<polyline points="174.06,120.79 177.12,120.79" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="173.29" y="121.75" font-size="2.68" text-anchor="end">10.0</text>
+<text x="221.22" y="115.64" font-size="2.68" text-anchor="end">OUT</text>
+<text x="200.06" y="131.32" font-size="3.06" text-anchor="middle">ExtractScaled</text>
+<rect x="260.17" y="102.44" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,109.06 306.05,109.06" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="106.94" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · REAL</text>
+<text x="261.95" y="115.64" font-size="2.68">G</text>
+<polyline points="257.11,114.67 260.17,114.67" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="115.64" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="121.75" font-size="2.68">IN0</text>
+<text x="261.95" y="127.87" font-size="2.68">IN1</text>
+<polyline points="257.11,126.91 260.17,126.91" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="127.87" font-size="2.68" text-anchor="end">SimExtractTemp</text>
+<text x="304.27" y="118.7" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="137.44" font-size="3.06" text-anchor="middle">ExtractSource</text>
+<rect x="343.22" y="102.44" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,109.06 389.1,109.06" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="106.94" font-size="3.31" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="345" y="115.64" font-size="2.68">IN</text>
+<text x="366.16" y="131.32" font-size="3.06" text-anchor="middle">ExtractTemp</text>
+<rect x="11.02" y="139.15" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,145.77 56.91,145.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="143.65" font-size="3.31" text-anchor="middle" font-weight="bold">INT IN</text>
+<text x="55.12" y="152.35" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="168.03" font-size="3.06" text-anchor="middle">AiFrost</text>
+<rect x="94.07" y="139.15" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="94.07,145.77 139.96,145.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="117.01" y="143.65" font-size="3.31" text-anchor="middle" font-weight="bold">INT_TO_REAL</text>
+<text x="95.85" y="152.35" font-size="2.68">IN</text>
+<text x="138.17" y="152.35" font-size="2.68" text-anchor="end">OUT</text>
+<text x="117.01" y="168.03" font-size="3.06" text-anchor="middle">FrostReal</text>
+<rect x="177.12" y="139.15" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="177.12,145.77 223,145.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="200.06" y="143.65" font-size="3.31" text-anchor="middle" font-weight="bold">DIV · REAL</text>
+<text x="178.9" y="152.35" font-size="2.68">IN1</text>
+<text x="178.9" y="158.46" font-size="2.68">IN2</text>
+<polyline points="174.06,157.5 177.12,157.5" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="173.29" y="158.46" font-size="2.68" text-anchor="end">10.0</text>
+<text x="221.22" y="152.35" font-size="2.68" text-anchor="end">OUT</text>
+<text x="200.06" y="168.03" font-size="3.06" text-anchor="middle">FrostScaled</text>
+<rect x="260.17" y="139.15" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,145.77 306.05,145.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="143.65" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · REAL</text>
+<text x="261.95" y="152.35" font-size="2.68">G</text>
+<polyline points="257.11,151.38 260.17,151.38" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="152.35" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="158.46" font-size="2.68">IN0</text>
+<text x="261.95" y="164.58" font-size="2.68">IN1</text>
+<polyline points="257.11,163.62 260.17,163.62" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="164.58" font-size="2.68" text-anchor="end">SimFrostTemp</text>
+<text x="304.27" y="155.4" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="174.15" font-size="3.06" text-anchor="middle">FrostSource</text>
+<rect x="343.22" y="139.15" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,145.77 389.1,145.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="143.65" font-size="3.31" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="345" y="152.35" font-size="2.68">IN</text>
+<text x="366.16" y="168.03" font-size="3.06" text-anchor="middle">FrostTemp</text>
+<rect x="11.02" y="175.85" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,182.48 56.91,182.48" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="180.36" font-size="3.31" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="55.12" y="189.05" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="204.74" font-size="3.06" text-anchor="middle">DiSupplyFan</text>
+<rect x="260.17" y="175.85" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,182.48 306.05,182.48" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="180.36" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · BOOL</text>
+<text x="261.95" y="189.05" font-size="2.68">G</text>
+<polyline points="257.11,188.09 260.17,188.09" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="189.05" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="195.17" font-size="2.68">IN0</text>
+<text x="261.95" y="201.29" font-size="2.68">IN1</text>
+<polyline points="257.11,200.33 260.17,200.33" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="201.29" font-size="2.68" text-anchor="end">SimSupplyFan</text>
+<text x="304.27" y="192.11" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="210.86" font-size="3.06" text-anchor="middle">SupplyFanSource</text>
+<rect x="343.22" y="175.85" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,182.48 389.1,182.48" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="180.36" font-size="3.31" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="345" y="189.05" font-size="2.68">IN</text>
+<text x="366.16" y="204.74" font-size="3.06" text-anchor="middle">SupplyFanRunning</text>
+<rect x="11.02" y="212.56" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,219.19 56.91,219.19" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="217.07" font-size="3.31" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="55.12" y="225.76" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="241.45" font-size="3.06" text-anchor="middle">DiExtractFan</text>
+<rect x="260.17" y="212.56" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,219.19 306.05,219.19" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="217.07" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · BOOL</text>
+<text x="261.95" y="225.76" font-size="2.68">G</text>
+<polyline points="257.11,224.8 260.17,224.8" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="225.76" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="231.88" font-size="2.68">IN0</text>
+<text x="261.95" y="238" font-size="2.68">IN1</text>
+<polyline points="257.11,237.04 260.17,237.04" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="238" font-size="2.68" text-anchor="end">SimExtractFan</text>
+<text x="304.27" y="228.82" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="247.57" font-size="3.06" text-anchor="middle">ExtractFanSource</text>
+<rect x="343.22" y="212.56" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,219.19 389.1,219.19" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="217.07" font-size="3.31" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="345" y="225.76" font-size="2.68">IN</text>
+<text x="366.16" y="241.45" font-size="3.06" text-anchor="middle">ExtractFanRunning</text>
+<rect x="11.02" y="249.27" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="11.02,255.9 56.91,255.9" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="33.96" y="253.78" font-size="3.31" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="55.12" y="262.47" font-size="2.68" text-anchor="end">OUT</text>
+<text x="33.96" y="278.16" font-size="3.06" text-anchor="middle">DiFilter</text>
+<rect x="260.17" y="249.27" width="45.89" height="36.71" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="260.17,255.9 306.05,255.9" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="283.11" y="253.78" font-size="3.31" text-anchor="middle" font-weight="bold">SEL · BOOL</text>
+<text x="261.95" y="262.47" font-size="2.68">G</text>
+<polyline points="257.11,261.51 260.17,261.51" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="262.47" font-size="2.68" text-anchor="end">Simulation</text>
+<text x="261.95" y="268.59" font-size="2.68">IN0</text>
+<text x="261.95" y="274.71" font-size="2.68">IN1</text>
+<polyline points="257.11,273.74 260.17,273.74" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="256.34" y="274.71" font-size="2.68" text-anchor="end">SimFilterDirty</text>
+<text x="304.27" y="265.53" font-size="2.68" text-anchor="end">OUT</text>
+<text x="283.11" y="284.28" font-size="3.06" text-anchor="middle">FilterSource</text>
+<rect x="343.22" y="249.27" width="45.89" height="30.59" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<polyline points="343.22,255.9 389.1,255.9" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="366.16" y="253.78" font-size="3.31" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="345" y="262.47" font-size="2.68">IN</text>
+<text x="366.16" y="278.16" font-size="3.06" text-anchor="middle">FilterDirty</text>
+</g>
+</svg>

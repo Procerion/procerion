@@ -46,6 +46,7 @@ pub mod store;
 pub mod profile;
 pub mod symbols;
 pub mod test_run;
+pub mod simulate;
 pub mod toolchain;
 pub mod modbus_points;
 pub mod bacnet;

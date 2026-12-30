@@ -3533,6 +3533,7 @@ impl Designer {
                                         )
                                         .changed();
                                 });
+                                changed |= decimals_row(ui, &mut row.decimals);
                             });
                         }
                         return changed;
@@ -3728,6 +3729,7 @@ impl Designer {
                                         )
                                         .changed();
                                 });
+                                changed |= decimals_row(ui, &mut row.decimals);
                             }
                             ui.separator();
                         });
@@ -3790,18 +3792,7 @@ impl Designer {
                             .changed();
                     });
                 });
-                property_row(ui, crate::i18n::tr("Decimals"), |ui| {
-                    let mut fixed = widget.preset.decimals.is_some();
-                    if ui.checkbox(&mut fixed, "").on_hover_text(crate::i18n::tr("Round the value to a fixed number of decimals")).changed() {
-                        widget.preset.decimals = fixed.then_some(1);
-                        changed = true;
-                    }
-                    if let Some(decimals) = widget.preset.decimals.as_mut() {
-                        changed |= ui.add(egui::DragValue::new(decimals).range(0..=6)).changed();
-                    } else {
-                        ui.weak(crate::i18n::tr("As the PLC gives it"));
-                    }
-                });
+                changed |= decimals_row(ui, &mut widget.preset.decimals);
             }
             if widget.preset.kind == Kind::Pipe && section_header(ui, "visu-pipe-course", crate::i18n::tr("Course"), false) {
                 if widget.preset.points.len() < 2 {
@@ -4098,6 +4089,7 @@ impl Designer {
                             row.binding.clear();
                         }
                         row.unit.clear();
+                        row.decimals = None;
                         changed = true;
                     }
                 });
@@ -4116,6 +4108,7 @@ impl Designer {
                                 .add_sized([ui.available_width(), 22.], crate::theme::field(&mut row.unit).char_limit(16))
                                 .changed();
                         });
+                        changed |= decimals_row(ui, &mut row.decimals);
                     }
                     ParameterKind::Button => {
                         property_row(ui, crate::i18n::tr("Button text"), |ui| {
@@ -4712,6 +4705,24 @@ fn role_choice(ui: &mut egui::Ui, id: impl std::hash::Hash, role: &mut Option<Ro
             })
             .response
             .on_hover_text(crate::i18n::tr("The role the operator needs for this write when the visualization has operator login."));
+    });
+    changed
+}
+
+/// Rounding of the shown value: off, or a number of decimals.
+fn decimals_row(ui: &mut egui::Ui, decimals: &mut Option<u8>) -> bool {
+    let mut changed = false;
+    property_row(ui, crate::i18n::tr("Decimals"), |ui| {
+        let mut fixed = decimals.is_some();
+        if ui.checkbox(&mut fixed, "").on_hover_text(crate::i18n::tr("Round the value to a fixed number of decimals")).changed() {
+            *decimals = fixed.then_some(1);
+            changed = true;
+        }
+        if let Some(decimals) = decimals.as_mut() {
+            changed |= ui.add(egui::DragValue::new(decimals).range(0..=6)).changed();
+        } else {
+            ui.weak(crate::i18n::tr("As the PLC gives it"));
+        }
     });
     changed
 }

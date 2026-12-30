@@ -129,16 +129,21 @@ const BUNDLED: &[&str] = &[
     "libraries/wago-power/0.1.0/library.toml",
     "libraries/wago-serial/0.1.0/library.toml",
     "libraries/sync/0.2.0/library.toml",
-    "libraries/serial/0.1.0/library.toml",
+    "libraries/serial/0.1.1/library.toml",
     "libraries/ams-han/0.2.0/library.toml",
     "libraries/mbus/0.5.0/library.toml",
     "libraries/modbus/0.3.0/library.toml",
     "libraries/ev-chargers/0.2.0/library.toml",
+    "libraries/model-railway/0.1.0/library.toml",
 ];
 /// Whether the folder of a bundled library (`libraries/<name>`) is there; the installer lets the
 /// user leave libraries out (Studio 0.999.325).
 fn bundled_folder_present(manifest: &std::path::Path) -> bool {
     manifest.parent().and_then(|version| version.parent()).is_some_and(|folder| folder.is_dir())
+}
+/// The newest version of every bundled library that is there.
+pub(crate) fn bundled_packages(base: &std::path::Path) -> Vec<Package> {
+    BUNDLED.iter().filter_map(|path| repository::read(&base.join(path)).ok()).collect()
 }
 /// The package of the library catalogue with this id and version: the bundled libraries (also
 /// the other versions in their folders), then the installed ones, read below `base` (Studio
@@ -937,7 +942,7 @@ mod tests {
             assert!(ids.insert(package.manifest.id));
             assert!(!package.manifest.exports.is_empty());
         }
-        assert_eq!(ids.len(), 18);
+        assert_eq!(ids.len(), 19);
     }
     #[test]
     fn a_library_left_out_by_the_installer_is_not_an_error() {

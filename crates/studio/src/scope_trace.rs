@@ -41,6 +41,12 @@ pub struct TraceChannel {
     pub kind: String,
     #[serde(default = "yes", skip_serializing_if = "is_yes")]
     pub visible: bool,
+    /// The measuring instrument it comes from, and its unit (Studio 0.999.371). Before the
+    /// tables: a channel with limits and a unit could not be saved until 0.999.379.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub instrument: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub unit: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub math: Option<Math>,
     #[serde(default, skip_serializing_if = "Limits::is_none")]
@@ -50,11 +56,6 @@ pub struct TraceChannel {
     pub scale: Option<crate::scope_filter::Scale>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub smoothing: Option<crate::scope_filter::Smoothing>,
-    /// The measuring instrument it comes from, and its unit (Studio 0.999.371).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub instrument: Option<String>,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub unit: String,
 }
 
 /// The trigger of a trace, its channel by path.
@@ -187,8 +188,8 @@ mod tests {
                         seconds: 2.5,
                         show_raw: false,
                     }),
-                    instrument: None,
-                    unit: String::new(),
+                    instrument: Some("Meter".into()),
+                    unit: "m³/h".into(),
                 },
                 TraceChannel {
                     path: "MAININSTANCE.RUN".into(),
@@ -252,6 +253,21 @@ mod tests {
             (1, 100_000, "time")
         );
         assert!(!toml::to_string(&small).unwrap().contains("mode"));
+    }
+
+    /// The black box is kept in the project file beside the traces (Studio 0.999.379: one with a
+    /// task or a trigger could not be saved).
+    #[test]
+    fn a_black_box_with_a_task_and_a_trigger_survives_toml() {
+        let config = plc_runtime_client::blackbox::BlackBoxConfig::parse(
+            r#"{"format":1,"channels":[{"path":"A.X","type":"BOOL"}],"task":"Fast","every":2,"window":500,"pre":40,"trigger":{"channel":0,"edge":"rising"},"on_alarm":true}"#,
+        )
+        .unwrap();
+        let text = toml::to_string(&config).unwrap();
+        assert_eq!(
+            toml::from_str::<plc_runtime_client::blackbox::BlackBoxConfig>(&text).unwrap(),
+            config
+        );
     }
 
     #[test]

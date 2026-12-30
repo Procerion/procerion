@@ -23,6 +23,7 @@ pub mod networks;
 pub mod pin_values;
 pub mod program_flow;
 pub mod sfc;
+pub mod structures;
 pub mod task;
 pub mod user_fb;
 

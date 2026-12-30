@@ -783,7 +783,24 @@ pub(crate) fn routes(chart: &Chart, rows: &[Vec<u32>], rank: &std::collections::
         let bar_x = if forward && siblings.len() > 1 && transition.from.len() == 1 {
             mean(&mut targets.iter().map(|(_, r)| r.center().x))
         } else if !forward {
-            source_x + branch as f32 * 44.
+            // Beside the text of a later branch that goes straight down (Studio 0.999.384).
+            let beside = siblings[branch.min(siblings.len())..]
+                .iter()
+                .skip(1)
+                .filter_map(|id| chart.transitions.iter().find(|t| t.id == *id))
+                .filter(|t| {
+                    let below: Vec<f32> = t
+                        .to
+                        .iter()
+                        .filter(|id| rank.get(id).is_some_and(|&r| r > row))
+                        .filter_map(|id| boxes.get(id).map(|r| r.center().x))
+                        .collect();
+                    below.len() == t.to.len()
+                        && (mean(&mut below.into_iter()) - source_x).abs() < 1.
+                })
+                .map(|t| 70. + 6.6 * t.condition.chars().count().min(60) as f32)
+                .fold(0., f32::max);
+            source_x + (branch as f32 * 110.).max(beside)
         } else {
             source_x
         };
@@ -801,48 +818,73 @@ pub(crate) fn chart_routes(chart: &Chart, boxes: &std::collections::BTreeMap<u32
 /// The lines of a transition without its bar: from the steps it leaves (a double line where
 /// several meet, a simultaneous convergence), and on to the steps it reaches (a double line where
 /// it splits, a simultaneous divergence) with arrows, or the names of the steps it jumps back to.
-pub(crate) fn paint_route(painter: &egui::Painter, chart: &Chart, route: &Route, wire: Stroke, font: &FontId) {
+/// Shared by the editor, the Git comparison and the exported pages (Studio 0.999.374).
+#[derive(Default)]
+pub(crate) struct RouteLines {
+    pub(crate) lines: Vec<[Pos2; 2]>,
+    pub(crate) arrows: Vec<[Pos2; 3]>,
+    /// Where the text of a jump back starts, and the text.
+    pub(crate) jump: Option<(Pos2, String)>,
+}
+
+pub(crate) fn route_lines(chart: &Chart, route: &Route) -> RouteLines {
+    let mut out = RouteLines::default();
+    let mut line = |a: Pos2, b: Pos2| out.lines.push([a, b]);
     let (bar_x, bar_y) = (route.bar.x, route.bar.y);
     let source_x = route.sources.iter().map(|r| r.center().x).sum::<f32>() / route.sources.len().max(1) as f32;
     let join = bar_y - 16.;
     for source in &route.sources {
-        painter.line_segment([source.center_bottom(), Pos2::new(source.center().x, join)], wire);
+        line(source.center_bottom(), Pos2::new(source.center().x, join));
     }
     if route.sources.len() > 1 {
         let (left, right) = route.sources.iter().fold((f32::MAX, f32::MIN), |(l, r), s| (l.min(s.center().x), r.max(s.center().x)));
-        painter.line_segment([Pos2::new(left, join), Pos2::new(right, join)], wire);
-        painter.line_segment([Pos2::new(left, join + 3.), Pos2::new(right, join + 3.)], wire);
-        painter.line_segment([Pos2::new(bar_x, join + 3.), Pos2::new(bar_x, bar_y)], wire);
+        line(Pos2::new(left, join), Pos2::new(right, join));
+        line(Pos2::new(left, join + 3.), Pos2::new(right, join + 3.));
+        line(Pos2::new(bar_x, join + 3.), Pos2::new(bar_x, bar_y));
     } else {
-        painter.line_segment([Pos2::new(source_x, join), Pos2::new(bar_x, join)], wire);
-        painter.line_segment([Pos2::new(bar_x, join), Pos2::new(bar_x, bar_y)], wire);
+        line(Pos2::new(source_x, join), Pos2::new(bar_x, join));
+        line(Pos2::new(bar_x, join), Pos2::new(bar_x, bar_y));
     }
     let split = bar_y + 16.;
     if route.forward {
-        painter.line_segment([Pos2::new(bar_x, bar_y), Pos2::new(bar_x, split)], wire);
+        line(Pos2::new(bar_x, bar_y), Pos2::new(bar_x, split));
         if route.targets.len() > 1 {
             let (left, right) = route.targets.iter().fold((bar_x, bar_x), |(l, r), (_, t)| (l.min(t.center().x), r.max(t.center().x)));
-            painter.line_segment([Pos2::new(left, split), Pos2::new(right, split)], wire);
-            painter.line_segment([Pos2::new(left, split + 3.), Pos2::new(right, split + 3.)], wire);
+            line(Pos2::new(left, split), Pos2::new(right, split));
+            line(Pos2::new(left, split + 3.), Pos2::new(right, split + 3.));
             for (_, target) in &route.targets {
-                painter.line_segment([Pos2::new(target.center().x, split + 3.), target.center_top()], wire);
+                line(Pos2::new(target.center().x, split + 3.), target.center_top());
             }
         } else if let Some((_, target)) = route.targets.first() {
             let lane = target.top() - 14.;
-            painter.line_segment([Pos2::new(bar_x, split), Pos2::new(bar_x, lane)], wire);
-            painter.line_segment([Pos2::new(bar_x, lane), Pos2::new(target.center().x, lane)], wire);
-            painter.line_segment([Pos2::new(target.center().x, lane), target.center_top()], wire);
+            line(Pos2::new(bar_x, split), Pos2::new(bar_x, lane));
+            line(Pos2::new(bar_x, lane), Pos2::new(target.center().x, lane));
+            line(Pos2::new(target.center().x, lane), target.center_top());
         }
         for (_, target) in &route.targets {
             let tip = target.center_top();
-            painter.add(egui::Shape::convex_polygon(vec![tip, tip + egui::vec2(-4., -7.), tip + egui::vec2(4., -7.)], wire.color, Stroke::NONE));
+            out.arrows.push([tip, tip + egui::vec2(-4., -7.), tip + egui::vec2(4., -7.)]);
         }
     } else {
         let tip = Pos2::new(bar_x, split + 6.);
-        painter.line_segment([Pos2::new(bar_x, bar_y), tip], wire);
-        painter.add(egui::Shape::convex_polygon(vec![tip + egui::vec2(0., 6.), tip + egui::vec2(-5., -2.), tip + egui::vec2(5., -2.)], wire.color, Stroke::NONE));
+        line(Pos2::new(bar_x, bar_y), tip);
+        out.arrows.push([tip + egui::vec2(0., 6.), tip + egui::vec2(-5., -2.), tip + egui::vec2(5., -2.)]);
         let names = route.targets.iter().map(|(id, _)| chart.step_name(*id)).collect::<Vec<_>>().join(" ‖ ");
-        painter.text(tip + egui::vec2(8., 4.), Align2::LEFT_CENTER, format!("→ {names}"), font.clone(), wire.color);
+        out.jump = Some((tip + egui::vec2(8., 4.), format!("→ {names}")));
+    }
+    out
+}
+
+pub(crate) fn paint_route(painter: &egui::Painter, chart: &Chart, route: &Route, wire: Stroke, font: &FontId) {
+    let RouteLines { lines, arrows, jump } = route_lines(chart, route);
+    for line in lines {
+        painter.line_segment(line, wire);
+    }
+    for arrow in arrows {
+        painter.add(egui::Shape::convex_polygon(arrow.to_vec(), wire.color, Stroke::NONE));
+    }
+    if let Some((at, text)) = jump {
+        painter.text(at, Align2::LEFT_CENTER, text, font.clone(), wire.color);
     }
 }
 
@@ -1232,6 +1274,28 @@ mod tests {
             }
         }
         text
+    }
+
+    #[test]
+    fn a_jump_back_stands_beside_the_text_of_the_branch_below() {
+        let step = |name: &str, initial: bool| serde_json::json!({ "name": name, "initial": initial, "actions": [] });
+        let read = crate::diagram_json::sfc_from(
+            &serde_json::json!({
+                "steps": [step("Wait", true), step("Begin", false), step("Run", false)],
+                "transitions": [
+                    { "from": "Wait", "to": "Begin", "condition": "Start" },
+                    { "from": "Begin", "to": "Wait", "condition": "Trip" },
+                    { "from": "Begin", "to": "Run", "condition": "Begin.T >= T#3s" },
+                ],
+            }),
+            &Chart::default(),
+        );
+        let chart = read.unwrap();
+        let (boxes, _) = step_boxes(&chart);
+        let bars: Vec<Pos2> = chart_routes(&chart, &boxes).iter().map(|r| r.bar).collect();
+        assert_eq!(bars[2].x, bars[0].x);
+        // Clear of the condition, which begins 26 px from the line.
+        assert!(bars[1].x - bars[2].x > 26. + 6.5 * "Begin.T >= T#3s".len() as f32 + 40.);
     }
 
     #[test]

@@ -371,6 +371,10 @@ pub fn int_operand(
 #[serde(deny_unknown_fields)]
 pub struct Rung {
     pub name: String,
+    /// The diagram's permanent ID (Studio 0.999.374), given when the diagrams are exported for the
+    /// electrical design: it stays when the network is renamed, moved or changed. Empty: none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub uid: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub comment: String,
     /// The name a jump goes to (schema 10).
@@ -468,7 +472,7 @@ impl Rung {
 }
 impl Default for Rung {
     fn default() -> Self {
-        Self {
+        Self { uid: String::new(),
             name: "Network".into(),
             comment: String::new(),
             label: String::new(),
@@ -752,7 +756,7 @@ impl Document {
     pub fn compile(&self, name: &str, declarations: &str) -> Result<String, String> {
         self.validate()?;
         crate::check_name(name)?;
-        let variables = crate::declarations::variables(declarations)?;
+        let variables = crate::structures::with_members(crate::declarations::variables(declarations)?);
         let symbol = |value: &str| -> Result<String, String> {
             binding_name(&variables, value, "BOOL")
                 .ok_or_else(|| format!("'{value}' must reference a declared BOOL variable"))

@@ -1,0 +1,106 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Order : ST_Order;\n    Trip : BOOL;\n    NightWanted : BOOL;\n    AllAreRed : BOOL;\n    ModeText : STRING[40];\nEND_VAR\n",
+ "steps": [
+  {
+   "name": "Flashing",
+   "comment": "Everyone gives way as the signs say",
+   "actions": [
+    {
+     "variable": "Order.Flash"
+    },
+    {
+     "code": "ModeText := 'Flashes yellow';"
+    }
+   ],
+   "initial": true,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Warning",
+   "comment": "Yellow in every direction",
+   "actions": [
+    {
+     "variable": "Order.AllYellow"
+    },
+    {
+     "code": "ModeText := 'Begins: yellow';"
+    }
+   ]
+  },
+  {
+   "name": "Begin",
+   "comment": "Red in every direction, so the junction gets empty",
+   "actions": [
+    {
+     "code": "ModeText := 'Begins: red';"
+    }
+   ]
+  },
+  {
+   "name": "Running",
+   "actions": [
+    {
+     "variable": "Order.Run"
+    },
+    {
+     "code": "ModeText := 'Runs';"
+    }
+   ]
+  },
+  {
+   "name": "Closing",
+   "comment": "The greens end in the usual way",
+   "actions": [
+    {
+     "variable": "Order.Run"
+    },
+    {
+     "variable": "Order.Close"
+    },
+    {
+     "code": "ModeText := 'Ends for the night';"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Flashing",
+   "to": "Warning",
+   "condition": "NOT Trip AND NOT NightWanted AND Flashing.T >= T#5s"
+  },
+  {
+   "from": "Warning",
+   "to": "Begin",
+   "condition": "Warning.T >= T#3s"
+  },
+  {
+   "from": "Begin",
+   "to": "Flashing",
+   "condition": "Trip"
+  },
+  {
+   "from": "Begin",
+   "to": "Running",
+   "condition": "Begin.T >= T#3s"
+  },
+  {
+   "from": "Running",
+   "to": "Flashing",
+   "condition": "Trip"
+  },
+  {
+   "from": "Running",
+   "to": "Closing",
+   "condition": "NightWanted"
+  },
+  {
+   "from": "Closing",
+   "to": "Flashing",
+   "condition": "Trip OR AllAreRed AND Closing.T >= T#5s"
+  }
+ ]
+}

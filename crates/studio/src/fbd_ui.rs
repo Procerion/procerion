@@ -3883,7 +3883,10 @@ fn network_canvas_inner(
             let mut badge_x = 8.;
             if let Some(text) = block.output_value(output_pin) {
                 painter.line_segment([p, p + Vec2::new(14., 0.)], Stroke::new(1.3_f32, crate::theme::info()));
-                let label = painter.text(p + Vec2::new(17., 0.), egui::Align2::LEFT_CENTER, text, egui::FontId::monospace(11.), crate::theme::info());
+                // Above the wire when the output also feeds a block.
+                let wired = network.graph.wires.iter().any(|w| w.from == block.id && w.from_pin == output_pin);
+                let up = if wired { 8. } else { 0. };
+                let label = painter.text(p + Vec2::new(17., -up), egui::Align2::LEFT_CENTER, text, egui::FontId::monospace(11.), crate::theme::info());
                 badge_x = label.max.x - p.x + 6.;
             }
             if (output_pin==1 && matches!(block.kind,BlockKind::Ctu|BlockKind::Ctd|BlockKind::Ton|BlockKind::Tof|BlockKind::Tp)) || (block.kind==BlockKind::Ctud && output_pin>0) || block.kind==BlockKind::UserFb {

@@ -1,0 +1,205 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    ResetTrips : BOOL;\n    EStopTrip : BOOL;\n    GuardTrip : BOOL;\n    AirTrip : BOOL;\n    CapTrip : BOOL;\n    RejectTrip : BOOL;\n    Trip : BOOL;\n    Halt : BOOL;\n    CapsFail : BOOL;\n    RejectMissed : BOOL;\n    AirLow : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Emergency stop",
+   "output": "EStopTrip",
+   "branches": [
+    [
+     "NOT Sens.EStopOk"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Pulled out and reset",
+   "output": "EStopTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "Sens.EStopOk"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "A guard is open",
+   "output": "GuardTrip",
+   "branches": [
+    [
+     "NOT Sens.GuardsClosed"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Closed and reset",
+   "output": "GuardTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "Sens.GuardsClosed"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Too little compressed air",
+   "output": "AirTrip",
+   "branches": [
+    [
+     "AirLow"
+    ]
+   ],
+   "coil": "Set",
+   "timer": {
+    "kind": "TON",
+    "preset_ms": 1000
+   }
+  },
+  {
+   "name": "Air again, and reset",
+   "output": "AirTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT AirLow"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Three wrong caps in a row",
+   "output": "CapTrip",
+   "branches": [
+    [
+     "CapsFail"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Caps filled, and reset",
+   "output": "CapTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT CapsFail"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "A bad bottle was not rejected",
+   "output": "RejectTrip",
+   "branches": [
+    [
+     "RejectMissed"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Taken away, and reset",
+   "output": "RejectTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT RejectMissed"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Any of them holds the line",
+   "output": "Trip",
+   "branches": [
+    [
+     "EStopTrip"
+    ],
+    [
+     "GuardTrip"
+    ],
+    [
+     "AirTrip"
+    ],
+    [
+     "CapTrip"
+    ],
+    [
+     "RejectTrip"
+    ]
+   ]
+  },
+  {
+   "name": "The machines go back to the start",
+   "output": "Halt",
+   "branches": [
+    [
+     "EStopTrip"
+    ],
+    [
+     "Order.Changing"
+    ]
+   ]
+  },
+  {
+   "name": "Infeed belt",
+   "output": "Cmd.BeltIn",
+   "branches": [
+    [
+     "Order.Belts",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Outfeed belt",
+   "output": "Cmd.BeltOut",
+   "branches": [
+    [
+     "Order.Belts",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Horn before the start",
+   "output": "Cmd.Horn",
+   "branches": [
+    [
+     "Order.Horn"
+    ]
+   ]
+  },
+  {
+   "name": "Red light",
+   "output": "Cmd.Red",
+   "branches": [
+    [
+     "Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Green light",
+   "output": "Cmd.Green",
+   "branches": [
+    [
+     "Order.Running",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Yellow light",
+   "output": "Cmd.Yellow",
+   "branches": [
+    [
+     "NOT Order.Running",
+     "NOT Trip"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Order : ST_Order;\n    MainMayEnd : BOOL;\n    LeftMayEnd : BOOL;\n    SideMayEnd : BOOL;\n    LeftWaits : BOOL;\n    SideWaits : BOOL;\n    Sens : ST_Sensors;\n    StageText : STRING[40];\nEND_VAR\n",
+ "reset": "NOT Order.Run",
+ "steps": [
+  {
+   "name": "Stand",
+   "actions": [
+    {
+     "code": "StageText := 'No green';"
+    }
+   ],
+   "initial": true,
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "MainStage",
+   "comment": "Rests here when nobody waits",
+   "actions": [
+    {
+     "variable": "Order.Main"
+    },
+    {
+     "code": "StageText := 'Main road';"
+    }
+   ],
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "LeftStage",
+   "comment": "Skipped when nobody turns left",
+   "actions": [
+    {
+     "variable": "Order.Left"
+    },
+    {
+     "code": "StageText := 'Left turns';"
+    }
+   ]
+  },
+  {
+   "name": "SideStage",
+   "comment": "Skipped when nobody waits",
+   "actions": [
+    {
+     "variable": "Order.Side"
+    },
+    {
+     "code": "StageText := 'Side road';"
+    }
+   ],
+   "offset": [
+    640,
+    0
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Stand",
+   "to": "MainStage",
+   "condition": "Order.Run AND NOT Order.Close"
+  },
+  {
+   "from": "MainStage",
+   "to": "SideStage",
+   "condition": "MainMayEnd AND Sens.Ambulance"
+  },
+  {
+   "from": "MainStage",
+   "to": "LeftStage",
+   "condition": "MainMayEnd AND LeftWaits AND NOT Order.Close"
+  },
+  {
+   "from": "MainStage",
+   "to": "SideStage",
+   "condition": "MainMayEnd AND SideWaits AND NOT Order.Close"
+  },
+  {
+   "from": "MainStage",
+   "to": "Stand",
+   "condition": "MainMayEnd AND Order.Close"
+  },
+  {
+   "from": "LeftStage",
+   "to": "SideStage",
+   "condition": "LeftMayEnd AND SideWaits"
+  },
+  {
+   "from": "LeftStage",
+   "to": "MainStage",
+   "condition": "LeftMayEnd"
+  },
+  {
+   "from": "SideStage",
+   "to": "MainStage",
+   "condition": "SideMayEnd"
+  }
+ ]
+}

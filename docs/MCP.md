@@ -1,6 +1,62 @@
-# MCP server (`procerion-mcp`)
+# MCP servers
 
-`procerion-mcp` (version 0.3.0, `crates/mcp`) is Procerion's server for the Model Context Protocol (MCP), a
+There are two, with the same help and templates:
+
+| Server | Reads | Writes |
+|---|---|---|
+| `procerion-cli mcp <project>` | the help, the templates and one project | that project, with Studio's own code |
+| `procerion-mcp` | the help and templates, and a saved project with `--project` | nothing |
+
+## The server that can write
+
+`procerion-cli mcp` (from Studio 0.999.377) lets an assistant make a whole project: programs in ST, FBD,
+Ladder and SFC, tasks, libraries, alarms, HMI, recipes, data sources, traces, scope views and tests, and then
+check, build and test it. The project file need not exist yet.
+
+    { "mcpServers": { "procerion": { "command": "C:\\Procerion\\procerion-cli.exe",
+        "args": ["mcp", "C:\\Projects\\Plant.procerion"] } } }
+
+For Claude Code: `claude mcp add procerion -- C:\Procerion\procerion-cli.exe mcp C:\Projects\Plant.procerion`.
+
+The tools:
+
+- **The project:** `project_info`, `new_project`, `list_devices`, `add_device`, `list_libraries`, `add_library`,
+  `get_tasks`, `set_tasks`.
+- **Programs:** `list_items`, `read_item`, `write_item`, `add_item`, `rename_item`, `remove_item`,
+  `read_diagram`, `write_diagram`.
+- **The rest:** `read_setup` and `write_setup` for alarms, HMI, scope views and the like, `list_scope_views`, and
+  `describe_format`, which has the form and an example for each topic.
+- **Checking:** `check`, `analyze`, `build`, `variables`, `get_tests`, `set_tests`, `run_tests`.
+- **Running it:** `simulate` runs the whole program on this computer, hours of a process in seconds, with values written
+  at given times; `read_recording` and `analyse_recording` read what it recorded, also through the scope's own analyses of
+  power, control loops and ventilation (from 0.999.378). You open the same recording in the scope.
+- **Examples:** the templates [Power quality in a switchboard](../templates/16-power-quality/README.md),
+  [Demand-controlled ventilation](../templates/17-demand-ventilation/README.md),
+  [Hydronic heating with a heat pump](../templates/18-hydronic-heating/README.md),
+  [Bottling line](../templates/19-bottling-line/README.md),
+  [Traffic lights at a junction](../templates/20-traffic-lights/README.md) and
+  [Model railway](../templates/21-model-railway/README.md) were made whole through this server; `scripts/mcp-client.mjs` is the small client they were made with.
+- **Out:** `export`, `export_diagrams`.
+
+What it may do:
+
+- It changes only the project file it was started with (the last version is kept as `.bak`), and writes only
+  to the folders `exports` and `diagrams` beside it.
+- It does not talk to a PLC: connecting, uploading, starting and forcing are done by you in Studio.
+- It has no passwords, tokens or keys. A setup can name a secret; you type the secret in Studio.
+- C++ in the program (`{external …}`) is refused, because `run_tests` and `simulate` run the program on this computer. They
+  need Node.js and the C++ toolchain, as the command line does ([CLI.md](CLI.md)).
+- Tools that only read are marked `readOnlyHint` and `remove_item` `destructiveHint`, so the assistant can
+  ask before the others.
+- I/O modules, couplers and KNX are read, not written.
+
+If the project is open in Studio, Studio notices that the file was changed and asks: **Load the file** or keep
+yours. Keep the project in Git, or save a version in Studio before the assistant starts, so the whole of its
+work can be compared and taken back.
+
+## `procerion-mcp`, which only reads
+
+`procerion-mcp` (version 0.4.0, `crates/mcp`) is Procerion's server for the Model Context Protocol (MCP), a
 process of its own. It lets an AI assistant explain things with the same text and examples as the
 help in Studio, and read a saved project.
 
@@ -34,7 +90,8 @@ available, also without a project:
   `org.procerion.hvac-starter`, `04-hvac`) with its choices (controllers, libraries), README and all its ST
   sources, Main first; or one example program. The sources build with Studio's compiler.
 
-The assistant in Studio gets the same tools (see [ASSISTENT.md](ASSISTENT.md)).
+The assistant in Studio gets the same tools, and with Claude also those that write, on a draft of the open project
+(see [ASSISTENT.md](ASSISTENT.md)).
 
 ## The project
 
@@ -86,5 +143,4 @@ an invalid and a missing file, and `--project` over stdio.
 ## Next
 
 The build log and the unsaved content in Studio, checking and building ST, and Watch values from the simulator
-or a runtime. Changes go through Studio as proposals with undo; writing, forcing and uploading are blocked or
-need a confirmation for each action.
+or a runtime. Pictures of the HMI and the diagrams, and writing I/O modules, couplers and KNX. Writing to a real PLC is kept out.

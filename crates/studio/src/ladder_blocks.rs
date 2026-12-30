@@ -35,7 +35,9 @@ pub(crate) fn properties(
 ) -> Option<egui::Id> {
     let mut editing = None;
     let interface = find(&block.type_name);
-    let variables = crate::bindings::variables(declarations).unwrap_or_default();
+    let variables = crate::bindings::variables(declarations)
+        .map(crate::bindings::with_members)
+        .unwrap_or_default();
     let Some(interface) = interface else {
         ui.colored_label(
             crate::theme::warning(),

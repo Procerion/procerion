@@ -803,7 +803,7 @@ impl Studio {
                     if let Some(other) = crate::recipes::plc_programs(recipes, &alone).iter().find(|p| !p.eq_ignore_ascii_case(&program)) {
                         return Err(crate::i18n::format("The recipes on the PLC are declared in the program {}, which no task calls.", &[other]));
                     }
-                    crate::recipes::inject(recipes, &alone, &source, &program).map_err(|error| crate::i18n::format("Recipes: {}", &[&error]))?
+                    crate::recipes::inject(recipes, &alone, &source, &program, &program).map_err(|error| crate::i18n::format("Recipes: {}", &[&error]))?
                 }
                 _ => source,
             };
@@ -856,7 +856,7 @@ impl Studio {
             })?;
             let source = if !seen.contains(&tab) && recipe_programs.iter().any(|p| p.eq_ignore_ascii_case(&call.program)) {
                 recipes_placed.push(call.program.clone());
-                crate::recipes::inject(recipes, &calls_for_recipes, &source, &program).map_err(|error| crate::i18n::format("Recipes: {}", &[&error]))?
+                crate::recipes::inject(recipes, &calls_for_recipes, &source, &call.program, &program).map_err(|error| crate::i18n::format("Recipes: {}", &[&error]))?
             } else {
                 source
             };
@@ -943,8 +943,8 @@ impl Studio {
         self.message_tab = 1;
         self.show_messages = true;
     }
-    pub(super) fn export_plcopen_fbd(&mut self) {
-        let result = (|| {
+    /// PLCopen XML with the open FBD program as FBD.
+    fn plcopen_fbd_text(&self) -> Result<String, String> {
             self.validate_library_sources()?;
             let Tab::Object(index) = self.active else {return Err("Select an FBD program.".into());};
             let object = self.objects.get(index).ok_or("Select an FBD program.")?;
@@ -957,7 +957,9 @@ impl Studio {
             let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e|e.to_string())?.as_secs();
             let date = crate::project_report::utc_date(seconds).replace(" UTC", "Z").replacen(' ', "T", 1);
             crate::plcopen::export_graphical(&source, &date, &object.name, &native)
-        })();
+        }
+    pub(super) fn export_plcopen_fbd(&mut self) {
+        let result = self.plcopen_fbd_text();
         match result {
             Ok(xml) => {
                 if let Some(path) = rfd::FileDialog::new().add_filter("PLCopen XML 2.01", &["xml"])
@@ -971,8 +973,8 @@ impl Studio {
             Err(error) => self.project_message = error,
         }
     }
-    pub(super) fn export_plcopen_ld(&mut self) {
-        let result=(||{
+    /// PLCopen XML with the open Ladder program as Ladder.
+    fn plcopen_ld_text(&self) -> Result<String, String> {
             self.validate_library_sources()?;
             let Tab::Object(index)=self.active else{return Err("Select an LD program.".into());};let object=self.objects.get(index).ok_or("Select an LD program.")?;
             if object.owner!=self.active_device||object.kind!=objects::Kind::Program||object.language!=objects::Language::Ld{return Err("Select an LD program belonging to the active device.".into());}
@@ -981,11 +983,13 @@ impl Studio {
             let source=source_bundle::assemble_entries(&[(object.name.clone(),Some(index),skeleton)],object.owner,&self.objects);
             let seconds=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e|e.to_string())?.as_secs();let date=crate::project_report::utc_date(seconds).replace(" UTC","Z").replacen(' ',"T",1);
             crate::plcopen::export_graphical(&source,&date,&object.name,&native)
-        })();
+        }
+    pub(super) fn export_plcopen_ld(&mut self) {
+        let result = self.plcopen_ld_text();
         match result{Ok(xml)=>{if let Some(path)=rfd::FileDialog::new().add_filter("PLCopen XML 2.01",&["xml"]).set_file_name("program-ld.xml").save_file(){self.project_message=match project_backup::write(&path,&xml){Ok(())=>format!("Native BOOL LD exported; startup state preserved, layout normalized, no task/hardware configuration: {}",path.display()),Err(error)=>error};}},Err(error)=>self.project_message=error}
     }
-    pub(super) fn export_plcopen_sfc(&mut self) {
-        let result = (|| {
+    /// PLCopen XML with the open SFC program as SFC.
+    fn plcopen_sfc_text(&self) -> Result<String, String> {
             self.validate_library_sources()?;
             let Tab::Object(index) = self.active else { return Err("Select an SFC program.".to_string()); };
             let object = self.objects.get(index).ok_or("Select an SFC program.")?;
@@ -1001,7 +1005,9 @@ END_{keyword}", object.name, object.declarations);
             let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs();
             let date = crate::project_report::utc_date(seconds).replace(" UTC", "Z").replacen(' ', "T", 1);
             crate::plcopen::export_graphical(&source, &date, &object.name, &native)
-        })();
+        }
+    pub(super) fn export_plcopen_sfc(&mut self) {
+        let result = self.plcopen_sfc_text();
         match result {
             Ok(xml) => {
                 if let Some(path) = rfd::FileDialog::new().add_filter("PLCopen XML 2.01", &["xml"]).set_file_name("program-sfc.xml").save_file() {
@@ -1014,13 +1020,28 @@ END_{keyword}", object.name, object.declarations);
             Err(error) => self.project_message = error,
         }
     }
+    /// PLCopen XML with the open program as ST.
+    fn plcopen_source_text(&self) -> Result<String, String> {
+        let source = self.active_build_source()?;
+        let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs();
+        let date = crate::project_report::utc_date(seconds);
+        crate::plcopen::export(&source, &date.replace(" UTC", "Z").replacen(' ', "T", 1))
+    }
+    /// The open program in its own language.
+    pub(super) fn plcopen_text(&self) -> Result<String, String> {
+        let language = match self.active {
+            Tab::Object(index) => self.objects.get(index).map(|o| o.language),
+            _ => None,
+        };
+        match language {
+            Some(objects::Language::Fbd) => self.plcopen_fbd_text(),
+            Some(objects::Language::Ld) => self.plcopen_ld_text(),
+            Some(objects::Language::Sfc) => self.plcopen_sfc_text(),
+            _ => self.plcopen_source_text(),
+        }
+    }
     pub(super) fn export_plcopen_source(&mut self) {
-        let result = self.active_build_source().and_then(|source| {
-            let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-                .map_err(|e| e.to_string())?.as_secs();
-            let date = crate::project_report::utc_date(seconds);
-            crate::plcopen::export(&source, &date.replace(" UTC", "Z").replacen(' ', "T", 1))
-        });
+        let result = self.plcopen_source_text();
         match result {
             Ok(xml) => {
                 if let Some(path) = rfd::FileDialog::new().add_filter("PLCopen XML 2.01", &["xml"])
@@ -1089,7 +1110,7 @@ pub(crate) mod tests {
             (crate::ladder::Coil::Reset, "HeldLamp"),
             (crate::ladder::Coil::Negated, "NegLamp"),
         ] {
-            let mut rung = crate::ladder::Rung { label: String::new(), coils: Vec::new(),
+            let mut rung = crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 coil,
                 output: output.into(),
                 ..Default::default()
@@ -1129,7 +1150,7 @@ pub(crate) mod tests {
                     },
                 );
             }
-            ladder.ladder.rungs.push(crate::ladder::Rung { label: String::new(), coils: Vec::new(), block: None, more_blocks: Vec::new(),
+            ladder.ladder.rungs.push(crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(), block: None, more_blocks: Vec::new(),
                 name: output.into(),
                 enabled: true,
                 output: output.into(),
@@ -1146,7 +1167,7 @@ pub(crate) mod tests {
             (crate::ladder::TimerKind::Tof, "OffDelay"),
             (crate::ladder::TimerKind::Tp, "TimedPulse"),
         ] {
-            ladder.ladder.rungs.push(crate::ladder::Rung { label: String::new(), coils: Vec::new(),
+            ladder.ladder.rungs.push(crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 output: output.into(),
                 timer: Some(crate::ladder::Timer {
                     kind,
@@ -1170,7 +1191,7 @@ pub(crate) mod tests {
                 "CountDownValue",
             ),
         ] {
-            ladder.ladder.rungs.push(crate::ladder::Rung { label: String::new(), coils: Vec::new(),
+            ladder.ladder.rungs.push(crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 output: output.into(),
                 counter: Some(crate::ladder::Counter {
                     kind,
@@ -1184,7 +1205,7 @@ pub(crate) mod tests {
                 ..Default::default()
             });
         }
-        ladder.ladder.rungs.push(crate::ladder::Rung { label: String::new(), coils: Vec::new(),
+        ladder.ladder.rungs.push(crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             output: "CountWithDelay".into(),
             counter: Some(crate::ladder::Counter {
                 down: String::new(),
@@ -1203,7 +1224,7 @@ pub(crate) mod tests {
             ..Default::default()
         });
         for (output, lower_output) in [("UpperBoth", false), ("LowerBoth", true)] {
-            ladder.ladder.rungs.push(crate::ladder::Rung { label: String::new(), coils: Vec::new(),
+            ladder.ladder.rungs.push(crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 output: output.into(),
                 counter: Some(crate::ladder::Counter {
                     kind: crate::ladder::CounterKind::Ctud,

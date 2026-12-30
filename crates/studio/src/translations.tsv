@@ -2279,7 +2279,6 @@ Bygging og nedlasting av program støttes ikke av {}.	Program build and deployme
 Task-konfigurasjon støttes ikke av {}.	Task configuration is not supported by {}.	Die Task-Konfiguration wird von {} nicht unterstützt.	La configuration des tâches n'est pas prise en charge par {}.
 I/O-konfigurasjon støttes ikke av {}.	I/O configuration is not supported by {}.	Die E/A-Konfiguration wird von {} nicht unterstützt.	La configuration des E/S n'est pas prise en charge par {}.
 Verktøyet er ikke tilgjengelig for dette operativsystemet	The tool is not available for this operating system	Das Werkzeug ist für dieses Betriebssystem nicht verfügbar	L'outil n'est pas disponible pour ce système d'exploitation
-Programmet må bygges/installeres først	The program must be built/installed first	Das Programm muss zuerst erstellt/installiert werden	Le programme doit d'abord être compilé/installé
 Programstien må være relativ og innenfor pakken	The program path must be relative and inside the package	Der Programmpfad muss relativ sein und im Paket liegen	Le chemin du programme doit être relatif et dans le paquet
 Ugyldig programsti	Invalid program path	Ungültiger Programmpfad	Chemin de programme invalide
 Pakkemappen finnes ikke	The package folder does not exist	Der Paketordner existiert nicht	Le dossier du paquet n'existe pas
@@ -6099,3 +6098,56 @@ Målt luftmengde i hver ventil mot prosjektert, hvilken ventil som skal justeres
 Føler	Sensor	Fühler	Sonde
 Kontrollert	What was checked	Geprüft	Contrôlé
 Skriv den inn her	Type it here	Hier eintippen	Saisissez-la ici
+Diagrammer for elektrisk prosjektering	Diagrams for the electrical design	Diagramme für die Elektroplanung	Schémas pour l’étude électrique
+Diagrammer for elektrisk prosjektering …	Diagrams for the electrical design…	Diagramme für die Elektroplanung …	Schémas pour l’étude électrique…
+Diagrammene i programmet som sider med faste ID-er, som OpenECraft eller et annet verktøy for elektrisk prosjektering kan vise.	The program's diagrams as pages with permanent IDs, for OpenECraft or another electrical design tool to show.	Die Diagramme des Programms als Seiten mit festen IDs, die OpenECraft oder ein anderes Werkzeug für die Elektroplanung anzeigen kann.	Les schémas du programme sous forme de pages avec des identifiants permanents, qu’OpenECraft ou un autre outil d’étude électrique peut afficher.
+FBD- og Ladder-nettverkene og SFC-diagrammene som sider (SVG) i mappa «diagrams» ved siden av prosjektfila, som OpenECraft eller et annet prosjekteringsverktøy kan vise. Hvert diagram har en ID som blir stående når det får nytt navn, flyttes eller endres.	The FBD and Ladder networks and SFC charts as pages (SVG) in the folder «diagrams» beside the project file, for OpenECraft or another design tool to show. Each diagram has an ID that stays when it is renamed, moved or changed.	Die FBD- und Kontaktplan-Netzwerke und SFC-Diagramme als Seiten (SVG) im Ordner «diagrams» neben der Projektdatei, die OpenECraft oder ein anderes Planungswerkzeug anzeigen kann. Jedes Diagramm hat eine ID, die beim Umbenennen, Verschieben oder Ändern bleibt.	Les réseaux FBD et Ladder et les diagrammes SFC sous forme de pages (SVG) dans le dossier «diagrams» à côté du fichier de projet, qu’OpenECraft ou un autre outil d’étude peut afficher. Chaque schéma a un identifiant qui reste le même quand il est renommé, déplacé ou modifié.
+Skriv diagrammene hver gang prosjektet lagres	Write the diagrams each time the project is saved	Diagramme bei jedem Speichern des Projekts schreiben	Écrire les schémas à chaque enregistrement du projet
+Studio 0.999.373 og eldre kan ikke åpne prosjektet etter at dette har vært slått på.	Studio 0.999.373 and older cannot open the project once this has been switched on.	Studio 0.999.373 und älter kann das Projekt nicht mehr öffnen, sobald dies eingeschaltet war.	Studio 0.999.373 et les versions antérieures ne peuvent plus ouvrir le projet une fois cette option activée.
+Arkstørrelse	Page size	Blattgröße	Format de page
+Liggende. Et diagram som er for stort til å leses på én side, får flere ark.	Landscape. A diagram too large to read on one page gets several sheets.	Querformat. Ein Diagramm, das für eine Seite zu groß ist, erhält mehrere Blätter.	Paysage. Un schéma trop grand pour être lu sur une page reçoit plusieurs feuilles.
+Prosjektet har ingen programmer i FBD, Ladder eller SFC.	The project has no programs in FBD, Ladder or SFC.	Das Projekt hat keine Programme in FBD, Kontaktplan oder SFC.	Le projet n’a aucun programme en FBD, Ladder ou SFC.
+får ID når prosjektet lagres	gets its ID when saved	erhält seine ID beim Speichern	reçoit son identifiant à l’enregistrement
+Kopier ID	Copy ID	ID kopieren	Copier l’identifiant
+Lagre og eksporter	Save and export	Speichern und exportieren	Enregistrer et exporter
+Åpne mappa	Open the folder	Ordner öffnen	Ouvrir le dossier
+{} diagrammer for elektrisk prosjektering, {} endret	{} diagrams for the electrical design, {} changed	{} Diagramme für die Elektroplanung, {} geändert	{} schémas pour l’étude électrique, {} modifiés
+Kunne ikke eksportere diagrammene: {}	The diagrams could not be exported: {}	Die Diagramme wurden nicht exportiert: {}	Les schémas n’ont pas été exportés : {}
+{} er ikke indeksen over eksporterte diagrammer. Flytt den først.	{} is not the index of exported diagrams. Move it away first.	{} ist nicht der Index exportierter Diagramme. Verschieben Sie die Datei zuerst.	{} n’est pas l’index des schémas exportés. Déplacez-le d’abord.
+Mappa {} har diagrammene til {}. Ha de to prosjektene i hver sin mappe.	The folder {} has the diagrams of {}. Keep the two projects in folders of their own.	Der Ordner {} enthält die Diagramme von {}. Legen Sie die beiden Projekte in eigene Ordner.	Le dossier {} contient les schémas de {}. Gardez les deux projets dans des dossiers séparés.
+Prosjektfila er endret	The project file has changed	Die Projektdatei hat sich geändert	Le fichier du projet a changé
+{} ble lagret av et annet program, for eksempel en KI-assistent.	{} was saved by another program, for example an AI assistant.	{} wurde von einem anderen Programm gespeichert, zum Beispiel von einem KI-Assistenten.	{} a été enregistré par un autre programme, par exemple un assistant IA.
+Du har endringer som ikke er lagret. Laster du inn fila, går de tapt. Beholder du dine, erstatter neste lagring fila.	You have changes that are not saved. If you load the file, they are lost. If you keep yours, the next save replaces the file.	Sie haben nicht gespeicherte Änderungen. Beim Laden der Datei gehen sie verloren. Behalten Sie Ihre, ersetzt das nächste Speichern die Datei.	Vous avez des modifications non enregistrées. Si vous chargez le fichier, elles sont perdues. Si vous gardez les vôtres, le prochain enregistrement remplace le fichier.
+Beholder du versjonen du har åpen, erstatter neste lagring fila.	If you keep the version you have open, the next save replaces the file.	Behalten Sie die geöffnete Version, ersetzt das nächste Speichern die Datei.	Si vous gardez la version ouverte, le prochain enregistrement remplace le fichier.
+Last inn fila	Load the file	Datei laden	Charger le fichier
+Behold min	Keep mine	Meine behalten	Garder la mienne
+Programmet ble ikke ferdig innen {} s; en løkke i det slutter kanskje aldri.	The program did not finish within {} s; a loop in it may never end.	Das Programm wurde nicht innerhalb von {} s fertig; eine Schleife darin endet vielleicht nie.	Le programme ne s'est pas terminé en {} s ; une boucle ne se termine peut-être jamais.
+Velg en PLS først: «Legg til enhet» i prosjekttreet.	Choose a PLC first: Add device in the project tree.	Zuerst eine SPS wählen: «Gerät hinzufügen» im Projektbaum.	Choisissez d’abord un API : « Ajouter un appareil » dans l’arborescence.
+localhost er denne PC-en. Vil du kjøre programmet her uten PLS, trykker du Simuler: Studio bygger, starter en runtime og kobler til selv.	localhost is this computer. To run the program here without a PLC, press Simulate: Studio then builds, starts a runtime and connects by itself.	localhost ist dieser Computer. Um das Programm hier ohne SPS auszuführen, drücken Sie Simulieren: Studio erstellt dann, startet eine Runtime und verbindet sich selbst.	localhost est cet ordinateur. Pour exécuter le programme ici sans API, appuyez sur Simuler : Studio compile, démarre un runtime et se connecte lui-même.
+Endringene fra assistenten er i prosjektet. Lagre for å beholde dem.	The assistant's changes are in the project. Save to keep them.	Die Änderungen des Assistenten sind im Projekt. Speichern, um sie zu behalten.	Les modifications de l’assistant sont dans le projet. Enregistrez pour les garder.
+{} filer fra assistenten ligger i mappen exports ved siden av prosjektet.	{} files from the assistant are in the folder exports beside the project.	{} Dateien des Assistenten liegen im Ordner exports neben dem Projekt.	{} fichiers de l’assistant sont dans le dossier exports à côté du projet.
+Prosjektet er endret etterpå, så endringene fra assistenten kan ikke tas tilbake samlet.	The project has been changed since, so the assistant's changes cannot be taken back as a whole.	Das Projekt wurde danach geändert, daher können die Änderungen des Assistenten nicht als Ganzes zurückgenommen werden.	Le projet a été modifié depuis ; les modifications de l’assistant ne peuvent pas être annulées en bloc.
+Endringene fra assistenten er tatt tilbake.	The assistant's changes are taken back.	Die Änderungen des Assistenten sind zurückgenommen.	Les modifications de l’assistant sont annulées.
+Forslag til prosjektet	Proposal for the project	Vorschlag für das Projekt	Proposition pour le projet
+Du har endret prosjektet siden assistenten begynte. Tar du inn dette, erstattes de endringene; du kan ta det tilbake etterpå.	You have changed the project since the assistant began. Taking this in replaces those changes; you can take it back afterwards.	Sie haben das Projekt geändert, seit der Assistent begonnen hat. Das Übernehmen ersetzt diese Änderungen; Sie können es danach zurücknehmen.	Vous avez modifié le projet depuis que l’assistant a commencé. Intégrer ceci remplace ces modifications ; vous pourrez l’annuler ensuite.
+Når du tar det inn, kobles PLS-en fra. Programmet på PLS-en endres ikke.	Taking it in disconnects from the PLC. The program on the PLC is not changed.	Beim Übernehmen wird die Verbindung zur SPS getrennt. Das Programm auf der SPS bleibt unverändert.	L’intégration déconnecte l’API. Le programme de l’API n’est pas modifié.
+Ta inn i prosjektet	Take in	Ins Projekt übernehmen	Intégrer au projet
+Ta tilbake	Take back	Zurücknehmen	Annuler l’intégration
+Er i prosjektet. Husk å lagre.	In the project. Remember to save.	Im Projekt. Denken Sie ans Speichern.	Dans le projet. Pensez à enregistrer.
+Erstattet av et nyere forslag nedenfor.	Replaced by a newer proposal below.	Durch einen neueren Vorschlag unten ersetzt.	Remplacée par une proposition plus récente ci-dessous.
+Tatt tilbake.	Taken back.	Zurückgenommen.	Annulée.
+Arbeider på utkastet …	Working on the draft …	Arbeitet am Entwurf …	Travaille sur l’ébauche …
+Leste utkastet	Read the draft	Entwurf gelesen	A lu l’ébauche
+Leste hvordan {} skrives	Read how {} is written	Gelesen, wie {} geschrieben wird	A lu comment écrire {}
+Leste hva Studio har å legge til	Read what Studio has to add	Gelesen, was Studio hinzufügen kann	A lu ce que Studio peut ajouter
+Skrev {} i utkastet	Wrote {} in the draft	{} in den Entwurf geschrieben	A écrit {} dans l’ébauche
+La til {} i utkastet	Added {} to the draft	{} zum Entwurf hinzugefügt	A ajouté {} à l’ébauche
+Endret navn på {} i utkastet	Renamed {} in the draft	{} im Entwurf umbenannt	A renommé {} dans l’ébauche
+Fjernet {} fra utkastet	Removed {} from the draft	{} aus dem Entwurf entfernt	A retiré {} de l’ébauche
+Satte taskene i utkastet	Set the tasks in the draft	Tasks im Entwurf festgelegt	A défini les tâches dans l’ébauche
+Skrev tester i utkastet	Wrote tests in the draft	Tests in den Entwurf geschrieben	A écrit des tests dans l’ébauche
+Kontrollerte utkastet	Checked the draft	Entwurf geprüft	A vérifié l’ébauche
+Bygde utkastet	Built the draft	Entwurf erstellt	A compilé l’ébauche
+Kjørte testene	Ran the tests	Tests ausgeführt	A exécuté les tests
+Simulerte utkastet	Simulated the draft	Entwurf simuliert	A simulé l’ébauche
+Eksporterte utkastet som {}	Exported the draft as {}	Entwurf als {} exportiert	A exporté l’ébauche en {}

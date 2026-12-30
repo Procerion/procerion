@@ -16,16 +16,22 @@ Assistenten er en chat i Studio som hjelper deg gjennom hele prosjektet: planleg
 
 - Lese hjelpesidene og eksemplene, og svare med de samme knappenavnene som Studio viser.
 - Foreslå en prosjektmal fra startsiden og lese README og kilder, så du kan starte fra et program som virker.
-- Lese prosjektet: enheter, objekter, ST-kilder, FBD og Ladder, og feil og advarsler fra ST-kontroll og bygg.
-- Kontrollere et forslag med samme kontroll som Kontroller ST før du ser det, uten å endre prosjektet.
-- Prøvebygge med den ekte kompilatoren for kontrolleren din, et forslag eller prosjektet slik det er, for å finne det Kontroller ST ikke ser. Ingenting lastes opp, og ditt eget siste bygg blir stående.
-- Lese Watch-verdiene og se hvilke variabler som er forcet, mens du tester. Den kan ikke skrive eller force.
-- Foreslå en endring i Main eller et ST-objekt. Du ser endringen linje for linje og velger Bruk endringen eller Avvis. En endring du bruker, kan angres med Ctrl+Z.
+- Med Claude: lage og endre hele prosjektet. Den arbeider på et utkast, en kopi av prosjektet slik det er åpent i Studio, og kan skrive ST, tegne FBD, Ladder og SFC, lage operatørbilder (HMI), alarmer, oppskrifter, traces og tester, legge til PLS og biblioteker og sette opp taskene.
+- Kontrollere, bygge, teste og simulere utkastet på PC-en din før den viser deg noe. Ingenting lastes opp, og ditt eget siste bygg blir stående.
+- Vise alt som ett forslag, med det som er nytt, endret og fjernet. Klikk på en endret ST-kilde for å se den linje for linje. «Ta inn i prosjektet» legger det inn, «Ta tilbake» fjerner det igjen så lenge du ikke har endret prosjektet etterpå, og «Avvis» kaster utkastet.
+- Lese feil og advarsler, Watch-verdiene og hvilke variabler som er forcet, mens du tester. Den kan ikke skrive til PLS-en eller force.
+- Med en lokal modell i Ollama: lese prosjektet, kontrollere og prøvebygge ST, og foreslå en endring i Main eller ett ST-objekt om gangen. «Bruk endringen» setter den inn, og Ctrl+Z angrer.
+
+## Greit å vite
+
+- Et forslag er ikke lagret: lagre prosjektet når du har tatt det inn. Er du tilkoblet PLS-en, kobles den fra når du tar inn forslaget; programmet på PLS-en endres ikke.
+- Endrer du prosjektet mens assistenten arbeider, sier kortet det før du tar inn forslaget.
+- Vil du prøve programmet uten PLS, tar du inn forslaget og trykker Simuler.
 
 ## Det den ikke kan
 
-- Lagre, beholde et bygg, laste opp, force eller starte og stoppe kontrolleren. Det gjør du selv (Bygg, Last opp bygg og start).
-- Endre FBD og Ladder.
+- Lagre, laste opp, force eller starte og stoppe kontrolleren. Det gjør du selv.
+- Sette opp I/O-moduler, koblere og KNX. Det gjør du i Enhetsvisningen.
 
 ## Personvern
 

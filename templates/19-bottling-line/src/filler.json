@@ -1,0 +1,149 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    Filling : BOOL;\n    FillDone : BOOL;\n    Purging : BOOL;\n    Starved : BOOL;\n    Blocked : BOOL;\n    Inside : INT;\nEND_VAR\nVAR\n    DripTime : TIME := T#200ms;     (* before the nozzles go up *)\n    Fillings : UDINT;               (* four bottles each *)\nEND_VAR\n",
+ "reset": "Halt",
+ "steps": [
+  {
+   "name": "Ready",
+   "actions": [],
+   "initial": true,
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "Purge",
+   "comment": "Bottles that were stopped halfway go out, and are rejected",
+   "actions": [
+    {
+     "variable": "Cmd.ExitGate"
+    },
+    {
+     "variable": "Purging"
+    }
+   ]
+  },
+  {
+   "name": "Enter",
+   "comment": "Four bottles in",
+   "actions": [
+    {
+     "variable": "Cmd.EntryGate"
+    },
+    {
+     "qualifier": "D",
+     "time_ms": 3000,
+     "variable": "Starved"
+    }
+   ]
+  },
+  {
+   "name": "Settle",
+   "comment": "The fourth stands under its nozzle",
+   "actions": []
+  },
+  {
+   "name": "Down",
+   "actions": [
+    {
+     "variable": "Cmd.NozzlesDown"
+    }
+   ]
+  },
+  {
+   "name": "Fill",
+   "comment": "Tracking closes each valve in its time",
+   "actions": [
+    {
+     "variable": "Cmd.NozzlesDown"
+    },
+    {
+     "variable": "Filling"
+    }
+   ]
+  },
+  {
+   "name": "Drip",
+   "actions": [
+    {
+     "variable": "Cmd.NozzlesDown"
+    }
+   ]
+  },
+  {
+   "name": "Up",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Fillings := Fillings + 1;"
+    }
+   ]
+  },
+  {
+   "name": "Release",
+   "comment": "Four bottles out",
+   "actions": [
+    {
+     "variable": "Cmd.ExitGate"
+    },
+    {
+     "qualifier": "D",
+     "time_ms": 3000,
+     "variable": "Blocked"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Ready",
+   "to": "Purge",
+   "condition": "Order.Work AND Inside > 0 AND Sens.NozzlesAreUp"
+  },
+  {
+   "from": "Ready",
+   "to": "Enter",
+   "condition": "Order.TakeIn AND Inside = 0 AND Sens.NozzlesAreUp"
+  },
+  {
+   "from": "Purge",
+   "to": "Ready",
+   "condition": "Inside = 0"
+  },
+  {
+   "from": "Enter",
+   "to": "Settle",
+   "condition": "Inside >= 4"
+  },
+  {
+   "from": "Settle",
+   "to": "Down",
+   "condition": "Sens.FillerFull AND Settle.T >= T#100ms AND Sens.Level > 20.0"
+  },
+  {
+   "from": "Down",
+   "to": "Fill",
+   "condition": "Sens.NozzlesAreDown"
+  },
+  {
+   "from": "Fill",
+   "to": "Drip",
+   "condition": "FillDone"
+  },
+  {
+   "from": "Drip",
+   "to": "Up",
+   "condition": "Drip.T >= DripTime"
+  },
+  {
+   "from": "Up",
+   "to": "Release",
+   "condition": "Sens.NozzlesAreUp"
+  },
+  {
+   "from": "Release",
+   "to": "Ready",
+   "condition": "Inside = 0"
+  }
+ ]
+}

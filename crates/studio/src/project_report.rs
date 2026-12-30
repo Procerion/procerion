@@ -1192,19 +1192,16 @@ impl Studio {
         for (label, extension, include_source) in [("HTML report…", "html", false), ("JSON snapshot…", "json", false), ("Markdown inventory…", "md", false), ("I/O addresses CSV…", "csv", false), ("I/O mapping CSV…", "csv", false), ("PDF report…", "pdf", false), ("PDF with source and diagrams…", "pdf", true), ("HTML with source and diagrams…", "html", true), ("JSON with source and diagrams…", "json", true)] {
             if ui.add_enabled(extension != "pdf" || !self.report_pdf.busy(), egui::Button::new(crate::i18n::tr(label))).clicked() {
                 ui.close_menu();
-                match Snapshot::capture(self).and_then(|mut snapshot| {
-                    if include_source { snapshot.include_sources(self)?; }
-                    let text = if matches!(extension, "html" | "pdf") {
-                        snapshot.html()
-                    } else if extension == "md" {
-                        snapshot.markdown()?
-                    } else if label == "I/O addresses CSV…" {
-                        snapshot.io_csv()
-                    } else if extension == "csv" {
-                        snapshot.mapping_csv()
-                    } else {
-                        serde_json::to_string_pretty(&snapshot).map_err(|e| e.to_string())?
-                    };
+                let format = match (extension, include_source) {
+                    ("html" | "pdf", false) => "html",
+                    ("html" | "pdf", true) => "html-source",
+                    ("json", false) => "json",
+                    ("json", true) => "json-source",
+                    ("csv", _) if label == "I/O addresses CSV…" => "io-csv",
+                    ("csv", _) => "mapping-csv",
+                    _ => "md",
+                };
+                match text(self, format).and_then(|text| {
                     let Some(path) = rfd::FileDialog::new()
                         .add_filter("Project information report", &[extension])
                         .set_file_name(if label == "I/O addresses CSV…" { "io-addresses.csv".into() } else if extension == "csv" { "io-mapping.csv".into() } else { format!("project-information.{extension}") })
@@ -1223,7 +1220,7 @@ impl Studio {
                         return Err("Choose a different path from the project file".into());
                     }
                     if extension == "pdf" {
-                        self.report_pdf.start(text, path, snapshot.project_name.clone())?;
+                        self.report_pdf.start(text, path, self.project_name())?;
                         return Ok(None);
                     }
                     std::fs::write(&path, text).map_err(|e| e.to_string())?;
@@ -1240,6 +1237,21 @@ impl Studio {
             }
         }
     }
+}
+/// A report's text, by the names the command line uses.
+pub(super) fn text(studio: &Studio, format: &str) -> Result<String, String> {
+    let mut snapshot = Snapshot::capture(studio)?;
+    if format.ends_with("-source") {
+        snapshot.include_sources(studio)?;
+    }
+    Ok(match format {
+        "html" | "html-source" => snapshot.html(),
+        "json" | "json-source" => serde_json::to_string_pretty(&snapshot).map_err(|e| e.to_string())?,
+        "md" => snapshot.markdown()?,
+        "io-csv" => snapshot.io_csv(),
+        "mapping-csv" => snapshot.mapping_csv(),
+        _ => return Err(format!("There is no export format {format}.")),
+    })
 }
 #[cfg(test)]
 mod tests {
@@ -1472,7 +1484,7 @@ mod tests {
         object.ladder.rungs[0].comment = "First network <comment>".into();
         let parallel = object.ladder.rungs[0].branches[0].clone();
         object.ladder.rungs[0].branches.push(parallel);
-        let mut disabled = crate::ladder::Rung { label: String::new(), coils: Vec::new(),
+        let mut disabled = crate::ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Disabled example".into(),
             enabled: false,
             ..Default::default()

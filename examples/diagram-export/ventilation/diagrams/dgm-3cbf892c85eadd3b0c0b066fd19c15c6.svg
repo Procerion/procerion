@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>Ahu · Network 3: Start and stop</title>
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Ahu · Network 3: Start and stop</text>
+<text x="10" y="19.65" font-size="3.2">The damper opens when the unit is asked to run and has no fault; the fans start StartDelay later.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="61.52,42.56 64.88,42.56 64.88,42.56 83.92,42.56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="134.32,42.56 137.68,42.56 137.68,42.56 229.52,42.56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="207.12,82.88 210.48,82.88 210.48,82.88 229.52,82.88" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="61.52,82.88 64.88,82.88 64.88,49.28 83.92,49.28" fill="none" stroke="#000000" stroke-width="0.39"/>
+<circle cx="82.52" cy="49.28" r="1.26" fill="#ffffff" stroke="#000000" stroke-width="0.39"/>
+<polyline points="134.32,42.56 137.68,42.56 137.68,82.88 156.72,82.88" fill="none" stroke="#000000" stroke-width="0.39"/>
+<circle cx="137.68" cy="42.56" r="0.73" fill="#000000" stroke="#000000" stroke-width="0.39"/>
+<rect x="11.12" y="29.12" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="11.12,36.4 61.52,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="36.32" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="59.56" y="43.62" font-size="2.94" text-anchor="end">OUT</text>
+<text x="36.32" y="60.85" font-size="3.36" text-anchor="middle">RunRequest</text>
+<rect x="11.12" y="69.44" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="11.12,76.72 61.52,76.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="36.32" y="74.39" font-size="3.64" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="59.56" y="83.94" font-size="2.94" text-anchor="end">OUT</text>
+<text x="36.32" y="101.17" font-size="3.36" text-anchor="middle">Fault</text>
+<rect x="83.92" y="29.12" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="83.92,36.4 134.32,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="109.12" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">AND</text>
+<text x="85.88" y="43.62" font-size="2.94">IN1</text>
+<text x="85.88" y="50.34" font-size="2.94">IN2</text>
+<text x="132.36" y="43.62" font-size="2.94" text-anchor="end">OUT</text>
+<text x="109.12" y="60.85" font-size="3.36" text-anchor="middle">Enable</text>
+<rect x="229.52" y="29.12" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="229.52,36.4 279.92,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="254.72" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="231.48" y="43.62" font-size="2.94">IN</text>
+<text x="254.72" y="60.85" font-size="3.36" text-anchor="middle">DamperOpen</text>
+<rect x="156.72" y="69.44" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="156.72,76.72 207.12,76.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="181.92" y="74.39" font-size="3.64" text-anchor="middle" font-weight="bold">TON</text>
+<text x="158.68" y="83.94" font-size="2.94">IN</text>
+<text x="158.68" y="90.66" font-size="2.94">PT</text>
+<polyline points="153.36,89.6 156.72,89.6" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="90.66" font-size="2.94" text-anchor="end">StartDelay</text>
+<text x="205.16" y="83.94" font-size="2.94" text-anchor="end">Q</text>
+<text x="205.16" y="90.66" font-size="2.94" text-anchor="end">ET</text>
+<text x="181.92" y="101.17" font-size="3.36" text-anchor="middle">Start</text>
+<rect x="229.52" y="69.44" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="229.52,76.72 279.92,76.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="254.72" y="74.39" font-size="3.64" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="231.48" y="83.94" font-size="2.94">IN</text>
+<text x="254.72" y="101.17" font-size="3.36" text-anchor="middle">FansOn</text>
+</g>
+</svg>

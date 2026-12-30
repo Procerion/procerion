@@ -1,0 +1,155 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Scene : ST_Scene;\n    Hour : LREAL;\n    Unit : ST_Unit;\n    ResetStop : BOOL;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the days by itself; off gives the HMI the plant *)\n    Winter : ST_Scene;              (* as the structure starts *)\n    Summer : ST_Scene := (OutdoorMean := 22.0, OutdoorSwing := 6.5, OutdoorHumidity := 58.0, Sun := 1.0, StartHour := 11.0);\n    Day : UDINT;\n    Rounds : UDINT;\n    SceneText : STRING[60];         (* what happens now *)\nEND_VAR\n",
+ "reset": "NOT Run",
+ "steps": [
+  {
+   "name": "Manual",
+   "initial": true,
+   "comment": "The HMI decides",
+   "actions": [ { "qualifier": "P1", "code": "Scene := Winter; ResetStop := FALSE;" }, { "code": "SceneText := 'Manual: choose on the page Plant';" } ]
+  },
+  {
+   "name": "WinterMorning",
+   "actions": [ { "qualifier": "P1", "code": "Day := Scene.NewDay + 1; Scene := Winter; Scene.NewDay := Day; ResetStop := FALSE;" }, { "code": "SceneText := 'A winter morning: the unit starts at 06:30';" } ]
+  },
+  {
+   "name": "Classes",
+   "actions": [ { "code": "SceneText := 'The pupils arrive, and CO2 asks for more air';" } ]
+  },
+  {
+   "name": "WheelStops",
+   "actions": [ { "qualifier": "P1", "code": "Scene.WheelBroken := TRUE;" }, { "code": "SceneText := 'The belt of the heat recovery wheel is off';" } ]
+  },
+  {
+   "name": "WheelRepaired",
+   "actions": [ { "qualifier": "P1", "code": "Scene.WheelBroken := FALSE;" }, { "code": "SceneText := 'The wheel turns again; the canteen fills at 11:15';" } ]
+  },
+  {
+   "name": "DirtyFilters",
+   "actions": [ { "qualifier": "P1", "code": "Scene.FilterDirt := 2.4;" }, { "code": "SceneText := 'The filters are clogged, and the fans work harder';" } ]
+  },
+  {
+   "name": "FireAlarm",
+   "comment": "20 s",
+   "actions": [ { "qualifier": "P1", "code": "Scene.Fire := TRUE;" }, { "code": "SceneText := 'Fire alarm: the unit extracts smoke';" } ]
+  },
+  {
+   "name": "AfterFire",
+   "actions": [ { "qualifier": "P1", "code": "Scene.Fire := FALSE; Scene.FilterDirt := 1.0; ResetStop := TRUE;" }, { "code": "SceneText := 'The alarm is over; the filters are new';" } ]
+  },
+  {
+   "name": "Afternoon",
+   "actions": [ { "qualifier": "P1", "code": "ResetStop := FALSE;" }, { "code": "SceneText := 'Back to normal, with fewer people';" } ]
+  },
+  {
+   "name": "HeatingStops",
+   "actions": [ { "qualifier": "P1", "code": "Scene.NoHotWater := TRUE; Scene.OutdoorMean := -15.0; Scene.WheelBroken := TRUE;" }, { "code": "SceneText := 'No hot water, no wheel and colder: frost danger';" } ]
+  },
+  {
+   "name": "HeatingBack",
+   "actions": [ { "qualifier": "P1", "code": "Scene.NoHotWater := FALSE; Scene.OutdoorMean := -8.0; Scene.WheelBroken := FALSE;" }, { "code": "SceneText := 'The heat is back, and the coil thaws';" } ]
+  },
+  {
+   "name": "Restart",
+   "actions": [ { "qualifier": "P1", "code": "ResetStop := TRUE;" }, { "code": "SceneText := 'The frost stop is reset';" } ]
+  },
+  {
+   "name": "WinterEvening",
+   "actions": [ { "qualifier": "P1", "code": "ResetStop := FALSE;" }, { "code": "SceneText := 'The unit stops at 16:30';" } ]
+  },
+  {
+   "name": "SummerDay",
+   "actions": [ { "qualifier": "P1", "code": "Day := Scene.NewDay + 1; Scene := Summer; Scene.NewDay := Day;" }, { "code": "SceneText := 'A hot summer day: the wheel stops and the coil cools';" } ]
+  },
+  {
+   "name": "SummerNight",
+   "actions": [ { "qualifier": "P1", "code": "Scene.TimeFactor := 240.0;" }, { "code": "SceneText := 'The night goes faster: cool air through the building';" } ]
+  },
+  {
+   "name": "SummerMorning",
+   "actions": [ { "qualifier": "P1", "code": "Scene.TimeFactor := 60.0; Rounds := Rounds + 1;" }, { "code": "SceneText := 'The next morning, with cool walls';" } ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Manual",
+   "to": "WinterMorning",
+   "condition": "Run"
+  },
+  {
+   "from": "WinterMorning",
+   "to": "Classes",
+   "condition": "WinterMorning.T >= T#5s AND Hour >= 8.25"
+  },
+  {
+   "from": "Classes",
+   "to": "WheelStops",
+   "condition": "Hour >= 9.0"
+  },
+  {
+   "from": "WheelStops",
+   "to": "WheelRepaired",
+   "condition": "Hour >= 10.0"
+  },
+  {
+   "from": "WheelRepaired",
+   "to": "DirtyFilters",
+   "condition": "Hour >= 12.25"
+  },
+  {
+   "from": "DirtyFilters",
+   "to": "FireAlarm",
+   "condition": "Hour >= 13.25"
+  },
+  {
+   "from": "FireAlarm",
+   "to": "AfterFire",
+   "condition": "FireAlarm.T >= T#20s"
+  },
+  {
+   "from": "AfterFire",
+   "to": "Afternoon",
+   "condition": "AfterFire.T >= T#3s"
+  },
+  {
+   "from": "Afternoon",
+   "to": "HeatingStops",
+   "condition": "Hour >= 15.0"
+  },
+  {
+   "from": "HeatingStops",
+   "to": "HeatingBack",
+   "condition": "Unit.FrostStop AND HeatingStops.T >= T#10s OR HeatingStops.T >= T#90s"
+  },
+  {
+   "from": "HeatingBack",
+   "to": "Restart",
+   "condition": "HeatingBack.T >= T#15s"
+  },
+  {
+   "from": "Restart",
+   "to": "WinterEvening",
+   "condition": "Restart.T >= T#3s"
+  },
+  {
+   "from": "WinterEvening",
+   "to": "SummerDay",
+   "condition": "Hour >= 17.0"
+  },
+  {
+   "from": "SummerDay",
+   "to": "SummerNight",
+   "condition": "SummerDay.T >= T#5s AND Hour >= 17.0"
+  },
+  {
+   "from": "SummerNight",
+   "to": "SummerMorning",
+   "condition": "Hour >= 6.0 AND Hour < 12.0"
+  },
+  {
+   "from": "SummerMorning",
+   "to": "WinterMorning",
+   "condition": "Hour >= 8.5"
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Radiators : ST_Circuit;\n    FloorHeat : ST_Circuit;\n    Cmd : ST_Commands;\nEND_VAR\nVAR\n    RadiatorKp : REAL := 2.0;       (* mixing valve [% per K] *)\n    RadiatorTi : TIME := T#25s;\n    FloorKp : REAL := 2.0;          (* [% per K] *)\n    FloorTi : TIME := T#25s;\n    RadiatorDrop : REAL := 8.0;     (* flow minus return: what the pump holds [K] *)\n    FloorDrop : REAL := 5.0;        (* [K] *)\n    RadiatorOn : BOOL;\n    RadiatorCooling : REAL;         (* measured, flow minus return [K] *)\n    FloorCooling : REAL;            (* [K] *)\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Radiator pump on",
+   "comment": "Either of the two pumps",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Any",
+     "inputs": {
+      "IN1": "Cmd.RadiatorPumpA",
+      "IN2": "Cmd.RadiatorPumpB"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "RadiatorOn",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Any"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Radiators, mixing valve",
+   "comment": "Holds the temperature from the heating curve",
+   "blocks": [
+    {
+     "kind": "user_fb",
+     "fb": "FB_PI",
+     "name": "RadiatorLoop",
+     "inputs": {
+      "Enable": "RadiatorOn",
+      "SP": "Radiators.Setpoint",
+      "PV": "Radiators.T_Flow",
+      "Kp": "RadiatorKp",
+      "Ti": "RadiatorTi",
+      "StartValue": "30.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "Radiators.Valve",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "RadiatorLoop",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Radiators, pump speed",
+   "comment": "More flow when the water cools too much on its way",
+   "blocks": [
+    {
+     "kind": "sub",
+     "name": "Cooling",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Radiators.T_Flow",
+      "IN2": "Radiators.T_Return"
+     },
+     "outputs": {
+      "OUT": "RadiatorCooling"
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_PI",
+     "name": "RadiatorSpeed",
+     "inputs": {
+      "Enable": "RadiatorOn",
+      "SP": {
+       "block": "Cooling"
+      },
+      "PV": "RadiatorDrop",
+      "Kp": "3.0",
+      "Ti": "T#60s",
+      "LowLimit": "30.0",
+      "StartValue": "60.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "Radiators.Speed",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "RadiatorSpeed",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Floor heating, mixing valve",
+   "blocks": [
+    {
+     "kind": "user_fb",
+     "fb": "FB_PI",
+     "name": "FloorLoop",
+     "inputs": {
+      "Enable": "Cmd.FloorPump",
+      "SP": "FloorHeat.Setpoint",
+      "PV": "FloorHeat.T_Flow",
+      "Kp": "FloorKp",
+      "Ti": "FloorTi",
+      "StartValue": "20.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "FloorHeat.Valve",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "FloorLoop",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Floor heating, pump speed",
+   "blocks": [
+    {
+     "kind": "sub",
+     "name": "Cooling",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "FloorHeat.T_Flow",
+      "IN2": "FloorHeat.T_Return"
+     },
+     "outputs": {
+      "OUT": "FloorCooling"
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_PI",
+     "name": "FloorSpeed",
+     "inputs": {
+      "Enable": "Cmd.FloorPump",
+      "SP": {
+       "block": "Cooling"
+      },
+      "PV": "FloorDrop",
+      "Kp": "5.0",
+      "Ti": "T#60s",
+      "LowLimit": "30.0",
+      "StartValue": "60.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "FloorHeat.Speed",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "FloorSpeed",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

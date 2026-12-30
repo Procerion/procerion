@@ -203,7 +203,7 @@ END_IF;
 NextTarget := 'Lauter to the kettle';";
     let done = "Counted >= Duration OR Skip";
     Chart {
-        schema_version: 1,
+        uid: String::new(), schema_version: 1,
         reset: String::new(),
         steps: vec![
             step(
@@ -308,7 +308,7 @@ Message := CONCAT(Message, ', then confirm');"
 StepName := 'Boil';
 Message := 'The boil is over';";
     Chart {
-        schema_version: 1,
+        uid: String::new(), schema_version: 1,
         reset: String::new(),
         steps: vec![
             step(
@@ -476,7 +476,7 @@ Progress := 100.0;{OFF}"
     );
     boil.body = Some(self::boil());
     Chart {
-        schema_version: 1,
+        uid: String::new(), schema_version: 1,
         reset: "Abort".into(),
         steps: vec![
             ready(),

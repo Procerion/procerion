@@ -32,6 +32,17 @@ pub struct Artifact {
     pub services: Vec<(String, String)>,
 }
 
+impl Artifact {
+    /// Whether a path of the build is a global variable's, also a member of it (`Power.U1`): it
+    /// does not begin with the instance of a program a task calls.
+    pub fn is_global(&self, path: &str) -> bool {
+        let root = path.split(['.', '[']).next().unwrap_or(path);
+        root.len() == path.len()
+            || !(root.eq_ignore_ascii_case(&self.task.instance)
+                || self.task.entries().iter().any(|call| call.instance.eq_ignore_ascii_case(root)))
+    }
+}
+
 /// Where the last build of a device in a project is remembered, so Watch works after the
 /// project is opened again without a new build.
 fn last_builds() -> PathBuf {
@@ -288,6 +299,31 @@ pub fn compile_with_toolchain(
         retained,
         services,
     })
+}
+/// Deletes the folder of a build nobody keeps (a test run, a build from the command line).
+pub fn discard(artifact: &Artifact) {
+    let builds = plc_studio::state::path("editor-builds");
+    let Ok(builds) = absolute(&builds) else { return };
+    let ours = format!("{}-", std::process::id());
+    // The folder this process made for the build, whatever lies between it and the package.
+    let folder = Path::new(&artifact.zip).ancestors().find(|p| p.parent() == Some(builds.as_path()));
+    if let Some(folder) = folder.filter(|f| f.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&ours))) {
+        let _ = std::fs::remove_dir_all(folder);
+    }
+}
+/// Deletes the folders of every build this process has made since `started`, also those that
+/// failed: a command keeps none of them.
+pub fn discard_since(started: std::time::SystemTime) {
+    let started = started.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(u128::MAX);
+    let ours = format!("{}-", std::process::id());
+    let folders = std::fs::read_dir(plc_studio::state::path("editor-builds")).into_iter().flatten().flatten();
+    for folder in folders {
+        let name = folder.file_name().to_string_lossy().into_owned();
+        // The number of an older process can come back: the time tells its folders from ours.
+        if name.strip_prefix(&ours).and_then(|at| at.parse::<u128>().ok()).is_some_and(|at| at >= started) {
+            let _ = std::fs::remove_dir_all(folder.path());
+        }
+    }
 }
 /// Checks that the plugin's artifact and symbol table lie in the build directory, that the
 /// artifact has the reported hash and that the symbols belong to it.

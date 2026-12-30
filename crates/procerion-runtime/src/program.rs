@@ -149,6 +149,10 @@ pub trait Program: Send {
         let _ = time_ns;
         self.run_task(task);
     }
+    /// UTC_SECONDS() is `utc` plus TIME() from now on, for a simulation.
+    fn simulate_utc(&mut self, utc: i64) {
+        let _ = utc;
+    }
     /// The first fault in the program's code since the last call (runtime v0.38.0): an
     /// exception the task caught, for example an array index out of its bounds. The task ended
     /// there; the scan loop stops the program with the outputs off.

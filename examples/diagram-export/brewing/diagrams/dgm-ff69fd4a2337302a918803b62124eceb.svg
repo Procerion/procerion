@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="431.8mm" height="279.4mm" viewBox="0 0 431.8 279.4">
+<title>FB_Brewday</title>
+<rect x="0" y="0" width="431.8" height="279.4" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">FB_Brewday</text>
+<text x="421.8" y="13.76" font-size="3.5" text-anchor="end">Sheet 1 of 3</text>
+<text x="10" y="19.65" font-size="3.2">Reset: Abort</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="104.12,36.34 104.12,40.29" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,40.29 104.12,43.8" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,43.8 104.12,47.31" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,47.31 180.91,47.31" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,47.96 180.91,47.96" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,47.96 27.33,60.47" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="180.91,47.96 180.91,60.47" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="27.33,60.47 26.45,58.93 28.21,58.93"/>
+<polygon points="180.91,60.47 180.03,58.93 181.79,58.93"/>
+<polyline points="99.73,43.8 108.51,43.8" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="109.82" y="44.74" font-size="2.63">Start</text>
+<polyline points="27.33,67.93 27.33,75.39" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,75.39 27.33,78.9" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,78.9 27.33,82.41" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,82.41 27.33,92.5" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,92.5 27.33,95.57" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="27.33,95.57 26.45,94.04 28.21,94.04"/>
+<polyline points="22.94,78.9 31.72,78.9" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="33.04" y="79.85" font-size="2.63">Counted &gt;= Duration OR Skip</text>
+<polyline points="27.33,103.03 27.33,114" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,114 27.33,117.51" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,117.51 27.33,121.02" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,121.02 27.33,131.12" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,131.12 27.33,134.19" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="27.33,134.19 26.45,132.65 28.21,132.65"/>
+<polyline points="22.94,117.51 31.72,117.51" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="33.04" y="118.46" font-size="2.63">Confirmed OR Skip</text>
+<polyline points="27.33,141.65 27.33,145.6" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,145.6 27.33,149.11" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,149.11 27.33,152.62" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,152.62 27.33,162.71" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,162.71 27.33,165.78" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="27.33,165.78 26.45,164.24 28.21,164.24"/>
+<polyline points="22.94,149.11 31.72,149.11" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="33.04" y="150.05" font-size="2.63">TRUE</text>
+<polyline points="27.33,173.24 27.33,187.72" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,187.72 27.33,191.23" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,191.23 27.33,194.74" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,194.74 27.33,204.83" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,204.83 27.33,207.9" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="27.33,207.9 26.45,206.37 28.21,206.37"/>
+<polyline points="22.94,191.23 31.72,191.23" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="33.04" y="192.18" font-size="2.63">KettleTemperature &lt;= ChillTemp OR Skip</text>
+<polyline points="27.33,215.36 27.33,222.82" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="180.91,67.93 180.91,222.82" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,222.82 180.91,222.82" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="27.33,223.48 180.91,223.48" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,223.48 104.12,226.33" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,226.33 104.12,229.84" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,229.84 104.12,239.94" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,239.94 104.12,243.01" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="104.12,243.01 103.24,241.47 105,241.47"/>
+<polyline points="99.73,226.33 108.51,226.33" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="109.82" y="227.28" font-size="2.63">Confirmed OR Skip</text>
+<polyline points="104.12,250.47 104.12,257.93" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,257.93 104.12,261.44" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="104.12,261.44 104.12,266.26" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polygon points="104.12,267.58 103.02,265.82 105.22,265.82"/>
+<text x="105.88" y="267.97" font-size="2.3">→ Ready</text>
+<polyline points="99.73,261.44 108.51,261.44" fill="none" stroke="#000000" stroke-width="0.88"/>
+<text x="109.82" y="262.38" font-size="2.63">Start</text>
+<rect x="87.67" y="28.88" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<rect x="88.54" y="29.76" width="31.15" height="5.7" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="104.12" y="33.56" font-size="2.63" text-anchor="middle" font-weight="bold">Ready</text>
+<polyline points="120.57,32.61 122.77,32.61" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="122.77" y="30.85" width="54.19" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>N { Step := 0; StepName := 'Ready'; Message := 'Press Start to begin the brew day'; NextTarget := CONCAT('Strike water ', FC_Temp(StrikeTemp)); Progress := 0.0; Holding := FALSE; (* Commands given before the start, and the Abort that brought the chart here. *) Hold := FALSE; Next := FALSE; Confirm := FALSE; Abort := FALSE; Seconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed; MashSetpoint := 0.0; KettleSetpoint := 0.0; Duration := 0.0; MashControl(Enable := FALSE); KettleControl(Enable := FALSE); MashHeater := FALSE; MashPower := 0.0; KettleHeater := FALSE; KettlePower := 0.0; PhaseMash := FALSE; PhaseLauter := FALSE; PhaseBoil := FALSE; PhaseChill := FALSE; StepElapsed := T#0s; StepRemaining := T#0s; StepClock := FC_Clock(T#0s); RemainingClock := StepClock; }</title><text x="124.09" y="33.44" font-size="2.3">N { Step := 0; StepName := 'Ready'; Message…</text></g>
+<rect x="10.88" y="60.47" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<polyline points="10.88,61.57 43.79,61.57" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="10.88,66.83 43.79,66.83" fill="none" stroke="#000000" stroke-width="0.31"/>
+<text x="27.33" y="65.15" font-size="2.63" text-anchor="middle" font-weight="bold">Mash</text>
+<rect x="10.88" y="95.57" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<text x="27.33" y="100.25" font-size="2.63" text-anchor="middle" font-weight="bold">Lauter</text>
+<polyline points="43.79,99.3 45.98,99.3" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="45.98" y="97.55" width="54.19" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>N { Step := 7; StepName := 'Lauter'; Message := 'Sparge and run off to the kettle, then confirm'; MashSetpoint := 0.0; KettleSetpoint := 0.0; Duration := 0.0; Progress := 100.0; NextTarget := 'Heat to boil'; }</title><text x="47.3" y="100.13" font-size="2.3">N { Step := 7; StepName := 'Lauter'; Messag…</text></g>
+<polyline points="43.79,102.81 45.98,102.81" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="45.98" y="101.06" width="11.25" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="47.3" y="103.64" font-size="2.3">N Pump</text>
+<rect x="45.98" y="104.57" width="12.93" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="47.3" y="107.15" font-size="2.3">N Waiting</text>
+<rect x="10.88" y="134.19" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<polyline points="10.88,135.28 43.79,135.28" fill="none" stroke="#000000" stroke-width="0.31"/>
+<polyline points="10.88,140.55 43.79,140.55" fill="none" stroke="#000000" stroke-width="0.31"/>
+<text x="27.33" y="138.86" font-size="2.63" text-anchor="middle" font-weight="bold">Boil</text>
+<rect x="10.88" y="165.78" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<text x="27.33" y="170.46" font-size="2.63" text-anchor="middle" font-weight="bold">Chill</text>
+<polyline points="43.79,169.51 45.98,169.51" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="45.98" y="167.75" width="54.19" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := KettleTemperature; }</title><text x="47.3" y="170.34" font-size="2.3">P1 { Counted := 0.0; Elapsed := 0.0; StartTem…</text></g>
+<polyline points="43.79,173.02 45.98,173.02" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="45.98" y="171.26" width="11.25" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="47.3" y="173.85" font-size="2.3">N Pump</text>
+<rect x="45.98" y="174.78" width="15.74" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="47.3" y="177.36" font-size="2.3">N ChillValve</text>
+<rect x="45.98" y="178.29" width="54.19" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>N { Step := 10; StepName := 'Chill'; Message := 'Chilling the wort'; MashSetpoint := 0.0; KettleSetpoint := 0.0; Duration := 0.0; (* On hold the chiller stops too. *) IF Holding THEN ChillValve := FALSE; Pump := FALSE; END_IF; Progress := 0.0; IF StartTemp &gt; ChillTemp THEN Progress := (StartTemp - KettleTemperature) / (StartTemp - ChillTemp) * 100.0; END_IF; NextTarget := 'Transfer to the fermenter'; }</title><text x="47.3" y="180.87" font-size="2.3">N { Step := 10; StepName := 'Chill'; Message…</text></g>
+<rect x="10.88" y="207.9" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<text x="27.33" y="212.58" font-size="2.63" text-anchor="middle" font-weight="bold">Transfer</text>
+<polyline points="43.79,211.63 45.98,211.63" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="45.98" y="209.88" width="54.19" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>N { Step := 11; StepName := 'Transfer'; Message := 'Transfer to the fermenter and pitch the yeast, then confirm'; MashSetpoint := 0.0; KettleSetpoint := 0.0; Duration := 0.0; Progress := 100.0; NextTarget := 'Fermentation'; }</title><text x="47.3" y="212.46" font-size="2.3">N { Step := 11; StepName := 'Transfer'; Mess…</text></g>
+<polyline points="43.79,215.14 45.98,215.14" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="45.98" y="213.39" width="12.93" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="47.3" y="215.97" font-size="2.3">N Waiting</text>
+<rect x="164.45" y="60.47" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<text x="180.91" y="65.15" font-size="2.63" text-anchor="middle" font-weight="bold">Supervise</text>
+<polyline points="197.36,64.2 199.56,64.2" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="199.56" y="62.44" width="13.64" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="200.87" y="65.03" font-size="2.3">N Running</text>
+<polyline points="197.36,67.71 199.56,67.71" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="199.56" y="65.96" width="147.43" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>N { Seconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed; (* The commands, for this cycle's transitions. *) Confirmed := Confirm; Confirm := FALSE; Skip := Next; Next := FALSE; IF Hold THEN Hold := FALSE; Holding := NOT Holding; END_IF; IF Start THEN Start := FALSE; Holding := FALSE; END_IF; IF NOT Holding THEN Elapsed := Elapsed + Seconds; END_IF; Progress := LIMIT(0.0, Progress, 100.0); StepElapsed := REAL_TO_TIME(Elapsed * 1000.0); StepRemaining := T#0s; IF Duration &gt; 0.0 THEN StepRemaining := REAL_TO_TIME(MAX(Duration - Counted, 0.0) * 1000.0); END_IF; StepClock := FC_Clock(StepElapsed); RemainingClock := FC_Clock(StepRemaining); IF Holding THEN Message := 'On hold: press Hold again or Start to go on'; END_IF; (* The phase for the HMI's step list. *) PhaseMash := Mash.X; PhaseLauter := Lauter.X; PhaseBoil := Boil.X; PhaseChill := Chill.X OR Transfer.X; (* The heaters: the mash tun's while there is a mash setpoint, the kettle's at a rolling boil with the boil power once it boils. *) MashControl(Enable := MashSetpoint &gt; 0.0, Temperature := MashTemperature, Setpoint := MashSetpoint, CycleTime := CycleTime, Speed := Speed); MashHeater := MashControl.Heater; MashPower := MashControl.Power; KettleControl(Enable := KettleSetpoint &gt; 0.0, Temperature := KettleTemperature, Setpoint := KettleSetpoint + 2.0, MaxPower := SEL(Boiling.X OR AddHop.X, 100.0, BoilPower), CycleTime := CycleTime, Speed := Speed); KettleHeater := KettleControl.Heater; KettlePower := KettleControl.Power; }</title><text x="200.87" y="68.54" font-size="2.3">N { Seconds := TIME_TO_REAL(CycleTime) / 1000.0 * Speed; (* The commands, for this cycle's transitions. *) Confirmed := Confi…</text></g>
+<rect x="87.67" y="243.01" width="32.91" height="7.46" fill="#ffffff" stroke="#000000" stroke-width="0.44"/>
+<text x="104.12" y="247.68" font-size="2.63" text-anchor="middle" font-weight="bold">Done</text>
+<polyline points="120.57,246.74 122.77,246.74" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="122.77" y="244.98" width="54.19" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<g><title>N { Step := 12; StepName := 'Done'; Message := 'Brew day complete; fermentation has started'; NextTarget := 'Clean up'; Progress := 100.0; MashSetpoint := 0.0; KettleSetpoint := 0.0; Duration := 0.0; MashControl(Enable := FALSE); KettleControl(Enable := FALSE); MashHeater := FALSE; MashPower := 0.0; KettleHeater := FALSE; KettlePower := 0.0; PhaseMash := FALSE; PhaseLauter := FALSE; PhaseBoil := FALSE; PhaseChill := FALSE; StepElapsed := T#0s; StepRemaining := T#0s; StepClock := FC_Clock(T#0s); RemainingClock := StepClock; }</title><text x="124.09" y="247.57" font-size="2.3">N { Step := 12; StepName := 'Done'; Message…</text></g>
+<polyline points="120.57,250.25 122.77,250.25" fill="none" stroke="#000000" stroke-width="0.31"/>
+<rect x="122.77" y="248.49" width="18.76" height="3.51" fill="#ffffff" stroke="#000000" stroke-width="0.22"/>
+<text x="124.09" y="251.08" font-size="2.3">P1 Transferred</text>
+</g>
+</svg>

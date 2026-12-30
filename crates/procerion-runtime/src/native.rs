@@ -32,6 +32,7 @@ type BusTask = unsafe extern "C" fn() -> *const c_char;
 type EventTasks = unsafe extern "C" fn() -> *const c_char;
 type SyncThreads = unsafe extern "C" fn(u32);
 type TakeFault = unsafe extern "C" fn(*mut c_char, u32) -> u32;
+type SimulateUtc = unsafe extern "C" fn(i64);
 type LocatedInfo = unsafe extern "C" fn(u32, *mut RawLocated) -> u32;
 type VariableRead = unsafe extern "C" fn(u8, u16, *mut u8, u32) -> u32;
 type VariableWrite = unsafe extern "C" fn(u8, u16, *const u8, u32) -> u32;
@@ -114,6 +115,8 @@ pub struct NativeProgram {
     parallel: Option<Parallel>,
     /// `procerion_take_fault` (runtime v0.38.0 builds catch the program's exceptions).
     take_fault: Option<TakeFault>,
+    /// `procerion_simulate_utc` (runtime v0.96.0).
+    simulate_utc: Option<SimulateUtc>,
     read: VariableRead,
     write: VariableWrite,
     /// The profiler's counters and reset (runtime v0.90.0), in a program built to be measured.
@@ -306,6 +309,7 @@ impl NativeProgram {
                 run_at,
                 parallel,
                 take_fault,
+                simulate_utc: symbol(&lib, "procerion_simulate_utc").ok(),
                 read: symbol(&lib, "procerion_variable_read")?,
                 write: symbol(&lib, "procerion_variable_write")?,
                 profile,
@@ -450,6 +454,12 @@ impl Program for NativeProgram {
     }
     fn take_fault(&mut self) -> Option<String> {
         self.take_fault.and_then(fault_of)
+    }
+    fn simulate_utc(&mut self, utc: i64) {
+        if let Some(set) = self.simulate_utc {
+            // SAFETY: plain C call that sets a number in the library.
+            unsafe { set(utc) }
+        }
     }
     fn debugger(&self) -> Option<crate::debug::Debugger> {
         self.debugger.clone()

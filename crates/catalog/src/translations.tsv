@@ -8,7 +8,7 @@ Adapteren er ikke tilgjengelig for dette operativsystemet	The adapter is not ava
 Verktøyet er ikke tilgjengelig for dette operativsystemet	The tool is not available for this operating system	Das Werkzeug ist für dieses Betriebssystem nicht verfügbar	L'outil n'est pas disponible pour ce système d'exploitation
 Programstien må være relativ og innenfor pakken	The program path must be relative and inside the package	Der Programmpfad muss relativ sein und im Paket liegen	Le chemin du programme doit être relatif et dans le paquet
 Pakkemappen finnes ikke	The package folder does not exist	Der Paketordner existiert nicht	Le dossier du paquet n'existe pas
-Programmet må bygges/installeres først	The program must be built/installed first	Das Programm muss zuerst erstellt/installiert werden	Le programme doit d'abord être compilé/installé
+Programmet {} mangler i {}. Installer pakken på nytt, eller bygg den.	The program {} is missing in {}. Install the package again, or build it.	Das Programm {} fehlt in {}. Installieren Sie das Paket erneut oder erstellen Sie es.	Le programme {} est absent de {}. Réinstallez le paquet ou compilez-le.
 Ugyldig programsti	Invalid program path	Ungültiger Programmpfad	Chemin de programme non valide
 Ukjent pakkeskjema eller pakketype	Unknown package schema or package type	Unbekanntes Paketschema oder unbekannter Pakettyp	Schéma ou type de paquet inconnu
 [build] krever en runtime-pakke, en gyldig toolchain og gyldige runtime_io-navn	[build] requires a runtime package, a valid toolchain and valid runtime_io names	[build] erfordert ein Runtime-Paket, eine gültige Toolchain und gültige runtime_io-Namen	[build] exige un paquet runtime, une chaîne d'outils valide et des noms runtime_io valides

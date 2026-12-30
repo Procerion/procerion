@@ -684,7 +684,8 @@ pub fn parameter_text(row: &DataRow, value: &str) -> String {
             return crate::visu_design::time_text(ms);
         }
     }
-    crate::visu_widgets::with_unit(&shown_number(value), &row.unit)
+    let value = crate::visu_widgets::rounded(value, row.decimals);
+    crate::visu_widgets::with_unit(&shown_number(&value), &row.unit)
 }
 
 /// What a parameter row shows in the designer before it has live values.

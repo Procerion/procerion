@@ -1,0 +1,18 @@
+schema_version = 1
+id = "org.procerion.traffic-lights"
+name = "Traffic lights at a junction"
+description = "A junction with a main road, left turns, a side road and two crossings for people. The greens follow the traffic, a bus and an ambulance go first, and a monitor makes the signals flash after a fault. A model moves every car, and goes through a day with faults. Eight scope views are ready, with recordings to open."
+category = "Infrastructure"
+order = 23
+project = "TrafficLights.procerion"
+highlights = [
+    "Procerion Runtime project with two tasks: Control (100 ms) and Supervision (1 s); ST, FBD, SFC and Ladder",
+    "Three sequences in SFC: start and night, which road has its green, and the demonstration",
+    "A green lasts while cars keep coming, never too short and never too long; fixed times can be chosen and compared",
+    "People press a button, and get the time they need to walk across",
+    "A bus gets a longer or an earlier green, and an ambulance is let out from the side road",
+    "Dark red lamps and two greens that cross are found from the lamps themselves, and the signals flash",
+    "A model of the cars and the people: runs with Simulate, without hardware, and in real time",
+    "Eight scope views and nine recordings to open without a PLC, among them a whole day; six traces and a black box",
+    "HMI with six pages, and a map that shows every car; five alarms in English and Norwegian; six tests",
+]

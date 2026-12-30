@@ -1,0 +1,158 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Cmd : ST_Commands;\n    Bottle : ST_Format;\n    AirLow : BOOL;\nEND_VAR\nVAR\n    LevelSetpoint : REAL := 60.0;   (* in the buffer tank [%] *)\n    LevelKp : REAL := 4.0;          (* [% per %] *)\n    LevelTi : TIME := T#40s;\n    Slow : REAL := 0.6;             (* of the speed, when bottles stand before the packer *)\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Juice to the buffer tank",
+   "comment": "An even level gives even bottles",
+   "blocks": [
+    {
+     "kind": "user_fb",
+     "fb": "FB_PI",
+     "name": "LevelLoop",
+     "inputs": {
+      "Enable": "TRUE",
+      "SP": "LevelSetpoint",
+      "PV": "Sens.Level",
+      "Kp": "LevelKp",
+      "Ti": "LevelTi",
+      "StartValue": "40.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "Cmd.Pump",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "LevelLoop",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Speed of the infeed belt",
+   "comment": "Soft starts, so no bottle falls",
+   "blocks": [
+    {
+     "kind": "sel",
+     "name": "Runs",
+     "type": "REAL",
+     "inputs": {
+      "G": "Cmd.BeltIn",
+      "IN0": "0.0",
+      "IN1": "Bottle.Speed"
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_Ramp",
+     "name": "InRamp",
+     "inputs": {
+      "Target": {
+       "block": "Runs"
+      },
+      "Rate": "1.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "Cmd.SpeedIn",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "InRamp",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Speed of the outfeed belt",
+   "comment": "Slower while bottles stand before the packer",
+   "blocks": [
+    {
+     "kind": "mul",
+     "name": "Slower",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Bottle.Speed",
+      "IN2": "Slow"
+     }
+    },
+    {
+     "kind": "sel",
+     "name": "Line",
+     "type": "REAL",
+     "inputs": {
+      "G": "Sens.QueueEye",
+      "IN0": "Bottle.Speed",
+      "IN1": {
+       "block": "Slower"
+      }
+     }
+    },
+    {
+     "kind": "sel",
+     "name": "Runs",
+     "type": "REAL",
+     "inputs": {
+      "G": "Cmd.BeltOut",
+      "IN0": "0.0",
+      "IN1": {
+       "block": "Line"
+      }
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_Ramp",
+     "name": "OutRamp",
+     "inputs": {
+      "Target": {
+       "block": "Runs"
+      },
+      "Rate": "1.0"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "Cmd.SpeedOut",
+     "type": "REAL",
+     "inputs": {
+      "IN": {
+       "block": "OutRamp",
+       "pin": "Y"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Compressed air",
+   "blocks": [
+    {
+     "kind": "lt",
+     "name": "Low",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Sens.Air",
+      "IN2": "4.5"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "AirLow",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Low"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

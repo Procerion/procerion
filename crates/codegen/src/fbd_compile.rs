@@ -65,7 +65,9 @@ pub fn block_findings(document: &Document, declarations: &str) -> Vec<BlockFindi
     if document.validate().is_err() {
         return Vec::new();
     }
-    let variables = crate::declarations::variables(declarations).ok();
+    let variables = crate::declarations::variables(declarations)
+        .ok()
+        .map(crate::structures::with_members);
     let ports = crate::module_ports::active();
     let mut writers = BTreeSet::new();
     let mut findings = Vec::new();
@@ -235,7 +237,8 @@ pub fn with_ports(
     user_declarations: &str,
     ports: &[crate::module_ports::Port],
 ) -> Result<String, String> {
-    let variables = crate::declarations::variables(user_declarations)?;
+    let variables =
+        crate::structures::with_members(crate::declarations::variables(user_declarations)?);
     let mut modules = BTreeSet::new();
     let mut writers = BTreeSet::new();
     for block in document

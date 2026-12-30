@@ -84,22 +84,25 @@ Architecture: [FELTBUSS-OG-ENHETSPAKKER.md](FELTBUSS-OG-ENHETSPAKKER.md).
   Remaining: a statement on element level (needs the standard's tables) and generic `ANY_*`
   parameters in own POUs.
 - **Electrical design:** a first import of I/O cards, channels, names and texts from an
-  electrical design tool, with a preview, from OpenECraft through a package. Remaining: trying it
+  electrical design tool, with a preview, from OpenECraft through a package. The other way, the
+  program's diagrams are written as pages with permanent IDs ([DIAGRAM-EXPORT.md](DIAGRAM-EXPORT.md)).
+  Remaining: showing them in the design tool, the same for device settings, trying the import
   on real installations, and other design tools as packages of their own.
 - **Engineering API:** extensions read the open project, follow its changes and propose changes the
   user takes in, and can bring devices that are set up rather than programmed, such as
   protection relays, into the project ([WRITING-AN-EXTENSION.md](WRITING-AN-EXTENSION.md)). The
   first version is new and may change until extensions outside this project use it. Remaining:
-  changes to diagrams, tasks and the device view, diagrams as pictures for drawings, and
+  changes to diagrams, tasks and the device view, and
   permissions and signatures for packages.
 - **Extensions and settings:** a page with a signed catalog to install, update and remove extensions
   from, and one window for Studio's settings ([UTVIDELSER.md](UTVIDELSER.md)). Remaining: several
   versions side by side, permissions, and signatures of other publishers.
 - **Scope:** done in several phases (triggers, black box, analysis, harmonics, flicker); see
   [SCOPE.md](SCOPE.md).
-- **Assistant and MCP:** a read-only MCP server and a chat assistant exist; see [MCP.md](MCP.md)
-  and [ASSISTENT.md](ASSISTENT.md). Further: more tools for checking and building with the
-  same checks as Studio. No password, token or key is ever sent to the assistant.
+- **Assistant and MCP:** an MCP server that makes, checks, builds and tests a project, with diagrams, HMI
+  and scope views, one that only reads, and a chat assistant that works on a draft with the same tools exist; see [MCP.md](MCP.md) and [ASSISTENT.md](ASSISTENT.md). The command line `procerion-cli` ([CLI.md](CLI.md)) makes, checks,
+  builds and tests projects with Studio's own code. It can also simulate the program and read the recordings back, through the
+  scope's analyses too. The templates [Power quality in a switchboard](../templates/16-power-quality/README.md), [Demand-controlled ventilation](../templates/17-demand-ventilation/README.md), [Hydronic heating with a heat pump](../templates/18-hydronic-heating/README.md), [Bottling line](../templates/19-bottling-line/README.md), [Traffic lights at a junction](../templates/20-traffic-lights/README.md) and [Model railway](../templates/21-model-railway/README.md) were made whole by it. Further: pictures of the HMI and the diagrams for the agent. No password, token or key is ever sent to the assistant.
 - **Versions (Git):** a simple Versions window (save a version, compare, synchronize, open an
   old version as a copy); branches and the server setup are under Advanced.
 - **Language service:** a full LSP, safe refactoring across the project and a parser-based

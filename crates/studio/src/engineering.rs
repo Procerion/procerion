@@ -338,7 +338,7 @@ fn kind_name(kind: Kind) -> &'static str {
     }
 }
 
-fn kind_of(name: &str) -> Option<Kind> {
+pub(crate) fn kind_of(name: &str) -> Option<Kind> {
     [
         Kind::Program,
         Kind::FunctionBlock,
@@ -352,7 +352,7 @@ fn kind_of(name: &str) -> Option<Kind> {
     .find(|k| kind_name(*k) == name)
 }
 
-fn object_id(object: &Object) -> Option<String> {
+pub(crate) fn object_id(object: &Object) -> Option<String> {
     let owner = object.owner?;
     Some(match (&object.parent, object.kind.is_member()) {
         (Some(parent), true) => format!("object:{owner}:{parent}.{}", object.name),
@@ -416,7 +416,7 @@ fn difference<'a>(before: &'a str, after: &'a str) -> (usize, Vec<&'a str>, Vec<
 }
 
 impl Studio {
-    fn engineering_items(&self) -> Vec<Item> {
+    pub(crate) fn engineering_items(&self) -> Vec<Item> {
         let mut items = Vec::new();
         for device in self
             .instances
@@ -501,7 +501,7 @@ impl Studio {
         devices
     }
 
-    fn engineering_body(&self, id: &str) -> Option<Body> {
+    pub(crate) fn engineering_body(&self, id: &str) -> Option<Body> {
         let (kind, rest) = id.split_once(':')?;
         match kind {
             "main" => {
@@ -522,7 +522,7 @@ impl Studio {
         }
     }
 
-    fn engineering_object(&self, id: &str) -> Option<usize> {
+    pub(crate) fn engineering_object(&self, id: &str) -> Option<usize> {
         self.objects
             .iter()
             .position(|o| object_id(o).as_deref() == Some(id))
@@ -828,7 +828,7 @@ impl Studio {
     }
 
     /// Why a change cannot be made to the project as it is now.
-    fn change_problem(&self, change: &Change) -> Option<String> {
+    pub(crate) fn change_problem(&self, change: &Change) -> Option<String> {
         if let Some((item, hash)) = change.item() {
             match self.engineering_hash(item) {
                 None => return Some(tr("It is no longer in the project.").into()),
@@ -904,7 +904,16 @@ impl Studio {
         }
     }
 
-    fn set_engineering_text(&mut self, item: &str, text: String) {
+    /// Adds an object whose `Change::AddObject` had no problem; gives its id.
+    pub(crate) fn add_engineering_object(&mut self, device: u64, kind: Kind, name: &str, text: String) -> String {
+        let mut object = Object::new(Some(device), name.trim().into(), kind, Language::St, "BOOL");
+        object.source = text;
+        let id = object_id(&object).unwrap_or_default();
+        self.objects.push(object);
+        id
+    }
+
+    pub(crate) fn set_engineering_text(&mut self, item: &str, text: String) {
         if let Some(at) = self.engineering_object(item) {
             self.objects[at].source = text;
         } else if let Some(device) = item
@@ -946,15 +955,9 @@ impl Studio {
                     text,
                 } => {
                     let Some(kind) = kind_of(&kind) else { continue };
-                    let mut object =
-                        Object::new(Some(device), name.trim().into(), kind, Language::St, "BOOL");
                     let now = hash(text.as_bytes());
-                    object.source = text;
-                    before.push(Before::Added {
-                        item: object_id(&object).unwrap_or_default(),
-                        now,
-                    });
-                    self.objects.push(object);
+                    let item = self.add_engineering_object(device, kind, &name, text);
+                    before.push(Before::Added { item, now });
                 }
                 Change::SetSettings { item, values, .. } => {
                     let id = item

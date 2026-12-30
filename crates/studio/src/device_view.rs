@@ -4957,6 +4957,14 @@ impl super::Studio {
         crate::module_ports::set_active(ports);
         // Function blocks of the project that Ladder networks can call (Studio 0.999.211).
         crate::ladder_blocks::update(&self.objects, self.active_device);
+        // And its structures, whose members FBD can name (Studio 0.999.379).
+        let types: Vec<&str> = self
+            .objects
+            .iter()
+            .filter(|o| o.kind == crate::objects::Kind::Dut && (o.owner == self.active_device || o.owner.is_none()))
+            .map(|o| o.source.as_str())
+            .collect();
+        procerion_codegen::structures::update_from(&types);
     }
 
     /// The global variable lists of a device: (object index, name).

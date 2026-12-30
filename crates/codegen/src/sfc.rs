@@ -180,6 +180,10 @@ pub struct Transition {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Chart {
     pub schema_version: u32,
+    /// The diagram's permanent ID (Studio 0.999.374), given when the diagrams are exported for the
+    /// electrical design: it stays when the program is renamed, moved or changed. Only the top chart has one.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub uid: String,
     /// A BOOL expression that puts the chart back to its initial step (as SFCInit in
     /// CODESYS, Studio 0.999.210): while it is TRUE every other step is inactive, the
     /// stored SD/SL timers stop and no transition fires; the initial step runs its actions.
@@ -194,7 +198,7 @@ pub struct Chart {
 impl Default for Chart {
     /// Two steps that take turns, a second each: it builds and runs as it is.
     fn default() -> Self {
-        Self {
+        Self { uid: String::new(),
             schema_version: 1,
             reset: String::new(),
             steps: vec![
@@ -301,7 +305,7 @@ impl Chart {
         let first = unique(format!("{name}Start"));
         let last = unique(format!("{name}Done"));
         Chart {
-            schema_version: 1,
+            uid: String::new(), schema_version: 1,
             reset: String::new(),
             steps: vec![
                 Step { id: 1, name: first.clone(), initial: true, actions: Vec::new(), comment: String::new(), body: None, offset: None },
@@ -360,7 +364,7 @@ impl Chart {
     /// The chart with its macro steps expanded: a transition to a macro step goes to its
     /// initial step, one from a macro step leaves from its final step. Ids are renumbered.
     pub fn flatten(&self) -> Flat {
-        let mut flat = Flat { chart: Chart { schema_version: self.schema_version, reset: self.reset.clone(), steps: Vec::new(), transitions: Vec::new() }, macros: Vec::new() };
+        let mut flat = Flat { chart: Chart { uid: String::new(), schema_version: self.schema_version, reset: self.reset.clone(), steps: Vec::new(), transitions: Vec::new() }, macros: Vec::new() };
         let map = self.flatten_into(&mut flat);
         let initial = self.steps.iter().find(|s| s.initial).and_then(|s| map.get(&s.id)).map(|ends| ends.0);
         for step in &mut flat.chart.steps {

@@ -4,12 +4,20 @@ mod assistant;
 mod assistant_api;
 mod dock_layout;
 mod bindings;
+mod cli;
+mod headless;
+mod headless_design;
+mod headless_run;
+mod mcp_server;
 mod bus_devices;
 mod block_symbols;
 mod branding;
 mod build;
 mod codesys_import;
 mod electrical_files;
+mod diagram_export;
+mod diagram_json;
+mod diagram_pages;
 mod electrical_import;
 mod electrical_plan;
 mod build_diagnostics;
@@ -99,6 +107,8 @@ mod template_ventilation;
 mod template_brewing_sfc;
 #[cfg(test)]
 mod template_ev_charging;
+#[cfg(test)]
+mod example_projects;
 use plc_studio::profiles;
 mod plcopen;
 mod plcopen_fbd;
@@ -145,6 +155,7 @@ mod scope_flicker;
 mod scope_icons;
 mod recipes;
 mod online_change;
+mod outside_change;
 mod plc_compare;
 mod cross_reference;
 mod cross_reference_view;
@@ -365,6 +376,8 @@ struct Studio {
     pending_new: bool,
     project_path: Option<std::path::PathBuf>,
     saved_project: String,
+    /// The project's file as Studio last read or wrote it.
+    watched: outside_change::Watched,
     project_dirty: bool,
     dirty_checked: Option<std::time::Instant>,
     viewport_title: String,
@@ -424,6 +437,7 @@ struct Studio {
     plcopen_import: Option<plcopen_import::Pending>,
     codesys_import: Option<codesys_import::State>,
     electrical_import: electrical_import::Dialog,
+    diagram_dialog: diagram_export::Dialog,
     electrical_watch: electrical_files::Watch,
     extensions: extension_store::Store,
     preferences: preferences::Window,
@@ -501,6 +515,7 @@ impl Studio {
             pending_new: false,
             project_path: None,
             saved_project: String::new(),
+            watched: Default::default(),
             project_dirty: false,
             dirty_checked: None,
             viewport_title: String::new(),
@@ -551,6 +566,7 @@ impl Studio {
             plcopen_import: None,
             codesys_import: None,
             electrical_import: Default::default(),
+            diagram_dialog: Default::default(),
             electrical_watch: Default::default(),
             extensions: extension_store::Store::default(),
             preferences: preferences::Window::default(),
@@ -801,7 +817,7 @@ impl Studio {
                     ]
                     .into(),
                 );
-                object.ladder.rungs.push(ladder::Rung { label: String::new(), coils: Vec::new(), block: None, more_blocks: Vec::new(),
+                object.ladder.rungs.push(ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(), block: None, more_blocks: Vec::new(),
                     name: "Disabled indication".into(),
                     comment: String::new(),
                     enabled: true,
@@ -862,7 +878,7 @@ impl Studio {
                 .last_mut()
                 .filter(|object| object.language == objects::Language::Ld)
             {
-                let mut rung = ladder::Rung { label: String::new(), coils: Vec::new(),
+                let mut rung = ladder::Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                     name: "Configure new network".into(),
                     output: String::new(),
                     ..Default::default()
@@ -1145,9 +1161,29 @@ impl Studio {
         self.next_device_id += 1;
         self.instances
             .push(add_device::ProjectDevice::new(id, selection));
+        let (new, others) = self.instances.split_last().unwrap();
+        if new.entry.package.programmable() && !others.iter().any(|d| d.entry.package.programmable()) {
+            self.give_program_to(id);
+        }
         self.select_device(Some(id));
         self.open(Tab::Connection);
         Ok(())
+    }
+    /// What was written before the project had a PLC goes to its first one: Main with its undo
+    /// history, the objects and the task. Left behind it would never be built.
+    fn give_program_to(&mut self, id: u64) {
+        for object in self.objects.iter_mut().filter(|o| o.owner.is_none()) {
+            object.owner = Some(id);
+        }
+        if self.main_source(None).trim().is_empty() {
+            return;
+        }
+        // Main without a device is put back first when another one is shown.
+        self.select_device(None);
+        let device = self.instances.last_mut().unwrap();
+        device.main = std::mem::take(&mut self.source);
+        device.main_editor = std::mem::take(&mut self.editor);
+        device.runtime.task = self.runtime.task.clone();
     }
     fn open(&mut self, tab: Tab) {
         self.start.visible = false;
@@ -3561,6 +3597,7 @@ impl eframe::App for Studio {
         self.help_requests(ctx);
         self.visualization_dialogs(ctx);
         self.trace_dialog_windows(ctx);
+        self.outside_change_window(ctx);
         self.coupler_removal_window(ctx);
         self.template_dialog_window(ctx);
         self.template_import_window(ctx);
@@ -3583,6 +3620,7 @@ impl eframe::App for Studio {
         self.codesys_import_dialog(ctx);
         self.electrical_tick(ctx);
         self.electrical_import_window(ctx);
+        self.diagram_pages_window(ctx);
         self.semantic_info_requests();
         self.semantic_definition_requests();
         if self.semantic_info.is_some() {
@@ -3619,8 +3657,13 @@ impl eframe::App for Studio {
 }
 
 fn main() -> eframe::Result {
+    let started_in = std::env::current_dir().unwrap_or_default();
     startup::initialize();
     let startup_args: Vec<_> = std::env::args().collect();
+    // The command line (`procerion-cli`): the same Studio, without a window.
+    if startup_args.get(1).is_some_and(|a| a == cli::FLAG) {
+        std::process::exit(cli::run(&started_in, &startup_args[2..]));
+    }
     let splash_enabled = splash::enabled(&startup_args);
     let options = eframe::NativeOptions {
         viewport: if splash_enabled {
@@ -3964,7 +4007,7 @@ mod layout_tests {
         .models()
     }
     #[test]
-    fn adding_models_creates_independent_named_instances_without_touching_code() {
+    fn adding_models_creates_independent_named_instances_and_the_first_gets_the_code() {
         let mut studio = Studio::new();
         let models = sample_models();
         let source = studio.source.clone();
@@ -3983,7 +4026,8 @@ mod layout_tests {
             .iter()
             .all(|d| d.runtime.snapshot.is_none()));
         assert!(studio.source.is_empty());
-        assert_eq!(studio.main_source(None), source);
+        assert_eq!(studio.main_source(Some(1)), source);
+        assert!(studio.main_source(None).is_empty());
         assert_eq!(studio.active_device, Some(2));
         assert!(studio
             .add_instance(add_device::DeviceSelection {

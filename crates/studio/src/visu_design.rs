@@ -415,9 +415,11 @@ pub struct ButtonPosition {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PanelAction {
+    #[serde(default)]
     pub label: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub tooltip: String,
+    #[serde(default)]
     pub target: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
@@ -1036,6 +1038,10 @@ pub struct DataRow {
     /// The HMI asks before switching (Switch rows only).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub confirm: bool,
+    /// Rounds the shown value of a table, Value or Number row (Studio 0.999.379); none: as the
+    /// PLC gives it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decimals: Option<u8>,
     /// An alarm of the PLC's alarm configuration (Alarm list only): bound to
     /// `<instance>.Alarm_<Name>_Active`; its state is the PLC's (`_Unacked`), and acknowledging
     /// writes `_Ack`. Studio adds and removes these rows.
@@ -2103,6 +2109,33 @@ impl Design {
             widget.y = scale(widget.y, old_height, height).min(height - widget.height);
         }
         self.canvas = canvas;
+    }
+
+    /// The first widget that keeps the design from being valid, and why.
+    pub fn problem(&self) -> Option<String> {
+        let (width, height) = self.canvas.dimensions();
+        for (at, widget) in self.widgets.iter().enumerate() {
+            let kind = widget.preset.kind.label();
+            let place = format!("widget {at} ({kind} «{}»)", widget.preset.title);
+            let (least_width, least_height) = widget.minimum_size();
+            if widget.width < least_width || widget.height < least_height {
+                return Some(format!(
+                    "{place} is {} × {}; the least is {least_width} × {least_height}",
+                    widget.width, widget.height
+                ));
+            }
+            if widget.x + widget.width > width || widget.y + widget.height > height {
+                return Some(format!("{place} goes outside the canvas of {width} × {height}"));
+            }
+            if !widget.preset.valid() {
+                return Some(format!("{place} has a value that does not belong to {kind}, too many rows or actions, or a text that is too long"));
+            }
+        }
+        if let Some((widget, button)) = self.missing_panel_targets().next() {
+            let target = &self.widgets[widget].preset.actions[button].target;
+            return Some(format!("widget {widget}: there is no page «{target}» to open"));
+        }
+        self.validate().err()
     }
 
     pub fn validate(&self) -> Result<(), String> {

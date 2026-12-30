@@ -1,0 +1,17 @@
+schema_version = 1
+id = "org.procerion.demand-ventilation"
+name = "Demand-controlled ventilation"
+description = "An air handling unit with a heat recovery wheel, heating and cooling gives four zones of a school the air they need, after CO₂ and temperature. A model of the building goes through a winter day and a summer day with faults. Ten scope views are ready, with recordings to open."
+category = "HVAC and building automation"
+order = 20
+project = "DemandVentilation.procerion"
+highlights = [
+    "Procerion Runtime project with two tasks: Control (100 ms) and Supervision (1 s); ST, FBD and SFC",
+    "Four zones with VAV dampers after CO₂ and temperature, and a duct pressure no higher than the most open damper needs",
+    "Start and stop sequence with preheating, frost stop and smoke extraction, and one controller for cooling, wheel and heating",
+    "A model of the unit, the ducts, the rooms and the people: runs with Simulate, without hardware, 60 times as fast as the clock",
+    "A demonstration of two days: a broken wheel, clogged filters, a fire alarm, frost danger, summer cooling and night cooling",
+    "Ten scope views: moist air, the unit, fans and filters, zones, two control loops, sensors, air balance, comparison, day",
+    "Seven recordings to open in the scope without a PLC, among them whole winter and summer days; five traces and a black box",
+    "HMI with Overview, Zones, Energy, Settings, Plant and Alarms; seven alarms in English and Norwegian; six tests",
+]

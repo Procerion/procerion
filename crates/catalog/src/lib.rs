@@ -544,7 +544,19 @@ impl RuntimePackage {
             .executables
             .get(std::env::consts::OS)
             .ok_or(procerion_i18n::tr("The adapter is not available for this operating system"))?;
-        self.resolve(relative)
+        self.resolve(relative).or_else(|error| {
+            // The package may have been updated while Studio is open: its manifest names the
+            // program that is there now.
+            self.renewed().ok_or(error)
+        })
+    }
+    /// The program the manifest on disk names, when it is another than the one read at start.
+    fn renewed(&self) -> Option<PathBuf> {
+        let text = std::fs::read_to_string(self.directory.join("package.toml")).ok()?;
+        let now = Self::parse(&text).ok().filter(|now| now.id == self.id)?;
+        let relative = now.executables.get(std::env::consts::OS)?;
+        (self.executables.get(std::env::consts::OS) != Some(relative))
+            .then(|| self.resolve(relative).ok())?
     }
     /// The tool's executable for this operating system, inside the package.
     pub fn tool_executable(&self, tool: &Tool) -> Result<PathBuf, String> {
@@ -636,7 +648,12 @@ impl RuntimePackage {
         let binary = root
             .join(relative)
             .canonicalize()
-            .map_err(|_| procerion_i18n::tr("The program must be built/installed first"))?;
+            .map_err(|_| {
+                procerion_i18n::format(
+                    "The program {} is missing in {}. Install the package again, or build it.",
+                    &[&relative.display().to_string(), &self.directory.display().to_string()],
+                )
+            })?;
         if !binary.starts_with(&root) || !binary.is_file() {
             return Err(procerion_i18n::tr("Invalid program path").into());
         }
@@ -1342,6 +1359,23 @@ arguments = [\"--data\", \"{data}\"]
         fs::remove_dir(dir).unwrap();
         fs::remove_dir(&root).unwrap();
         assert!(RuntimeCatalog::discover(&root).packages.is_empty());
+    }
+
+    /// The package was updated while the program that read it is open.
+    #[test]
+    fn the_adapter_of_an_updated_package_is_found_without_a_restart() {
+        let root = std::env::temp_dir().join(format!("procerion-renewed-{}", std::process::id()));
+        fs::create_dir_all(root.join("bin")).unwrap();
+        let manifest = include_str!("../../../packages/org.procerion.openplc/package.toml");
+        let mut package = RuntimePackage::parse(manifest).unwrap();
+        package.directory = root.clone();
+        let now = package.executables[std::env::consts::OS].clone();
+        package.executables.insert(std::env::consts::OS.into(), "bin/older.exe".into());
+        fs::write(root.join("package.toml"), manifest).unwrap();
+        assert!(package.executable().unwrap_err().contains("older.exe"));
+        fs::write(root.join(&now), "x").unwrap();
+        assert!(package.executable().unwrap().ends_with(&now));
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

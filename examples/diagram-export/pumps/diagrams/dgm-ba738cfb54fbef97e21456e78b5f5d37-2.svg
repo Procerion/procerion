@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Pumps · Network 2: Four pumps in series</title>
+<rect x="0" y="0" width="297" height="210" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Pumps · Network 2: Four pumps in series</text>
+<text x="287" y="13.76" font-size="3.5" text-anchor="end">Sheet 2 of 2</text>
+<text x="10" y="19.65" font-size="3.2">Four function blocks in one network: it is cut between two of them.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="19,48.38 37.35,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<rect x="37.35" y="41.24" width="35.7" height="19.74" fill="#ffffff" stroke="#000000" stroke-width="0.38"/>
+<text x="55.2" y="44.46" font-size="2.52" text-anchor="middle" font-weight="bold">FB_Pump</text>
+<text x="55.2" y="40.26" font-size="2.52" text-anchor="middle">PumpB</text>
+<text x="38.61" y="49.18" font-size="2.21">EN</text>
+<text x="71.79" y="49.18" font-size="2.21" text-anchor="end">ENO</text>
+<text x="38.61" y="53.8" font-size="2.21">Ramp</text>
+<polyline points="35.25,53 37.35,53" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="34.62" y="53.8" font-size="2.21" text-anchor="end">T#5s</text>
+<text x="38.61" y="58.42" font-size="2.21">Speed</text>
+<polyline points="35.25,57.62 37.35,57.62" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="34.62" y="58.42" font-size="2.21" text-anchor="end">SpeedSetpoint</text>
+<text x="71.79" y="53.8" font-size="2.21" text-anchor="end">Flow</text>
+<polyline points="73.05,53 75.15,53" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="75.78" y="53.8" font-size="2.21">FlowB</text>
+<polyline points="73.05,48.38 84.51,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<polyline points="84.51,48.38 104.12,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<rect x="104.12" y="41.24" width="35.7" height="19.74" fill="#ffffff" stroke="#000000" stroke-width="0.38"/>
+<text x="121.97" y="44.46" font-size="2.52" text-anchor="middle" font-weight="bold">FB_Pump</text>
+<text x="121.97" y="40.26" font-size="2.52" text-anchor="middle">PumpC</text>
+<text x="105.38" y="49.18" font-size="2.21">EN</text>
+<text x="138.56" y="49.18" font-size="2.21" text-anchor="end">ENO</text>
+<text x="105.38" y="53.8" font-size="2.21">Ramp</text>
+<polyline points="102.02,53 104.12,53" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="101.39" y="53.8" font-size="2.21" text-anchor="end">T#5s</text>
+<text x="105.38" y="58.42" font-size="2.21">Speed</text>
+<polyline points="102.02,57.62 104.12,57.62" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="101.39" y="58.42" font-size="2.21" text-anchor="end">SpeedSetpoint</text>
+<text x="138.56" y="53.8" font-size="2.21" text-anchor="end">Flow</text>
+<polyline points="139.82,53 141.92,53" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="142.55" y="53.8" font-size="2.21">FlowC</text>
+<polyline points="139.82,48.38 151.28,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<polyline points="151.28,48.38 170.89,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<rect x="170.89" y="41.24" width="35.7" height="19.74" fill="#ffffff" stroke="#000000" stroke-width="0.38"/>
+<text x="188.74" y="44.46" font-size="2.52" text-anchor="middle" font-weight="bold">FB_Pump</text>
+<text x="188.74" y="40.26" font-size="2.52" text-anchor="middle">PumpD</text>
+<text x="172.15" y="49.18" font-size="2.21">EN</text>
+<text x="205.33" y="49.18" font-size="2.21" text-anchor="end">ENO</text>
+<text x="172.15" y="53.8" font-size="2.21">Ramp</text>
+<polyline points="168.79,53 170.89,53" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="168.16" y="53.8" font-size="2.21" text-anchor="end">T#5s</text>
+<text x="172.15" y="58.42" font-size="2.21">Speed</text>
+<polyline points="168.79,57.62 170.89,57.62" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="168.16" y="58.42" font-size="2.21" text-anchor="end">SpeedSetpoint</text>
+<text x="205.33" y="53.8" font-size="2.21" text-anchor="end">Flow</text>
+<polyline points="206.59,53 208.69,53" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="209.32" y="53.8" font-size="2.21">FlowD</text>
+<polyline points="206.59,48.38 218.05,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<polyline points="218.05,48.38 228.55,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<polyline points="229.78,45.99 229.26,46.46 228.87,47.04 228.63,47.69 228.55,48.38 228.63,49.07 228.87,49.73 229.26,50.3 229.78,50.77" fill="none" stroke="#000000" stroke-width="0.42"/>
+<polyline points="233.2,45.99 233.71,46.46 234.1,47.04 234.35,47.69 234.43,48.38 234.35,49.07 234.1,49.73 233.71,50.3 233.2,50.77" fill="none" stroke="#000000" stroke-width="0.42"/>
+<polyline points="234.43,48.38 244.93,48.38" fill="none" stroke="#000000" stroke-width="0.29"/>
+<text x="231.49" y="44.25" font-size="2.52" text-anchor="middle">Ready</text>
+<polyline points="244.93,39.98 244.93,62.66" fill="none" stroke="#000000" stroke-width="0.63"/>
+<text x="18" y="49.32" font-size="2.6" text-anchor="end">1 →</text>
+</g>
+</svg>

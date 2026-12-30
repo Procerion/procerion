@@ -1,6 +1,8 @@
 # Assistenten i Studio
 
-English: [ASSISTENT.md](ASSISTENT.md).
+English: [ASSISTENT.md](ASSISTENT.md). Den engelske siden er den oppdaterte. Fra 0.999.380 arbeider Claude på et
+utkast av hele prosjektet med verktøyene fra MCP-serveren, og brukeren tar inn alt som ett forslag; det under om
+`check_st`, `build_st` og `propose_st_change` gjelder lokale modeller.
 
 Studio har et chatpanel, «Assistent», som hjelper teknikere gjennom hele prosjektet: planlegging,
 enheter og I/O, ST-kode, byggefeil, opplasting og testing. Panelet åpnes med Vis → Assistent eller

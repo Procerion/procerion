@@ -78,6 +78,14 @@ La vue des appareils montre l’automate et ses coupleurs tels qu’ils sont rel
 - L'étude possède les cartes, les voies et les textes de fonction ; le programme possède le nom d'une variable dès qu'elle existe. Les adresses sont celles de Studio, calculées d'après l'ordre des modules, et peuvent différer de celles du dessin.
 - Le projet retient ce que chaque voie est devenue : l'importation suivante de la même étude ne montre que les changements. Une carte absente de l'étude garde son module et ses variables jusqu'à ce que vous en décidiez autrement. Annuler l'importation fonctionne tant que la fenêtre est ouverte.
 
+## Schémas pour l'étude électrique
+
+- Projet → Schémas pour l’étude électrique… écrit les réseaux FBD et Ladder et les diagrammes SFC sous forme de pages (SVG) dans le dossier diagrams à côté du fichier de projet, à chaque enregistrement. OpenECraft ou un autre outil d'étude peut les montrer dans son jeu de plans. DIAGRAM-EXPORT dans la documentation décrit les fichiers.
+- Chaque schéma a un identifiant qui reste le même quand le réseau ou le programme est renommé, déplacé ou modifié. Une copie reçoit le sien. Copier l’identifiant permet de le coller dans l'autre programme.
+- Choisissez A3, A4 ou ANSI B. Un schéma trop grand pour une page est coupé entre ses blocs en feuilles qui se renvoient l'une à l'autre. Les macro-étapes ont leurs propres feuilles.
+- Seuls les schémas modifiés sont réécrits, l'autre programme voit donc ce qui est nouveau.
+- Studio 0.999.373 et les versions antérieures ne peuvent plus ouvrir un projet une fois l'export activé.
+
 ## Appareils réglés et non programmés
 
 - Relais de protection, variateurs et appareils similaires peuvent avoir leurs réglages dans le projet quand un paquet pour eux est installé. Réglages d'appareils → Réglages depuis un fichier dans l'arborescence lit le fichier du fabricant. WRITING-AN-EXTENSION explique comment créer un tel paquet ; le dépôt contient un exemple avec un relais fictif.

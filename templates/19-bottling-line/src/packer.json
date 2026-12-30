@@ -1,0 +1,105 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    Cases : UDINT;\nEND_VAR\n",
+ "reset": "Halt",
+ "steps": [
+  {
+   "name": "Collect",
+   "comment": "Until six bottles stand in line",
+   "actions": [],
+   "initial": true
+  },
+  {
+   "name": "Lower",
+   "actions": [
+    {
+     "variable": "Cmd.PackDown"
+    }
+   ]
+  },
+  {
+   "name": "Grip",
+   "actions": [
+    {
+     "variable": "Cmd.PackDown"
+    },
+    {
+     "variable": "Cmd.PackGrip"
+    }
+   ]
+  },
+  {
+   "name": "Lift",
+   "actions": [
+    {
+     "variable": "Cmd.PackGrip"
+    }
+   ]
+  },
+  {
+   "name": "Over",
+   "comment": "Above the case",
+   "actions": [
+    {
+     "variable": "Cmd.PackGrip"
+    },
+    {
+     "variable": "Cmd.PackOver"
+    }
+   ]
+  },
+  {
+   "name": "Release",
+   "comment": "The bottles stand in the case",
+   "actions": [
+    {
+     "variable": "Cmd.PackOver"
+    },
+    {
+     "qualifier": "P1",
+     "code": "Cases := Cases + 1;"
+    }
+   ]
+  },
+  {
+   "name": "Back",
+   "actions": []
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Collect",
+   "to": "Lower",
+   "condition": "Sens.PackEye AND Sens.CaseReady AND Order.Work AND Collect.T >= T#200ms"
+  },
+  {
+   "from": "Lower",
+   "to": "Grip",
+   "condition": "Sens.ArmDown"
+  },
+  {
+   "from": "Grip",
+   "to": "Lift",
+   "condition": "Grip.T >= T#300ms"
+  },
+  {
+   "from": "Lift",
+   "to": "Over",
+   "condition": "Sens.ArmUp"
+  },
+  {
+   "from": "Over",
+   "to": "Release",
+   "condition": "Over.T >= T#600ms"
+  },
+  {
+   "from": "Release",
+   "to": "Back",
+   "condition": "Release.T >= T#200ms"
+  },
+  {
+   "from": "Back",
+   "to": "Collect",
+   "condition": "Back.T >= T#500ms"
+  }
+ ]
+}

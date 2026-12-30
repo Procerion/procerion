@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>Ahu · Network 6: Sequence</title>
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Ahu · Network 6: Sequence</text>
+<text x="10" y="19.65" font-size="3.2">Demand 0..50 % turns the heat recovery wheel from 0 to 100 %, 50..100 % opens the heating valve from 0 to 100 %. Frost protection opens the valve fully.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="54.25,40.51 57.14,40.51 57.14,40.51 81.92,40.51" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="125.21,75.14 128.1,75.14 128.1,75.14 152.88,75.14" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="267.12,78.03 270.01,78.03 270.01,80.91 294.79,80.91" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="338.08,78.03 340.97,78.03 340.97,75.14 365.75,75.14" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="125.21,40.51 128.1,40.51 128.1,46.28 152.88,46.28" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="196.17,75.14 199.05,75.14 199.05,80.91 223.83,80.91" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="54.25,40.51 57.14,40.51 57.14,75.14 81.92,75.14" fill="none" stroke="#000000" stroke-width="0.34"/>
+<polyline points="196.17,43.39 199.05,43.39 199.05,40.51 365.75,40.51" fill="none" stroke="#000000" stroke-width="0.34"/>
+<circle cx="57.14" cy="40.51" r="0.63" fill="#000000" stroke="#000000" stroke-width="0.34"/>
+<rect x="10.96" y="28.96" width="43.29" height="28.86" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="10.96,35.22 54.25,35.22" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="32.61" y="33.21" font-size="3.13" text-anchor="middle" font-weight="bold">REAL IN</text>
+<text x="52.57" y="41.42" font-size="2.53" text-anchor="end">OUT</text>
+<text x="32.61" y="56.22" font-size="2.89" text-anchor="middle">Demand</text>
+<rect x="81.92" y="28.96" width="43.29" height="28.86" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="81.92,35.22 125.21,35.22" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="103.57" y="33.21" font-size="3.13" text-anchor="middle" font-weight="bold">MUL · REAL</text>
+<text x="83.6" y="41.42" font-size="2.53">IN1</text>
+<text x="83.6" y="47.19" font-size="2.53">IN2</text>
+<polyline points="79.03,46.28 81.92,46.28" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="78.31" y="47.19" font-size="2.53" text-anchor="end">2.0</text>
+<text x="123.53" y="41.42" font-size="2.53" text-anchor="end">OUT</text>
+<text x="103.57" y="56.22" font-size="2.89" text-anchor="middle">WheelShare</text>
+<rect x="152.88" y="28.96" width="43.29" height="34.63" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="152.88,35.22 196.17,35.22" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="174.52" y="33.21" font-size="3.13" text-anchor="middle" font-weight="bold">LIMIT · REAL</text>
+<text x="154.56" y="41.42" font-size="2.53">MN</text>
+<polyline points="149.99,40.51 152.88,40.51" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="149.27" y="41.42" font-size="2.53" text-anchor="end">0.0</text>
+<text x="154.56" y="47.19" font-size="2.53">IN</text>
+<text x="154.56" y="52.96" font-size="2.53">MX</text>
+<polyline points="149.99,52.05 152.88,52.05" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="149.27" y="52.96" font-size="2.53" text-anchor="end">100.0</text>
+<text x="194.48" y="44.3" font-size="2.53" text-anchor="end">OUT</text>
+<text x="174.52" y="61.99" font-size="2.89" text-anchor="middle">WheelLimit</text>
+<rect x="365.75" y="28.96" width="43.29" height="28.86" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="365.75,35.22 409.04,35.22" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="387.39" y="33.21" font-size="3.13" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="367.43" y="41.42" font-size="2.53">IN</text>
+<text x="387.39" y="56.22" font-size="2.89" text-anchor="middle">HeatRecovery</text>
+<rect x="81.92" y="63.6" width="43.29" height="28.86" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="81.92,69.85 125.21,69.85" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="103.57" y="67.85" font-size="3.13" text-anchor="middle" font-weight="bold">SUB · REAL</text>
+<text x="83.6" y="76.05" font-size="2.53">IN1</text>
+<text x="83.6" y="81.82" font-size="2.53">IN2</text>
+<polyline points="79.03,80.91 81.92,80.91" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="78.31" y="81.82" font-size="2.53" text-anchor="end">50.0</text>
+<text x="123.53" y="76.05" font-size="2.53" text-anchor="end">OUT</text>
+<text x="103.57" y="90.85" font-size="2.89" text-anchor="middle">AboveHalf</text>
+<rect x="152.88" y="63.6" width="43.29" height="28.86" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="152.88,69.85 196.17,69.85" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="174.52" y="67.85" font-size="3.13" text-anchor="middle" font-weight="bold">MUL · REAL</text>
+<text x="154.56" y="76.05" font-size="2.53">IN1</text>
+<text x="154.56" y="81.82" font-size="2.53">IN2</text>
+<polyline points="149.99,80.91 152.88,80.91" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="149.27" y="81.82" font-size="2.53" text-anchor="end">2.0</text>
+<text x="194.48" y="76.05" font-size="2.53" text-anchor="end">OUT</text>
+<text x="174.52" y="90.85" font-size="2.89" text-anchor="middle">HeatShare</text>
+<rect x="223.83" y="63.6" width="43.29" height="34.63" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="223.83,69.85 267.12,69.85" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="245.48" y="67.85" font-size="3.13" text-anchor="middle" font-weight="bold">LIMIT · REAL</text>
+<text x="225.52" y="76.05" font-size="2.53">MN</text>
+<polyline points="220.95,75.14 223.83,75.14" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="220.22" y="76.05" font-size="2.53" text-anchor="end">0.0</text>
+<text x="225.52" y="81.82" font-size="2.53">IN</text>
+<text x="225.52" y="87.59" font-size="2.53">MX</text>
+<polyline points="220.95,86.69 223.83,86.69" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="220.22" y="87.59" font-size="2.53" text-anchor="end">100.0</text>
+<text x="265.44" y="78.94" font-size="2.53" text-anchor="end">OUT</text>
+<text x="245.48" y="96.62" font-size="2.89" text-anchor="middle">HeatLimit</text>
+<rect x="294.79" y="63.6" width="43.29" height="34.63" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="294.79,69.85 338.08,69.85" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="316.43" y="67.85" font-size="3.13" text-anchor="middle" font-weight="bold">SEL · REAL</text>
+<text x="296.47" y="76.05" font-size="2.53">G</text>
+<polyline points="291.9,75.14 294.79,75.14" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="291.18" y="76.05" font-size="2.53" text-anchor="end">FrostAlarm</text>
+<text x="296.47" y="81.82" font-size="2.53">IN0</text>
+<text x="296.47" y="87.59" font-size="2.53">IN1</text>
+<polyline points="291.9,86.69 294.79,86.69" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="291.18" y="87.59" font-size="2.53" text-anchor="end">100.0</text>
+<text x="336.4" y="78.94" font-size="2.53" text-anchor="end">OUT</text>
+<text x="316.43" y="96.62" font-size="2.89" text-anchor="middle">FrostOpen</text>
+<rect x="365.75" y="63.6" width="43.29" height="28.86" fill="#ffffff" stroke="#000000" stroke-width="0.43"/>
+<polyline points="365.75,69.85 409.04,69.85" fill="none" stroke="#000000" stroke-width="0.34"/>
+<text x="387.39" y="67.85" font-size="3.13" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="367.43" y="76.05" font-size="2.53">IN</text>
+<text x="387.39" y="90.85" font-size="2.89" text-anchor="middle">HeatValve</text>
+</g>
+</svg>

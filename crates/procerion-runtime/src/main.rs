@@ -24,6 +24,7 @@ use std::time::Duration;
 
 const USAGE: &str = "usage: procerion-runtime --config runtime.json [--scans N [--read PATH,PATH...]]\n       procerion-runtime build Main.st OUT [--interval-ms N] [--target linux-arm]
        procerion-runtime test PACKAGE --cycle-ms N --scans N [--trace PATH,PATH...]
+       procerion-runtime simulate PACKAGE SETUP.json
        procerion-runtime certificate DIR --host NAME_OR_ADDRESS [--host ...]
        procerion-runtime update-key new SECRET_FILE [COMMENT] | update-key public SECRET_FILE
        procerion-runtime sign-update DIR [--key SECRET_FILE] | sign-sums DIR [--key SECRET_FILE]
@@ -136,6 +137,22 @@ fn test(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     };
     let result = procerion_runtime::test_run::run(Path::new(&package), cycle, scans, &trace)?;
     println!("{result}");
+    Ok(())
+}
+
+/// `simulate PACKAGE SETUP.json` (`-`: standard input): see `simulate`.
+fn simulate(mut args: impl Iterator<Item = String>) -> Result<(), String> {
+    let (Some(package), Some(setup), None) = (args.next(), args.next(), args.next()) else {
+        return Err(USAGE.into());
+    };
+    let text = if setup == "-" {
+        std::io::read_to_string(std::io::stdin())
+    } else {
+        std::fs::read_to_string(&setup)
+    };
+    let text = text.map_err(|e| format!("{setup}: {e}"))?;
+    let setup = serde_json::from_str(&text).map_err(|e| format!("the setup: {e}"))?;
+    println!("{}", procerion_runtime::simulate::run(Path::new(&package), &setup)?);
     Ok(())
 }
 
@@ -287,6 +304,11 @@ fn main() {
     if args.peek().map(String::as_str) == Some("test") {
         args.next();
         test(args).unwrap_or_else(|e| fail(e));
+        return;
+    }
+    if args.peek().map(String::as_str) == Some("simulate") {
+        args.next();
+        simulate(args).unwrap_or_else(|e| fail(e));
         return;
     }
     // Before anything is opened: an older runtime that replaced itself in an update may have

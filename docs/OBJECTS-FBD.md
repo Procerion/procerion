@@ -124,7 +124,8 @@ The block's Properties explain the rule for the selected type.
 
 An input without a wire can have a value written on the pin, as in CODESYS: a
 constant (`TRUE`, `16#FF`, `2.5`, `T#3s`, `T#1m30s`) or a declared variable of
-exactly the pin's type. An output can name a variable it is copied to. Values are
+exactly the pin's type, also a member of a structure (`Power.ThdU`, from
+0.999.379). An output can name a variable it is copied to. Values are
 shown at the pins, and online values next to them. A wire replaces a pin value;
 both at once is rejected. An output variable counts as a writer, so two writers
 of one variable are rejected.

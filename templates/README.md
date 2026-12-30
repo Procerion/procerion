@@ -211,6 +211,35 @@ Included complete projects:
   internet into a price series, a charging plan for the cheapest hours before
   the car must be ready, and the charger's current limit over OCPP, with HMI,
   alarms and a trace. Its README describes the recipe step by step.
+- Power quality in a switchboard (`16-power-quality`): voltages, currents,
+  harmonics, dips, swells and interruptions measured every millisecond in a
+  simulated switchboard, with HMI, alarms, ten scope views and five recordings
+  to open in the scope. It was made through the MCP server; its README shows how.
+- Demand-controlled ventilation (`17-demand-ventilation`): an air handling unit
+  with a heat recovery wheel and four zones of a school that get air after CO₂
+  and temperature, with a model of the building, faults, night cooling, HMI,
+  alarms, ten scope views and seven recordings, among them whole days. Made
+  through the MCP server.
+- Hydronic heating with a heat pump (`18-hydronic-heating`): the boiler room of a
+  block of flats with a ground-source heat pump, an electric boiler after degree
+  minutes and a power limit, radiators, floor heating and hot water, with a model
+  of the plant and the house, faults, HMI, alarms, nine scope views and seven
+  recordings. In ST, FBD, SFC and Ladder. Made through the MCP server.
+- Bottling line (`19-bottling-line`): a filler with four nozzles, a capper, a
+  checkweigher, a pusher and a case packer, with tracking of every bottle, filling
+  times learned from the scale, change of bottle, recipes, causes of stops and
+  OEE, and a model of the line, faults, HMI, a big board, alarms, nine scope views
+  and eight recordings. In ST, FBD, SFC and Ladder. Made through the MCP server.
+- Traffic lights at a junction (`20-traffic-lights`): greens that follow the traffic,
+  buttons for people, priority for a bus and an ambulance, a monitor that makes the
+  signals flash after a fault, and a model of every car, with HMI, a map from above,
+  alarms, eight scope views and nine recordings, among them a whole day. In ST, FBD,
+  SFC and Ladder. Made through the MCP server.
+- Model railway (`21-model-railway`): two trains on a digital railway (DCC) with a station,
+  points and a level crossing, run through a Z21 command station or one that speaks its
+  protocol, with the library Model railway. A simulated station and railway are built in,
+  with faults, HMI, the railway from above, alarms, six scope views and eight recordings.
+  In ST, FBD, SFC and Ladder. Made through the MCP server; not tried on a real railway yet.
 
 Included starters:
 

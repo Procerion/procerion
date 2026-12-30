@@ -1,0 +1,97 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Unit : ST_Unit;\n    Order : ST_Order;\n    Scene : ST_Scene;\n    Halt : BOOL;\n    FrostTrip : BOOL;\n    ResetStop : BOOL;\nEND_VAR\n",
+ "reset": "Halt",
+ "steps": [
+  {
+   "name": "Off",
+   "initial": true,
+   "comment": "Dampers closed",
+   "actions": [ { "code": "Unit.StateText := 'Off';" } ]
+  },
+  {
+   "name": "Dampers",
+   "comment": "Air can pass, and the coil gets warm",
+   "actions": [ { "variable": "Unit.DampersOpen" }, { "variable": "Unit.Preheat" }, { "code": "Unit.StateText := 'Opening the dampers';" } ]
+  },
+  {
+   "name": "ExtractFan",
+   "comment": "Warm air to the wheel first",
+   "actions": [ { "variable": "Unit.DampersOpen" }, { "variable": "Unit.ExtractOn" }, { "variable": "Unit.Preheat" }, { "code": "Unit.StateText := 'Extract fan starts';" } ]
+  },
+  {
+   "name": "SupplyFan",
+   "actions": [ { "variable": "Unit.DampersOpen" }, { "variable": "Unit.ExtractOn" }, { "variable": "Unit.SupplyOn" }, { "variable": "Unit.Preheat" }, { "code": "Unit.StateText := 'Supply fan starts';" } ]
+  },
+  {
+   "name": "Run",
+   "actions": [ { "variable": "Unit.DampersOpen" }, { "variable": "Unit.ExtractOn" }, { "variable": "Unit.SupplyOn" }, { "variable": "Unit.Running" }, { "code": "Unit.StateText := 'Running';" } ]
+  },
+  {
+   "name": "Stopping",
+   "comment": "The fans run down before the dampers close",
+   "actions": [ { "variable": "Unit.DampersOpen" }, { "code": "Unit.StateText := 'Stopping';" } ]
+  },
+  {
+   "name": "SmokeExtract",
+   "comment": "Supplies nothing, extracts all it can",
+   "actions": [ { "variable": "Unit.DampersOpen" }, { "variable": "Unit.ExtractOn" }, { "variable": "Unit.FireMode" }, { "code": "Unit.StateText := 'Fire: extracts smoke';" } ]
+  },
+  {
+   "name": "Frozen",
+   "comment": "The valve opens; reset on the HMI",
+   "actions": [ { "variable": "Unit.FrostStop" }, { "code": "Unit.StateText := 'Stopped: frost danger';" } ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Off",
+   "to": "SmokeExtract",
+   "condition": "Scene.Fire"
+  },
+  {
+   "from": "Off",
+   "to": "Frozen",
+   "condition": "FrostTrip"
+  },
+  {
+   "from": "Off",
+   "to": "Dampers",
+   "condition": "Order.Start"
+  },
+  {
+   "from": "Dampers",
+   "to": "ExtractFan",
+   "condition": "Dampers.T >= T#10s"
+  },
+  {
+   "from": "ExtractFan",
+   "to": "SupplyFan",
+   "condition": "ExtractFan.T >= T#8s"
+  },
+  {
+   "from": "SupplyFan",
+   "to": "Run",
+   "condition": "SupplyFan.T >= T#8s"
+  },
+  {
+   "from": "Run",
+   "to": "Stopping",
+   "condition": "NOT Order.Start"
+  },
+  {
+   "from": "Stopping",
+   "to": "Off",
+   "condition": "Stopping.T >= T#15s"
+  },
+  {
+   "from": "SmokeExtract",
+   "to": "Off",
+   "condition": "NOT Scene.Fire AND ResetStop"
+  },
+  {
+   "from": "Frozen",
+   "to": "Off",
+   "condition": "NOT FrostTrip"
+  }
+ ]
+}

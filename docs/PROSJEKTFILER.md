@@ -33,7 +33,7 @@ At the top level:
 |---|---|
 | `schema_version` | 16 |
 | `main`, `dialect` | Main of the local (unassigned) target and the chosen ST dialect |
-| `information` | Project information (customer, site, responsible, revision, status, notes), embedded documents and the visualisations |
+| `information` | Project information (customer, site, responsible, revision, status, notes), embedded documents, the visualisations and whether the diagrams are exported ([DIAGRAM-EXPORT.md](DIAGRAM-EXPORT.md); each network and chart then has a `uid`) |
 | `task` | The task configuration of the local target |
 | `connection` | The connection profile of the local target |
 | `[[devices]]` | The devices |

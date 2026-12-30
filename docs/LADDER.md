@@ -37,7 +37,8 @@ A Ladder program is a list of **networks** (rungs), at most 128. Each network ha
 - A name, an enable switch, a comment (at most 4096 characters) and an optional **label** for jumps.
 
 The power flows: branches → comparison → counter → timer or boxes → coil(s). Networks are evaluated in
-order. Several networks may write the same variable; the last assignment executed wins. A disabled
+order. A contact, a coil, a comparison or a pin can also name a member of a structure of the project, such as
+`Water.HpAlarm` (Studio 0.999.382). Several networks may write the same variable; the last assignment executed wins. A disabled
 network generates no ST.
 
 ### Contacts

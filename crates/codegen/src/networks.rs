@@ -13,6 +13,10 @@ pub struct Network {
     pub id: u64,
     pub name: String,
     pub comment: String,
+    /// The diagram's permanent ID (Studio 0.999.374), given when the diagrams are exported for the
+    /// electrical design: it stays when the network is renamed, moved or changed. Empty: none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub uid: String,
     /// Where a jump goes (IEC 61131-3 table 75). A plain value, so before the graph (TOML).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub label: String,
@@ -91,7 +95,7 @@ impl Document {
         let document = match header.schema_version {
             1 => Self {
                 schema_version: 2,
-                networks: vec![Network { label: String::new(),
+                networks: vec![Network { uid: String::new(), label: String::new(),
                     enabled: true,
                     id: 1,
                     name: "Network 1".into(),
@@ -112,7 +116,7 @@ impl Document {
         let id = (1..=129)
             .find(|id| self.networks.iter().all(|n| n.id != *id))
             .unwrap();
-        self.networks.push(Network { label: String::new(),
+        self.networks.push(Network { uid: String::new(), label: String::new(),
             enabled: true,
             id,
             name: format!("Network {id}"),
@@ -164,6 +168,7 @@ impl Document {
         let mut candidate = self.clone();
         let id = candidate.add_network()?;
         copy.id = id;
+        copy.uid.clear();
         copy.name = copy_name(&copy.name, self.networks.iter().map(|n| n.name.as_str()));
         for block in &mut copy.graph.blocks {
             if block.kind == crate::fbd::BlockKind::Output {

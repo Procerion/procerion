@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "plc-studio"
-version = "0.999.373"
+version = "0.999.385"
 dependencies = [
  "eframe",
  "egui",
@@ -2988,7 +2988,7 @@ dependencies = [
 
 [[package]]
 name = "procerion-mcp"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "procerion-help",
  "serde_json",

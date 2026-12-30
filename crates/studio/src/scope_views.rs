@@ -347,7 +347,7 @@ fn usual_channel<'a>(usual: &[String], channels: &[&'a str]) -> Option<&'a str> 
 }
 
 /// Channels for the inputs that have none, each used once.
-fn propose(description: &Description, inputs: &mut BTreeMap<String, String>, channels: &[&str]) {
+pub(crate) fn propose(description: &Description, inputs: &mut BTreeMap<String, String>, channels: &[&str]) {
     for input in &description.inputs {
         if inputs.contains_key(&input.id) {
             continue;

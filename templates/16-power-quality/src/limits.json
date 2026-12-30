@@ -1,0 +1,29 @@
+{"declarations":"VAR_EXTERNAL\n    Power : ST_Power;\nEND_VAR\nVAR\n    ThdLimit : REAL := 8.0;         (* EN 50160 [%] *)\n    UnbalanceLimit : REAL := 2.0;   (* EN 50160 [%] *)\n    FactorLimit : REAL := 0.9;\n    CurrentLimit : REAL := 160.0;   (* the main fuse [A] *)\n    LargestCurrent : REAL;\n    ThdHigh : BOOL;\n    UnbalanceHigh : BOOL;\n    FactorLow : BOOL;\n    Overload : BOOL;\n    ShortCircuit : BOOL;\n    QualityGood : BOOL;\nEND_VAR\n",
+"networks":[
+{"name":"Distortion","comment":"Longer than 3 s above the limit","blocks":[
+ {"kind":"gt","name":"High","type":"REAL","inputs":{"IN1":"Power.ThdU","IN2":"ThdLimit"}},
+ {"kind":"ton","name":"Lasting","inputs":{"IN":{"block":"High"},"PT":"T#3s"}},
+ {"kind":"output","variable":"ThdHigh","inputs":{"IN":{"block":"Lasting"}}}]},
+{"name":"Unbalance","blocks":[
+ {"kind":"gt","name":"High","type":"REAL","inputs":{"IN1":"Power.Unbalance","IN2":"UnbalanceLimit"}},
+ {"kind":"ton","name":"Lasting","inputs":{"IN":{"block":"High"},"PT":"T#3s"}},
+ {"kind":"output","variable":"UnbalanceHigh","inputs":{"IN":{"block":"Lasting"}}}]},
+{"name":"Power factor","comment":"Only when there is a load","blocks":[
+ {"kind":"lt","name":"Low","type":"REAL","inputs":{"IN1":"Power.PowerFactor","IN2":"FactorLimit"}},
+ {"kind":"gt","name":"Loaded","type":"REAL","inputs":{"IN1":"Power.ApparentKVA","IN2":"10.0"}},
+ {"kind":"and","name":"Both","inputs":{"IN1":{"block":"Low"},"IN2":{"block":"Loaded"}}},
+ {"kind":"ton","name":"Lasting","inputs":{"IN":{"block":"Both"},"PT":"T#15s"}},
+ {"kind":"output","variable":"FactorLow","inputs":{"IN":{"block":"Lasting"}}}]},
+{"name":"Current","comment":"The motor may start; a short circuit is told at once","blocks":[
+ {"kind":"max","name":"Two","type":"REAL","inputs":{"IN1":"Power.I1","IN2":"Power.I2"}},
+ {"kind":"max","name":"Largest","type":"REAL","inputs":{"IN1":{"block":"Two"},"IN2":"Power.I3"},"outputs":{"OUT":"LargestCurrent"}},
+ {"kind":"gt","name":"High","type":"REAL","inputs":{"IN1":{"block":"Largest"},"IN2":"CurrentLimit"}},
+ {"kind":"ton","name":"Lasting","inputs":{"IN":{"block":"High"},"PT":"T#5s"}},
+ {"kind":"output","variable":"Overload","inputs":{"IN":{"block":"Lasting"}}},
+ {"kind":"gt","name":"Fault","type":"REAL","inputs":{"IN1":{"block":"Largest"},"IN2":"500.0"}},
+ {"kind":"output","variable":"ShortCircuit","inputs":{"IN":{"block":"Fault"}}}]},
+{"name":"Quality","blocks":[
+ {"kind":"or","name":"Any","inputs":{"IN1":"ThdHigh","IN2":"UnbalanceHigh"}},
+ {"kind":"not","name":"None","inputs":{"IN":{"block":"Any"}}},
+ {"kind":"output","variable":"QualityGood","inputs":{"IN":{"block":"None"}}}]}
+]}

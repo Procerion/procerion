@@ -22,6 +22,8 @@ struct Report {
     /// The modules of the selected device the check saw: a block that takes a module as
     /// port is checked again when they change (they are empty until a project is open).
     ports: Vec<crate::module_ports::Port>,
+    /// And its structures, whose members a pin can name.
+    structures: u64,
     /// The language the messages were made in.
     language: usize,
     issues: Vec<Issue>,
@@ -71,6 +73,7 @@ pub(super) fn for_object(
     }
     let id = egui::Id::new(("fbd-live-messages", object.owner, &object.name));
     let ports = crate::module_ports::active();
+    let structures = procerion_codegen::structures::version();
     let report = ctx.data_mut(|data| {
         let cache = data.get_temp_mut_or_default::<Cache>(id);
         let current = cache.report.as_ref().is_some_and(|report| {
@@ -78,6 +81,7 @@ pub(super) fn for_object(
                 && report.declarations.as_ref() == object.declarations.as_str()
                 && report.name == object.name
                 && report.ports == ports
+                && report.structures == structures
                 && report.language == crate::i18n::index()
         });
         if !current {
@@ -139,6 +143,7 @@ pub(super) fn for_object(
                 declarations: Arc::from(object.declarations.as_str()),
                 name: object.name.clone(),
                 ports,
+                structures,
                 language: crate::i18n::index(),
                 issues,
             }));
@@ -173,6 +178,7 @@ impl Studio {
                 declarations: Arc::from(object.declarations.as_str()),
                 name: object.name.clone(),
                 ports: Vec::new(),
+                structures: 0,
                 language: crate::i18n::index(),
                 issues: vec![],
             });

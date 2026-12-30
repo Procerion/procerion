@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>Ahu · Network 4: Alarms and faults</title>
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Ahu · Network 4: Alarms and faults</text>
+<text x="10" y="19.65" font-size="3.2">Frost protection below 7 °C opens the heating valve; below 5 °C, or when a fan does not run, the unit stops until ResetFault. A dirty filter only gives an alarm.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="45.74,38.1 48.07,38.1 48.07,38.1 71.36,38.1" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="106.32,38.1 108.65,38.1 108.65,38.1 374.26,38.1" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="45.74,94.03 48.07,94.03 48.07,94.03 71.36,94.03" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="166.9,122 169.23,122 169.23,122 192.52,122" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="227.48,122 229.81,122 229.81,122 374.26,122" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="106.32,66.07 108.65,66.07 108.65,66.07 253.1,66.07" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="288.06,66.07 290.39,66.07 290.39,66.07 313.68,66.07" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="348.64,66.07 350.97,66.07 350.97,66.07 374.26,66.07" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="45.74,205.9 48.07,205.9 48.07,205.9 192.52,205.9" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="227.48,205.9 229.81,205.9 229.81,205.9 374.26,205.9" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="45.74,122 48.07,122 48.07,98.7 71.36,98.7" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="45.74,38.1 48.07,38.1 48.07,66.07 71.36,66.07" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="106.32,94.03 108.65,94.03 108.65,126.66 131.94,126.66" fill="none" stroke="#000000" stroke-width="0.27"/>
+<circle cx="130.97" cy="126.66" r="0.87" fill="#ffffff" stroke="#000000" stroke-width="0.27"/>
+<polyline points="227.48,122 229.81,122 229.81,70.73 253.1,70.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="45.74,149.97 49.81,149.97 49.81,122 131.94,122" fill="none" stroke="#000000" stroke-width="0.27"/>
+<polyline points="45.74,177.94 51.56,177.94 51.56,81.02 311.35,81.02 311.35,70.73 313.68,70.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<circle cx="48.07" cy="38.1" r="0.5" fill="#000000" stroke="#000000" stroke-width="0.27"/>
+<circle cx="229.81" cy="122" r="0.5" fill="#000000" stroke="#000000" stroke-width="0.27"/>
+<rect x="10.78" y="28.78" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="10.78,33.83 45.74,33.83" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="28.26" y="32.21" font-size="2.52" text-anchor="middle" font-weight="bold">REAL IN</text>
+<text x="44.38" y="38.83" font-size="2.04" text-anchor="end">OUT</text>
+<text x="28.26" y="50.79" font-size="2.33" text-anchor="middle">FrostTemp</text>
+<rect x="71.36" y="28.78" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="71.36,33.83 106.32,33.83" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="88.84" y="32.21" font-size="2.52" text-anchor="middle" font-weight="bold">LT · REAL</text>
+<text x="72.72" y="38.83" font-size="2.04">IN1</text>
+<text x="72.72" y="43.49" font-size="2.04">IN2</text>
+<polyline points="69.03,42.76 71.36,42.76" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="68.44" y="43.49" font-size="2.04" text-anchor="end">7.0</text>
+<text x="104.96" y="38.83" font-size="2.04" text-anchor="end">OUT</text>
+<text x="88.84" y="50.79" font-size="2.33" text-anchor="middle">FrostWarning</text>
+<rect x="374.26" y="28.78" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="374.26,33.83 409.22,33.83" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="391.74" y="32.21" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="375.62" y="38.83" font-size="2.04">IN</text>
+<text x="391.74" y="50.79" font-size="2.33" text-anchor="middle">FrostAlarm</text>
+<rect x="71.36" y="56.74" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="71.36,61.79 106.32,61.79" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="88.84" y="60.18" font-size="2.52" text-anchor="middle" font-weight="bold">LT · REAL</text>
+<text x="72.72" y="66.8" font-size="2.04">IN1</text>
+<text x="72.72" y="71.46" font-size="2.04">IN2</text>
+<polyline points="69.03,70.73 71.36,70.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="68.44" y="71.46" font-size="2.04" text-anchor="end">5.0</text>
+<text x="104.96" y="66.8" font-size="2.04" text-anchor="end">OUT</text>
+<text x="88.84" y="78.75" font-size="2.33" text-anchor="middle">FrostStop</text>
+<rect x="10.78" y="84.71" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="10.78,89.76 45.74,89.76" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="28.26" y="88.15" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="44.38" y="94.77" font-size="2.04" text-anchor="end">OUT</text>
+<text x="28.26" y="106.72" font-size="2.33" text-anchor="middle">SupplyFanRunning</text>
+<rect x="10.78" y="112.68" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="10.78,117.73 45.74,117.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="28.26" y="116.11" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="44.38" y="122.74" font-size="2.04" text-anchor="end">OUT</text>
+<text x="28.26" y="134.69" font-size="2.33" text-anchor="middle">ExtractFanRunning</text>
+<rect x="71.36" y="84.71" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="71.36,89.76 106.32,89.76" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="88.84" y="88.15" font-size="2.52" text-anchor="middle" font-weight="bold">AND</text>
+<text x="72.72" y="94.77" font-size="2.04">IN1</text>
+<text x="72.72" y="99.43" font-size="2.04">IN2</text>
+<text x="104.96" y="94.77" font-size="2.04" text-anchor="end">OUT</text>
+<text x="88.84" y="106.72" font-size="2.33" text-anchor="middle">BothRun</text>
+<rect x="10.78" y="140.65" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="10.78,145.7 45.74,145.7" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="28.26" y="144.08" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="44.38" y="150.7" font-size="2.04" text-anchor="end">OUT</text>
+<text x="28.26" y="162.65" font-size="2.33" text-anchor="middle">FansOn</text>
+<rect x="131.94" y="112.68" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="131.94,117.73 166.9,117.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="149.42" y="116.11" font-size="2.52" text-anchor="middle" font-weight="bold">AND</text>
+<text x="133.3" y="122.74" font-size="2.04">IN1</text>
+<text x="133.3" y="127.4" font-size="2.04">IN2</text>
+<text x="165.54" y="122.74" font-size="2.04" text-anchor="end">OUT</text>
+<text x="149.42" y="134.69" font-size="2.33" text-anchor="middle">FanMissing</text>
+<rect x="192.52" y="112.68" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="192.52,117.73 227.48,117.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="210" y="116.11" font-size="2.52" text-anchor="middle" font-weight="bold">TON</text>
+<text x="193.88" y="122.74" font-size="2.04">IN</text>
+<text x="193.88" y="127.4" font-size="2.04">PT</text>
+<polyline points="190.19,126.66 192.52,126.66" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="189.61" y="127.4" font-size="2.04" text-anchor="end">FanFaultDelay</text>
+<text x="226.12" y="122.74" font-size="2.04" text-anchor="end">Q</text>
+<text x="226.12" y="127.4" font-size="2.04" text-anchor="end">ET</text>
+<text x="210" y="134.69" font-size="2.33" text-anchor="middle">FanCheck</text>
+<rect x="374.26" y="112.68" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="374.26,117.73 409.22,117.73" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="391.74" y="116.11" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="375.62" y="122.74" font-size="2.04">IN</text>
+<text x="391.74" y="134.69" font-size="2.33" text-anchor="middle">FanFault</text>
+<rect x="253.1" y="56.74" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="253.1,61.79 288.06,61.79" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="270.58" y="60.18" font-size="2.52" text-anchor="middle" font-weight="bold">OR</text>
+<text x="254.46" y="66.8" font-size="2.04">IN1</text>
+<text x="254.46" y="71.46" font-size="2.04">IN2</text>
+<text x="286.7" y="66.8" font-size="2.04" text-anchor="end">OUT</text>
+<text x="270.58" y="78.75" font-size="2.33" text-anchor="middle">Trip</text>
+<rect x="10.78" y="168.61" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="10.78,173.66 45.74,173.66" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="28.26" y="172.05" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="44.38" y="178.67" font-size="2.04" text-anchor="end">OUT</text>
+<text x="28.26" y="190.62" font-size="2.33" text-anchor="middle">ResetFault</text>
+<rect x="313.68" y="56.74" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="313.68,61.79 348.64,61.79" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="331.16" y="60.18" font-size="2.52" text-anchor="middle" font-weight="bold">SR</text>
+<text x="315.04" y="66.8" font-size="2.04">S1</text>
+<text x="315.04" y="71.46" font-size="2.04">R</text>
+<text x="347.28" y="66.8" font-size="2.04" text-anchor="end">Q1</text>
+<text x="331.16" y="78.75" font-size="2.33" text-anchor="middle">Latch</text>
+<rect x="374.26" y="56.74" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="374.26,61.79 409.22,61.79" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="391.74" y="60.18" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="375.62" y="66.8" font-size="2.04">IN</text>
+<text x="391.74" y="78.75" font-size="2.33" text-anchor="middle">Fault</text>
+<rect x="10.78" y="196.58" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="10.78,201.63 45.74,201.63" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="28.26" y="200.01" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="44.38" y="206.64" font-size="2.04" text-anchor="end">OUT</text>
+<text x="28.26" y="218.59" font-size="2.33" text-anchor="middle">FilterDirty</text>
+<rect x="192.52" y="196.58" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="192.52,201.63 227.48,201.63" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="210" y="200.01" font-size="2.52" text-anchor="middle" font-weight="bold">TON</text>
+<text x="193.88" y="206.64" font-size="2.04">IN</text>
+<text x="193.88" y="211.3" font-size="2.04">PT</text>
+<polyline points="190.19,210.56 192.52,210.56" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="189.61" y="211.3" font-size="2.04" text-anchor="end">FilterDelay</text>
+<text x="226.12" y="206.64" font-size="2.04" text-anchor="end">Q</text>
+<text x="226.12" y="211.3" font-size="2.04" text-anchor="end">ET</text>
+<text x="210" y="218.59" font-size="2.33" text-anchor="middle">FilterCheck</text>
+<rect x="374.26" y="196.58" width="34.96" height="23.31" fill="#ffffff" stroke="#000000" stroke-width="0.35"/>
+<polyline points="374.26,201.63 409.22,201.63" fill="none" stroke="#000000" stroke-width="0.27"/>
+<text x="391.74" y="200.01" font-size="2.52" text-anchor="middle" font-weight="bold">BOOL OUT</text>
+<text x="375.62" y="206.64" font-size="2.04">IN</text>
+<text x="391.74" y="218.59" font-size="2.33" text-anchor="middle">FilterAlarm</text>
+</g>
+</svg>

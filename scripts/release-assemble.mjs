@@ -71,7 +71,7 @@ mkdirSync(tree);
 const studioRelease = join(root, "crates", "studio", "target", "release");
 const rootRelease = join(root, "target", "release");
 cpSync(need(join(studioRelease, `plc-studio${exe}`)), join(tree, `procerion${exe}`));
-for (const program of ["procerion-visu", "procerion-hmi-gateway"]) {
+for (const program of ["procerion-cli", "procerion-visu", "procerion-hmi-gateway"]) {
     cpSync(need(join(studioRelease, `${program}${exe}`)), join(tree, `${program}${exe}`));
 }
 cpSync(need(join(rootRelease, `procerion-mcp${exe}`)), join(tree, `procerion-mcp${exe}`));

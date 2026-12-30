@@ -296,6 +296,12 @@ PROCERION_EXPORT uint32_t procerion_take_fault(char *out, uint32_t size) {
     return 1;
 }
 
+PROCERION_EXPORT void procerion_simulate_utc(int64_t utc) {
+    strucpp::procerion_std::simulated_start.store(utc);
+    strucpp::procerion_std::simulated_now.store(utc);
+    strucpp::procerion_std::simulated.store(true);
+}
+
 PROCERION_EXPORT uint32_t procerion_threaded(void) {
 #ifdef STRUCPP_THREADED
     return 1;
@@ -328,6 +334,10 @@ PROCERION_EXPORT void procerion_task_run_at(uint32_t index, int64_t time_ns) {
     // TIME() in the task: per thread in a threaded build, so each task keeps the time it was
     // released at while the others run.
     strucpp::__current_time_ns_slot() = time_ns;
+    if (strucpp::procerion_std::simulated.load(std::memory_order_relaxed)) {
+        strucpp::procerion_std::simulated_now.store(
+            strucpp::procerion_std::simulated_start.load() + time_ns / 1000000000);
+    }
     try {
         for (size_t p = 0; p < task->program_count; ++p) {
             task->programs[p]->sync_in();

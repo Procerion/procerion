@@ -1,0 +1,127 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    Bottle : ST_Format;\n    CapCount : UDINT;\n    CapGood : BOOL;\nEND_VAR\nVAR\n    AngleFrom : REAL := 0.94;       (* a cap that is tight before this sits crooked [turns] *)\n    AngleTo : REAL := 1.45;         (* and after this it slips [turns] *)\n    LastTorque : REAL;              (* the highest of the last cap [Nm] *)\n    LastAngle : REAL;               (* where it became tight [turns] *)\nEND_VAR\n",
+ "reset": "Halt",
+ "steps": [
+  {
+   "name": "Ready",
+   "comment": "Waits for a bottle",
+   "actions": [],
+   "initial": true,
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "Clamp",
+   "comment": "Holds it, so it does not turn",
+   "actions": [
+    {
+     "variable": "Cmd.CapClamp"
+    },
+    {
+     "qualifier": "P1",
+     "code": "LastTorque := 0.0;"
+    }
+   ],
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "Screw",
+   "comment": "To the torque of this bottle",
+   "actions": [
+    {
+     "variable": "Cmd.CapClamp"
+    },
+    {
+     "variable": "Cmd.CapSpin"
+    },
+    {
+     "code": "LastTorque := MAX(LastTorque, Sens.Torque); LastAngle := Sens.Angle;"
+    }
+   ],
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "Tight",
+   "actions": [
+    {
+     "variable": "Cmd.CapClamp"
+    },
+    {
+     "qualifier": "P1",
+     "code": "CapGood := LastAngle >= AngleFrom AND LastAngle <= AngleTo; CapCount := CapCount + 1;"
+    }
+   ]
+  },
+  {
+   "name": "Failed",
+   "comment": "No torque: there was no cap",
+   "actions": [
+    {
+     "variable": "Cmd.CapClamp"
+    },
+    {
+     "qualifier": "P1",
+     "code": "CapGood := FALSE; CapCount := CapCount + 1;"
+    }
+   ]
+  },
+  {
+   "name": "LetGo",
+   "comment": "One bottle at a time",
+   "actions": [
+    {
+     "variable": "Cmd.CapStop"
+    }
+   ],
+   "offset": [
+    -140,
+    0
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Ready",
+   "to": "Clamp",
+   "condition": "Sens.CapEye AND Order.Work AND NOT Sens.QueueEye"
+  },
+  {
+   "from": "Clamp",
+   "to": "Screw",
+   "condition": "Clamp.T >= T#80ms"
+  },
+  {
+   "from": "Screw",
+   "to": "Tight",
+   "condition": "Sens.Torque >= Bottle.CapTorque"
+  },
+  {
+   "from": "Screw",
+   "to": "Failed",
+   "condition": "Sens.Angle > 1.95 OR Screw.T >= T#2s"
+  },
+  {
+   "from": "Tight",
+   "to": "LetGo",
+   "condition": "Tight.T >= T#50ms"
+  },
+  {
+   "from": "Failed",
+   "to": "LetGo",
+   "condition": "Failed.T >= T#50ms"
+  },
+  {
+   "from": "LetGo",
+   "to": "Ready",
+   "condition": "Sens.CapGoneEye"
+  }
+ ]
+}

@@ -265,15 +265,15 @@ machine = \"lathe\"
         assert!(studio.prepare_project(&path).is_err());
         let _ = std::fs::remove_file(path);
         // Renaming the method changes its declaration; renaming the block takes its members along.
-        studio.object_action_for_test(run, Some("Start")).unwrap();
+        studio.act_on_object(run, Some("Start")).unwrap();
         assert!(studio.objects[run].source.starts_with("METHOD PUBLIC Start : INT"), "{}", studio.objects[run].source);
         // The interface: its name in IMPLEMENTS follows, and its method's parent.
         studio.objects[0].source = studio.objects[0].source.replacen("FUNCTION_BLOCK Motor", "FUNCTION_BLOCK Motor IMPLEMENTS I_Run", 1);
-        studio.object_action_for_test(1, Some("I_Drive")).unwrap();
+        studio.act_on_object(1, Some("I_Drive")).unwrap();
         assert!(studio.objects[0].source.contains("IMPLEMENTS I_Drive"), "{}", studio.objects[0].source);
         assert_eq!(studio.objects[5].parent.as_deref(), Some("I_Drive"));
         // Deleting the interface deletes its method, not Motor's or Pump's.
-        studio.object_action_for_test(1, None).unwrap();
+        studio.act_on_object(1, None).unwrap();
         let left: Vec<_> = studio.objects.iter().map(|o| o.name.as_str()).collect();
         assert_eq!(left, ["Motor", "Pump", "Start", "Speed", "Run"]);
     }
@@ -328,10 +328,10 @@ machine = \"lathe\"
         assert_eq!(objects[1].kind, objects::Kind::Class);
         assert_eq!(objects.iter().filter(|o| o.parent.as_deref() == Some("Square")).count(), 2);
         // A rename reaches EXTENDS in the other class and the members' parent.
-        studio.object_action_for_test(0, Some("Figure")).unwrap();
+        studio.act_on_object(0, Some("Figure")).unwrap();
         assert!(studio.objects[0].source.starts_with("CLASS Figure"), "{}", studio.objects[0].source);
         assert!(studio.objects[1].source.contains("EXTENDS Figure"), "{}", studio.objects[1].source);
-        studio.object_action_for_test(1, Some("Box")).unwrap();
+        studio.act_on_object(1, Some("Box")).unwrap();
         assert_eq!(studio.objects[area].parent.as_deref(), Some("Box"));
         // A CLASS written in the text of another object counts too, not one in a comment.
         let mut texts = vec![objects::Object::new(None, "Lib".into(), objects::Kind::FunctionBlock, objects::Language::St, "BOOL")];
@@ -626,6 +626,8 @@ END_TYPE
                 .unwrap();
             studio.source = format!("PROGRAM {name} END_PROGRAM");
         }
+        // As in projects from before the first PLC took it over (0.999.380).
+        studio.local_main = "PROGRAM Local END_PROGRAM".into();
         studio.instances[0].runtime.task.interval_ms = 50;
         studio.instances[1].runtime.task.interval_ms = 250;
         studio.select_device(Some(1));
@@ -704,6 +706,7 @@ END_TYPE
                 .unwrap();
             studio.source = format!("PROGRAM {name} END_PROGRAM");
         }
+        studio.local_main = local.clone();
         studio.objects = vec![
             objects::Object::new(
                 Some(1),
@@ -925,6 +928,14 @@ END_TYPE
     }
 }
 /// A project as it is restored into the Studio.
+/// How a project file is opened.
+enum Opened<'a> {
+    File,
+    /// A template, as a new and unsaved project with this name.
+    Template(&'a str),
+    /// Another content for the project that is open.
+    Change,
+}
 pub(super) type Prepared = (
     String,
     Dialect,
@@ -1242,6 +1253,7 @@ impl Studio {
             return false;
         };
         self.relink_designs(&path);
+        self.give_diagram_ids();
         let result = self.project_text().and_then(|text| {
             crate::project_backup::write(&path, &text)?;
             Ok(text)
@@ -1250,6 +1262,9 @@ impl Studio {
             Ok(text) => {
                 self.saved_project = text;
                 self.project_message = format!("Lagret: {}", path.display());
+                let exported = self.export_after_save(&path);
+                self.project_message.push_str(&exported);
+                self.watched.seen(&path);
                 self.project_path = Some(path);
                 if let Err(error) = crate::recent::remember(self.project_path.as_ref().unwrap()) {
                     self.project_message
@@ -1362,24 +1377,31 @@ impl Studio {
             });
     }
     pub(super) fn load_project(&mut self, path: &Path) -> bool {
-        self.open_project_file(path, None)
+        self.open_project_file(path, Opened::File)
+    }
+    /// Another content for the project that is open (a proposal from the assistant): the project
+    /// keeps its file and has unsaved changes.
+    pub(super) fn take_in_project(&mut self, path: &Path) -> bool {
+        self.open_project_file(path, Opened::Change)
     }
     /// Opens a template's project (Studio 0.999.207) as a new, unsaved project named `name`:
     /// no path, a project id of its own, not in the recent list.
     pub(super) fn load_template_project(&mut self, path: &Path, name: &str) -> bool {
-        self.open_project_file(path, Some(name))
+        self.open_project_file(path, Opened::Template(name))
     }
-    fn open_project_file(&mut self, path: &Path, template: Option<&str>) -> bool {
-        let recovery_origin = match crate::project_recovery::origin(path) {
+    fn open_project_file(&mut self, path: &Path, how: Opened) -> bool {
+        let recovery_origin = if matches!(how, Opened::Change) { None } else { match crate::project_recovery::origin(path) {
             Ok(origin) => origin,
             Err(error) => {
                 self.project_message = format!("Project was not opened: {error}");
                 return false;
             }
-        };
+        } };
         match self.prepare_project_with_notes(path) {
             Ok(((source, dialect, connection, instances, objects, task, information), notes)) => {
-                self.recovery.next_document();
+                if !matches!(how, Opened::Change) {
+                    self.recovery.next_document();
+                }
                 self.project_info = information;
                 self.project_tools.close_all();
                 self.engineering.close_all();
@@ -1426,13 +1448,18 @@ impl Studio {
                 self.active = Tab::Main;
                 // The CNC operator preview is not opened by itself: it is in the project tree
                 // (the user found it in the way every time a project opened).
+                if matches!(how, Opened::Change) {
+                    self.project_dirty = true;
+                    self.dirty_checked = None;
+                    return true;
+                }
                 let previous_save = crate::project_backup::original(path);
                 self.project_path = if let Some(origin) = &recovery_origin {
                     origin.project.clone()
                 } else {
                     Some(previous_save.clone().unwrap_or_else(|| path.to_owned()))
                 };
-                if let Some(name) = template {
+                if let Opened::Template(name) = how {
                     self.project_path = None;
                     self.assistant.project_opened();
                     let info = self.project_info.get_or_insert_with(|| crate::project_info::Information::new(name.to_owned()));
@@ -1446,6 +1473,7 @@ impl Studio {
                 }
                 self.assistant.project_opened();
                 if let Some(original) = &self.project_path {
+                    self.watched.seen(original);
                     let _ = crate::recent::remember(original);
                 }
                 self.saved_project = if recovery_origin.is_some() || previous_save.is_some() || notes.changed || notes.moved || !notes.obsolete.is_empty() {

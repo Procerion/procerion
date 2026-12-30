@@ -1,0 +1,131 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Rail : ST_Rail;\n    Order : ST_Order;\n    Passenger : ST_Train;\n    Goods : ST_Train;\n    Lights : ST_Lights;\n    GateDown : BOOL;\n    GateLeft : BOOL;\n    GateRight : BOOL;\n    GateWarns : BOOL;\n    Evening : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Signal at the end of track A: green",
+   "output": "Lights.AGreen",
+   "branches": [
+    [
+     "Passenger.Go"
+    ]
+   ]
+  },
+  {
+   "name": "Red, also when it is closed",
+   "output": "Lights.ARed",
+   "branches": [
+    [
+     "NOT Passenger.Go",
+     "Rail.Online"
+    ]
+   ]
+  },
+  {
+   "name": "Signal at the end of track B: green",
+   "output": "Lights.BGreen",
+   "branches": [
+    [
+     "Goods.Go"
+    ]
+   ]
+  },
+  {
+   "name": "Red, also when it is closed",
+   "output": "Lights.BRed",
+   "branches": [
+    [
+     "NOT Goods.Go",
+     "Rail.Online"
+    ]
+   ]
+  },
+  {
+   "name": "The barriers",
+   "output": "Lights.Barrier",
+   "branches": [
+    [
+     "GateDown"
+    ]
+   ]
+  },
+  {
+   "name": "The lamps at the road",
+   "output": "Lights.RoadLeft",
+   "branches": [
+    [
+     "GateLeft"
+    ]
+   ]
+  },
+  {
+   "name": "The other one",
+   "output": "Lights.RoadRight",
+   "branches": [
+    [
+     "GateRight"
+    ]
+   ]
+  },
+  {
+   "name": "The bell, until the barriers are down",
+   "output": "Lights.Bell",
+   "branches": [
+    [
+     "GateWarns"
+    ]
+   ]
+  },
+  {
+   "name": "The guard whistles when a train may leave",
+   "output": "Lights.Whistle",
+   "branches": [
+    [
+     "Passenger.Go"
+    ],
+    [
+     "Goods.Go"
+    ]
+   ],
+   "timer": {
+    "kind": "TP",
+    "preset_ms": 1500
+   }
+  },
+  {
+   "name": "The platform, in the evening while somebody gets on, and a little after",
+   "output": "Lights.Platform",
+   "branches": [
+    [
+     "Evening",
+     "Passenger.InStation"
+    ],
+    [
+     "Evening",
+     "Passenger.Home"
+    ]
+   ],
+   "timer": {
+    "kind": "TOF",
+    "preset_ms": 15000
+   }
+  },
+  {
+   "name": "The windows of the houses",
+   "output": "Lights.Houses",
+   "branches": [
+    [
+     "Evening"
+    ]
+   ]
+  },
+  {
+   "name": "A red lamp: it stands",
+   "output": "Lights.Fault",
+   "branches": [
+    [
+     "Order.Fault"
+    ]
+   ]
+  }
+ ]
+}

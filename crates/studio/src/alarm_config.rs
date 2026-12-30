@@ -133,11 +133,7 @@ fn rank(severity: Severity) -> u8 {
 impl Settings {
     /// The program the alarms run in among the tasks' calls (program names).
     pub fn program_among<'a>(&'a self, calls: &'a [crate::task::Call]) -> Option<&'a str> {
-        if self.program.trim().is_empty() {
-            calls.first().map(|call| call.program.as_str())
-        } else {
-            Some(self.program.trim())
-        }
+        crate::task::program_among(&self.program, calls)
     }
 
     /// The instance that runs the alarms, for their paths.

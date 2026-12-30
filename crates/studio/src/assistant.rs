@@ -2,8 +2,10 @@
 //! from planning and I/O to ST, building, deployment and testing.
 //!
 //! The assistant reads the help (the same tools as `procerion-mcp`), and, when the user allows
-//! it, the open project and its messages. It changes code only through proposals that the user
-//! applies (one undo step in the editor). It cannot save, build, upload, force or start anything.
+//! it, the open project and its messages. Claude works on a draft of the project
+//! (`assistant_draft.rs`) with the tools of the MCP server, and the user takes the draft in; a
+//! local model proposes ST for one source at a time (one undo step in the editor). It cannot save,
+//! upload, force or start anything.
 //! Questions and what the assistant reads are sent to Anthropic; passwords and keys never are.
 use super::*;
 use crate::assistant_api::{self, Event, KeySource};
@@ -13,8 +15,16 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc};
 
+#[path = "assistant_draft.rs"]
+mod draft;
+#[path = "assistant_markdown.rs"]
+mod markdown;
+use markdown::markdown_ui;
+
 /// API calls per user message before the panel stops the loop.
 const MAX_STEPS: usize = 25;
+/// The same with a draft: a whole project with screens, tests and simulations takes many.
+const MAX_DRAFT_STEPS: usize = 150;
 /// The most text one tool result sends back.
 const MAX_TOOL_TEXT: usize = 60_000;
 
@@ -38,6 +48,23 @@ struct Proposal {
     base: String,
     new_source: String,
     state: ProposalState,
+    /// The whole project (base and new_source are project files) instead of one ST source.
+    #[serde(default)]
+    draft: bool,
+    #[serde(default)]
+    changes: Vec<draft::Change>,
+}
+
+impl Proposal {
+    /// A draft that cannot be taken in or back any more needs no project texts.
+    fn forget_texts(&mut self) {
+        self.base.clear();
+        self.new_source.clear();
+        for change in &mut self.changes {
+            change.before.clear();
+            change.after.clear();
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -45,6 +72,10 @@ enum ProposalState {
     Open,
     Applied,
     Rejected,
+    /// The assistant went on and made a newer one.
+    Replaced,
+    /// Applied, and taken back.
+    Undone,
 }
 
 /// Ollama's models with whether each can use tools, or why they could not be listed.
@@ -78,21 +109,38 @@ struct Saved {
     entries: Vec<Entry>,
     proposals: Vec<Proposal>,
     notes: Vec<String>,
+    #[serde(default)]
+    prefix: String,
 }
 
 /// A stored conversation larger than this is not read or written.
 const MAX_SAVED_BYTES: usize = 16 * 1024 * 1024;
 
-/// A turn whose tool results wait for the ST check.
+/// A turn whose tool calls are answered one after the other; the first one waits.
 struct Pending {
     results: Vec<Value>,
-    /// The result that gets the check's findings, and the local findings to put first.
-    slot: usize,
-    local: String,
+    /// The calls that are not answered yet.
+    calls: std::collections::VecDeque<Value>,
+    wait: Wait,
     steps: usize,
     started: std::time::Instant,
-    /// A trial build (build_st) instead of Check ST: its report when done.
-    build: Option<mpsc::Receiver<String>>,
+}
+
+enum Wait {
+    /// Check ST, with the local findings to put first.
+    Check(String),
+    /// A trial build (build_st).
+    Build(mpsc::Receiver<String>),
+    /// A tool of the draft.
+    Draft(mpsc::Receiver<Result<String, String>>),
+}
+
+fn tool_result(call: &Value, outcome: Result<String, String>) -> Value {
+    let (text, error) = match outcome {
+        Ok(text) => (clip(text), false),
+        Err(text) => (text, true),
+    };
+    json!({"type": "tool_result", "tool_use_id": call["id"], "content": text, "is_error": error})
 }
 
 struct Running {
@@ -112,6 +160,9 @@ pub struct Assistant {
     proposals: Vec<Proposal>,
     running: Option<Running>,
     pending: Option<Pending>,
+    draft: Option<draft::Draft>,
+    /// The system text and tools the conversation so far was made with, as a fingerprint.
+    prefix: String,
     /// The assistant's own Check ST service, so the user's results are left alone.
     checker: Option<crate::semantic::Client>,
     /// Notes from Studio for the next user message (a proposal applied or rejected).
@@ -158,6 +209,8 @@ impl Default for Assistant {
             proposals: Vec::new(),
             running: None,
             pending: None,
+            draft: None,
+            prefix: String::new(),
             checker: None,
             notes: Vec::new(),
             model: assistant_api::MODELS[0].0.to_string(),
@@ -492,8 +545,12 @@ impl Assistant {
             running.cancel.store(true, Ordering::Relaxed);
         }
         if let Some(mut pending) = self.pending.take() {
-            pending.results[pending.slot]["content"] = json!("Stopped by the user.");
-            pending.results[pending.slot]["is_error"] = json!(true);
+            for call in &pending.calls {
+                pending.results.push(tool_result(call, Err("Stopped by the user.".into())));
+            }
+            if let (Wait::Draft(_), Some(draft)) = (&pending.wait, &self.draft) {
+                draft.stop();
+            }
             self.messages.push(json!({"role": "user", "content": pending.results}));
         }
         self.entries.push(Entry::Error(crate::i18n::tr("Stoppet.").into()));
@@ -512,6 +569,8 @@ impl Assistant {
             running.cancel.store(true, Ordering::Relaxed);
         }
         self.pending = None;
+        self.draft = None;
+        self.prefix.clear();
         self.messages.clear();
         self.entries.clear();
         self.proposals.clear();
@@ -617,6 +676,7 @@ impl Assistant {
             entries: std::mem::take(&mut self.entries),
             proposals: std::mem::take(&mut self.proposals),
             notes: self.notes.clone(),
+            prefix: self.prefix.clone(),
         };
         let text = serde_json::to_string(&saved);
         self.entries = saved.entries;
@@ -662,6 +722,7 @@ impl Assistant {
         self.entries = saved.entries;
         self.proposals = saved.proposals;
         self.notes = saved.notes;
+        self.prefix = saved.prefix;
         self.resumed = !self.entries.is_empty();
         self.scroll_to_end = true;
     }
@@ -687,10 +748,54 @@ impl Assistant {
 
     fn tools(&self) -> Vec<(String, String, Value)> {
         let mut tools = procerion_mcp::help_tools();
-        if self.read_project {
+        if self.drafts() {
+            tools.extend(draft::tools());
+        } else if self.read_project {
             tools.extend(project_tools());
         }
         tools
+    }
+
+    /// Whether the assistant works on a draft of the whole project. A local model has room for
+    /// a few small tools, so it proposes ST for one source at a time.
+    fn drafts(&self) -> bool {
+        self.read_project && self.service == Service::Claude
+    }
+
+    fn system(&self) -> String {
+        if self.drafts() {
+            // The names of the buttons as the user sees them.
+            format!(
+                "{} Studio's language is `{}`; answer in the language the user writes in. The proposal's button is called «{}», and afterwards «{}».",
+                draft::PROMPT,
+                crate::i18n::code(),
+                crate::i18n::tr("Take in"),
+                crate::i18n::tr("Take back"),
+            )
+        } else {
+            system_prompt(crate::i18n::code())
+        }
+    }
+
+    /// Claude's thinking belongs to the system text and tools it was made with. When they are
+    /// others now (a newer Studio, another language, the switch for reading the project), the
+    /// thinking so far is left out; what was said and done stays.
+    fn follow_prefix(&mut self, system: &str, tools: &[(String, String, Value)]) {
+        use sha2::Digest;
+        let digest = sha2::Sha256::digest(json!([system, tools]).to_string().as_bytes());
+        let now: String = digest.iter().take(12).map(|b| format!("{b:02x}")).collect();
+        if self.prefix != now {
+            for message in &mut self.messages {
+                let Some(blocks) = message["content"].as_array_mut() else {
+                    continue;
+                };
+                blocks.retain(|b| b["type"] != "thinking" && b["type"] != "redacted_thinking");
+                if blocks.is_empty() {
+                    blocks.push(json!({"type": "text", "text": "…"}));
+                }
+            }
+            self.prefix = now;
+        }
     }
 
     fn request(&mut self, ctx: &egui::Context, steps: usize) {
@@ -734,12 +839,9 @@ impl Assistant {
             self.settings = true;
             return;
         };
-        let body = assistant_api::request_body(
-            &self.model,
-            &system_prompt(crate::i18n::code()),
-            &self.tools(),
-            &self.messages,
-        );
+        let (system, tools) = (self.system(), self.tools());
+        self.follow_prefix(&system, &tools);
+        let body = assistant_api::request_body(&self.model, &system, &tools, &self.messages);
         let (sender, events) = mpsc::channel();
         let cancel = Arc::new(AtomicBool::new(false));
         let repaint = ctx.clone();
@@ -1056,6 +1158,8 @@ impl Studio {
             base,
             new_source,
             state: ProposalState::Open,
+            draft: false,
+            changes: Vec::new(),
         });
         let index = self.assistant.proposals.len() - 1;
         self.assistant.entries.push(Entry::Proposal(index));
@@ -1197,6 +1301,26 @@ impl Studio {
             "check_st" => crate::i18n::format("Kontrollerte et forslag til {}", &[&arg("name")]),
             "build_st" if input.get("new_source").is_some() => crate::i18n::format("Prøvebygde et forslag til {}", &[&arg("name")]),
             "build_st" => crate::i18n::tr("Prøvebygde prosjektet").into(),
+            "project_info" | "list_items" | "get_tasks" | "get_tests" | "variables" => crate::i18n::tr("Read the draft").into(),
+            "read_item" | "read_diagram" => crate::i18n::format("Leste {}", &[&arg("item")]),
+            "read_setup" => crate::i18n::format("Leste {}", &[&arg("setup")]),
+            "describe_format" => crate::i18n::format("Read how {} is written", &[&arg("topic")]),
+            "list_devices" | "list_libraries" | "list_scope_views" => crate::i18n::tr("Read what Studio has to add").into(),
+            "write_item" | "write_diagram" => crate::i18n::format("Wrote {} in the draft", &[&arg("item")]),
+            "write_setup" => crate::i18n::format("Wrote {} in the draft", &[&arg("setup")]),
+            "add_item" => crate::i18n::format("Added {} to the draft", &[&arg("name")]),
+            "add_library" => crate::i18n::format("Added {} to the draft", &[&arg("library")]),
+            "add_device" => crate::i18n::format("Added {} to the draft", &[&arg("model")]),
+            "rename_item" => crate::i18n::format("Renamed {} in the draft", &[&arg("item")]),
+            "remove_item" => crate::i18n::format("Removed {} from the draft", &[&arg("item")]),
+            "set_tasks" => crate::i18n::tr("Set the tasks in the draft").into(),
+            "set_tests" => crate::i18n::tr("Wrote tests in the draft").into(),
+            "check" | "analyze" => crate::i18n::tr("Checked the draft").into(),
+            "build" => crate::i18n::tr("Built the draft").into(),
+            "run_tests" => crate::i18n::tr("Ran the tests").into(),
+            "simulate" => crate::i18n::tr("Simulated the draft").into(),
+            "read_recording" | "analyse_recording" => crate::i18n::format("Leste {}", &[&arg("recording")]),
+            "export" => crate::i18n::format("Exported the draft as {}", &[&arg("format")]),
             _ => name.to_string(),
         }
     }
@@ -1207,20 +1331,28 @@ impl Studio {
         let Some(pending) = &self.assistant.pending else {
             return;
         };
-        if let Some(build) = &pending.build {
-            let report = match build.try_recv() {
-                Ok(report) => report,
-                Err(mpsc::TryRecvError::Empty) if pending.started.elapsed() < BUILD_TIMEOUT => {
-                    ctx.request_repaint_after(std::time::Duration::from_millis(200));
+        let started = pending.started.elapsed();
+        let answer = match &pending.wait {
+            Wait::Check(_) => None,
+            Wait::Build(build) => Some((build.try_recv().map(Ok), BUILD_TIMEOUT, "The trial build did not finish within 5 minutes.")),
+            Wait::Draft(call) => Some((call.try_recv(), draft::CALL_TIMEOUT, "The call did not finish within 10 minutes and was stopped.")),
+        };
+        if let Some((answer, limit, late)) = answer {
+            let outcome = match answer {
+                Ok(outcome) => outcome,
+                Err(mpsc::TryRecvError::Empty) if started < limit => {
+                    ctx.request_repaint_after(std::time::Duration::from_millis(100));
                     return;
                 }
-                Err(mpsc::TryRecvError::Empty) => "The trial build did not finish within 5 minutes.".into(),
-                Err(mpsc::TryRecvError::Disconnected) => "The trial build stopped without a result.".into(),
+                Err(mpsc::TryRecvError::Empty) => {
+                    if let (Wait::Draft(_), Some(draft)) = (&pending.wait, &self.assistant.draft) {
+                        draft.stop();
+                    }
+                    Err(late.into())
+                }
+                Err(mpsc::TryRecvError::Disconnected) => Err("It stopped without a result.".into()),
             };
-            let mut pending = self.assistant.pending.take().unwrap();
-            pending.results[pending.slot]["content"] = json!(clip(report));
-            self.assistant.messages.push(json!({"role": "user", "content": pending.results}));
-            self.assistant.request(ctx, pending.steps + 1);
+            self.assistant_answer(ctx, outcome);
             return;
         }
         let Some(checker) = &mut self.assistant.checker else {
@@ -1232,7 +1364,10 @@ impl Studio {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
             return;
         }
-        let mut text = pending.local.clone();
+        let mut text = match &pending.wait {
+            Wait::Check(local) => local.clone(),
+            _ => String::new(),
+        };
         match (&checker.result, timed_out && checker.busy) {
             (_, true) => text.push_str("Check ST did not finish within 90 seconds.\n"),
             (Some(Ok(report)), _) => {
@@ -1254,12 +1389,7 @@ impl Studio {
             (Some(Err(error)), _) => text.push_str(&format!("Check ST is not available: {error}\n")),
             (None, _) => text.push_str("Check ST gave no result.\n"),
         }
-        let mut pending = self.assistant.pending.take().unwrap();
-        pending.results[pending.slot]["content"] = json!(clip(text));
-        self.assistant
-            .messages
-            .push(json!({"role": "user", "content": pending.results}));
-        self.assistant.request(ctx, pending.steps + 1);
+        self.assistant_answer(ctx, Ok(text));
     }
 
     fn assistant_poll(&mut self, ctx: &egui::Context) {
@@ -1289,10 +1419,11 @@ impl Studio {
             Ok(message) => message,
             Err(error) => {
                 self.assistant.entries.push(Entry::Error(error));
+                self.assistant_offer_draft();
                 return;
             }
         };
-        let content = message["content"].clone();
+        let content = assistant_api::after_fallback(message["content"].clone());
         self.assistant
             .messages
             .push(json!({"role": "assistant", "content": content}));
@@ -1308,76 +1439,8 @@ impl Studio {
         }
         match message["stop_reason"].as_str() {
             Some("tool_use") => {
-                let mut results = Vec::new();
-                let mut waiting: Option<(usize, String)> = None;
-                let mut building: Option<mpsc::Receiver<String>> = None;
-                for block in blocks.iter().filter(|b| b["type"] == "tool_use") {
-                    let name = block["name"].as_str().unwrap_or("");
-                    let input = &block["input"];
-                    self.assistant
-                        .entries
-                        .push(Entry::Tool(Self::tool_line(name, input)));
-                    let waits = matches!(name, "check_st" | "build_st")
-                        && self.assistant.read_project
-                        && input.get("__invalid_json").is_none();
-                    let outcome = if waits && waiting.is_some() {
-                        Err("Run one check_st or build_st at a time; call it again after this result.".to_string())
-                    } else if waits && name == "build_st" {
-                        match self.assistant_start_build(input) {
-                            Ok(receiver) => {
-                                building = Some(receiver);
-                                waiting = Some((results.len(), String::new()));
-                                Ok(String::new())
-                            }
-                            Err(error) => Err(error),
-                        }
-                    } else if waits {
-                        match self.assistant_check_bundle(input) {
-                            Ok((bundle, local)) => {
-                                let checker = self.assistant.checker.get_or_insert_with(Default::default);
-                                checker.request(bundle, ctx);
-                                waiting = Some((results.len(), local));
-                                Ok(String::new())
-                            }
-                            Err(error) => Err(error),
-                        }
-                    } else {
-                        self.assistant_tool(ctx, name, input)
-                    };
-                    let (text, error) = match outcome {
-                        Ok(text) => (clip(text), false),
-                        Err(text) => (text, true),
-                    };
-                    results.push(json!({
-                        "type": "tool_result",
-                        "tool_use_id": block["id"],
-                        "content": text,
-                        "is_error": error
-                    }));
-                }
-                if let Some((slot, local)) = waiting {
-                    self.assistant.pending = Some(Pending {
-                        results,
-                        slot,
-                        local,
-                        steps,
-                        started: std::time::Instant::now(),
-                        build: building,
-                    });
-                    return;
-                }
-                self.assistant
-                    .messages
-                    .push(json!({"role": "user", "content": results}));
-                if steps >= MAX_STEPS {
-                    self.assistant.entries.push(Entry::Error(
-                        crate::i18n::tr("Assistenten stoppet etter mange steg. Skriv «fortsett» for å la den jobbe videre.").into(),
-                    ));
-                    // The conversation must end with the assistant's turn or a user message
-                    // that the next request answers; the tool results are kept for that.
-                    return;
-                }
-                self.assistant.request(ctx, steps + 1);
+                let calls = blocks.iter().filter(|b| b["type"] == "tool_use").cloned().collect();
+                self.assistant_run_calls(ctx, calls, Vec::new(), steps);
             }
             Some("max_tokens") => self.assistant.entries.push(Entry::Error(
                 crate::i18n::tr("Svaret ble for langt og ble kuttet. Be om en kortere versjon.").into(),
@@ -1387,12 +1450,82 @@ impl Studio {
             )),
             _ => {}
         }
+        if message["stop_reason"] != "tool_use" {
+            // A call that was cut off still needs an answer before the conversation goes on.
+            let cut: Vec<Value> = blocks
+                .iter()
+                .filter(|b| b["type"] == "tool_use")
+                .map(|call| tool_result(call, Err("Not run: the reply was cut off before this call was complete.".into())))
+                .collect();
+            if !cut.is_empty() {
+                self.assistant.messages.push(json!({"role": "user", "content": cut}));
+            }
+            self.assistant_offer_draft();
+        }
+    }
+
+    /// Answers the calls of one reply in their order; stops at one that takes time.
+    fn assistant_run_calls(&mut self, ctx: &egui::Context, mut calls: std::collections::VecDeque<Value>, mut results: Vec<Value>, steps: usize) {
+        while let Some(call) = calls.front().cloned() {
+            let name = call["name"].as_str().unwrap_or("").to_owned();
+            let input = &call["input"];
+            self.assistant.entries.push(Entry::Tool(Self::tool_line(&name, input)));
+            self.assistant.scroll_to_end = true;
+            let ready = self.assistant.read_project && input.get("__invalid_json").is_none();
+            let waits = if ready && self.assistant.drafts() && draft::is_draft_tool(&name) {
+                self.assistant_draft_call(&name, input).map(|r| Some(Wait::Draft(r)))
+            } else if ready && name == "build_st" {
+                self.assistant_start_build(input).map(|r| Some(Wait::Build(r)))
+            } else if ready && name == "check_st" {
+                self.assistant_check_bundle(input).map(|(bundle, local)| {
+                    self.assistant.checker.get_or_insert_with(Default::default).request(bundle, ctx);
+                    Some(Wait::Check(local))
+                })
+            } else {
+                Ok(None)
+            };
+            let outcome = match waits {
+                Ok(Some(wait)) => {
+                    self.assistant.pending = Some(Pending { results, calls, wait, steps, started: std::time::Instant::now() });
+                    ctx.request_repaint();
+                    return;
+                }
+                Ok(None) => self.assistant_tool(ctx, &name, input),
+                Err(error) => Err(error),
+            };
+            results.push(tool_result(&call, outcome));
+            calls.pop_front();
+        }
+        self.assistant.messages.push(json!({"role": "user", "content": results}));
+        if steps >= if self.assistant.drafts() { MAX_DRAFT_STEPS } else { MAX_STEPS } {
+            // The tool results are kept: the next message goes on from them.
+            self.assistant.entries.push(Entry::Error(
+                crate::i18n::tr("Assistenten stoppet etter mange steg. Skriv «fortsett» for å la den jobbe videre.").into(),
+            ));
+            self.assistant_offer_draft();
+            return;
+        }
+        self.assistant.request(ctx, steps + 1);
+    }
+
+    /// The call that waited is answered; the rest of the reply's calls follow.
+    fn assistant_answer(&mut self, ctx: &egui::Context, outcome: Result<String, String>) {
+        let Some(mut pending) = self.assistant.pending.take() else {
+            return;
+        };
+        if let Some(call) = pending.calls.pop_front() {
+            pending.results.push(tool_result(&call, outcome));
+        }
+        self.assistant_run_calls(ctx, pending.calls, pending.results, pending.steps);
     }
 
     fn apply_proposal(&mut self, index: usize) {
         let Some(proposal) = self.assistant.proposals.get(index) else {
             return;
         };
+        if proposal.draft {
+            return self.apply_draft(index);
+        }
         let (owner, object, base, new_source, label) = (
             proposal.owner,
             proposal.object.clone(),
@@ -1452,11 +1585,26 @@ impl Studio {
             return;
         }
         let mut apply = None;
+        let mut draft_choice = None;
+        // Looked at when it matters, and not in every frame of a large project.
+        let open = self.assistant.proposals.iter().rposition(|p| p.draft && p.state == ProposalState::Open);
+        let behind = open.is_some_and(|at| {
+            let id = egui::Id::new("assistant-draft-behind");
+            let time = ctx.input(|i| i.time);
+            match ctx.data(|d| d.get_temp::<(usize, f64, bool)>(id)) {
+                Some((was, looked, behind)) if was == at && time - looked < 1.0 => behind,
+                _ => {
+                    let behind = self.draft_is_behind(&self.assistant.proposals[at]);
+                    ctx.data_mut(|d| d.insert_temp(id, (at, time, behind)));
+                    behind
+                }
+            }
+        });
         let width = ctx.screen_rect().width();
         egui::SidePanel::right("assistant")
             .resizable(true)
-            .default_width((width * 0.3).clamp(280.0, 400.0))
-            .min_width(260.0)
+            .default_width((width * 0.3).clamp(320.0, 440.0))
+            .min_width(300.0)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.strong(crate::i18n::tr("Assistent"));
@@ -1539,7 +1687,13 @@ impl Studio {
                                     ui.colored_label(crate::theme::warning(), text);
                                 }
                                 Entry::Proposal(p) => {
-                                    if let Some(proposal) = self.assistant.proposals.get(*p) {
+                                    if let Some(proposal) = self.assistant.proposals.get(*p).filter(|p| p.draft) {
+                                        let open = proposal.state == ProposalState::Open;
+                                        let card = draft::card(ui, *p, proposal, open && behind, self.current_runtime().connected(), self.assistant.busy());
+                                        if let Some(choice) = card {
+                                            draft_choice = Some((*p, choice));
+                                        }
+                                    } else if let Some(proposal) = self.assistant.proposals.get(*p) {
                                         if let Some(choice) = proposal_ui(ui, *p, proposal) {
                                             apply = Some((*p, choice));
                                         }
@@ -1563,10 +1717,13 @@ impl Studio {
                                 ui.weak(what);
                             });
                         }
-                        if self.assistant.pending.is_some() {
+                        if let Some(pending) = &self.assistant.pending {
                             ui.horizontal(|ui| {
                                 ui.spinner();
-                                ui.weak(crate::i18n::tr("Kontrollerer forslaget med Kontroller ST …"));
+                                ui.weak(match pending.wait {
+                                    Wait::Draft(_) => crate::i18n::tr("Working on the draft …"),
+                                    _ => crate::i18n::tr("Kontrollerer forslaget med Kontroller ST …"),
+                                });
                             });
                         }
                         if self.assistant.scroll_to_end {
@@ -1592,6 +1749,7 @@ impl Studio {
                     if self.assistant.busy() {
                         if ui.button(crate::i18n::tr("Stopp")).clicked() {
                             self.assistant.stop();
+                            self.assistant_offer_draft();
                         }
                     } else if (ui
                         .add_enabled(!self.assistant.input.trim().is_empty(), egui::Button::new(crate::i18n::tr("Send")))
@@ -1605,6 +1763,12 @@ impl Studio {
                     ui.weak(self.assistant.model_label());
                 });
             });
+        match draft_choice {
+            Some((index, draft::Choice::Apply)) => self.apply_draft(index),
+            Some((index, draft::Choice::Reject)) => self.reject_draft(index),
+            Some((index, draft::Choice::Undo)) => self.undo_draft(index),
+            None => {}
+        }
         match apply {
             Some((index, true)) => self.apply_proposal(index),
             Some((index, false)) => {
@@ -1783,50 +1947,6 @@ impl Studio {
     }
 }
 
-/// Text with ``` code blocks in monospace frames, each with a copy button.
-fn markdown_ui(ui: &mut egui::Ui, id: usize, text: &str) {
-    let mut in_code = false;
-    let mut chunk = String::new();
-    let mut block = 0;
-    let flush = |ui: &mut egui::Ui, chunk: &mut String, code: bool, block: usize| {
-        let text = chunk.trim_matches('\n').to_string();
-        chunk.clear();
-        if text.is_empty() {
-            return;
-        }
-        if code {
-            egui::Frame::group(ui.style()).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal(|ui| {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-                        if ui
-                            .push_id((id, block), |ui| ui.small_button(crate::i18n::tr("Kopier")))
-                            .inner
-                            .clicked()
-                        {
-                            ui.ctx().copy_text(text.clone());
-                        }
-                    });
-                });
-                ui.label(egui::RichText::new(&text).monospace());
-            });
-        } else {
-            ui.label(text);
-        }
-    };
-    for line in text.lines() {
-        if line.trim_start().starts_with("```") {
-            flush(ui, &mut chunk, in_code, block);
-            block += 1;
-            in_code = !in_code;
-            continue;
-        }
-        chunk.push_str(line);
-        chunk.push('\n');
-    }
-    flush(ui, &mut chunk, in_code, block);
-}
-
 /// A proposal with its diff and the Apply and Reject buttons: `Some(true)` when Apply was
 /// clicked, `Some(false)` for Reject.
 fn proposal_ui(ui: &mut egui::Ui, index: usize, proposal: &Proposal) -> Option<bool> {
@@ -1844,36 +1964,7 @@ fn proposal_ui(ui: &mut egui::Ui, index: usize, proposal: &Proposal) -> Option<b
         egui::CollapsingHeader::new(crate::i18n::tr("Vis endringen"))
             .id_salt(("assistant-diff", index))
             .default_open(added + removed <= 40)
-            .show(ui, |ui| {
-                egui::ScrollArea::vertical()
-                    .id_salt(("assistant-diff-scroll", index))
-                    .max_height(260.0)
-                    .show(ui, |ui| {
-                        // Unchanged lines only next to a change.
-                        let near = |i: usize| {
-                            diff[i.saturating_sub(2)..(i + 3).min(diff.len())]
-                                .iter()
-                                .any(|(k, _)| *k != ' ')
-                        };
-                        let mut skipped = false;
-                        for (i, (kind, line)) in diff.iter().enumerate() {
-                            if *kind == ' ' && !near(i) {
-                                if !skipped {
-                                    ui.weak("…");
-                                    skipped = true;
-                                }
-                                continue;
-                            }
-                            skipped = false;
-                            let text = egui::RichText::new(format!("{kind} {line}")).monospace();
-                            match kind {
-                                '+' => ui.colored_label(crate::theme::success(), text),
-                                '-' => ui.colored_label(crate::theme::warning(), text),
-                                _ => ui.label(text),
-                            };
-                        }
-                    });
-            });
+            .show(ui, |ui| diff_ui(ui, (index, 0), &proposal.base, &proposal.new_source));
         match proposal.state {
             ProposalState::Open => {
                 ui.horizontal(|ui| {
@@ -1888,12 +1979,38 @@ fn proposal_ui(ui: &mut egui::Ui, index: usize, proposal: &Proposal) -> Option<b
             ProposalState::Applied => {
                 ui.weak(crate::i18n::tr("Satt inn i editoren. Angre (Ctrl+Z) fjerner den. Husk å lagre."));
             }
-            ProposalState::Rejected => {
+            _ => {
                 ui.weak(crate::i18n::tr("Avvist."));
             }
         }
     });
     choice
+}
+
+/// The lines that differ, with a little around them.
+fn diff_ui(ui: &mut egui::Ui, id: (usize, usize), before: &str, after: &str) {
+    let diff = line_diff(before, after);
+    egui::ScrollArea::vertical().id_salt(("assistant-diff-scroll", id)).max_height(260.0).show(ui, |ui| {
+        // Unchanged lines only next to a change.
+        let near = |i: usize| diff[i.saturating_sub(2)..(i + 3).min(diff.len())].iter().any(|(k, _)| *k != ' ');
+        let mut skipped = false;
+        for (i, (kind, line)) in diff.iter().enumerate() {
+            if *kind == ' ' && !near(i) {
+                if !skipped {
+                    ui.weak("…");
+                    skipped = true;
+                }
+                continue;
+            }
+            skipped = false;
+            let text = egui::RichText::new(format!("{kind} {line}")).monospace();
+            match kind {
+                '+' => ui.colored_label(crate::theme::success(), text),
+                '-' => ui.colored_label(crate::theme::warning(), text),
+                _ => ui.label(text),
+            };
+        }
+    });
 }
 
 /// How long the assistant waits for a trial build.
@@ -1949,7 +2066,13 @@ mod tests {
         let mut assistant = Assistant::default();
         let names: Vec<String> = assistant.tools().into_iter().map(|t| t.0).collect();
         assert!(names.contains(&"read_help_page".to_string()));
-        assert!(names.contains(&"propose_st_change".to_string()));
+        assert!(names.contains(&"write_diagram".to_string()) && names.contains(&"get_watch_values".to_string()));
+        assert!(!names.contains(&"propose_st_change".to_string()) && !names.contains(&"new_project".to_string()));
+        assert_eq!(names.len(), names.iter().collect::<std::collections::BTreeSet<_>>().len());
+        assert!(assistant.system().contains("SFC, FBD and Ladder are diagrams"));
+        assistant.service = Service::Ollama;
+        let names: Vec<String> = assistant.tools().into_iter().map(|t| t.0).collect();
+        assert!(names.contains(&"propose_st_change".to_string()) && !names.contains(&"write_diagram".to_string()));
         assistant.read_project = false;
         let names: Vec<String> = assistant.tools().into_iter().map(|t| t.0).collect();
         assert!(!names.contains(&"read_source".to_string()));
@@ -2281,7 +2404,7 @@ mod tests {
         let result = &body["messages"][2]["content"][0];
         assert_eq!(result["tool_use_id"], "toolu_b");
         assert_eq!(result["is_error"], true);
-        assert!(result["content"].as_str().unwrap().contains("runtime package"), "{result}");
+        assert!(result["content"].as_str().unwrap().contains("PLC"), "{result}");
         assert_eq!(studio.source, "PROGRAM Main\nVAR\n    A : BOOL;\nEND_VAR\nEND_PROGRAM\n");
         let tools = project_tools();
         assert!(tools.iter().any(|(name, _, _)| name == "build_st"));
@@ -2305,12 +2428,11 @@ mod tests {
         studio.assistant.messages.push(json!({"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "build_st", "input": {}}]}));
         let (sender, receiver) = mpsc::channel();
         studio.assistant.pending = Some(Pending {
-            results: vec![json!({"type": "tool_result", "tool_use_id": "t", "content": "", "is_error": false})],
-            slot: 0,
-            local: String::new(),
+            results: Vec::new(),
+            calls: [json!({"type": "tool_use", "id": "t", "name": "build_st", "input": {}})].into(),
+            wait: Wait::Build(receiver),
             steps: 1,
             started: std::time::Instant::now(),
-            build: Some(receiver),
         });
         studio.assistant_poll(&ctx);
         assert!(studio.assistant.pending.is_some(), "waits for the build");
@@ -2614,18 +2736,31 @@ mod tests {
         let mut assistant = Assistant::default();
         assistant.messages.push(json!({"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "check_st", "input": {}}]}));
         assistant.pending = Some(Pending {
-            results: vec![json!({"type": "tool_result", "tool_use_id": "t", "content": "", "is_error": false})],
-            slot: 0,
-            local: String::new(),
+            results: Vec::new(),
+            calls: [json!({"type": "tool_use", "id": "t", "name": "check_st", "input": {}})].into(),
+            wait: Wait::Check(String::new()),
             steps: 1,
             started: std::time::Instant::now(),
-            build: None,
         });
         assistant.stop();
         assert!(!assistant.busy());
         let last = assistant.messages.last().unwrap();
         assert_eq!(last["content"][0]["tool_use_id"], "t");
         assert_eq!(last["content"][0]["is_error"], true);
+    }
+
+    #[test]
+    fn thinking_is_left_out_once_when_the_tools_or_the_system_text_are_others() {
+        let mut assistant = Assistant::default();
+        let turn = |text: &str| json!({"role": "assistant", "content": [{"type": "thinking", "thinking": "", "signature": "s"}, {"type": "text", "text": text}]});
+        assistant.messages = vec![json!({"role": "user", "content": "a"}), turn("b")];
+        assistant.follow_prefix("system", &[]);
+        assert_eq!(assistant.messages[1]["content"], json!([{"type": "text", "text": "b"}]));
+        assistant.messages.push(turn("c"));
+        assistant.follow_prefix("system", &[]);
+        assert_eq!(assistant.messages[2], turn("c"), "the same tools: nothing sent before is changed");
+        assistant.follow_prefix("system", &[("t".into(), String::new(), json!({}))]);
+        assert_eq!(assistant.messages[2]["content"].as_array().unwrap().len(), 1);
     }
 
     #[test]

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>Ahu · Network 5: Supply air temperature</title>
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Ahu · Network 5: Supply air temperature</text>
+<text x="10" y="19.65" font-size="3.2">FB_PI keeps the supply air at its setpoint while the fans run; its signal (0..100 %) is the heat demand. Gain and integral time are written on the pins.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="61.52,42.56 64.88,42.56 64.88,42.56 156.72,42.56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="207.12,42.56 210.48,42.56 210.48,42.56 229.52,42.56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="61.52,82.88 64.88,82.88 64.88,49.28 156.72,49.28" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="61.52,123.2 67.4,123.2 67.4,56 156.72,56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="11.12" y="29.12" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="11.12,36.4 61.52,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="36.32" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="59.56" y="43.62" font-size="2.94" text-anchor="end">OUT</text>
+<text x="36.32" y="60.85" font-size="3.36" text-anchor="middle">FansOn</text>
+<rect x="11.12" y="69.44" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="11.12,76.72 61.52,76.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="36.32" y="74.39" font-size="3.64" text-anchor="middle" font-weight="bold">REAL IN</text>
+<text x="59.56" y="83.94" font-size="2.94" text-anchor="end">OUT</text>
+<text x="36.32" y="101.17" font-size="3.36" text-anchor="middle">SupplySetpoint</text>
+<rect x="11.12" y="109.76" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="11.12,117.04 61.52,117.04" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="36.32" y="114.71" font-size="3.64" text-anchor="middle" font-weight="bold">REAL IN</text>
+<text x="59.56" y="124.26" font-size="2.94" text-anchor="end">OUT</text>
+<text x="36.32" y="141.49" font-size="3.36" text-anchor="middle">SupplyTemp</text>
+<rect x="156.72" y="29.12" width="50.4" height="60.48" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="156.72,36.4 207.12,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="181.92" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">FB_PI</text>
+<text x="158.68" y="43.62" font-size="2.94">ENABLE</text>
+<text x="158.68" y="50.34" font-size="2.94">SETPOINT</text>
+<text x="158.68" y="57.06" font-size="2.94">ACTUAL</text>
+<text x="158.68" y="63.78" font-size="2.94">GAIN</text>
+<polyline points="153.36,62.72 156.72,62.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="63.78" font-size="2.94" text-anchor="end">4.0</text>
+<text x="158.68" y="70.5" font-size="2.94">INTEGRALTIME</text>
+<polyline points="153.36,69.44 156.72,69.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="70.5" font-size="2.94" text-anchor="end">T#60s</text>
+<text x="158.68" y="77.22" font-size="2.94">CYCLETIME</text>
+<polyline points="153.36,76.16 156.72,76.16" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="77.22" font-size="2.94" text-anchor="end">TaskCycle</text>
+<text x="205.16" y="43.62" font-size="2.94" text-anchor="end">SIGNAL</text>
+<text x="205.16" y="50.34" font-size="2.94" text-anchor="end">ERROR</text>
+<text x="181.92" y="87.73" font-size="3.36" text-anchor="middle">Controller</text>
+<rect x="229.52" y="29.12" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="229.52,36.4 279.92,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="254.72" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">REAL OUT</text>
+<text x="231.48" y="43.62" font-size="2.94">IN</text>
+<text x="254.72" y="60.85" font-size="3.36" text-anchor="middle">Demand</text>
+</g>
+</svg>

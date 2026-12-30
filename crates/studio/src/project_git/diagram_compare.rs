@@ -547,7 +547,8 @@ fn extract(text: Option<&str>) -> Result<BTreeMap<Key, Snapshot>, String> {
                 {
                     return Err("Diagram coordinates exceed the preview limit. Use Raw file for this snapshot.".into());
                 }
-                for (i, n) in doc.networks.into_iter().enumerate() {
+                for (i, mut n) in doc.networks.into_iter().enumerate() {
+                    n.uid.clear();
                     if n.name.chars().count() > 512 {
                         return Err("Diagram network names exceed 512 characters.".into());
                     }
@@ -562,7 +563,8 @@ fn extract(text: Option<&str>) -> Result<BTreeMap<Key, Snapshot>, String> {
             crate::objects::Language::Ld => {
                 let doc = o.ladder.ok_or("Missing LD document")?;
                 doc.validate()?;
-                for (i, r) in doc.rungs.into_iter().enumerate() {
+                for (i, mut r) in doc.rungs.into_iter().enumerate() {
+                    r.uid.clear();
                     if r.name.chars().count() > 512 {
                         return Err("Diagram network names exceed 512 characters.".into());
                     }
@@ -575,7 +577,8 @@ fn extract(text: Option<&str>) -> Result<BTreeMap<Key, Snapshot>, String> {
                 }
             }
             crate::objects::Language::Sfc => {
-                let chart = o.sfc.ok_or("Missing SFC chart")?;
+                let mut chart = o.sfc.ok_or("Missing SFC chart")?;
+                chart.uid.clear();
                 // The chart and each macro step's own chart are compared and drawn on their own
                 // (Studio 0.999.281), so a change inside a macro step shows where it is.
                 for (index, (id, title, level, path)) in sfc_levels(&chart).into_iter().enumerate() {
@@ -1475,7 +1478,7 @@ fn sfc_levels(chart: &crate::sfc::Chart) -> Vec<SfcLevel> {
         let mut level = chart.clone();
         for step in &mut level.steps {
             if let Some(body) = &mut step.body {
-                *body = crate::sfc::Chart { schema_version: body.schema_version, reset: String::new(), steps: Vec::new(), transitions: Vec::new() };
+                *body = crate::sfc::Chart { uid: String::new(), schema_version: body.schema_version, reset: String::new(), steps: Vec::new(), transitions: Vec::new() };
             }
         }
         out.push((key, title, level, path.to_vec()));

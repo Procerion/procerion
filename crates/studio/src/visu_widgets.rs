@@ -194,7 +194,7 @@ pub fn energy_branches(rows: &[DataRow], signals: &dyn SignalSource, sample: &st
             match signals.signal(&row.binding) {
                 WidgetSignal::Sample => fallback,
                 signal => {
-                    let value = row_value(signal);
+                    let value = rounded(&row_value(signal), row.decimals);
                     let unit = row.unit.trim();
                     if unit.is_empty() || value == "—" {
                         value
@@ -1245,7 +1245,10 @@ pub fn paint_rows(
     }
     let values: Vec<String> = rows
         .iter()
-        .map(|row| crate::visu_native::shown_number(&row_value(signals.signal(&row.binding))).into_owned())
+        .map(|row| {
+            let value = rounded(&row_value(signals.signal(&row.binding)), row.decimals);
+            crate::visu_native::shown_number(&value).into_owned()
+        })
         .collect();
     let cells: Vec<SampleRow<'_, 3>> = rows
         .iter()
@@ -1346,6 +1349,8 @@ mod tests {
         assert_eq!(rounded("66.43217", None), "66.43217");
         assert_eq!(rounded("Mash rest", Some(1)), "Mash rest");
         assert_eq!(rounded("—", Some(1)), "—");
+        let row = DataRow { unit: "kWh".into(), decimals: Some(2), ..DataRow::default() };
+        assert_eq!(crate::visu_native::parameter_text(&row, "0.960173"), "0.96 kWh");
     }
 
     #[test]

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Pumps · Network 1: Start and stop</title>
+<rect x="0" y="0" width="297" height="210" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Pumps · Network 1: Start and stop</text>
+<text x="10" y="19.65" font-size="3.2">Start or RemoteStart for two seconds; then it holds itself until Stop, low level or a fault.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="16.19,39.35 33.74,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="37.35,39.35 54.9,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="33.74,36 33.74,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="37.35,36 37.35,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<text x="35.55" y="34.53" font-size="3.1" text-anchor="middle">StartButton</text>
+<polyline points="16.19,55.35 33.74,55.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="37.35,55.35 54.9,55.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="33.74,52 33.74,58.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="37.35,52 37.35,58.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<text x="35.55" y="50.53" font-size="3.1" text-anchor="middle">Running</text>
+<polyline points="16.19,71.35 33.74,71.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="37.35,71.35 54.9,71.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="33.74,68 33.74,74.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="37.35,68 37.35,74.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<text x="35.55" y="66.53" font-size="3.1" text-anchor="middle">RemoteStart</text>
+<polyline points="16.19,39.35 16.19,71.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="54.9,39.35 54.9,71.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="54.9,39.35 72.45,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="76.06,39.35 93.61,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="72.45,36 72.45,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="76.06,36 76.06,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="71.16,42.97 77.35,35.74" fill="none" stroke="#000000" stroke-width="0.46"/>
+<text x="74.26" y="34.53" font-size="3.1" text-anchor="middle">StopButton</text>
+<polyline points="93.61,39.35 111.16,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="114.77,39.35 132.32,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="111.16,36 111.16,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="114.77,36 114.77,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="109.87,42.97 116.06,35.74" fill="none" stroke="#000000" stroke-width="0.46"/>
+<text x="112.96" y="34.53" font-size="3.1" text-anchor="middle">LowLevel</text>
+<polyline points="132.32,39.35 149.86,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="153.48,39.35 171.02,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="149.86,36 149.86,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="153.48,36 153.48,42.71" fill="none" stroke="#000000" stroke-width="0.57"/>
+<polyline points="148.57,42.97 154.77,35.74" fill="none" stroke="#000000" stroke-width="0.46"/>
+<text x="151.67" y="34.53" font-size="3.1" text-anchor="middle">PumpFault</text>
+<polyline points="11.03,39.35 16.19,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="171.02,39.35 190.11,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="190.11" y="30.58" width="43.87" height="18.58" fill="#ffffff" stroke="#000000" stroke-width="0.46"/>
+<text x="212.05" y="34.53" font-size="3.1" text-anchor="middle" font-weight="bold">TON</text>
+<text x="191.66" y="40.33" font-size="2.71">IN</text>
+<text x="232.43" y="40.33" font-size="2.71" text-anchor="end">Q</text>
+<text x="191.66" y="46.01" font-size="2.71">PT</text>
+<polyline points="187.53,45.03 190.11,45.03" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="186.76" y="46.01" font-size="2.71" text-anchor="end">T#2000ms</text>
+<text x="232.43" y="46.01" font-size="2.71" text-anchor="end">ET</text>
+<polyline points="233.98,45.03 236.56,45.03" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="237.34" y="46.01" font-size="2.71">StartDelay</text>
+<polyline points="233.98,39.35 252.94,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="252.94,39.35 265.84,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="267.35,36.42 266.72,36.99 266.24,37.7 265.94,38.51 265.84,39.35 265.94,40.2 266.24,41.01 266.72,41.72 267.35,42.29" fill="none" stroke="#000000" stroke-width="0.52"/>
+<polyline points="271.56,36.42 272.19,36.99 272.66,37.7 272.96,38.51 273.07,39.35 272.96,40.2 272.66,41.01 272.19,41.72 271.56,42.29" fill="none" stroke="#000000" stroke-width="0.52"/>
+<polyline points="273.07,39.35 285.97,39.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="269.45" y="34.28" font-size="3.1" text-anchor="middle">Running</text>
+<polyline points="252.94,55.35 265.84,55.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="267.35,52.42 266.72,52.99 266.24,53.7 265.94,54.5 265.84,55.35 265.94,56.2 266.24,57 266.72,57.72 267.35,58.29" fill="none" stroke="#000000" stroke-width="0.52"/>
+<polyline points="271.56,52.42 272.19,52.99 272.66,53.7 272.96,54.5 273.07,55.35 272.96,56.2 272.66,57 272.19,57.72 271.56,58.29" fill="none" stroke="#000000" stroke-width="0.52"/>
+<polyline points="273.07,55.35 285.97,55.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<text x="269.45" y="50.28" font-size="3.1" text-anchor="middle">PumpLamp</text>
+<polyline points="252.94,39.35 252.94,55.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="11.03,29.03 11.03,77.55" fill="none" stroke="#000000" stroke-width="0.77"/>
+<polyline points="285.97,29.03 285.97,77.55" fill="none" stroke="#000000" stroke-width="0.77"/>
+</g>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="431.8mm" height="279.4mm" viewBox="0 0 431.8 279.4">
+<title>FB_Brewday · Macro step Mash</title>
+<rect x="0" y="0" width="431.8" height="279.4" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">FB_Brewday · Macro step Mash</text>
+<text x="421.8" y="13.76" font-size="3.5" text-anchor="end">Sheet 2 of 3</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="30.53,37.87 30.53,50.87" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,50.87 30.53,55.02" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,55.02 30.53,59.18" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,59.18 30.53,71.13" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,71.13 30.53,74.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polygon points="30.53,74.77 29.49,72.95 31.57,72.95"/>
+<polyline points="25.33,55.02 35.73,55.02" fill="none" stroke="#000000" stroke-width="1.04"/>
+<text x="37.28" y="56.15" font-size="3.12">MashTemperature &gt;= StrikeTemp - 0.3 OR Skip</text>
+<polyline points="30.53,83.61 30.53,92.44" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,92.44 30.53,96.6" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,96.6 30.53,100.76" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,100.76 30.53,112.71" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,112.71 30.53,116.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polygon points="30.53,116.35 29.49,114.53 31.57,114.53"/>
+<polyline points="25.33,96.6 35.73,96.6" fill="none" stroke="#000000" stroke-width="1.04"/>
+<text x="37.28" y="97.72" font-size="3.12">Confirmed OR Skip</text>
+<polyline points="30.53,125.18 30.53,138.18" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,138.18 30.53,142.33" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,142.33 30.53,146.49" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,146.49 30.53,158.44" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,158.44 30.53,162.08" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polygon points="30.53,162.08 29.49,160.26 31.57,160.26"/>
+<polyline points="25.33,142.33 35.73,142.33" fill="none" stroke="#000000" stroke-width="1.04"/>
+<text x="37.28" y="143.46" font-size="3.12">Counted &gt;= Duration OR Skip</text>
+<polyline points="30.53,170.92 30.53,183.91" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,183.91 30.53,188.07" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,188.07 30.53,192.22" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,192.22 30.53,204.18" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,204.18 30.53,207.82" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polygon points="30.53,207.82 29.49,206 31.57,206"/>
+<polyline points="25.33,188.07 35.73,188.07" fill="none" stroke="#000000" stroke-width="1.04"/>
+<text x="37.28" y="189.19" font-size="3.12">Counted &gt;= Duration OR Skip</text>
+<polyline points="30.53,216.65 30.53,229.64" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,229.64 30.53,233.8" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,233.8 30.53,237.96" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,237.96 30.53,249.91" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polyline points="30.53,249.91 30.53,253.55" fill="none" stroke="#000000" stroke-width="0.36"/>
+<polygon points="30.53,253.55 29.49,251.73 31.57,251.73"/>
+<polyline points="25.33,233.8 35.73,233.8" fill="none" stroke="#000000" stroke-width="1.04"/>
+<text x="37.28" y="234.92" font-size="3.12">Counted &gt;= Duration OR Skip</text>
+<rect x="11.04" y="29.04" width="38.98" height="8.83" fill="#ffffff" stroke="#000000" stroke-width="0.52"/>
+<rect x="12.08" y="30.08" width="36.9" height="6.76" fill="#ffffff" stroke="#000000" stroke-width="0.31"/>
+<text x="30.53" y="34.58" font-size="3.12" text-anchor="middle" font-weight="bold">StrikeWater</text>
+<polyline points="50.02,33.46 52.62,33.46" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="31.38" width="93.76" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="34.44" font-size="2.73">P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := MashTemperature; }</text>
+<polyline points="50.02,37.61 52.62,37.61" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="35.54" width="174.62" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<g><title>N { Step := 1; StepName := 'Strike water'; Message := 'Heating the strike water'; MashSetpoint := StrikeTemp; KettleSetpoint := 0.0; Duration := 0.0; Progress := 0.0; IF StrikeTemp &gt; StartTemp THEN Progress := (MashTemperature - StartTemp) / (StrikeTemp - StartTemp) * 100.0; END_IF; NextTarget := 'Mash in: add the grain'; }</title><text x="54.17" y="38.6" font-size="2.73">N { Step := 1; StepName := 'Strike water'; Message := 'Heating the strike water'; MashSetpoint := StrikeTemp; KettleSetpoint := 0.0…</text></g>
+<rect x="52.62" y="39.69" width="13.32" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="42.75" font-size="2.73">N Pump</text>
+<rect x="11.04" y="74.77" width="38.98" height="8.83" fill="#ffffff" stroke="#000000" stroke-width="0.52"/>
+<text x="30.53" y="80.31" font-size="3.12" text-anchor="middle" font-weight="bold">MashIn</text>
+<polyline points="50.02,79.19 52.62,79.19" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="77.11" width="174.62" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<g><title>N { Step := 2; StepName := 'Mash in'; Message := 'Add the grain, then confirm'; MashSetpoint := StrikeTemp; KettleSetpoint := 0.0; Duration := 0.0; Progress := 100.0; NextTarget := CONCAT('Mash rest ', FC_Temp(Rest1Temp)); }</title><text x="54.17" y="80.17" font-size="2.73">N { Step := 2; StepName := 'Mash in'; Message := 'Add the grain, then confirm'; MashSetpoint := StrikeTemp; KettleSetpoint := 0.0;…</text></g>
+<polyline points="50.02,83.35 52.62,83.35" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="81.27" width="15.31" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="84.33" font-size="2.73">N Waiting</text>
+<rect x="11.04" y="116.35" width="38.98" height="8.83" fill="#ffffff" stroke="#000000" stroke-width="0.52"/>
+<text x="30.53" y="121.89" font-size="3.12" text-anchor="middle" font-weight="bold">Rest1</text>
+<polyline points="50.02,120.77 52.62,120.77" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="118.69" width="93.76" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="121.75" font-size="2.73">P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := MashTemperature; }</text>
+<polyline points="50.02,124.92 52.62,124.92" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="122.84" width="174.62" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<g><title>N { Step := 3; StepName := 'Mash rest 1'; Message := 'Mash rest'; MashSetpoint := Rest1Temp; KettleSetpoint := 0.0; Duration := TIME_TO_REAL(Rest1Time) / 1000.0; IF ABS(MashTemperature - Rest1Temp) &lt;= 1.0 AND NOT Holding THEN Counted := Counted + Seconds; ELSIF MashTemperature &lt; Rest1Temp - 1.0 THEN Message := 'Heating to the rest'; END_IF; Progress := 0.0; IF Duration &gt; 0.0 THEN Progress := Counted / Duration * 100.0; END_IF; NextTarget := CONCAT('Mash out ', FC_Temp(MashOutTemp)); }</title><text x="54.17" y="125.91" font-size="2.73">N { Step := 3; StepName := 'Mash rest 1'; Message := 'Mash rest'; MashSetpoint := Rest1Temp; KettleSetpoint := 0.0; Duration := TI…</text></g>
+<rect x="52.62" y="127" width="13.32" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="130.06" font-size="2.73">N Pump</text>
+<rect x="11.04" y="162.08" width="38.98" height="8.83" fill="#ffffff" stroke="#000000" stroke-width="0.52"/>
+<text x="30.53" y="167.62" font-size="3.12" text-anchor="middle" font-weight="bold">Rest2</text>
+<polyline points="50.02,166.5 52.62,166.5" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="164.42" width="93.76" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="167.48" font-size="2.73">P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := MashTemperature; }</text>
+<polyline points="50.02,170.66 52.62,170.66" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="168.58" width="174.62" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<g><title>N { Step := 4; StepName := 'Mash rest 2'; Message := 'Mash rest'; MashSetpoint := Rest2Temp; KettleSetpoint := 0.0; Duration := TIME_TO_REAL(Rest2Time) / 1000.0; IF ABS(MashTemperature - Rest2Temp) &lt;= 1.0 AND NOT Holding THEN Counted := Counted + Seconds; ELSIF MashTemperature &lt; Rest2Temp - 1.0 THEN Message := 'Heating to the rest'; END_IF; Progress := 0.0; IF Duration &gt; 0.0 THEN Progress := Counted / Duration * 100.0; END_IF; NextTarget := CONCAT('Mash out ', FC_Temp(MashOutTemp)); }</title><text x="54.17" y="171.64" font-size="2.73">N { Step := 4; StepName := 'Mash rest 2'; Message := 'Mash rest'; MashSetpoint := Rest2Temp; KettleSetpoint := 0.0; Duration := TI…</text></g>
+<rect x="52.62" y="172.74" width="13.32" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="175.8" font-size="2.73">N Pump</text>
+<rect x="11.04" y="207.82" width="38.98" height="8.83" fill="#ffffff" stroke="#000000" stroke-width="0.52"/>
+<text x="30.53" y="213.36" font-size="3.12" text-anchor="middle" font-weight="bold">Rest3</text>
+<polyline points="50.02,212.23 52.62,212.23" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="210.15" width="93.76" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="213.22" font-size="2.73">P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := MashTemperature; }</text>
+<polyline points="50.02,216.39 52.62,216.39" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="214.31" width="174.62" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<g><title>N { Step := 5; StepName := 'Mash rest 3'; Message := 'Mash rest'; MashSetpoint := Rest3Temp; KettleSetpoint := 0.0; Duration := TIME_TO_REAL(Rest3Time) / 1000.0; IF ABS(MashTemperature - Rest3Temp) &lt;= 1.0 AND NOT Holding THEN Counted := Counted + Seconds; ELSIF MashTemperature &lt; Rest3Temp - 1.0 THEN Message := 'Heating to the rest'; END_IF; Progress := 0.0; IF Duration &gt; 0.0 THEN Progress := Counted / Duration * 100.0; END_IF; NextTarget := CONCAT('Mash out ', FC_Temp(MashOutTemp)); }</title><text x="54.17" y="217.37" font-size="2.73">N { Step := 5; StepName := 'Mash rest 3'; Message := 'Mash rest'; MashSetpoint := Rest3Temp; KettleSetpoint := 0.0; Duration := TI…</text></g>
+<rect x="52.62" y="218.47" width="13.32" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="221.53" font-size="2.73">N Pump</text>
+<rect x="11.04" y="253.55" width="38.98" height="8.83" fill="#ffffff" stroke="#000000" stroke-width="0.52"/>
+<text x="30.53" y="259.09" font-size="3.12" text-anchor="middle" font-weight="bold">MashOut</text>
+<polyline points="50.02,257.97 52.62,257.97" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="255.89" width="93.76" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="258.95" font-size="2.73">P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := MashTemperature; }</text>
+<polyline points="50.02,262.12 52.62,262.12" fill="none" stroke="#000000" stroke-width="0.36"/>
+<rect x="52.62" y="260.05" width="174.62" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<g><title>N { Step := 6; StepName := 'Mash out'; Message := 'Mash out'; MashSetpoint := MashOutTemp; KettleSetpoint := 0.0; Duration := TIME_TO_REAL(MashOutTime) / 1000.0; IF MashTemperature &gt;= MashOutTemp - 1.0 AND NOT Holding THEN Counted := Counted + Seconds; END_IF; Progress := 0.0; IF Duration &gt; 0.0 THEN Progress := Counted / Duration * 100.0; END_IF; NextTarget := 'Lauter to the kettle'; }</title><text x="54.17" y="263.11" font-size="2.73">N { Step := 6; StepName := 'Mash out'; Message := 'Mash out'; MashSetpoint := MashOutTemp; KettleSetpoint := 0.0; Duration := TI…</text></g>
+<rect x="52.62" y="264.2" width="13.32" height="4.16" fill="#ffffff" stroke="#000000" stroke-width="0.26"/>
+<text x="54.17" y="267.26" font-size="2.73">N Pump</text>
+</g>
+</svg>

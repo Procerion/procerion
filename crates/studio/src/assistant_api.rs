@@ -14,7 +14,9 @@ pub const API_VERSION: &str = "2026-10-21";
 pub const FALLBACK_BETA: &str = "server-side-fallback-2026-07-01";
 pub const KEY_VARIABLE: &str = "ANTHROPIC_API_KEY";
 /// The models offered in the panel, as (id, label). The first is the default.
-pub const MODELS: [(&str, &str); 3] = [
+pub const MODELS: [(&str, &str); 5] = [
+    ("claude-opus-5-6", "Claude Opus 5.6"),
+    ("claude-sonnet-5-6", "Claude Sonnet 5.6"),
     ("claude-opus-5-5", "Claude Opus 5.5"),
     ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
     ("claude-haiku-5-5", "Claude Haiku 5.5"),
@@ -220,6 +222,23 @@ impl Accumulator {
         self.message["stop_reason"] = self.stop_reason.map_or(Value::Null, Value::String);
         Ok(self.message)
     }
+}
+
+/// The content to go on from when another model took over after a refusal: the thinking and the
+/// tool calls before the `fallback` block are the first model's, and are not to be answered.
+pub fn after_fallback(content: Value) -> Value {
+    let Value::Array(blocks) = content else {
+        return content;
+    };
+    let at = blocks.iter().rposition(|b| b["type"] == "fallback").unwrap_or(0);
+    Value::Array(
+        blocks
+            .into_iter()
+            .enumerate()
+            .filter(|(i, b)| *i >= at || !matches!(b["type"].as_str(), Some("thinking" | "redacted_thinking" | "tool_use")))
+            .map(|(_, b)| b)
+            .collect(),
+    )
 }
 
 fn append(block: &mut Value, field: &str, text: &str) {

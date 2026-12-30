@@ -1,0 +1,295 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Scene : ST_Scene;\n    Hour : LREAL;\n    ResetTrips : BOOL;\n    Refill : BOOL;\n    LegionellaNow : BOOL;\n    HpTrip : BOOL;\n    FloorTrip : BOOL;\n    Water : ST_Water;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the days by itself; off gives the HMI the plant *)\n    Winter : ST_Scene;              (* as the structure starts *)\n    Summer : ST_Scene := (OutdoorMean := 18.0, OutdoorSwing := 5.0, StartHour := 10.0);\n    Day : UDINT;\n    Rounds : UDINT;\n    SceneText : STRING[70];         (* what happens now *)\nEND_VAR\n",
+ "reset": "NOT Run",
+ "steps": [
+  {
+   "name": "Manual",
+   "comment": "The HMI decides",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Winter; ResetTrips := FALSE; Refill := FALSE; LegionellaNow := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Manual: choose on the page Plant';"
+    }
+   ],
+   "initial": true
+  },
+  {
+   "name": "WinterMorning",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Day := Scene.NewDay + 1; Scene := Winter; Scene.NewDay := Day; ResetTrips := FALSE;"
+    },
+    {
+     "code": "SceneText := 'A winter morning: the heat pump keeps the house warm';"
+    }
+   ]
+  },
+  {
+   "name": "Showers",
+   "actions": [
+    {
+     "code": "SceneText := 'Everyone showers, and hot water goes first';"
+    }
+   ]
+  },
+  {
+   "name": "PumpStops",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.PumpAFault := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Radiator pump A stops, and pump B takes over';"
+    }
+   ]
+  },
+  {
+   "name": "SensorBreaks",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.PumpAFault := FALSE; Scene.SensorBroken := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The outdoor sensor is broken: the mean of the day is used';"
+    }
+   ]
+  },
+  {
+   "name": "Leak",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.SensorBroken := FALSE; Scene.Leak := 0.6;"
+    },
+    {
+     "code": "SceneText := 'A leak: the pressure of the heating water falls';"
+    }
+   ]
+  },
+  {
+   "name": "Filling",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.Leak := 0.0; Refill := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The leak is mended, and the plant is filled';"
+    }
+   ]
+  },
+  {
+   "name": "ValveSticks",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Refill := FALSE; Scene.FloorValveStuck := TRUE; Scene.OutdoorMean := -14.0;"
+    },
+    {
+     "code": "SceneText := 'Colder outside, and the valve of the floor heating is stuck';"
+    }
+   ]
+  },
+  {
+   "name": "ValveMended",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.FloorValveStuck := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The valve is mended';"
+    }
+   ]
+  },
+  {
+   "name": "FloorReset",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The floor heating is reset';"
+    }
+   ]
+  },
+  {
+   "name": "CarsCharge",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; Scene.CarsKW := 22.0;"
+    },
+    {
+     "code": "SceneText := 'The cars charge: the boiler holds back under the power limit';"
+    }
+   ]
+  },
+  {
+   "name": "HeatPumpStops",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.HeatPumpFault := TRUE; Scene.CarsKW := 4.0;"
+    },
+    {
+     "code": "SceneText := 'The heat pump has stopped: the boiler takes over';"
+    }
+   ]
+  },
+  {
+   "name": "HeatPumpBack",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.HeatPumpFault := FALSE; ResetTrips := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The heat pump is repaired and reset';"
+    }
+   ]
+  },
+  {
+   "name": "Night",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; Scene.TimeFactor := 240.0; Scene.OutdoorMean := -10.0;"
+    },
+    {
+     "code": "SceneText := 'The night goes faster, with cooler rooms';"
+    }
+   ]
+  },
+  {
+   "name": "Legionella",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "LegionellaNow := TRUE; Scene.TimeFactor := 120.0;"
+    },
+    {
+     "code": "SceneText := 'Once a week: the hot water gets hot enough to kill bacteria';"
+    }
+   ]
+  },
+  {
+   "name": "EarlyMorning",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "LegionellaNow := FALSE; Scene.TimeFactor := 240.0;"
+    },
+    {
+     "code": "SceneText := 'The rooms get warm again before people wake';"
+    }
+   ]
+  },
+  {
+   "name": "SummerDay",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Day := Scene.NewDay + 1; Scene := Summer; Scene.NewDay := Day; Rounds := Rounds + 1;"
+    },
+    {
+     "code": "SceneText := 'A summer day: only hot water, and the pumps get their exercise';"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Manual",
+   "to": "WinterMorning",
+   "condition": "Run"
+  },
+  {
+   "from": "WinterMorning",
+   "to": "Showers",
+   "condition": "WinterMorning.T >= T#5s AND Hour >= 6.5"
+  },
+  {
+   "from": "Showers",
+   "to": "PumpStops",
+   "condition": "Hour >= 9.0"
+  },
+  {
+   "from": "PumpStops",
+   "to": "SensorBreaks",
+   "condition": "Hour >= 10.0"
+  },
+  {
+   "from": "SensorBreaks",
+   "to": "Leak",
+   "condition": "Hour >= 11.0"
+  },
+  {
+   "from": "Leak",
+   "to": "Filling",
+   "condition": "Water.Pressure < 0.9 OR Hour >= 14.0"
+  },
+  {
+   "from": "Filling",
+   "to": "ValveSticks",
+   "condition": "Filling.T >= T#20s"
+  },
+  {
+   "from": "ValveSticks",
+   "to": "ValveMended",
+   "condition": "FloorTrip AND ValveSticks.T >= T#20s OR Hour >= 16.5"
+  },
+  {
+   "from": "ValveMended",
+   "to": "FloorReset",
+   "condition": "ValveMended.T >= T#25s"
+  },
+  {
+   "from": "FloorReset",
+   "to": "CarsCharge",
+   "condition": "FloorReset.T >= T#3s"
+  },
+  {
+   "from": "CarsCharge",
+   "to": "HeatPumpStops",
+   "condition": "Hour >= 19.5"
+  },
+  {
+   "from": "HeatPumpStops",
+   "to": "HeatPumpBack",
+   "condition": "Hour >= 21.5"
+  },
+  {
+   "from": "HeatPumpBack",
+   "to": "Night",
+   "condition": "HeatPumpBack.T >= T#5s AND Hour >= 22.5"
+  },
+  {
+   "from": "Night",
+   "to": "Legionella",
+   "condition": "Hour >= 1.0 AND Hour < 12.0"
+  },
+  {
+   "from": "Legionella",
+   "to": "EarlyMorning",
+   "condition": "Hour >= 4.5"
+  },
+  {
+   "from": "EarlyMorning",
+   "to": "SummerDay",
+   "condition": "Hour >= 6.0"
+  },
+  {
+   "from": "SummerDay",
+   "to": "WinterMorning",
+   "condition": "SummerDay.T >= T#5s AND Hour >= 14.0"
+  }
+ ]
+}

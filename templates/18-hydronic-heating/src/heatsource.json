@@ -1,0 +1,141 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    DryTrip : BOOL;\n    HpTrip : BOOL;\n    StateText : STRING[40];\nEND_VAR\n",
+ "reset": "Halt",
+ "steps": [
+  {
+   "name": "Off",
+   "comment": "Waits for the tanks",
+   "initial": true,
+   "actions": [
+    {
+     "code": "StateText := 'Heat pump: rests';"
+    }
+   ]
+  },
+  {
+   "name": "Pumps",
+   "comment": "Brine and water flow before the compressor starts",
+   "actions": [
+    {
+     "variable": "Cmd.SourcePumps"
+    },
+    {
+     "code": "StateText := 'Heat pump: starts its pumps';"
+    }
+   ]
+  },
+  {
+   "name": "Heating",
+   "actions": [
+    {
+     "variable": "Cmd.SourcePumps"
+    },
+    {
+     "variable": "Cmd.Compressor"
+    },
+    {
+     "code": "StateText := 'Heat pump: heats the building';"
+    }
+   ],
+   "offset": [
+    140,
+    0
+   ]
+  },
+  {
+   "name": "HotWater",
+   "comment": "The three-way valve turns",
+   "actions": [
+    {
+     "variable": "Cmd.SourcePumps"
+    },
+    {
+     "variable": "Cmd.Compressor"
+    },
+    {
+     "variable": "Cmd.ToHotWater"
+    },
+    {
+     "code": "StateText := 'Heat pump: heats the hot water';"
+    }
+   ]
+  },
+  {
+   "name": "Overrun",
+   "comment": "Takes the last heat out",
+   "actions": [
+    {
+     "variable": "Cmd.SourcePumps"
+    },
+    {
+     "code": "StateText := 'Heat pump: stops';"
+    }
+   ]
+  },
+  {
+   "name": "Tripped",
+   "comment": "Reset on the HMI",
+   "actions": [
+    {
+     "code": "StateText := 'Heat pump: stopped by a fault';"
+    }
+   ],
+   "offset": [
+    420,
+    0
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Off",
+   "to": "Pumps",
+   "condition": "NOT DryTrip AND NOT HpTrip AND Order.MayStart AND (Order.HeatPump OR Order.HotWater)"
+  },
+  {
+   "from": "Off",
+   "to": "Tripped",
+   "condition": "DryTrip OR HpTrip"
+  },
+  {
+   "from": "Pumps",
+   "to": "HotWater",
+   "condition": "Pumps.T >= T#10s AND Order.HotWater"
+  },
+  {
+   "from": "Pumps",
+   "to": "Heating",
+   "condition": "Pumps.T >= T#10s"
+  },
+  {
+   "from": "Heating",
+   "to": "HotWater",
+   "condition": "Order.HotWater"
+  },
+  {
+   "from": "Heating",
+   "to": "Overrun",
+   "condition": "NOT Order.HeatPump AND Order.MayStop"
+  },
+  {
+   "from": "HotWater",
+   "to": "Heating",
+   "condition": "NOT Order.HotWater AND Order.HeatPump"
+  },
+  {
+   "from": "HotWater",
+   "to": "Overrun",
+   "condition": "NOT Order.HotWater AND Order.MayStop"
+  },
+  {
+   "from": "Overrun",
+   "to": "Off",
+   "condition": "Overrun.T >= T#10s"
+  },
+  {
+   "from": "Tripped",
+   "to": "Off",
+   "condition": "NOT DryTrip AND NOT HpTrip"
+  }
+ ]
+}

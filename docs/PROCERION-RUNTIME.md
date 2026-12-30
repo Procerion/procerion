@@ -742,6 +742,15 @@ the runtime on the PLC may be older.
   `libraries/mbus` the same way (`FB_MBUS_METERS` reads a list of meters every interval
   through the port, with `FB_MBUS_MASTER` and `FB_MBUS_DECODE` inside).
 
+From v0.98.0 (adapter 0.11.15, library Serial 0.1.1) a port can also be `udp://192.0.2.21:21105`, a device that takes
+datagrams: each call reads one, and what is given in `TxData` goes as one. There is no connection, so the port is ready
+at once, and nobody at the other end is not an error of the port: the protocol must notice. `libraries/model-railway`
+uses it for command stations that speak the Z21 LAN protocol (`tests/model_railway.rs`, against a simulated station;
+not tried on a real one).
+
+A function block passed as VAR_IN_OUT is listed once among the program's variables, under the instance's own name (adapter
+0.11.15). Before, all its members came again under every block that took it.
+
 **Tested** (`tests/serial_port.rs`, needs `PROCERION_COMPILER` and `PROCERION_ZIG`): over
 TCP on 127.0.0.1, bytes that arrive in parts are received without a scan waiting, an answer is
 sent on `Send`, a closed connection gives −4, ports that cannot be used give −1/−3 with their
@@ -777,6 +786,22 @@ package's `bin/runtime/<os>-<arch>/procerion-runtime(.exe)`; next to Studio
 
 Test: `workflow_tests::simulate_starts_connects_builds_uploads_and_stops`
 (needs STruC++ and `target/release/procerion-runtime.exe`, `--ignored`).
+
+## Simulate from the command line (v0.96.0)
+
+`procerion-runtime simulate PACKAGE SETUP.json` runs a program package built for this computer on a simulated
+clock, as fast as it can, with simulated I/O. Scan `n` is at `n × cycle_ms` for TIME(), the timers and
+`UTC_SECONDS()`. Nothing listens on the network, and nothing is kept.
+
+    { "cycle_ms": 100, "scans": 6000, "every": 10, "limit_s": 60, "utc": 1798560000,
+      "record": ["MAIN_1.LEVEL"], "watch": ["MAIN_1.STATE"],
+      "writes": [{ "at_ms": 5000, "path": "MAIN_1.START", "kind": "write", "value": true }] }
+
+A write (`write`, `force` or `release`) is done before the first scan at or after its time. The answer is one
+JSON object: the `record` values of every `every`th scan, from scan `record_from` on (v0.97.0; 0 when left out), with
+the minimum and maximum of all of them, the changes
+of each `watch`, and a `fault` in the program, which ends the run. `procerion-cli simulate` and the MCP server stand on it
+([CLI.md](CLI.md)).
 
 ## The control port
 
@@ -1776,7 +1801,9 @@ has both the runtime and the compiler role.
    (`PROCERION_CXX`) on Linux, and Visual C++ only when `PROCERION_VCVARS`
    is set.
 4. The result is a **program package** (`program.prcpkg`) and a symbol table,
-   so Watch shows values. The build log has the output from STruC++, so Studio
+   so Watch shows values. Global variables without an address are in it too
+   (from 0.999.379), with the members of structures and arrays, except constants.
+   The build log has the output from STruC++, so Studio
    can show errors with line numbers.
 
 **The program package** is one file with the library, `debug-map.json`, the

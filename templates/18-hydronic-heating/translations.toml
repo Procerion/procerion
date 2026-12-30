@@ -1,0 +1,46 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Vannbåren varme med varmepumpe"
+description = "Varmesentralen i en boligblokk: bergvarmepumpe, elkjel til de kaldeste dagene, akkumulatortank, radiatorer, gulvvarme og varmtvann. En modell av anlegget og huset går gjennom en vinterdag, en natt og en sommerdag med feil. Ni skopvisninger er klare, med opptak å åpne."
+category = "VVS og bygningsautomasjon"
+highlights = [
+    "Procerion Runtime-prosjekt med to tasker: Control (100 ms) og Supervision (1 s); ST, FBD, SFC og Ladder",
+    "Utekompensering for radiatorer og gulvvarme, og en akkumulatortank som ikke er varmere enn de trenger",
+    "Elkjelen kobles inn trinn for trinn etter gradminutter, og holder middeleffekten i klokketimen under en grense",
+    "Varmtvann med prioritet, og et program mot legionella en gang i uka",
+    "Sikkerhet i Ladder: for lite vann, alarm fra varmepumpa, for varmt gulv, og to radiatorpumper som avløser hverandre",
+    "En modell av anlegget, leilighetene og tappingen: kjører med Simuler, uten maskinvare, 60 ganger så fort som klokka",
+    "Ni skopvisninger og sju opptak å åpne uten PLS, blant dem hele døgn; sju tracer og en svart boks",
+    "HMI med sidene Oversikt, Kurser, Varmtvann, Energi, Innstillinger, Anlegg og Alarmer (engelske tekster); ni alarmer på engelsk og norsk; seks tester",
+]
+
+[de]
+name = "Warmwasserheizung mit Wärmepumpe"
+description = "Der Heizraum eines Mehrfamilienhauses: eine Erdwärmepumpe, ein Elektrokessel für die kältesten Tage, ein Pufferspeicher, Heizkörper, Fußbodenheizung und Trinkwarmwasser. Ein Modell der Anlage und des Hauses durchläuft einen Wintertag, eine Nacht und einen Sommertag mit Fehlern. Neun Oszilloskop-Ansichten sind fertig, mit Aufzeichnungen zum Öffnen."
+category = "HLK und Gebäudeautomation"
+highlights = [
+    "Procerion-Runtime-Projekt mit zwei Tasks: Control (100 ms) und Supervision (1 s); ST, FBD, SFC und Kontaktplan",
+    "Heizkurven nach dem Wetter für Heizkörper und Fußbodenheizung, und ein Pufferspeicher, der nicht wärmer ist als nötig",
+    "Der Kessel kommt nach Gradminuten Stufe für Stufe dazu und hält die mittlere Leistung der Stunde unter einer Grenze",
+    "Warmwasser mit Vorrang, und einmal in der Woche ein Programm gegen Legionellen",
+    "Sicherheit im Kontaktplan: zu wenig Wasser, Alarm der Wärmepumpe, zu heißer Boden und zwei Heizkörperpumpen, die einander ersetzen",
+    "Ein Modell von Anlage, Wohnungen und Zapfstellen: läuft mit Simulieren, ohne Hardware, 60-mal so schnell wie die Uhr",
+    "Neun Ansichten und sieben Aufzeichnungen ohne SPS, darunter ganze Tage; sieben Traces und eine Blackbox",
+    "HMI mit Übersicht, Kreisen, Warmwasser, Energie, Einstellungen, Anlage und Alarmen (englische Texte); neun Alarme auf Englisch und Norwegisch; sechs Tests",
+]
+
+[fr]
+name = "Chauffage à eau avec pompe à chaleur"
+description = "La chaufferie d'un immeuble : une pompe à chaleur géothermique, une chaudière électrique pour les jours les plus froids, un ballon tampon, des radiateurs, un plancher chauffant et l'eau chaude. Un modèle de l'installation et de la maison parcourt un jour d'hiver, une nuit et un jour d'été avec des défauts. Neuf vues d'oscilloscope sont prêtes, avec des enregistrements à ouvrir."
+category = "CVC et automatisation des bâtiments"
+highlights = [
+    "Projet Procerion Runtime avec deux tâches : Control (100 ms) et Supervision (1 s) ; ST, FBD, SFC et Ladder",
+    "Courbes de chauffe selon le temps pour radiateurs et plancher, et un ballon tampon pas plus chaud que nécessaire",
+    "La chaudière s'ajoute étage par étage selon les degrés-minutes et tient la puissance moyenne de l'heure sous une limite",
+    "Eau chaude prioritaire, et une fois par semaine un programme contre les légionelles",
+    "Sécurité en Ladder : manque d'eau, alarme de la pompe à chaleur, plancher trop chaud, et deux pompes de radiateurs qui se relaient",
+    "Un modèle de l'installation, des logements et des robinets : tourne avec Simuler, sans matériel, 60 fois plus vite que l'horloge",
+    "Neuf vues et sept enregistrements à ouvrir sans API, dont des jours entiers ; sept traces et une boîte noire",
+    "IHM avec Aperçu, Circuits, Eau chaude, Énergie, Réglages, Installation et Alarmes (textes anglais) ; neuf alarmes en anglais et norvégien ; six tests",
+]

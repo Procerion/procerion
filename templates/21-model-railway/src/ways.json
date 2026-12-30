@@ -1,0 +1,252 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Station : FB_Z21;\n    Track : ST_Track;\n    WestFor : INT;\n    EastFor : INT;\n    GateWanted : BOOL;\n    WestReady : BOOL;\n    EastReady : BOOL;\n    GateReady : BOOL;\n    WestFailed : BOOL;\n    EastFailed : BOOL;\n    GateFailed : BOOL;\n    GateWarns : BOOL;\n    GateLeft : BOOL;\n    GateRight : BOOL;\n    GateDown : BOOL;\nEND_VAR\nVAR\n    WestToA : BOOL := TRUE;         (* the way the points should lie *)\n    EastToA : BOOL := TRUE;\n    WestInPlace : BOOL;\n    EastInPlace : BOOL;\n    WarnTime : TIME := T#2s;        (* the lamps flash before the barriers move *)\n    GateSafe : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "East points: which way?",
+   "comment": "Train 1 has track A, train 2 track B. With no train they stay as they are",
+   "blocks": [
+    {
+     "kind": "eq",
+     "name": "First",
+     "type": "INT",
+     "inputs": {
+      "IN1": "EastFor",
+      "IN2": "1"
+     }
+    },
+    {
+     "kind": "eq",
+     "name": "Second",
+     "type": "INT",
+     "inputs": {
+      "IN1": "EastFor",
+      "IN2": "2"
+     }
+    },
+    {
+     "kind": "rs",
+     "name": "Way",
+     "inputs": {
+      "S": {
+       "block": "First"
+      },
+      "R1": {
+       "block": "Second"
+      }
+     },
+     "outputs": {
+      "Q1": "EastToA"
+     }
+    }
+   ]
+  },
+  {
+   "name": "East points: the motor",
+   "comment": "Three tries; the contact tells whether the blades came",
+   "blocks": [
+    {
+     "kind": "user_fb",
+     "fb": "FB_TURNOUT",
+     "name": "EastPoints",
+     "bound": {
+      "Station": "Station"
+     },
+     "inputs": {
+      "Enable": "TRUE",
+      "Address": "2",
+      "Straight": "EastToA",
+      "UseContact": "TRUE",
+      "Contact": "Track.EastToA"
+     },
+     "outputs": {
+      "InPlace": "EastInPlace",
+      "Failed": "EastFailed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "East points: ready for a train",
+   "comment": "Only for the train that has them",
+   "blocks": [
+    {
+     "kind": "ne",
+     "name": "Anyone",
+     "type": "INT",
+     "inputs": {
+      "IN1": "EastFor",
+      "IN2": "0"
+     }
+    },
+    {
+     "kind": "and",
+     "name": "Ready",
+     "inputs": {
+      "IN1": {
+       "block": "Anyone"
+      },
+      "IN2": "EastInPlace"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "EastReady",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Ready"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "West points: which way?",
+   "comment": "Train 1 has track A, train 2 track B. With no train they stay as they are",
+   "blocks": [
+    {
+     "kind": "eq",
+     "name": "First",
+     "type": "INT",
+     "inputs": {
+      "IN1": "WestFor",
+      "IN2": "1"
+     }
+    },
+    {
+     "kind": "eq",
+     "name": "Second",
+     "type": "INT",
+     "inputs": {
+      "IN1": "WestFor",
+      "IN2": "2"
+     }
+    },
+    {
+     "kind": "rs",
+     "name": "Way",
+     "inputs": {
+      "S": {
+       "block": "First"
+      },
+      "R1": {
+       "block": "Second"
+      }
+     },
+     "outputs": {
+      "Q1": "WestToA"
+     }
+    }
+   ]
+  },
+  {
+   "name": "West points: the motor",
+   "comment": "Three tries; the contact tells whether the blades came",
+   "blocks": [
+    {
+     "kind": "user_fb",
+     "fb": "FB_TURNOUT",
+     "name": "WestPoints",
+     "bound": {
+      "Station": "Station"
+     },
+     "inputs": {
+      "Enable": "TRUE",
+      "Address": "1",
+      "Straight": "WestToA",
+      "UseContact": "TRUE",
+      "Contact": "Track.WestToA"
+     },
+     "outputs": {
+      "InPlace": "WestInPlace",
+      "Failed": "WestFailed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "West points: ready for a train",
+   "comment": "Only for the train that has them",
+   "blocks": [
+    {
+     "kind": "ne",
+     "name": "Anyone",
+     "type": "INT",
+     "inputs": {
+      "IN1": "WestFor",
+      "IN2": "0"
+     }
+    },
+    {
+     "kind": "and",
+     "name": "Ready",
+     "inputs": {
+      "IN1": {
+       "block": "Anyone"
+      },
+      "IN2": "WestInPlace"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "WestReady",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Ready"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "The level crossing",
+   "comment": "From a train gets the curve before it, until it has left the straight",
+   "blocks": [
+    {
+     "kind": "user_fb",
+     "fb": "FB_CROSSING",
+     "name": "Gate",
+     "inputs": {
+      "Approach": "GateWanted",
+      "Warn": "WarnTime",
+      "Travel": "T#3s",
+      "UseSensor": "TRUE",
+      "IsDown": "Track.BarrierDown"
+     },
+     "outputs": {
+      "LampA": "GateLeft",
+      "LampB": "GateRight",
+      "Bell": "GateWarns",
+      "Down": "GateDown",
+      "Safe": "GateSafe",
+      "Failed": "GateFailed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "The crossing is ready for a train",
+   "blocks": [
+    {
+     "kind": "and",
+     "name": "Ready",
+     "inputs": {
+      "IN1": "GateWanted",
+      "IN2": "GateSafe"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "GateReady",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Ready"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

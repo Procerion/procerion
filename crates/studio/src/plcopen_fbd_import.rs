@@ -1225,7 +1225,7 @@ pub(super) fn parse(fbd: &Node, program: &str, declarations: &str, startup: Opti
                 }
             }
         }
-        networks.push(Network {
+        networks.push(Network { uid: String::new(),
             label,
             enabled: true,
             id: index as u64 + 1,

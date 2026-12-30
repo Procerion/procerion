@@ -1,0 +1,288 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Order : ST_Order;\n    Out : ST_Lamps;\n    MainRoad : ST_Group;\n    LeftTurn : ST_Group;\n    SideRoad : ST_Group;\n    WalkSide : ST_Group;\n    WalkMain : ST_Group;\n    AskSide : BOOL;\n    AskMain : BOOL;\n    Blink : BOOL;\n    GreenConflict : BOOL;\n    RedMissing : BOOL;\n    ConflictTrip : BOOL;\n    RedTrip : BOOL;\n    Trip : BOOL;\n    ResetTrips : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Two greens that cross each other",
+   "output": "ConflictTrip",
+   "branches": [
+    [
+     "GreenConflict"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Mended and reset",
+   "output": "ConflictTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT GreenConflict"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "A red lamp is dark",
+   "output": "RedTrip",
+   "branches": [
+    [
+     "RedMissing"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Mended and reset",
+   "output": "RedTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT RedMissing"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Either of them: flash",
+   "output": "Trip",
+   "branches": [
+    [
+     "ConflictTrip"
+    ],
+    [
+     "RedTrip"
+    ]
+   ]
+  },
+  {
+   "name": "Someone wants to cross the side road",
+   "output": "AskSide",
+   "branches": [
+    [
+     "Sens.ButtonSide"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "They may cross now; green that flashes is too late",
+   "output": "AskSide",
+   "branches": [
+    [
+     "WalkSide.Steady"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Someone wants to cross the main road",
+   "output": "AskMain",
+   "branches": [
+    [
+     "Sens.ButtonMain"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "They may cross now; green that flashes is too late",
+   "output": "AskMain",
+   "branches": [
+    [
+     "WalkMain.Steady"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "The light in the button, side road",
+   "output": "Out.WaitSide",
+   "branches": [
+    [
+     "AskSide",
+     "NOT Order.Flash"
+    ]
+   ]
+  },
+  {
+   "name": "The light in the button, main road",
+   "output": "Out.WaitMain",
+   "branches": [
+    [
+     "AskMain",
+     "NOT Order.Flash"
+    ]
+   ]
+  },
+  {
+   "name": "Main road: red",
+   "output": "Out.MainRed",
+   "branches": [
+    [
+     "MainRoad.Red",
+     "NOT Order.Flash",
+     "NOT Order.AllYellow",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Main road: yellow",
+   "output": "Out.MainYellow",
+   "branches": [
+    [
+     "MainRoad.Yellow",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ],
+    [
+     "Order.AllYellow"
+    ],
+    [
+     "Order.Flash",
+     "Blink"
+    ]
+   ]
+  },
+  {
+   "name": "Main road: green",
+   "output": "Out.MainGreen",
+   "branches": [
+    [
+     "MainRoad.Green",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Left turns: red",
+   "output": "Out.LeftRed",
+   "branches": [
+    [
+     "LeftTurn.Red",
+     "NOT Order.Flash",
+     "NOT Order.AllYellow",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Left turns: yellow",
+   "output": "Out.LeftYellow",
+   "branches": [
+    [
+     "LeftTurn.Yellow",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ],
+    [
+     "Order.AllYellow"
+    ],
+    [
+     "Order.Flash",
+     "Blink"
+    ]
+   ]
+  },
+  {
+   "name": "Left turns: green",
+   "output": "Out.LeftGreen",
+   "branches": [
+    [
+     "LeftTurn.Green",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Side road: red",
+   "output": "Out.SideRed",
+   "branches": [
+    [
+     "SideRoad.Red",
+     "NOT Order.Flash",
+     "NOT Order.AllYellow",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "Side road: yellow",
+   "output": "Out.SideYellow",
+   "branches": [
+    [
+     "SideRoad.Yellow",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ],
+    [
+     "Order.AllYellow"
+    ],
+    [
+     "Order.Flash",
+     "Blink"
+    ]
+   ]
+  },
+  {
+   "name": "Side road: green",
+   "output": "Out.SideGreen",
+   "branches": [
+    [
+     "SideRoad.Green",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "People, side road: red",
+   "output": "Out.WalkSideRed",
+   "branches": [
+    [
+     "WalkSide.Red",
+     "NOT Order.Flash",
+     "NOT Order.AllYellow",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "People, side road: green",
+   "output": "Out.WalkSideGreen",
+   "branches": [
+    [
+     "WalkSide.Green",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "People, main road: red",
+   "output": "Out.WalkMainRed",
+   "branches": [
+    [
+     "WalkMain.Red",
+     "NOT Order.Flash",
+     "NOT Order.AllYellow",
+     "NOT Trip"
+    ]
+   ]
+  },
+  {
+   "name": "People, main road: green",
+   "output": "Out.WalkMainGreen",
+   "branches": [
+    [
+     "WalkMain.Green",
+     "NOT Order.Flash",
+     "NOT Trip"
+    ]
+   ]
+  }
+ ]
+}

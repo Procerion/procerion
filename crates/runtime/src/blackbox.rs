@@ -54,7 +54,6 @@ fn ten() -> u32 {
 pub struct BlackBoxConfig {
     /// 1.
     pub format: u32,
-    pub channels: Vec<BlackBoxChannel>,
     /// The task recorded after; none: the bus cycle task.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task: Option<String>,
@@ -65,8 +64,6 @@ pub struct BlackBoxConfig {
     /// Percent of the window before the moment it is saved for.
     #[serde(default = "eighty")]
     pub pre: u32,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub trigger: Option<BlackBoxTrigger>,
     /// Save what came before when the watchdog stops the program.
     #[serde(default = "yes")]
     pub on_watchdog: bool,
@@ -81,6 +78,10 @@ pub struct BlackBoxConfig {
     /// asked for and the watchdog's always go through.
     #[serde(default = "ten")]
     pub min_interval_s: u32,
+    // The lists last: the project file (TOML) has the values before the tables.
+    pub channels: Vec<BlackBoxChannel>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<BlackBoxTrigger>,
 }
 
 impl BlackBoxConfig {

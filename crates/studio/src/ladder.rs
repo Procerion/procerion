@@ -759,17 +759,21 @@ struct BindingCache {
     declarations: String,
     /// The language the messages were made in.
     language: usize,
+    /// The project's structures, whose members a contact can name.
+    structures: u64,
     report: BindingReport,
 }
 impl BindingCache {
     fn refresh(&mut self, document: &Document, declarations: &str) -> bool {
-        if self.document.as_ref() == Some(document) && self.declarations == declarations && self.language == crate::i18n::index() {
+        let structures = procerion_codegen::structures::version();
+        if self.document.as_ref() == Some(document) && self.declarations == declarations && self.language == crate::i18n::index() && self.structures == structures {
             return false;
         }
         self.report = document.binding_report(declarations);
         self.document = Some(document.clone());
         self.declarations = declarations.into();
         self.language = crate::i18n::index();
+        self.structures = structures;
         true
     }
 }
@@ -3127,6 +3131,10 @@ impl LadderInternals for Document {
             None => self.rungs.len(),
         };
         let mut rung = clipboard.rung.clone();
+        // A network cut out and put back is the same diagram; a copy is a new one.
+        if self.rungs.iter().any(|r| r.uid == rung.uid) {
+            rung.uid.clear();
+        }
         while rung.name.len() > 121 {
             rung.name.pop();
         }
@@ -3156,7 +3164,7 @@ impl LadderInternals for Document {
         {
             return Err(crate::i18n::tr("Enter a variable name; constants cannot be rebound.").into());
         }
-        let variables = crate::bindings::variables(declarations)?;
+        let variables = members(declarations)?;
         let (destination, _) = variables
             .iter()
             .find(|(name, _)| name.eq_ignore_ascii_case(destination.trim()))
@@ -3332,7 +3340,7 @@ impl LadderInternals for Document {
             ui.label(crate::i18n::tr("Source variable"));ui.add(crate::theme::field(&mut state.source));
             ui.label(crate::i18n::tr("Destination variable"));ui.add(crate::theme::field(&mut state.destination));
             ui.menu_button(crate::i18n::tr("Choose declared variable"),|ui| {
-                let variables=crate::bindings::variables(declarations).unwrap_or_default();
+                let variables=members(declarations).unwrap_or_default();
                 let query=state.destination.to_lowercase();
                 egui::ScrollArea::vertical().max_height(200.).show(ui,|ui| {
                     for (name,datatype) in variables {
@@ -3377,7 +3385,7 @@ impl LadderInternals for Document {
         if self.rungs.len() >= 128 || position > self.rungs.len() {
             return None;
         }
-        let mut rung = Rung { label: String::new(), coils: Vec::new(),
+        let mut rung = Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             output: String::new(),
             ..Default::default()
         };
@@ -3508,6 +3516,7 @@ impl LadderInternals for Document {
             return None;
         }
         let mut rung = self.rungs.get(index)?.clone();
+        rung.uid.clear();
         while rung.name.len() > 121 {
             rung.name.pop();
         }
@@ -3860,7 +3869,7 @@ impl LadderInternals for Document {
             report.global = Some(error);
             return report;
         }
-        let variables = crate::bindings::variables(declarations)
+        let variables = members(declarations)
             .expect("declarations already checked by generation");
         for (index, rung) in self.rungs.iter().enumerate() {
             if !rung.enabled {
@@ -4307,13 +4316,17 @@ fn paint_small_contact(painter: &egui::Painter, center: Pos2, contact: &Contact,
     };
     painter.text(center - Vec2::new(0., 16.), egui::Align2::CENTER_BOTTOM, name, egui::FontId::proportional(11.), crate::theme::text());
 }
+/// The declared variables, and the members of those that are structures (Studio 0.999.382).
+fn members(declarations: &str) -> Result<std::collections::BTreeMap<String, String>, String> {
+    crate::bindings::variables(declarations).map(crate::bindings::with_members)
+}
 fn typed_variables(declarations: &str, query: &str, datatype: &str) -> Vec<String> {
     let words = query
         .to_lowercase()
         .split_whitespace()
         .map(str::to_owned)
         .collect::<Vec<_>>();
-    crate::bindings::variables(declarations)
+    members(declarations)
         .unwrap_or_default()
         .into_iter()
         .filter(|(name, ty)| {
@@ -4398,16 +4411,19 @@ impl BindingMode {
 struct DeclarationCache {
     source: Option<String>,
     language: usize,
+    structures: u64,
     variables: Option<Result<std::collections::BTreeMap<String, String>, String>>,
 }
 impl DeclarationCache {
     fn refresh(&mut self, source: &str) -> bool {
-        if self.source.as_deref() == Some(source) && self.language == crate::i18n::index() {
+        let structures = procerion_codegen::structures::version();
+        if self.source.as_deref() == Some(source) && self.language == crate::i18n::index() && self.structures == structures {
             return false;
         }
         self.language = crate::i18n::index();
+        self.structures = structures;
         self.source = Some(source.into());
-        self.variables = Some(crate::bindings::variables(source));
+        self.variables = Some(members(source));
         true
     }
 }
@@ -5077,6 +5093,22 @@ END_VAR";
         stop.normally_closed = true;
         Rung { branches: vec![vec![start, stop].into()], ..flow_rung("Motor", Coil::Normal, "Gate", "") }
     }
+    /// Contacts and coils name members of the project's structures, as FBD's pins do.
+    #[test]
+    fn contacts_and_coils_name_the_members_of_structures() {
+        procerion_codegen::structures::set_for_test(&["TYPE ST_Pump : STRUCT Start, Run : BOOL; Speed : INT; END_STRUCT END_TYPE"]);
+        let declarations = "VAR_EXTERNAL Pump : ST_Pump; END_VAR VAR Lamp : BOOL; END_VAR";
+        let mut doc = Document { schema_version: 1, rungs: vec![flow_rung("Pump.Run", Coil::Normal, "pump.start", "")] };
+        doc.raise_schema();
+        let source = doc.compile("Feed", declarations).unwrap();
+        assert!(source.contains("Pump.Run := ((Pump.Start));"), "{source}");
+        assert!(doc.binding_report(declarations).all.iter().all(Vec::is_empty));
+        assert_eq!(typed_variables(declarations, "", "BOOL"), ["Lamp", "Pump.Run", "Pump.Start"]);
+        assert_eq!(doc.preview_rebind("Pump.Start", "Lamp", declarations, true).map(|(_, hits)| hits.len()).unwrap(), 1);
+        doc.rungs[0].output = "Pump.Speed".into();
+        assert!(doc.compile("Feed", declarations).is_err());
+        assert!(!doc.binding_report(declarations).all[0].is_empty());
+    }
     const NESTED_DECLARATIONS: &str = "VAR Start, Stop, Motor, A, B, C, D, E, Pulse, Out : BOOL; END_VAR";
     #[test]
     fn a_nested_parallel_connection_is_compiled_validated_and_saved() {
@@ -5265,7 +5297,7 @@ END_VAR";
             (CompareOp::Gt, "ResultGT"),
             (CompareOp::Ge, "ResultGE"),
         ] {
-            doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+            doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 output: output.into(),
                 branches: vec![vec![contact("Gate")].into()],
                 comparison: Some(Comparison {
@@ -5276,7 +5308,7 @@ END_VAR";
                 ..Default::default()
             });
         }
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             output: "ConstantRange".into(),
             branches: vec![vec![contact("Gate")].into()],
             comparison: Some(Comparison {
@@ -5330,7 +5362,7 @@ END_VAR";
             let palette_id = if foreign { egui::Id::new("other") } else { id };
             let mut doc = Document {
                 rungs: (0..count)
-                    .map(|index| Rung { label: String::new(), coils: Vec::new(),
+                    .map(|index| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                         name: if index == 0 {
                             "Target network".into()
                         } else {
@@ -5452,7 +5484,7 @@ END_VAR";
             let id = egui::Id::new("other-stage-drop");
             let palette_id = if foreign { egui::Id::new("other") } else { id };
             let mut doc = Document::default();
-            doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+            doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 name: "Target network".into(),
                 output: "Result".into(),
                 coil: if label == "Coil" {
@@ -5646,7 +5678,7 @@ END_VAR";
             let id = egui::Id::new("stage-drop");
             let palette_id = if foreign { egui::Id::new("other") } else { id };
             let mut doc = Document::default();
-            doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+            doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 name: "Target network".into(),
                 ..Default::default()
             });
@@ -5918,7 +5950,7 @@ END_VAR";
             Vec::new().into(),
             vec![contact("D")].into(),
         ];
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             branches: vec![vec![contact("E"), contact("F")].into()],
             ..Default::default()
         });
@@ -7526,7 +7558,7 @@ END_VAR";
         ctx.style_mut(|style| style.animation_time = 0.);
         let id = egui::Id::new("rebind-preview-link-test");
         let mut doc = Document::default();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             branches: vec![vec![contact("Enable"), contact("Needle")].into()],
             ..Default::default()
         });
@@ -8053,7 +8085,7 @@ END_VAR";
         let scope = egui::Id::new("drop-test");
         let mut doc = Document {
             rungs: (0..4)
-                .map(|i| Rung { label: String::new(), coils: Vec::new(),
+                .map(|i| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                     name: format!("N{i}"),
                     ..Default::default()
                 })
@@ -8553,7 +8585,7 @@ END_VAR";
             let id = egui::Id::new("ladder-handle-test");
             let mut doc = Document {
                 rungs: (0..3)
-                    .map(|i| Rung { label: String::new(), coils: Vec::new(),
+                    .map(|i| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                         name: format!("N{i}"),
                         ..Default::default()
                     })
@@ -8666,12 +8698,12 @@ END_VAR";
     fn binding_issue_navigation_wraps_and_refreshes_after_corrections() {
         let mut doc = Document::default();
         doc.rungs[0].output = "MissingCoil".into();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             enabled: false,
             output: "Ignored".into(),
             ..Default::default()
         });
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             branches: vec![vec![contact("MissingContact")].into()],
             ..Default::default()
         });
@@ -8718,7 +8750,7 @@ END_VAR";
         doc.rungs[0].name = "Start pump".into();
         doc.rungs[0].comment = "North building".into();
         doc.rungs[0].output = "MotorReady".into();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Stop pump".into(),
             enabled: false,
             ..Default::default()
@@ -8739,7 +8771,7 @@ END_VAR";
         let ctx = egui::Context::default();
         let id = egui::Id::new("network-navigation-test");
         let mut doc = Document::default();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Second".into(),
             ..Default::default()
         });
@@ -8820,7 +8852,7 @@ END_VAR";
         let ctx = egui::Context::default();
         let id = egui::Id::new("binding-navigation-test");
         let mut doc = Document::default();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Second".into(),
             branches: vec![vec![contact("Enable"), contact("Missing")].into()],
             ..Default::default()
@@ -8884,7 +8916,7 @@ END_VAR";
 
     #[test]
     fn network_folds_follow_reordering_edits_and_removal() {
-        let mut a = Rung { label: String::new(), coils: Vec::new(),
+        let mut a = Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "A".into(),
             ..Default::default()
         };
@@ -9312,7 +9344,7 @@ END_VAR";
     #[test]
     fn comment_search_and_multiline_source_mapping_stay_on_the_right_network() {
         let mut doc = Document::default();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Pump".into(),
             comment: "Maintenance note\nInspect pressure sensor before restart".into(),
             ..Default::default()
@@ -9403,7 +9435,7 @@ END_VAR";
             doc.rungs[0].variable_bindings(InspectorPart::Timer, 0, None),
             vec!["Elapsed"]
         );
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             enabled: false,
             branches: vec![vec![contact("Motor")].into()],
             ..Default::default()
@@ -9816,7 +9848,7 @@ END_VAR";
             )
         });
         let mut doc = Document::default();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Target".into(),
             branches: vec![vec![contact("Enable"), contact("Needle")].into()],
             ..Default::default()
@@ -10740,7 +10772,7 @@ END_VAR";
             let ctx = egui::Context::default();
             let id = egui::Id::new("network-background");
             let mut doc = Document::default();
-            doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+            doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 name: "Second network".into(),
                 output: "SecondCoil".into(),
                 branches: vec![vec![contact("SecondContact")].into()],
@@ -10868,11 +10900,11 @@ END_VAR";
     fn local_binding_report_lists_each_enabled_network_without_changing_it() {
         let mut doc = Document::default();
         doc.rungs[0].branches[0][0].variable = "MissingContact".into();
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             output: "WrongType".into(),
             ..Default::default()
         });
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             enabled: false,
             output: "MissingDisabled".into(),
             ..Default::default()
@@ -11319,7 +11351,7 @@ END_VAR";
         history.observe(original.clone(), &doc, None);
         let contact_edit = doc.clone();
         doc.rungs[0].branches.push(Vec::<Contact>::new().into());
-        doc.rungs.push(Rung { label: String::new(), coils: Vec::new(),
+        doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Second".into(),
             ..Default::default()
         });

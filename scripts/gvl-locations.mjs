@@ -100,3 +100,45 @@ export function bindGlobalLocations(original, api, options = {}) {
     return {...error,line:line+1,column:target-originalLines[line]+1};
   }};
 }
+
+// A function block passed as VAR_IN_OUT is the caller's own instance, but STruC++ lists all its members
+// again under every block that takes it: 15 sensors that use one command station gave 27 000 variables
+// more (Studio 0.999.385). Here such parameters are left out while the table is made; the instance is
+// listed under its own name. Values and arrays passed as VAR_IN_OUT stay.
+function withoutBlockReferences(result, make) {
+  const blocks = result.ast.functionBlocks ?? [];
+  const known = new Set(blocks.map(block => block.name.toUpperCase()));
+  const isBlock = type => known.has(String(type?.name ?? '').toUpperCase());
+  const changed = blocks.filter(block => block.varBlocks.some(part => part.blockType === 'VAR_IN_OUT' && part.declarations.some(d => isBlock(d.type))));
+  const before = changed.map(block => block.varBlocks);
+  changed.forEach(block => {
+    block.varBlocks = block.varBlocks.map(part => part.blockType === 'VAR_IN_OUT' ? {...part, declarations: part.declarations.filter(d => !isBlock(d.type))} : part);
+  });
+  try {
+    return make();
+  } finally {
+    changed.forEach((block, i) => { block.varBlocks = before[i]; });
+  }
+}
+
+// STruC++ lists only the globals of the CONFIGURATION among the program's variables. This makes the
+// table again with the project's other globals too, so that Watch, the HMI, the scope and RETAIN reach
+// them (Studio 0.999.379). They are plain storage in the generated code, without `.value`. Constants
+// are left out: nothing may write them.
+export function withGlobals(result, generateDebugTable, md5) {
+  if (!result.success || !result.debugMap || !result.projectModel || !result.symbolTables) return result;
+  const blocks = result.ast.globalVarBlocks.filter(block => !block.isConstant && block.sourceSpan?.file?.toLowerCase() === 'main.st');
+  const configuration = result.ast.configurations[0];
+  const table = ast => withoutBlockReferences(result, () => generateDebugTable(ast, result.projectModel, result.symbolTables, {md5}));
+  if (!blocks.length || !configuration) {
+    const own = table(result.ast);
+    return {...result, debugTableCpp: own.debugTableCpp, debugMap: own.debugMap};
+  }
+  const names = new Set(blocks.flatMap(block => block.declarations.flatMap(declaration => declaration.names)));
+  const bound = new Set(configuration.varBlocks.filter(block => block.blockType === 'VAR_GLOBAL').flatMap(block => block.declarations.flatMap(declaration => declaration.names)).map(name => name.toUpperCase()));
+  for (const name of names) if (bound.has(name.toUpperCase())) names.delete(name);
+  const ast = {...result.ast, configurations: [{...configuration, varBlocks: [...configuration.varBlocks, ...blocks]}, ...result.ast.configurations.slice(1)]};
+  const all = table(ast);
+  const debugTableCpp = all.debugTableCpp.replace(/(?<![\w.])([A-Za-z_]\w*)\.value\b/g, (whole, name) => names.has(name) ? name : whole);
+  return {...result, debugTableCpp, debugMap: all.debugMap};
+}

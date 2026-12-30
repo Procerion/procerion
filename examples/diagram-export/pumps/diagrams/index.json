@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "project": {
+    "id": "prj-edbebff38bba8588e7dd8e529809d563",
+    "name": "Pumps",
+    "file": "Pumps.procerion"
+  },
+  "paper": {
+    "name": "A4",
+    "width_mm": 297.0,
+    "height_mm": 210.0
+  },
+  "diagrams": [
+    {
+      "id": "dgm-f205fb172c85857b8f8071c92ea3f951",
+      "title": "Pumps · Network 1: Start and stop",
+      "program": "Pumps",
+      "language": "LD",
+      "network": 1,
+      "sha256": "2f1135715e65a4ac42e7c39a843184f4488c97b7fd95602d907ceb5e88d19f7f",
+      "sheets": [
+        {
+          "file": "dgm-f205fb172c85857b8f8071c92ea3f951.svg",
+          "sha256": "9be4e2f8956512373e310568511c068352d1e8fbd9796fddae0184ea23e9b5fa"
+        }
+      ]
+    },
+    {
+      "id": "dgm-ba738cfb54fbef97e21456e78b5f5d37",
+      "title": "Pumps · Network 2: Four pumps in series",
+      "program": "Pumps",
+      "language": "LD",
+      "network": 2,
+      "sha256": "93cd7d05731c2c2ead2b792b6ea3a30f4d33b9931abafcf9bcad6f51de4c6593",
+      "sheets": [
+        {
+          "file": "dgm-ba738cfb54fbef97e21456e78b5f5d37.svg",
+          "sha256": "59527458f0ef90d69c56459b7a7fc80a9a30eafefef74e1448da7b5e3483df8f"
+        },
+        {
+          "file": "dgm-ba738cfb54fbef97e21456e78b5f5d37-2.svg",
+          "sha256": "c2221ac81dfb66c17a4af534ce61f1c170dcd2ddfaa48d2516c37ec1724710c3"
+        }
+      ]
+    },
+    {
+      "id": "dgm-6daa9a7350ce6dd7d5c7f6f9ba02dde4",
+      "title": "Pumps · Network 3: Reset",
+      "program": "Pumps",
+      "language": "LD",
+      "network": 3,
+      "sha256": "f02135fedddec6bea4531458d13f971ef9943c8e3801617fdeeed92e69e11f28",
+      "sheets": [
+        {
+          "file": "dgm-6daa9a7350ce6dd7d5c7f6f9ba02dde4.svg",
+          "sha256": "052eafa8fa315babd45ffd06a5e3c2b3d7e13d75d7b53203c850ee829801984e"
+        }
+      ]
+    },
+    {
+      "id": "dgm-608dc5475ece61f9887c1e00d433b971",
+      "title": "Pumps · Network 4: Fault lamp",
+      "program": "Pumps",
+      "language": "LD",
+      "network": 4,
+      "sha256": "09d5fc9b1044cb74935d0d8abb325f9609c7e26b43c5d14b0b88833b4c2dcc32",
+      "sheets": [
+        {
+          "file": "dgm-608dc5475ece61f9887c1e00d433b971.svg",
+          "sha256": "ca1e53c67f4d4755aa0f9937581a5aec82cb8799e9ca0bf8fe2de0a0d7763c02"
+        }
+      ]
+    }
+  ]
+}

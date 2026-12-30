@@ -31,7 +31,10 @@ pub fn parse(kind: SignalType, text: &str) -> Result<Value, String> {
     }
     let first = text.chars().next().unwrap_or(' ');
     if first.is_ascii_alphabetic() || first == '_' {
-        crate::check_name(text)?;
+        // A member of a structure is named with its variable: `Power.ThdU`.
+        for part in text.split('.') {
+            crate::check_name(part)?;
+        }
         return Ok(Value::Variable(text.into()));
     }
     literal(kind, text).map(Value::Literal)

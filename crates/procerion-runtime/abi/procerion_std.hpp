@@ -86,11 +86,20 @@ inline int64_t floor_mod(int64_t n, int64_t d) {
     return r < 0 ? r + d : r;
 }
 
+// A simulation's clock (runtime v0.96.0): the time the running task was released at.
+inline std::atomic<bool> simulated{false};
+inline std::atomic<int64_t> simulated_start{0};
+inline std::atomic<int64_t> simulated_now{0};
+
 }  // namespace procerion_std
 
 // The PLC's own clock (runtime v0.68.0): seconds since 1970-01-01 00:00:00 UTC, as LINT, for
 // comparing with price periods and other times from data sources. Not part of IEC 61131-3.
 inline IEC_LINT UTC_SECONDS() {
+    if (procerion_std::simulated.load(std::memory_order_relaxed)) {
+        return IEC_LINT(static_cast<LINT_t>(
+            procerion_std::simulated_now.load(std::memory_order_relaxed)));
+    }
     using namespace std::chrono;
     return IEC_LINT(static_cast<LINT_t>(
         duration_cast<seconds>(system_clock::now().time_since_epoch()).count()));

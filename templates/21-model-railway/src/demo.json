@@ -1,0 +1,260 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Scene : ST_Scene;\n    Passenger : ST_Train;\n    Goods : ST_Train;\n    Rail : ST_Rail;\n    ServiceWanted : BOOL;\n    ResetFault : BOOL;\n    Evening : BOOL;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through a day by itself; off gives the HMI the railway *)\n    Nothing : ST_Scene;             (* no faults *)\n    Days : UDINT;\n    SceneText : STRING[70];         (* what happens now *)\nEND_VAR\n",
+ "reset": "NOT Run",
+ "steps": [
+  {
+   "name": "Manual",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Nothing; Goods.ByHand := FALSE; ResetFault := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Manual: use the pages Railway and Faults';"
+    }
+   ],
+   "initial": true
+  },
+  {
+   "name": "Opens",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Nothing; Goods.ByHand := FALSE; Evening := FALSE; ResetFault := FALSE; ServiceWanted := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Opens: power on, finds the trains, and off they go';"
+    }
+   ]
+  },
+  {
+   "name": "Runs",
+   "actions": [
+    {
+     "code": "SceneText := 'Two trains follow each other, never in the same block';"
+    }
+   ]
+  },
+  {
+   "name": "HandTakes",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Goods.ByHand := TRUE; Scene.HandSpeed := 65.0;"
+    },
+    {
+     "code": "SceneText := 'Somebody drives the goods train by hand: it still stops at red';"
+    }
+   ]
+  },
+  {
+   "name": "CarriageLost",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Goods.ByHand := FALSE; Scene.HandSpeed := 0.0; Scene.Carriage := TRUE;"
+    },
+    {
+     "code": "SceneText := 'A carriage is lost in the west curve: no train gets in';"
+    }
+   ]
+  },
+  {
+   "name": "CarriageFound",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.Carriage := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The carriage is taken away, and they go on';"
+    }
+   ]
+  },
+  {
+   "name": "PointsStick",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.PointsStuck := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The east points do not move: the trains wait';"
+    }
+   ]
+  },
+  {
+   "name": "PointsFree",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.PointsStuck := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The points are mended';"
+    }
+   ]
+  },
+  {
+   "name": "BarrierSticks",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.BarrierStuck := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The barriers do not come down: no train passes';"
+    }
+   ]
+  },
+  {
+   "name": "BarrierFree",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.BarrierStuck := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The barriers are mended';"
+    }
+   ]
+  },
+  {
+   "name": "ShortComes",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.ShortCircuit := TRUE;"
+    },
+    {
+     "code": "SceneText := 'A spanner on the rails: a short circuit, all stand';"
+    }
+   ]
+  },
+  {
+   "name": "ShortGone",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.ShortCircuit := FALSE; ResetFault := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The spanner is gone: reset, and on from where they stood';"
+    }
+   ]
+  },
+  {
+   "name": "EveningComes",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetFault := FALSE; Evening := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Evening: lights on the platform and in the houses';"
+    }
+   ]
+  },
+  {
+   "name": "Closes",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ServiceWanted := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Closes: each train goes to its own track';"
+    }
+   ]
+  },
+  {
+   "name": "Night",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Evening := FALSE; Days := Days + 1;"
+    },
+    {
+     "code": "SceneText := 'Night: no power in the rails';"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Manual",
+   "to": "Opens",
+   "condition": "Run"
+  },
+  {
+   "from": "Opens",
+   "to": "Runs",
+   "condition": "Opens.T >= T#25s"
+  },
+  {
+   "from": "Runs",
+   "to": "HandTakes",
+   "condition": "Runs.T >= T#95s"
+  },
+  {
+   "from": "HandTakes",
+   "to": "CarriageLost",
+   "condition": "HandTakes.T >= T#100s"
+  },
+  {
+   "from": "CarriageLost",
+   "to": "CarriageFound",
+   "condition": "CarriageLost.T >= T#70s"
+  },
+  {
+   "from": "CarriageFound",
+   "to": "PointsStick",
+   "condition": "CarriageFound.T >= T#60s"
+  },
+  {
+   "from": "PointsStick",
+   "to": "PointsFree",
+   "condition": "PointsStick.T >= T#75s"
+  },
+  {
+   "from": "PointsFree",
+   "to": "BarrierSticks",
+   "condition": "PointsFree.T >= T#50s"
+  },
+  {
+   "from": "BarrierSticks",
+   "to": "BarrierFree",
+   "condition": "BarrierSticks.T >= T#60s"
+  },
+  {
+   "from": "BarrierFree",
+   "to": "ShortComes",
+   "condition": "BarrierFree.T >= T#40s"
+  },
+  {
+   "from": "ShortComes",
+   "to": "ShortGone",
+   "condition": "ShortComes.T >= T#12s"
+  },
+  {
+   "from": "ShortGone",
+   "to": "EveningComes",
+   "condition": "ShortGone.T >= T#4s"
+  },
+  {
+   "from": "EveningComes",
+   "to": "Closes",
+   "condition": "EveningComes.T >= T#60s"
+  },
+  {
+   "from": "Closes",
+   "to": "Night",
+   "condition": "Passenger.Home AND Goods.Home AND Closes.T >= T#5s OR Closes.T >= T#120s"
+  },
+  {
+   "from": "Night",
+   "to": "Opens",
+   "condition": "Night.T >= T#15s"
+  }
+ ]
+}

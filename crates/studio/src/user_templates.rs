@@ -214,6 +214,19 @@ pub fn for_template(text: &str, keep_information: bool) -> Result<String, String
             information.remove("documents");
         }
     }
+    // The diagrams of a project made from the template are its own.
+    if let Some(information) = project.get_mut("information").and_then(toml::Value::as_table_mut) {
+        information.remove("diagrams");
+    }
+    for object in project.get_mut("objects").and_then(toml::Value::as_array_mut).into_iter().flatten() {
+        for (kind, parts) in [("fbd", "networks"), ("ladder", "rungs")] {
+            let parts = object.get_mut(kind).and_then(|d| d.get_mut(parts)).and_then(toml::Value::as_array_mut);
+            parts.into_iter().flatten().filter_map(toml::Value::as_table_mut).for_each(|part| drop(part.remove("uid")));
+        }
+        if let Some(chart) = object.get_mut("sfc").and_then(toml::Value::as_table_mut) {
+            chart.remove("uid");
+        }
+    }
     let clear = |connection: Option<&mut toml::Value>| {
         if let Some(toml::Value::Table(table)) = connection {
             for key in ["name", "endpoint", "username", "ca_path", "ca_pem"] {

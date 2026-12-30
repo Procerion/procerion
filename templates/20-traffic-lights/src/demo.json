@@ -1,0 +1,230 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Scene : ST_Scene;\n    ForceNight : BOOL;\n    ResetTrips : BOOL;\n    ConflictTrip : BOOL;\n    RedTrip : BOOL;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the day by itself; off gives the HMI the junction *)\n    Usual : ST_Scene;               (* as the structure starts *)\n    Rounds : UDINT;\n    SceneText : STRING[70];         (* what happens now *)\nEND_VAR\n",
+ "reset": "NOT Run",
+ "steps": [
+  {
+   "name": "Manual",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Usual; ForceNight := FALSE; ResetTrips := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Manual: choose on the page Traffic';"
+    }
+   ],
+   "initial": true
+  },
+  {
+   "name": "Quiet",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Usual; Scene.MainFlow := 200.0; Scene.LeftFlow := 20.0; Scene.SideFlow := 40.0; ResetTrips := FALSE; ForceNight := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Little traffic: the main road rests in green';"
+    }
+   ]
+  },
+  {
+   "name": "Usually",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Usual;"
+    },
+    {
+     "code": "SceneText := 'Usual traffic: each green lasts as long as cars keep coming';"
+    }
+   ]
+  },
+  {
+   "name": "Rush",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.MainFlow := 700.0; Scene.LeftFlow := 130.0; Scene.SideFlow := 300.0; Scene.WalkFlow := 100.0;"
+    },
+    {
+     "code": "SceneText := 'Rush hour: the longest greens decide';"
+    }
+   ]
+  },
+  {
+   "name": "BusComes",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Usual; Scene.Bus := TRUE;"
+    },
+    {
+     "code": "SceneText := 'A bus on the main road: it gets green';"
+    }
+   ]
+  },
+  {
+   "name": "AmbulanceComes",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.Bus := FALSE; Scene.Ambulance := TRUE;"
+    },
+    {
+     "code": "SceneText := 'An ambulance on the side road: the others get red';"
+    }
+   ]
+  },
+  {
+   "name": "LoopBreaks",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.Ambulance := FALSE; Scene.LoopBroken := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The loop of the side road is broken: it gets a green in every round';"
+    }
+   ]
+  },
+  {
+   "name": "RedDark",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.LoopBroken := FALSE; Scene.RedBroken := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The red lamps of the main road go dark: the signals flash';"
+    }
+   ]
+  },
+  {
+   "name": "LampChanged",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.RedBroken := FALSE; ResetTrips := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The lamps are changed and the fault is reset';"
+    }
+   ]
+  },
+  {
+   "name": "RelaySticks",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; Scene.RelayStuck := TRUE;"
+    },
+    {
+     "code": "SceneText := 'A relay sticks: two greens at once, and the signals flash';"
+    }
+   ]
+  },
+  {
+   "name": "RelayChanged",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.RelayStuck := FALSE; ResetTrips := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The relay is changed and the fault is reset';"
+    }
+   ]
+  },
+  {
+   "name": "Night",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; Scene.MainFlow := 80.0; Scene.LeftFlow := 10.0; Scene.SideFlow := 20.0; ForceNight := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Night: the signals end in the usual way, and flash';"
+    }
+   ]
+  },
+  {
+   "name": "Morning",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ForceNight := FALSE; Rounds := Rounds + 1;"
+    },
+    {
+     "code": "SceneText := 'Morning: yellow, red, and then green for the main road';"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Manual",
+   "to": "Quiet",
+   "condition": "Run"
+  },
+  {
+   "from": "Quiet",
+   "to": "Usually",
+   "condition": "Quiet.T >= T#50s"
+  },
+  {
+   "from": "Usually",
+   "to": "Rush",
+   "condition": "Usually.T >= T#80s"
+  },
+  {
+   "from": "Rush",
+   "to": "BusComes",
+   "condition": "Rush.T >= T#130s"
+  },
+  {
+   "from": "BusComes",
+   "to": "AmbulanceComes",
+   "condition": "BusComes.T >= T#45s"
+  },
+  {
+   "from": "AmbulanceComes",
+   "to": "LoopBreaks",
+   "condition": "AmbulanceComes.T >= T#45s"
+  },
+  {
+   "from": "LoopBreaks",
+   "to": "RedDark",
+   "condition": "LoopBreaks.T >= T#70s"
+  },
+  {
+   "from": "RedDark",
+   "to": "LampChanged",
+   "condition": "RedDark.T >= T#12s AND RedTrip OR RedDark.T >= T#60s"
+  },
+  {
+   "from": "LampChanged",
+   "to": "RelaySticks",
+   "condition": "LampChanged.T >= T#35s"
+  },
+  {
+   "from": "RelaySticks",
+   "to": "RelayChanged",
+   "condition": "RelaySticks.T >= T#12s AND ConflictTrip OR RelaySticks.T >= T#60s"
+  },
+  {
+   "from": "RelayChanged",
+   "to": "Night",
+   "condition": "RelayChanged.T >= T#45s"
+  },
+  {
+   "from": "Night",
+   "to": "Morning",
+   "condition": "Night.T >= T#50s"
+  },
+  {
+   "from": "Morning",
+   "to": "Quiet",
+   "condition": "Morning.T >= T#20s"
+  }
+ ]
+}

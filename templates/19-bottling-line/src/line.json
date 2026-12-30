@@ -1,0 +1,167 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Order : ST_Order;\n    EStopTrip : BOOL;\n    Trip : BOOL;\n    StartCmd : BOOL;\n    StopCmd : BOOL;\n    OrderReady : BOOL;\n    LineEmpty : BOOL;\n    WantedFormat : INT;\n    ActiveFormat : INT;\n    StateText : STRING[40];\nEND_VAR\nVAR\n    ChangeTime : TIME := T#20s;     (* to change the parts of the machines; a model of a quarter of an hour *)\n    EmptyTime : TIME := T#25s;      (* the longest it takes to run the line empty *)\nEND_VAR\n",
+ "reset": "EStopTrip",
+ "steps": [
+  {
+   "name": "Stopped",
+   "comment": "Waits for the operator",
+   "actions": [
+    {
+     "code": "StateText := 'Stopped';"
+    }
+   ],
+   "initial": true,
+   "offset": [
+    -140,
+    0
+   ]
+  },
+  {
+   "name": "Changing",
+   "comment": "People clear the line and change the parts",
+   "actions": [
+    {
+     "variable": "Order.Changing"
+    },
+    {
+     "qualifier": "P1",
+     "code": "ActiveFormat := WantedFormat;"
+    },
+    {
+     "code": "StateText := 'Change of bottle';"
+    }
+   ]
+  },
+  {
+   "name": "Starting",
+   "comment": "A horn before anything moves",
+   "actions": [
+    {
+     "qualifier": "L",
+     "time_ms": 2000,
+     "variable": "Order.Horn"
+    },
+    {
+     "qualifier": "R",
+     "variable": "Order.Planned"
+    },
+    {
+     "code": "StateText := 'Starts';"
+    }
+   ]
+  },
+  {
+   "name": "Running",
+   "actions": [
+    {
+     "variable": "Order.Belts"
+    },
+    {
+     "variable": "Order.TakeIn"
+    },
+    {
+     "variable": "Order.Work"
+    },
+    {
+     "variable": "Order.Running"
+    },
+    {
+     "code": "StateText := 'Runs';"
+    }
+   ]
+  },
+  {
+   "name": "Emptying",
+   "comment": "No new bottles; those on the line are finished",
+   "actions": [
+    {
+     "variable": "Order.Belts"
+    },
+    {
+     "variable": "Order.Work"
+    },
+    {
+     "qualifier": "S",
+     "variable": "Order.Planned"
+    },
+    {
+     "code": "StateText := 'Runs empty, and stops';"
+    }
+   ],
+   "offset": [
+    280,
+    0
+   ]
+  },
+  {
+   "name": "Held",
+   "comment": "A fault: reset it, and start again",
+   "actions": [
+    {
+     "code": "StateText := 'Held by a fault';"
+    }
+   ],
+   "offset": [
+    840,
+    0
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Stopped",
+   "to": "Changing",
+   "condition": "WantedFormat <> ActiveFormat AND NOT Trip"
+  },
+  {
+   "from": "Stopped",
+   "to": "Starting",
+   "condition": "StartCmd AND NOT Trip AND NOT OrderReady"
+  },
+  {
+   "from": "Changing",
+   "to": "Stopped",
+   "condition": "Changing.T >= ChangeTime"
+  },
+  {
+   "from": "Starting",
+   "to": "Held",
+   "condition": "Trip"
+  },
+  {
+   "from": "Starting",
+   "to": "Running",
+   "condition": "Starting.T >= T#3s"
+  },
+  {
+   "from": "Running",
+   "to": "Held",
+   "condition": "Trip"
+  },
+  {
+   "from": "Running",
+   "to": "Emptying",
+   "condition": "StopCmd OR OrderReady OR WantedFormat <> ActiveFormat"
+  },
+  {
+   "from": "Emptying",
+   "to": "Held",
+   "condition": "Trip"
+  },
+  {
+   "from": "Emptying",
+   "to": "Stopped",
+   "condition": "LineEmpty AND Emptying.T >= T#5s OR Emptying.T >= EmptyTime"
+  },
+  {
+   "from": "Held",
+   "to": "Starting",
+   "condition": "StartCmd AND NOT Trip"
+  },
+  {
+   "from": "Held",
+   "to": "Stopped",
+   "condition": "StopCmd"
+  }
+ ]
+}

@@ -65,6 +65,7 @@ fn declared_path(name: &str, source: &str) -> bool {
 fn variable_choices(source: &str, datatype: &str, query: &str) -> Vec<String> {
     let query = query.trim().to_ascii_lowercase();
     crate::bindings::variables(source)
+        .map(crate::bindings::with_members)
         .unwrap_or_default()
         .into_iter()
         .filter(|(name, kind)| kind.eq_ignore_ascii_case(datatype) && name.to_ascii_lowercase().contains(&query))
@@ -708,7 +709,7 @@ mod tests {
     }
     #[test]
     fn optional_empty_timer_and_counter_fields_do_not_count_as_pending() {
-        let mut rung = Rung { label: String::new(), coils: Vec::new(),
+        let mut rung = Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             counter: Some(crate::ladder::Counter {
                 kind: CounterKind::Ctud,
                 preset: 3,
@@ -1029,7 +1030,7 @@ mod tests {
     }
     #[test]
     fn batch_rejects_conflicting_types_without_changing_source() {
-        let rung = Rung { label: String::new(), coils: Vec::new(),
+        let rung = Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             output: "Motor".into(),
             comparison: Some(crate::ladder::Comparison {
                 left: "Motor".into(),

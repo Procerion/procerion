@@ -1,0 +1,49 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Trafikklys i et kryss"
+description = "Et kryss med hovedvei, venstresving, sidevei og to gangfelt. Det grønne følger trafikken, buss og ambulanse går først, og en vakt får signalene til å blinke ved feil. En modell flytter hver bil og går gjennom et døgn med feil. Åtte skopvisninger er klare, med opptak å åpne."
+category = "Infrastruktur"
+highlights = [
+    "Procerion Runtime-prosjekt med to tasker: Control (100 ms) og Supervision (1 s); ST, FBD, SFC og Ladder",
+    "Tre sekvenser i SFC: oppstart og natt, hvilken vei som har grønt, og demonstrasjonen",
+    "Det er grønt så lenge det kommer biler, aldri for kort og aldri for lenge; faste tider kan velges og sammenlignes",
+    "Fotgjengere trykker på en knapp og får tiden de trenger til å gå over",
+    "En buss får lengre eller tidligere grønt, og en ambulanse slippes ut fra sideveien",
+    "Mørke røde lamper og to grønne som krysser hverandre, oppdages fra selve lampene, og signalene blinker",
+    "En modell av bilene og fotgjengerne: kjører med Simuler, uten maskinvare, og i virkelig tid",
+    "Åtte skopvisninger og ni opptak å åpne uten PLS, blant dem et helt døgn; seks tracer og en svart boks",
+    "HMI med seks sider, og et kart som viser hver bil (engelske tekster); fem alarmer på engelsk og norsk; seks tester",
+]
+
+[de]
+name = "Ampel an einer Kreuzung"
+description = "Eine Kreuzung mit Hauptstraße, Linksabbiegern, Nebenstraße und zwei Fußgängerüberwegen. Das Grün folgt dem Verkehr, Bus und Rettungswagen haben Vorrang, und eine Überwachung lässt die Signale bei einem Fehler blinken. Ein Modell bewegt jedes Auto und durchläuft einen Tag mit Fehlern. Acht Oszilloskop-Ansichten sind fertig, mit Aufzeichnungen zum Öffnen."
+category = "Infrastruktur"
+highlights = [
+    "Procerion-Runtime-Projekt mit zwei Tasks: Control (100 ms) und Supervision (1 s); ST, FBD, SFC und Kontaktplan",
+    "Drei Abläufe in SFC: Start und Nacht, welche Straße Grün hat, und die Vorführung",
+    "Grün dauert, solange Autos kommen, nie zu kurz und nie zu lang; feste Zeiten sind wählbar und vergleichbar",
+    "Fußgänger drücken einen Knopf und bekommen die Zeit, die sie zum Überqueren brauchen",
+    "Ein Bus bekommt länger oder früher Grün, ein Rettungswagen kommt aus der Nebenstraße heraus",
+    "Dunkle rote Lampen und zwei kreuzende Grün werden an den Lampen selbst erkannt, und die Signale blinken",
+    "Ein Modell der Autos und Fußgänger: läuft mit Simulieren, ohne Hardware, in Echtzeit",
+    "Acht Ansichten und neun Aufzeichnungen ohne SPS, darunter ein ganzer Tag; sechs Traces und eine Blackbox",
+    "HMI mit sechs Seiten und eine Karte, die jedes Auto zeigt (englische Texte); fünf Alarme auf Englisch und Norwegisch; sechs Tests",
+]
+
+[fr]
+name = "Feux d'un carrefour"
+description = "Un carrefour avec une route principale, des tourne-à-gauche, une route secondaire et deux passages piétons. Le vert suit le trafic, un bus et une ambulance passent d'abord, et une surveillance fait clignoter les feux en cas de défaut. Un modèle déplace chaque voiture et parcourt une journée avec des défauts. Huit vues d'oscilloscope sont prêtes, avec des enregistrements à ouvrir."
+category = "Infrastructure"
+highlights = [
+    "Projet Procerion Runtime avec deux tâches : Control (100 ms) et Supervision (1 s) ; ST, FBD, SFC et Ladder",
+    "Trois séquences en SFC : démarrage et nuit, quelle route a le vert, et la démonstration",
+    "Le vert dure tant que des voitures arrivent, jamais trop court ni trop long ; des temps fixes sont possibles et comparables",
+    "Les piétons appuient sur un bouton et ont le temps qu'il faut pour traverser",
+    "Un bus a un vert plus long ou plus tôt, et une ambulance sort de la route secondaire",
+    "Les lampes rouges éteintes et deux verts en conflit sont vus sur les lampes mêmes, et les feux clignotent",
+    "Un modèle des voitures et des piétons : tourne avec Simuler, sans matériel, en temps réel",
+    "Huit vues et neuf enregistrements à ouvrir sans API, dont une journée entière ; six traces et une boîte noire",
+    "IHM avec six pages et un plan qui montre chaque voiture (textes anglais) ; cinq alarmes en anglais et norvégien ; six tests",
+]

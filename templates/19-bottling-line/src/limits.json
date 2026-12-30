@@ -1,0 +1,184 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Order : ST_Order;\n    Starved : BOOL;\n    Blocked : BOOL;\n    Trip : BOOL;\n    Flow1 : REAL;\n    Flow2 : REAL;\n    Flow3 : REAL;\n    Flow4 : REAL;\nEND_VAR\nVAR\n    LeastFlow : REAL;               (* of the slowest nozzle [g/s] *)\n    FlowLimit : REAL := 215.0;      (* [g/s] *)\n    LevelLimit : REAL := 25.0;      (* [%] *)\n    NozzleClogged : BOOL;\n    LevelLow : BOOL;\n    NoBottles : BOOL;\n    PackerWaits : BOOL;\n    AllGood : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Slowest nozzle",
+   "comment": "What the checkweigher has learned about each of them",
+   "blocks": [
+    {
+     "kind": "min",
+     "name": "Least",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Flow1",
+      "IN2": "Flow2",
+      "IN3": "Flow3",
+      "IN4": "Flow4"
+     },
+     "outputs": {
+      "OUT": "LeastFlow"
+     }
+    },
+    {
+     "kind": "lt",
+     "name": "Low",
+     "type": "REAL",
+     "inputs": {
+      "IN1": {
+       "block": "Least"
+      },
+      "IN2": "FlowLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Low"
+      },
+      "PT": "T#5s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "NozzleClogged",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Juice in the buffer tank",
+   "blocks": [
+    {
+     "kind": "lt",
+     "name": "Low",
+     "type": "REAL",
+     "inputs": {
+      "IN1": "Sens.Level",
+      "IN2": "LevelLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Low"
+      },
+      "PT": "T#2s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LevelLow",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Empty bottles",
+   "comment": "The filler waits",
+   "blocks": [
+    {
+     "kind": "and",
+     "name": "Waits",
+     "inputs": {
+      "IN1": "Starved",
+      "IN2": "Order.Running"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Waits"
+      },
+      "PT": "T#5s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "NoBottles",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Packer",
+   "comment": "The filler cannot let its bottles go",
+   "blocks": [
+    {
+     "kind": "and",
+     "name": "Waits",
+     "inputs": {
+      "IN1": "Blocked",
+      "IN2": "Order.Running"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Waits"
+      },
+      "PT": "T#2s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "PackerWaits",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "All good",
+   "blocks": [
+    {
+     "kind": "nor",
+     "name": "None",
+     "inputs": {
+      "IN1": "NozzleClogged",
+      "IN2": "LevelLow",
+      "IN3": "NoBottles",
+      "IN4": "PackerWaits",
+      "IN5": "Trip"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "AllGood",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "None"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

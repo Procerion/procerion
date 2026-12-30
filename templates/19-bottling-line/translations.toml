@@ -1,0 +1,49 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Tappelinje"
+description = "En linje på en juicefabrikk: fyller med fire dyser, korkemaskin, kontrollvekt, utstøter for dårlige flasker og kassepakker. En modell flytter hver flaske og går gjennom et skift med feil og bytte av flaske. Ni skopvisninger er klare, med opptak å åpne."
+category = "Produksjon"
+highlights = [
+    "Procerion Runtime-prosjekt med to tasker: Control (10 ms) og Supervision (100 ms); ST, FBD, SFC og Ladder",
+    "Fem sekvenser i SFC: selve linja, fylleren, korkemaskinen, pakkeren og demonstrasjonen",
+    "Hver flaske følges fra dysa til vrakkassen: hvilken dyse, hvor lenge den ble fylt, og korken",
+    "Kontrollvekta lærer hver dyse hvor lenge den skal være åpen, så vekta holder mens en dyse tettes",
+    "En dårlig flaske følges etter hvor langt båndet har gått, og en fotocelle sjekker at den falt",
+    "Bytte av flaske, en ordre som avslutter seg selv, oppskrifter på PLS-en, årsaker til stopp og OEE",
+    "En modell av hele linja: kjører med Simuler, uten maskinvare, og i virkelig tid",
+    "Ni skopvisninger og åtte opptak å åpne uten PLS; sju tracer og en svart boks",
+    "HMI med sju sider, og en stor tavle som viser hver flaske på vei (engelske tekster); ni alarmer på engelsk og norsk; seks tester",
+]
+
+[de]
+name = "Abfülllinie"
+description = "Eine Linie in einer Saftfabrik: ein Füller mit vier Düsen, ein Verschließer, eine Kontrollwaage, ein Ausstoßer für schlechte Flaschen und ein Kartonpacker. Ein Modell bewegt jede Flasche und durchläuft eine Schicht mit Fehlern und einem Flaschenwechsel. Neun Oszilloskop-Ansichten sind fertig, mit Aufzeichnungen zum Öffnen."
+category = "Fertigung"
+highlights = [
+    "Procerion-Runtime-Projekt mit zwei Tasks: Control (10 ms) und Supervision (100 ms); ST, FBD, SFC und Kontaktplan",
+    "Fünf Abläufe in SFC: die Linie selbst, Füller, Verschließer, Packer und die Vorführung",
+    "Jede Flasche wird von der Düse bis zum Ausschuss verfolgt: welche Düse, wie lange gefüllt, und ihr Verschluss",
+    "Die Kontrollwaage lehrt jede Düse, wie lange sie offen bleibt, so stimmt das Gewicht, während eine Düse verstopft",
+    "Eine schlechte Flasche wird über den Weg des Bandes verfolgt, und eine Lichtschranke prüft, dass sie fiel",
+    "Flaschenwechsel, ein Auftrag, der von selbst endet, Rezepte auf der SPS, Stillstandsgründe und OEE",
+    "Ein Modell der ganzen Linie: läuft mit Simulieren, ohne Hardware, in Echtzeit",
+    "Neun Ansichten und acht Aufzeichnungen ohne SPS; sieben Traces und eine Blackbox",
+    "HMI mit sieben Seiten und eine große Tafel, die jede Flasche zeigt (englische Texte); neun Alarme auf Englisch und Norwegisch; sechs Tests",
+]
+
+[fr]
+name = "Ligne d'embouteillage"
+description = "Une ligne dans une usine de jus : une remplisseuse à quatre becs, une boucheuse, une trieuse pondérale, un éjecteur pour les mauvaises bouteilles et une encaisseuse. Un modèle déplace chaque bouteille et parcourt un poste avec des défauts et un changement de bouteille. Neuf vues d'oscilloscope sont prêtes, avec des enregistrements à ouvrir."
+category = "Production"
+highlights = [
+    "Projet Procerion Runtime avec deux tâches : Control (10 ms) et Supervision (100 ms) ; ST, FBD, SFC et Ladder",
+    "Cinq séquences en SFC : la ligne, la remplisseuse, la boucheuse, l'encaisseuse et la démonstration",
+    "Chaque bouteille est suivie du bec au bac de rebut : quel bec, combien de temps, et son bouchon",
+    "La trieuse apprend à chaque bec combien de temps rester ouvert : le poids tient pendant qu'un bec se bouche",
+    "Une mauvaise bouteille est suivie d'après la course du convoyeur, et une cellule vérifie qu'elle est tombée",
+    "Changement de bouteille, un ordre qui se termine seul, recettes sur l'API, causes des arrêts et TRS",
+    "Un modèle de toute la ligne : tourne avec Simuler, sans matériel, en temps réel",
+    "Neuf vues et huit enregistrements à ouvrir sans API ; sept traces et une boîte noire",
+    "IHM avec sept pages et un grand tableau qui montre chaque bouteille (textes anglais) ; neuf alarmes en anglais et norvégien ; six tests",
+]

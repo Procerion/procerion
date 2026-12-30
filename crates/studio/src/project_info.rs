@@ -45,6 +45,9 @@ pub(super) struct Information {
     /// The settings of protection relays, drives and the like (Studio 0.999.363).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub device_settings: Vec<crate::device_settings::Stored>,
+    /// The diagrams are written as pages for the electrical design (Studio 0.999.374).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagrams: Option<crate::diagram_export::Settings>,
 }
 impl Information {
     pub(super) fn new(name: String) -> Self {
@@ -71,6 +74,7 @@ impl Information {
             analysis_off: Vec::new(),
             tests: Vec::new(),
             device_settings: Vec::new(),
+            diagrams: None,
             documents: Vec::new(),
             motion:None,
             visu:None,

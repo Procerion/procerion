@@ -354,6 +354,73 @@ struct FileChannel {
     instrument: Option<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     unit: String,
+    /// Kept, but not drawn until its eye is chosen (0.999.381).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    hidden: bool,
+}
+
+/// A channel of a recording made without the scope.
+#[derive(Clone, Debug)]
+pub(crate) struct RecordedChannel {
+    pub path: String,
+    pub kind: String,
+    pub math: Option<Math>,
+    pub limits: Limits,
+    pub scale: Option<crate::scope_filter::Scale>,
+    pub smoothing: Option<crate::scope_filter::Smoothing>,
+    pub unit: String,
+    pub hidden: bool,
+}
+
+impl RecordedChannel {
+    pub fn new(path: &str, kind: &str) -> Self {
+        Self { path: path.into(), kind: kind.into(), math: None, limits: Limits::default(), scale: None, smoothing: None, unit: String::new(), hidden: false }
+    }
+    pub fn of(channel: &crate::scope_trace::TraceChannel) -> Self {
+        Self { math: channel.math.clone(), limits: channel.limits, scale: channel.scale.clone(), smoothing: channel.smoothing, unit: channel.unit.clone(), hidden: !channel.visible, ..Self::new(&channel.path, &channel.kind) }
+    }
+}
+
+/// A recording made without the scope, for a `.pscope` file: the time axis begins at 0, and
+/// `values` are those of the channels without math.
+pub(crate) struct Recording {
+    pub program: String,
+    pub task: String,
+    pub period_ns: u64,
+    pub channels: Vec<RecordedChannel>,
+    pub times_ns: Vec<u64>,
+    pub values: Vec<Vec<f64>>,
+    pub events: Vec<ScopeEvent>,
+}
+
+impl Recording {
+    pub fn text(self) -> Result<String, String> {
+        // The channels with samples first, as the file has them.
+        let (recorded, math): (Vec<_>, Vec<_>) = self.channels.into_iter().partition(|c| c.math.is_none());
+        let channel = |c: RecordedChannel| FileChannel { path: c.path, kind: c.kind, math: c.math, limits: c.limits, scale: c.scale, smoothing: c.smoothing, instrument: None, unit: c.unit, hidden: c.hidden };
+        // A REAL is written as short as it is exact; as LREAL it has nine digits more of nothing.
+        let mut values = self.values;
+        for (column, _) in values.iter_mut().zip(&recorded).filter(|(_, c)| c.kind == "REAL") {
+            for value in column.iter_mut().filter(|v| v.is_finite()) {
+                *value = (*value as f32).to_string().parse().unwrap_or(*value);
+            }
+        }
+        let file = ScopeFile {
+            format: 1,
+            application: format!("Procerion Studio {}", env!("CARGO_PKG_VERSION")),
+            saved_ms: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
+            program: self.program,
+            task: self.task,
+            period_ns: self.period_ns,
+            origin_ns: 0,
+            triggered: false,
+            channels: recorded.into_iter().chain(math).map(channel).collect(),
+            times_ns: self.times_ns,
+            values,
+            events: self.events,
+        };
+        serde_json::to_string(&file).map_err(|e| e.to_string())
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -711,7 +778,7 @@ pub(crate) fn ticks(min: f64, max: f64, count: usize) -> Vec<f64> {
 }
 
 /// The marks of a time axis: whole minutes, hours and days when minutes or more are shown.
-fn time_ticks(start: f64, end: f64, count: usize) -> Vec<f64> {
+pub(crate) fn time_ticks(start: f64, end: f64, count: usize) -> Vec<f64> {
     const STEPS: [f64; 17] = [10., 15., 30., 60., 120., 300., 600., 900., 1800., 3600., 7200., 10800., 21600., 43200., 86400., 172800., 604800.];
     let step = STEPS.into_iter().find(|s| *s * count.max(1) as f64 >= end - start);
     let Some(step) = step.filter(|_| end - start > 120.) else { return ticks(start, end, count) };
@@ -720,7 +787,7 @@ fn time_ticks(start: f64, end: f64, count: usize) -> Vec<f64> {
 }
 
 /// A time on the axis: as [`time_text`], but 1:05:00 when minutes or more are shown.
-fn axis_time(seconds: f64, span: f64) -> String {
+pub(crate) fn axis_time(seconds: f64, span: f64) -> String {
     if span <= 120. {
         return time_text(seconds, span);
     }
@@ -2773,7 +2840,7 @@ impl Scope {
             channels: self
                 .channels
                 .iter()
-                .map(|c| FileChannel { path: c.path.clone(), kind: c.kind.clone(), math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing, instrument: c.instrument.clone(), unit: c.unit.clone() })
+                .map(|c| FileChannel { path: c.path.clone(), kind: c.kind.clone(), math: c.math.clone(), limits: c.limits, scale: c.scale.clone(), smoothing: c.smoothing, instrument: c.instrument.clone(), unit: c.unit.clone(), hidden: !c.visible })
                 .collect(),
             times_ns: self.times.iter().copied().collect(),
             values: self.values.iter().zip(&self.channels).take(recorded).map(|(column, c)| c.raw.as_ref().unwrap_or(column).iter().copied().collect()).collect(),
@@ -2792,16 +2859,17 @@ impl Scope {
             if file.format != 1 {
                 return Err(crate::i18n::format("The file has format {}; this Studio knows 1.", &[&file.format.to_string()]));
             }
-            let shown: Vec<_> = file.channels.iter().map(|c| (c.path.clone(), c.limits, c.scale.clone(), c.smoothing, c.instrument.clone(), c.unit.clone())).collect();
+            let shown: Vec<_> = file.channels.iter().map(|c| (c.path.clone(), c.limits, c.scale.clone(), c.smoothing, c.instrument.clone(), c.unit.clone(), !c.hidden)).collect();
             let channels = file.channels.into_iter().map(|c| (c.path, c.kind, c.math)).collect();
             self.load(channels, file.origin_ns, file.times_ns, file.values, file.events, (file.task, file.period_ns));
-            for (path, limits, scale, smoothing, instrument, unit) in shown {
+            for (path, limits, scale, smoothing, instrument, unit, visible) in shown {
                 if let Some(channel) = self.channels.iter_mut().find(|c| c.path == path) {
                     channel.limits = limits;
                     channel.scale = scale;
                     channel.smoothing = smoothing;
                     channel.instrument = instrument;
                     channel.unit = unit;
+                    channel.visible = visible;
                 }
             }
             self.apply_transforms();
@@ -2821,6 +2889,24 @@ impl Scope {
         self.state = State::Stopped;
         self.fit();
         Ok(())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn shown_channels(&self) -> Vec<(&str, bool)> {
+        self.channels.iter().map(|c| (c.path.as_str(), c.visible)).collect()
+    }
+
+    /// The times in seconds, and each channel as it is shown: path, type, unit and values.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn columns(&self) -> (Vec<f64>, Vec<(String, String, String, Vec<f64>)>) {
+        let times = self.times.iter().map(|&ns| self.seconds(ns)).collect();
+        let channels = self.channels.iter().zip(&self.values).map(|(c, v)| (c.path.clone(), c.kind.clone(), c.shown_unit().to_owned(), v.iter().copied().collect())).collect();
+        (times, channels)
+    }
+
+    /// The events: when in seconds, the kind and the text.
+    pub(crate) fn recorded_events(&self) -> Vec<(f64, String, String)> {
+        self.events.iter().map(|e| (self.seconds(e.time_ns), e.kind.clone(), e.text.clone())).collect()
     }
 
     /// What is shown now as a record to compare with others (records.rs).

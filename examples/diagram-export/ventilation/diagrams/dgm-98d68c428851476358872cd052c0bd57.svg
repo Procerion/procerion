@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>Ahu · Network 1: Simulation</title>
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">Ahu · Network 1: Simulation</text>
+<text x="10" y="19.65" font-size="3.2">The model of the unit runs while Simulation is TRUE (EN). Variables are written on its pins: the program's own outputs go in, the Sim variables come out.</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="61.52,123.2 64.88,123.2 64.88,103.04 156.72,103.04" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="11.12" y="109.76" width="50.4" height="33.6" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="11.12,117.04 61.52,117.04" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="36.32" y="114.71" font-size="3.64" text-anchor="middle" font-weight="bold">BOOL IN</text>
+<text x="59.56" y="124.26" font-size="2.94" text-anchor="end">OUT</text>
+<text x="36.32" y="141.49" font-size="3.36" text-anchor="middle">Simulation</text>
+<rect x="156.72" y="29.12" width="50.4" height="87.36" fill="#ffffff" stroke="#000000" stroke-width="0.5"/>
+<polyline points="156.72,36.4 207.12,36.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="181.92" y="34.07" font-size="3.64" text-anchor="middle" font-weight="bold">FB_AHUSIM</text>
+<text x="158.68" y="43.62" font-size="2.94">DAMPER</text>
+<polyline points="153.36,42.56 156.72,42.56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="43.62" font-size="2.94" text-anchor="end">DamperOpen</text>
+<text x="158.68" y="50.34" font-size="2.94">SUPPLYFAN</text>
+<polyline points="153.36,49.28 156.72,49.28" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="50.34" font-size="2.94" text-anchor="end">FansOn</text>
+<text x="158.68" y="57.06" font-size="2.94">EXTRACTFAN</text>
+<polyline points="153.36,56 156.72,56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="57.06" font-size="2.94" text-anchor="end">FansOn</text>
+<text x="158.68" y="63.78" font-size="2.94">HEATRECOVERY</text>
+<polyline points="153.36,62.72 156.72,62.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="63.78" font-size="2.94" text-anchor="end">HeatRecovery</text>
+<text x="158.68" y="70.5" font-size="2.94">HEATVALVE</text>
+<polyline points="153.36,69.44 156.72,69.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="70.5" font-size="2.94" text-anchor="end">HeatValve</text>
+<text x="158.68" y="77.22" font-size="2.94">OUTDOOR</text>
+<polyline points="153.36,76.16 156.72,76.16" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="77.22" font-size="2.94" text-anchor="end">SimOutdoor</text>
+<text x="158.68" y="83.94" font-size="2.94">WHEELSTOPS</text>
+<polyline points="153.36,82.88 156.72,82.88" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="83.94" font-size="2.94" text-anchor="end">SimWheelStops</text>
+<text x="158.68" y="90.66" font-size="2.94">SUPPLYFANFAILS</text>
+<polyline points="153.36,89.6 156.72,89.6" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="90.66" font-size="2.94" text-anchor="end">SimSupplyFanFails</text>
+<text x="158.68" y="97.38" font-size="2.94">CYCLETIME</text>
+<polyline points="153.36,96.32 156.72,96.32" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="152.52" y="97.38" font-size="2.94" text-anchor="end">TaskCycle</text>
+<text x="158.68" y="104.1" font-size="2.94">EN</text>
+<g><title>OUTDOORTEMP</title><text x="205.16" y="43.62" font-size="2.94" text-anchor="end">OUTDOORTE…</text></g>
+<polyline points="207.12,42.56 210.48,42.56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="43.62" font-size="2.94">SimOutdoorTemp</text>
+<text x="205.16" y="50.34" font-size="2.94" text-anchor="end">SUPPLYTEMP</text>
+<polyline points="207.12,49.28 210.48,49.28" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="50.34" font-size="2.94">SimSupplyTemp</text>
+<g><title>EXTRACTTEMP</title><text x="205.16" y="57.06" font-size="2.94" text-anchor="end">EXTRACTTE…</text></g>
+<polyline points="207.12,56 210.48,56" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="57.06" font-size="2.94">SimExtractTemp</text>
+<text x="205.16" y="63.78" font-size="2.94" text-anchor="end">FROSTTEMP</text>
+<polyline points="207.12,62.72 210.48,62.72" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="63.78" font-size="2.94">SimFrostTemp</text>
+<g><title>SUPPLYFANRUNNING</title><text x="205.16" y="70.5" font-size="2.94" text-anchor="end">SUPPLYFAN…</text></g>
+<polyline points="207.12,69.44 210.48,69.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="70.5" font-size="2.94">SimSupplyFan</text>
+<g><title>EXTRACTFANRUNNING</title><text x="205.16" y="77.22" font-size="2.94" text-anchor="end">EXTRACTFA…</text></g>
+<polyline points="207.12,76.16 210.48,76.16" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="77.22" font-size="2.94">SimExtractFan</text>
+<text x="205.16" y="83.94" font-size="2.94" text-anchor="end">FILTERDIRTY</text>
+<polyline points="207.12,82.88 210.48,82.88" fill="none" stroke="#000000" stroke-width="0.39"/>
+<text x="211.32" y="83.94" font-size="2.94">SimFilterDirty</text>
+<text x="205.16" y="90.66" font-size="2.94" text-anchor="end">ENO</text>
+<text x="181.92" y="114.61" font-size="3.36" text-anchor="middle">Model</text>
+</g>
+</svg>

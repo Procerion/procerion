@@ -4,7 +4,7 @@
 //!
 //! Needs the tools, so it is ignored by default. Run with
 //! `cargo test --offline workflow -- --ignored` after setting `PROCERION_COMPILER`
-//! (STruC++ 0.7.0) and `PROCERION_VCVARS` or `PROCERION_CXX`, and after
+//! (STruC++ 0.8.1) and `PROCERION_ZIG`, `PROCERION_VCVARS` or `PROCERION_CXX`, and after
 //! `cargo build --release -p procerion-runtime` in the repository root.
 use super::*;
 use plc_runtime_client::{ConnectOptions, RpcClient, RunState};
@@ -80,7 +80,8 @@ impl Drop for Runtime {
 
 fn tools() -> bool {
     std::env::var_os("PROCERION_COMPILER").is_some()
-        && (std::env::var_os("PROCERION_VCVARS").is_some()
+        && (std::env::var_os("PROCERION_ZIG").is_some()
+            || std::env::var_os("PROCERION_VCVARS").is_some()
             || std::env::var_os("PROCERION_CXX").is_some())
 }
 
@@ -103,7 +104,7 @@ fn procerion_choices(template: &project_templates::Template) -> Option<project_t
 fn every_template_builds_deploys_and_reads_on_the_procerion_runtime() {
     assert!(
         tools(),
-        "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX"
+        "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX"
     );
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
@@ -893,7 +894,7 @@ fn force_and_release(
 #[test]
 #[ignore = "needs STruC++ and a C++ compiler"]
 fn the_assistants_trial_build_uses_the_real_compiler_and_changes_nothing() {
-    assert!(tools(), "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX");
+    assert!(tools(), "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
     let models = catalog.models();
@@ -932,7 +933,7 @@ fn the_assistants_trial_build_uses_the_real_compiler_and_changes_nothing() {
 fn the_studio_workflow_builds_uploads_watches_and_forces_through_its_runtime_panel() {
     use plc_runtime_client::IecValue;
     use plc_studio::visu_signals::Signal;
-    assert!(tools(), "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX");
+    assert!(tools(), "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
     let models = catalog.models();
@@ -1073,7 +1074,7 @@ fn strings_are_read_written_and_forced_on_the_procerion_runtime() {
     use plc_runtime_client::{IecValue, WriteMode, WriteTarget};
     use plc_studio::hmi_gateway::{RuntimeSource, Source};
     use plc_studio::visu_signals::Signal;
-    assert!(tools(), "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX");
+    assert!(tools(), "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
     let models = catalog.models();
@@ -1190,7 +1191,7 @@ fn strings_are_read_written_and_forced_on_the_procerion_runtime() {
 #[test]
 #[ignore = "needs STruC++, a C++ compiler and PROCERION_PROJECT"]
 fn a_projects_ladder_and_fbd_variables_are_in_the_symbol_table() {
-    assert!(tools(), "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX");
+    assert!(tools(), "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX");
     let project = std::env::var_os("PROCERION_PROJECT").expect("PROCERION_PROJECT");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
@@ -1265,7 +1266,7 @@ fn a_projects_ladder_and_fbd_variables_are_offered_from_their_declarations() {
 #[test]
 #[ignore = "needs STruC++, a C++ compiler and target/release/procerion-runtime.exe"]
 fn simulate_starts_connects_builds_uploads_and_stops() {
-    assert!(tools(), "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX");
+    assert!(tools(), "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
     let package = catalog.packages.iter().find(|p| p.id == "org.procerion.runtime").unwrap().clone();
@@ -1353,7 +1354,7 @@ fn record_with_an_instrument(panel: &mut runtime::RuntimePanel, ctx: &egui::Cont
 #[test]
 #[ignore = "needs STruC++, a C++ compiler and target/release/procerion-runtime.exe"]
 fn plc_services_travel_with_the_upload() {
-    assert!(tools(), "set PROCERION_COMPILER and PROCERION_VCVARS or PROCERION_CXX");
+    assert!(tools(), "set PROCERION_COMPILER and PROCERION_ZIG, PROCERION_VCVARS or PROCERION_CXX");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let catalog = RuntimeCatalog::discover(&root.join("packages"));
     let package = catalog.packages.iter().find(|p| p.id == "org.procerion.runtime").unwrap().clone();

@@ -1555,13 +1555,26 @@ impl Studio {
         self.invalidate_object_locations();
         Ok(())
     }
-    /// Renames (`Some(name)`) or deletes the object as the dialog does, for tests.
-    #[cfg(test)]
-    pub(super) fn object_action_for_test(&mut self, index: usize, rename: Option<&str>) -> Result<(), String> {
+    /// Where the project uses the object, for what deletes it without the dialog.
+    pub(super) fn object_references(&self, index: usize) -> Vec<String> {
+        let review = self.delete_review(index);
+        review.map(|r| r.references.into_iter().map(|r| r.label).collect()).unwrap_or_default()
+    }
+    /// Renames (`Some(name)`) or deletes the object as the dialog does, without it.
+    pub(super) fn act_on_object(&mut self, index: usize, rename: Option<&str>) -> Result<(), String> {
         self.begin_object_action(index, rename.is_none());
         let mut dialog = self.object_dialog.take().ok_or("no dialog")?;
         if let Some(name) = rename {
-            dialog.name = name.into();
+            dialog.name = name.trim().into();
+            // What the dialog shows first; the same checks stop what cannot be followed.
+            let object = self.objects.get(index).filter(|o| o.library.is_none() && o.name != dialog.name);
+            match object.map(|o| o.kind) {
+                Some(objects::Kind::Function) => dialog.function = Some(self.prepare_function_rename(index, &dialog.name)?),
+                Some(objects::Kind::Gvl) => dialog.gvl = Some(self.prepare_gvl_rename(index, &dialog.name)?),
+                Some(objects::Kind::Program) => dialog.program = Some(self.prepare_program_rename(index, &dialog.name)?),
+                Some(objects::Kind::FunctionBlock | objects::Kind::Dut) => dialog.preview = Some(self.prepare_type_rename(index, &dialog.name)?),
+                _ => {}
+            }
         }
         self.object_action(&dialog)
     }

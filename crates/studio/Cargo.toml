@@ -1,6 +1,6 @@
 [package]
 name = "plc-studio"
-version = "0.999.373"
+version = "0.999.385"
 edition = "2021"
 default-run = "plc-studio"
 license = "MIT OR Apache-2.0"
@@ -18,6 +18,11 @@ gui = ["dep:eframe", "dep:procerion-ui", "dep:egui_dock", "dep:rfd", "dep:keyrin
 name = "plc-studio"
 path = "src/main.rs"
 required-features = ["gui"]
+
+# Starts Studio with --cli, so it needs nothing of the window itself.
+[[bin]]
+name = "procerion-cli"
+path = "src/bin/procerion-cli.rs"
 
 [[bin]]
 name = "procerion-visu"

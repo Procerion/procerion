@@ -1,0 +1,46 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Behovsstyrt ventilasjon"
+description = "Et ventilasjonsaggregat med roterende varmegjenvinner, varme og kjøling gir fire soner i en skole den luften de trenger, etter CO₂ og temperatur. En modell av bygget går gjennom en vinterdag og en sommerdag med feil. Ti skopvisninger er klare, med opptak å åpne."
+category = "VVS og bygningsautomasjon"
+highlights = [
+    "Procerion Runtime-prosjekt med to tasker: Control (100 ms) og Supervision (1 s); ST, FBD og SFC",
+    "Fire soner med VAV-spjeld etter CO₂ og temperatur, og et kanaltrykk som ikke er høyere enn det mest åpne spjeldet trenger",
+    "Start- og stoppsekvens med forvarming, froststopp og røykavtrekk, og én regulator for kjøling, gjenvinner og varme",
+    "En modell av aggregatet, kanalene, rommene og menneskene: kjører med Simuler, uten maskinvare, 60 ganger så fort som klokka",
+    "En demonstrasjon på to dager: ødelagt gjenvinner, tette filtre, brannalarm, frostfare, sommerkjøling og nattkjøling",
+    "Ti skopvisninger: fuktig luft, aggregatet, vifter og filtre, soner, to reguleringssløyfer, følere, luftbalanse, sammenligning, døgn",
+    "Sju opptak å åpne i skopet uten PLS, blant dem hele vinter- og sommerdøgn; fem tracer og en svart boks",
+    "HMI med sidene Oversikt, Soner, Energi, Innstillinger, Anlegg og Alarmer (engelske tekster); sju alarmer på engelsk og norsk; seks tester",
+]
+
+[de]
+name = "Bedarfsgeführte Lüftung"
+description = "Ein Lüftungsgerät mit Rotationswärmetauscher, Heizung und Kühlung gibt vier Zonen einer Schule die Luft, die sie brauchen, nach CO₂ und Temperatur. Ein Modell des Gebäudes durchläuft einen Wintertag und einen Sommertag mit Fehlern. Zehn Oszilloskop-Ansichten sind fertig, mit Aufzeichnungen zum Öffnen."
+category = "HLK und Gebäudeautomation"
+highlights = [
+    "Procerion-Runtime-Projekt mit zwei Tasks: Control (100 ms) und Supervision (1 s); ST, FBD und SFC",
+    "Vier Zonen mit VVS-Klappen nach CO₂ und Temperatur, und ein Kanaldruck, der nur so hoch ist, wie die am weitesten offene Klappe braucht",
+    "Start- und Stoppfolge mit Vorwärmung, Froststopp und Entrauchung, und ein Regler für Kühlung, Rad und Heizung",
+    "Ein Modell von Gerät, Kanälen, Räumen und Menschen: läuft mit Simulieren, ohne Hardware, 60-mal so schnell wie die Uhr",
+    "Eine Vorführung von zwei Tagen: defektes Rad, verstopfte Filter, Brandalarm, Frostgefahr, Sommerkühlung und Nachtkühlung",
+    "Zehn Ansichten: feuchte Luft, Gerät, Ventilatoren und Filter, Zonen, zwei Regelkreise, Fühler, Luftbilanz, Vergleich, Tag",
+    "Sieben Aufzeichnungen für das Oszilloskop ohne SPS, darunter ganze Winter- und Sommertage; fünf Traces und eine Blackbox",
+    "HMI mit Übersicht, Zonen, Energie, Einstellungen, Anlage und Alarmen (englische Texte); sieben Alarme auf Englisch und Norwegisch; sechs Tests",
+]
+
+[fr]
+name = "Ventilation à la demande"
+description = "Une centrale de traitement d'air avec roue de récupération, chauffage et refroidissement donne à quatre zones d'une école l'air dont elles ont besoin, selon le CO₂ et la température. Un modèle du bâtiment parcourt un jour d'hiver et un jour d'été avec des défauts. Dix vues d'oscilloscope sont prêtes, avec des enregistrements à ouvrir."
+category = "CVC et automatisation des bâtiments"
+highlights = [
+    "Projet Procerion Runtime avec deux tâches : Control (100 ms) et Supervision (1 s) ; ST, FBD et SFC",
+    "Quatre zones à registres VAV selon le CO₂ et la température, et une pression de gaine limitée au besoin du registre le plus ouvert",
+    "Séquence de marche et d'arrêt avec préchauffage, arrêt antigel et désenfumage, et un régulateur pour froid, roue et chaud",
+    "Un modèle de la centrale, des gaines, des pièces et des occupants : tourne avec Simuler, sans matériel, 60 fois plus vite que l'horloge",
+    "Une démonstration de deux jours : roue en panne, filtres encrassés, alarme incendie, risque de gel, froid d'été et free cooling de nuit",
+    "Dix vues : air humide, centrale, ventilateurs et filtres, zones, deux boucles, capteurs, équilibre d'air, comparaison, jour",
+    "Sept enregistrements à ouvrir dans l'oscilloscope sans API, dont des jours entiers d'hiver et d'été ; cinq traces et une boîte noire",
+    "IHM avec Aperçu, Zones, Énergie, Réglages, Installation et Alarmes (textes anglais) ; sept alarmes en anglais et norvégien ; six tests",
+]

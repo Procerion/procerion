@@ -1586,7 +1586,7 @@ impl RuntimePanel {
             match self.project_settings().password() {
                 Ok(password) => self.password = password,
                 Err(_) => {
-                    self.message = "Lagret passord er ikke tilgjengelig. Skriv inn passord i tilkoblingsvinduet.".into();
+                    self.message = crate::i18n::tr("Lagret passord er ikke tilgjengelig. Skriv inn passord i tilkoblingsvinduet.").into();
                     return;
                 }
             }
@@ -1594,7 +1594,7 @@ impl RuntimePanel {
         let result = self
             .package
             .as_ref()
-            .ok_or("Velg en runtime-adapter først.".to_string())
+            .ok_or_else(|| crate::i18n::tr("Choose a PLC first: Add device in the project tree.").to_string())
             .and_then(|p| p.executable())
             .and_then(|path| {
                 let ca_pem = self.project_settings().ca()?;
@@ -2351,7 +2351,7 @@ impl RuntimePanel {
         self.password_confirm.clear();
     }
     pub fn can_build(&self) -> bool {
-        cfg!(windows) && !self.busy() && self.buildable()
+        !self.busy() && self.buildable()
     }
     /// Whether a build's package carries the project copy: the connected runtime keeps one.
     pub fn takes_project_copy(&self) -> bool {
@@ -2419,7 +2419,7 @@ impl RuntimePanel {
         self.watch_trend.clear();
         self.watch_previous.clear();
         self.watch_updated = None;
-        match self.package.as_ref().ok_or("Velg en runtime-pakke først.".to_string()).and_then(|package| Ok((package.executable()?, package.toolchain().unwrap_or_default().to_owned()))) {
+        match self.package.as_ref().ok_or_else(|| crate::i18n::tr("Choose a PLC first: Add device in the project tree.").to_string()).and_then(|package| Ok((package.executable()?, package.toolchain().unwrap_or_default().to_owned()))) {
             Ok((compiler, toolchain)) => {
                 let target = self.build_target();
                 let mut package = match &self.knx {
@@ -2498,7 +2498,7 @@ impl RuntimePanel {
         &self,
         source: String,
     ) -> Result<impl FnOnce() -> Result<crate::build::Artifact, String> + Send + 'static, String> {
-        let package = self.package.as_ref().ok_or("Choose a runtime package first.".to_string())?;
+        let package = self.package.as_ref().ok_or_else(|| crate::i18n::tr("Choose a PLC first: Add device in the project tree.").to_string())?;
         let compiler = package.executable()?;
         let toolchain = package.toolchain().unwrap_or_default().to_owned();
         let target = self.build_target();
@@ -2548,7 +2548,7 @@ impl RuntimePanel {
     /// What a test run needs (Studio 0.999.334): the compiler plugin and its toolchain, to build
     /// for this PC, and the runtime that runs the test.
     pub fn test_tools(&self) -> Result<(std::path::PathBuf, String, std::path::PathBuf), String> {
-        let package = self.package.as_ref().ok_or(crate::i18n::tr("Velg en runtime-pakke først.").to_string())?;
+        let package = self.package.as_ref().ok_or_else(|| crate::i18n::tr("Choose a PLC first: Add device in the project tree.").to_string())?;
         let runtime = crate::simulation::find_runtime(Some(&package.directory)).ok_or_else(|| {
             crate::i18n::tr("Tester kjører på Procerion-runtimen, og den finnes ikke for denne PC-en i pakken.").to_owned()
         })?;
@@ -2708,7 +2708,7 @@ impl RuntimePanel {
         program: Option<&str>,
         extra: impl FnOnce(&mut egui::Ui),
     ) {
-        let supported = cfg!(windows) && self.buildable();
+        let supported = self.buildable();
         let bound = self.bound_tasks(program);
         let binding = self.task.has_calls().then(|| {
             let calls = self
@@ -3454,7 +3454,10 @@ impl RuntimePanel {
         self.package
             .as_ref()
             .and_then(|package| package.toolchain())
-            .is_some_and(|toolchain| crate::build::TOOLCHAINS.contains(&toolchain))
+            .is_some_and(|toolchain| {
+                // The OpenPLC build script is for Windows; the Procerion toolchain is on all three.
+                crate::build::TOOLCHAINS.contains(&toolchain) && (cfg!(windows) || toolchain != crate::build::TOOLCHAIN)
+            })
     }
     /// Whether the selected package builds with the host's OpenPLC toolchain.
     pub(crate) fn openplc_toolchain(&self) -> bool {
@@ -4516,7 +4519,8 @@ impl RuntimePanel {
                     self.send(Action::Disconnect);
                 }
             });
-            if !self.message.is_empty() {
+            // A missing adapter is said once, in red below.
+            if !self.message.is_empty() && executable.as_ref().err() != Some(&self.message) {
                 ui.label(egui::RichText::new(crate::i18n::tr(&self.message)).color(crate::theme::muted()));
             }
             if let Err(error) = &executable {
@@ -4550,6 +4554,9 @@ impl RuntimePanel {
                 return;
             }
             ui.add_enabled_ui(!locked, |ui| self.connection_fields(ui));
+            if self.has_simulation_support() && ["//localhost", "//127.0.0.1"].iter().any(|own| self.endpoint.contains(own)) {
+                crate::theme::note(ui, crate::i18n::tr("localhost is this computer. To run the program here without a PLC, press Simulate: Studio then builds, starts a runtime and connects by itself."));
+            }
             ui.add_space(6.);
             ui.horizontal_wrapped(|ui| {
                 if crate::page::primary(ui, !locked && executable.is_ok(), crate::i18n::tr("Koble til")).clicked() {
@@ -5135,7 +5142,7 @@ impl RuntimePanel {
     pub fn online_controls(&mut self,ui:&mut egui::Ui,source:&str,scopes:&[String],extra:&[String])->Option<crate::online_values::Data> {
         let artifact=self.artifact.as_ref()?;
         let matches=artifact.source==source&&artifact.task==self.task&&artifact.runtime_io==self.runtime_io;
-        let has_globals=artifact.variables.iter().any(|variable|!variable.path.contains('.'));
+        let has_globals=artifact.variables.iter().any(|variable|artifact.is_global(&variable.path));
         let instances:Vec<_>=scopes.iter().filter(|scope|has_globals||artifact.variables.iter().any(|variable|variable.path.to_ascii_uppercase().starts_with(&format!("{}.",scope.to_ascii_uppercase())))).cloned().collect();
         if instances.is_empty(){return None;}
         // A global variable list shows the globals only, with no instance to choose.
@@ -5152,7 +5159,7 @@ impl RuntimePanel {
         if !self.online_visible||!available{return None;}
         let instance=if globals{crate::i18n::tr("Globale variabler").to_owned()}else{self.online_instance.clone()};
         let prefix=format!("{}.",if globals{crate::online_values::GLOBALS.to_ascii_uppercase()}else{self.online_instance.to_ascii_uppercase()});
-        let (first,members)=crate::watch_selection::online_reads(&artifact.variables,&prefix,extra);
+        let (first,members)=crate::watch_selection::online_reads(&artifact.variables,&prefix,extra,&|path|artifact.is_global(path));
         self.online_reads.retain(|_,reads|reads.at.elapsed()<STILL_SHOWN);
         self.online_reads.insert(prefix.clone(),OnlineReads{at:std::time::Instant::now(),program:artifact.md5.clone(),first,members});
         let read=self.watch_updated?;let max_age=Duration::from_millis((self.watch_interval_ms*3).max(2000));
@@ -5166,7 +5173,7 @@ impl RuntimePanel {
         }).collect();
         // Exact global debug paths are shared by all configured instances. A local
         // symbol with the same relative name always takes precedence.
-        for variable in artifact.variables.iter().filter(|variable|!variable.path.contains('.')) {
+        for variable in artifact.variables.iter().filter(|variable|artifact.is_global(&variable.path)) {
             if let Some(raw)=self.watch_values.get(&variable.path) {
                 values.entry(variable.path.to_ascii_uppercase()).or_insert_with(||crate::online_values::Value{path:variable.path.clone(),kind:variable.kind.clone(),raw:raw.clone()});
             }
@@ -6550,6 +6557,7 @@ pub(crate) mod tests {
         let mut panel=RuntimePanel {online_visible:true,..Default::default()};
         panel.snapshot=Some(Snapshot{ login: None, drivers: Vec::new(),version:"test".into(),state:RunState::Running,capabilities:plc_runtime_client::Capabilities{variables:plc_runtime_client::VariableAccess{read:true,max_symbols:512,..Default::default()},..Default::default()},test_server:true,target:None,services:Vec::new(),io:None,remote_io:Vec::new(),tasks:Vec::new()});
         // Eight programs with 200 variables each: far more than the runtime reads at once.
+        panel.task.set_calls((0..8).map(|p|crate::task::Call{program:format!("Program{p}"),instance:format!("P{p}")}).collect());
         let variables:Vec<_>=(0..8).flat_map(|p|(0..200).map(move |v|crate::build::Variable{address:None,array:0,element:p*200+v,path:format!("P{p}.V{v:03}"),kind:"BOOL".into(),size:1})).collect();
         panel.artifact=Some(crate::build::Artifact{runtime_io:None,task:panel.task.clone(),source:"source".into(),zip:String::new(),sha256:String::new(),md5:"current".into(),variables:variables.clone(),log:String::new(),target:None,retained:None,services:Vec::new()});
         let count=|panel:&RuntimePanel,p:usize|panel.watch_request(panel.artifact.as_ref().unwrap()).map_or(0,|r|r.variables.iter().filter(|v|v.path.starts_with(&format!("P{p}."))).count());

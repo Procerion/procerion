@@ -1,0 +1,49 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Modelljernbane"
+description = "To tog på en digital modelljernbane (DCC), styrt gjennom en Z21-sentral eller en som snakker samme protokoll. De følger etter hverandre gjennom sju blokker, stopper på stasjonen og venter på sporveksler og planovergang. En simulert sentral og bane er bygd inn, så det går uten jernbane. Ikke prøvd på en ekte bane ennå."
+category = "Modelljernbane"
+highlights = [
+    "Procerion Runtime-prosjekt med to tasker: Control (20 ms) og Supervision (0,5 s); ST, FBD, SFC og Ladder",
+    "Biblioteket Model railway: sentral, lokomotiver, sporveksler, tilbakemelding, blokker, tog og planovergang",
+    "To tog får aldri samme blokk, og venter på sporveksler som går over og bommer som er oppe",
+    "Noen kan kjøre et tog med håndkontroll: det stopper likevel der det må",
+    "Mistet vogn, sporveksel og bommer som henger, kortslutning, stoppknappen og en nettverkskabel som er ute",
+    "En simulert sentral svarer med de samme bytene som en ekte: endre én variabel for den ekte banen",
+    "Går også fra en PC med Simuler: du trenger ingen PLS for å prøve en ekte bane første gang",
+    "HMI med seks sider, og banen sett ovenfra med begge togene (engelske tekster); sju alarmer på engelsk og norsk; tre tester",
+    "Seks skopvisninger og åtte opptak å åpne uten PLS; en svart boks",
+]
+
+[de]
+name = "Modelleisenbahn"
+description = "Zwei Züge auf einer digitalen Modelleisenbahn (DCC), gesteuert über eine Z21-Zentrale oder eine, die ihr Protokoll spricht. Sie folgen einander durch sieben Blöcke, halten am Bahnhof und warten auf Weichen und einen Bahnübergang. Eine simulierte Zentrale und Anlage sind eingebaut, es läuft also ohne Eisenbahn. An einer echten Anlage noch nicht erprobt."
+category = "Modelleisenbahn"
+highlights = [
+    "Procerion-Runtime-Projekt mit zwei Tasks: Control (20 ms) und Supervision (0,5 s); ST, FBD, SFC und Kontaktplan",
+    "Die Bibliothek Model railway: Zentrale, Lokomotiven, Weichen, Rückmeldung, Blöcke, Züge und Bahnübergang",
+    "Zwei Züge bekommen nie denselben Block und warten auf laufende Weichen und offene Schranken",
+    "Ein Zug kann mit dem Handregler gefahren werden: er hält trotzdem, wo er muss",
+    "Verlorener Wagen, klemmende Weichen und Schranken, Kurzschluss, Stopptaste und ein gezogenes Netzwerkkabel",
+    "Eine simulierte Zentrale antwortet mit denselben Bytes wie eine echte: eine Variable ändern für die echte Anlage",
+    "Läuft auch am PC mit Simulieren: für den ersten Versuch mit einer echten Anlage braucht es keine SPS",
+    "HMI mit sechs Seiten und die Anlage von oben mit beiden Zügen (englische Texte); sieben Alarme auf Englisch und Norwegisch; drei Tests",
+    "Sechs Oszilloskop-Ansichten und acht Aufzeichnungen ohne SPS; eine Blackbox",
+]
+
+[fr]
+name = "Train miniature"
+description = "Deux trains sur un réseau miniature numérique (DCC), commandés par une centrale Z21 ou une centrale qui parle son protocole. Ils se suivent à travers sept cantons, s'arrêtent en gare et attendent les aiguillages et un passage à niveau. Une centrale et un réseau simulés sont intégrés : cela tourne sans train. Pas encore essayé sur un vrai réseau."
+category = "Train miniature"
+highlights = [
+    "Projet Procerion Runtime avec deux tâches : Control (20 ms) et Supervision (0,5 s) ; ST, FBD, SFC et Ladder",
+    "La bibliothèque Model railway : centrale, locomotives, aiguillages, rétrosignalisation, cantons, trains et passage à niveau",
+    "Deux trains n'ont jamais le même canton, et attendent les aiguillages en mouvement et les barrières levées",
+    "On peut conduire un train à la commande manuelle : il s'arrête quand même où il doit",
+    "Wagon perdu, aiguillage et barrières bloqués, court-circuit, bouton d'arrêt et câble réseau débranché",
+    "Une centrale simulée répond avec les mêmes octets qu'une vraie : une variable à changer pour le vrai réseau",
+    "Tourne aussi sur un PC avec Simuler : pas besoin d'API pour un premier essai avec un vrai réseau",
+    "IHM avec six pages et le réseau vu d'en haut avec les deux trains (textes anglais) ; sept alarmes en anglais et norvégien ; trois tests",
+    "Six vues d'oscilloscope et huit enregistrements à ouvrir sans API ; une boîte noire",
+]

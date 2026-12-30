@@ -6,6 +6,9 @@
 //! (checks, Watch) follow the ROADMAP and keep the same rule: the assistant never changes anything
 //! on its own.
 //!
+//! Studio's own server (`procerion-cli mcp`) is this one with more [`Tools`]: those can change the
+//! project it is started with.
+//!
 //! Tools: `search_help`, `read_help_page`, `get_example`, `list_help_topics`, `list_templates`,
 //! `read_template` (the project templates and example programs, `learning`), and with a project
 //! `project_overview`, `read_object`, `list_io`, `find_symbol`.
@@ -33,10 +36,21 @@ Example client configuration:
 const PROTOCOL_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const SCHEME: &str = "procerion-help://";
 
+/// Tools that come in addition to the help.
+pub trait Tools {
+    /// What the tools are for, after the server's own instructions.
+    fn instructions(&self) -> String;
+    /// The tools as `tools/list` gives them.
+    fn list(&self) -> Vec<Value>;
+    /// Runs tool `name`: `None` when there is no such tool, else the text or an error text.
+    fn call(&mut self, name: &str, arguments: &Value) -> Option<Result<String, String>>;
+}
+
 #[derive(Default)]
 pub struct Server {
     protocol: Option<String>,
     project: Option<project::Project>,
+    more: Option<Box<dyn Tools>>,
 }
 
 /// A JSON-RPC error reply.
@@ -47,7 +61,12 @@ pub fn error_reply(id: Value, code: i64, message: &str) -> Value {
 impl Server {
     /// A server that also reads the project file at `path`.
     pub fn with_project(path: impl Into<std::path::PathBuf>) -> Self {
-        Self { protocol: None, project: Some(project::Project::new(path)) }
+        Self { project: Some(project::Project::new(path)), ..Self::default() }
+    }
+
+    /// The help with `more` tools.
+    pub fn with_tools(more: Box<dyn Tools>) -> Self {
+        Self { more: Some(more), ..Self::default() }
     }
 
     /// Handles one line of input: a message or a batch. Notifications get no reply.
@@ -122,8 +141,14 @@ impl Server {
              (device view and I/O, KNX, HMI, Watch and force, Git). Use search_help or \
              list_help_topics, then read_help_page. The examples are complete programs that build \
              with Studio's compiler (STruC++); prefer them over guesses. Answer in the user's \
-             language: pages exist in en, nb, de and fr. A beginner starts best from a project \n             template: list_templates, then read_template for its README and sources. Read-only.",
+             language: pages exist in en, nb, de and fr. A beginner starts best from a project \n             template: list_templates, then read_template for its README and sources.",
         );
+        if let Some(more) = &self.more {
+            text += " ";
+            text += &more.instructions();
+            return text;
+        }
+        text += " Read-only.";
         if self.project.is_some() {
             text += " The user's project is available: start with project_overview, read objects \
                 with read_object, see the I/O with list_io and where a variable is used with \
@@ -140,17 +165,25 @@ impl Server {
                 list.extend(extra.iter().cloned());
             }
         }
+        if let (Some(list), Some(more)) = (list.as_array_mut(), &self.more) {
+            list.extend(more.list());
+        }
         list
     }
 
-    fn call(&self, params: &Value) -> Reply {
+    fn call(&mut self, params: &Value) -> Reply {
         let name = params
             .get("name")
             .and_then(Value::as_str)
             .ok_or((-32602, "Missing tool name".to_string()))?;
         let empty = json!({});
         let arguments = params.get("arguments").unwrap_or(&empty);
-        let output = call_help_tool(name, arguments)
+        // The added tools first: their arguments have their own meaning.
+        let output = self
+            .more
+            .as_mut()
+            .and_then(|m| m.call(name, arguments))
+            .or_else(|| call_help_tool(name, arguments))
             .or_else(|| self.project.as_ref().and_then(|p| p.call(name, arguments)))
             .ok_or_else(|| (-32602, format!("Unknown tool: {name}")))?;
         Ok(match output {
@@ -453,4 +486,64 @@ fn read_resource(params: &Value) -> Reply {
         (render(&page), "text/markdown")
     };
     Ok(json!({"contents": [{"uri": uri, "mimeType": mime, "text": text}]}))
+}
+
+/// Answers one message per line on standard input until it ends. A line over `max_line` bytes is
+/// answered with an error and skipped.
+pub fn serve(mut server: Server, max_line: usize) {
+    use std::io::{BufRead, Read, Write};
+    let stdin = std::io::stdin();
+    let mut input = stdin.lock();
+    let stdout = std::io::stdout();
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        match input
+            .by_ref()
+            .take(max_line as u64 + 1)
+            .read_until(b'\n', &mut line)
+        {
+            Ok(0) => break,
+            Ok(_) => {}
+            Err(error) => {
+                eprintln!("{error}");
+                break;
+            }
+        }
+        let reply = if line.len() > max_line && !line.ends_with(b"\n") {
+            // Skip the rest of the oversized line without keeping it.
+            while let Ok(buffer) = input.fill_buf() {
+                if buffer.is_empty() {
+                    break;
+                }
+                match buffer.iter().position(|b| *b == b'\n') {
+                    Some(end) => {
+                        input.consume(end + 1);
+                        break;
+                    }
+                    None => {
+                        let length = buffer.len();
+                        input.consume(length);
+                    }
+                }
+            }
+            Some(error_reply(
+                Value::Null,
+                -32600,
+                "Message too large",
+            ))
+        } else {
+            let text = String::from_utf8_lossy(&line);
+            if text.trim().is_empty() {
+                continue;
+            }
+            server.handle_text(&text)
+        };
+        if let Some(reply) = reply {
+            let mut out = stdout.lock();
+            if writeln!(out, "{reply}").and_then(|_| out.flush()).is_err() {
+                break;
+            }
+        }
+    }
 }

@@ -105,8 +105,11 @@ Visninger etter fagområde i skopet: menyen, og viserne i et trefasenett
   Git-historikken. Prosjekt- og I/O-rapporter som HTML, PDF og CSV.
 - Import fra PLCopen XML og CODESYS-prosjekter (via en lokal CODESYS-
   installasjon), eksport til PLCopen XML.
-- Innebygd hjelp på engelsk, norsk, tysk og fransk, en MCP-server for hjelpen
-  og prosjektet, og en valgfri chat-assistent (Claude eller en lokal
+- En kommandolinje, `procerion-cli`, som lager, sjekker, bygger og tester
+  prosjekter for skript, CI og agenter ([docs/CLI.md](docs/CLI.md)).
+- Innebygd hjelp på engelsk, norsk, tysk og fransk, MCP-servere for hjelpen
+  og prosjektet ([docs/MCP.nb.md](docs/MCP.nb.md)): med den ene kan en
+  KI-assistent lage, bygge, teste og simulere et helt prosjekt; og en valgfri chat-assistent (Claude eller en lokal
   Ollama-modell).
 - Brukergrensesnitt på engelsk, norsk (bokmål), tysk og fransk.
 

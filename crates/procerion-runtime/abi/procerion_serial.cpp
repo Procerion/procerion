@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// Serial ports and TCP connections for the program (the `serial` library, runtime v0.82.0).
+// Serial ports, TCP connections and UDP for the program (the `serial` library, runtime v0.82.0;
+// udp:// since v0.98.0).
 //
 // The library's FB_SERIAL_PORT calls these from its {external} blocks: a serial port of the PLC
-// (/dev/serial on a PFC200, a USB adapter's /dev/ttyUSB0, COM3 on Windows) or tcp://IP:port (a
-// serial-to-Ethernet converter or a gateway). Nothing here waits: reading gives what has arrived,
+// (/dev/serial on a PFC200, a USB adapter's /dev/ttyUSB0, COM3 on Windows), tcp://IP:port (a
+// serial-to-Ethernet converter or a gateway) or udp://IP:port (a device that takes datagrams, as
+// the command station of a model railway; each read gives one datagram, each write sends one, and
+// nobody says whether anyone is there). Nothing here waits: reading gives what has arrived,
 // a TCP connection is made in the background, and the scan goes on.
 //
 // A table of handles lives as long as the program library; its destructor closes what is open
@@ -55,6 +58,7 @@ constexpr int32_t NOT_OPEN = -6;
 struct Port {
     bool used = false;
     bool tcp = false;
+    bool udp = false;
     bool connected = false;
     char name[NAME] = {0};
 #if defined(_WIN32)
@@ -106,6 +110,7 @@ void close_port(Port &port) {
 #endif
     port.used = false;
     port.tcp = false;
+    port.udp = false;
     port.connected = false;
     port.name[0] = 0;
 }
@@ -124,8 +129,8 @@ Port *find(int32_t handle) {
     return &ports[handle];
 }
 
-// tcp://192.0.2.20:4001 → address and port; a name is refused (looking it up could take seconds).
-bool tcp_address(const char *text, sockaddr_in &address) {
+// tcp://192.0.2.20:4001 or udp://… → address and port; a name is refused (looking it up could take seconds).
+bool net_address(const char *text, sockaddr_in &address) {
     std::string rest(text + 6);
     const auto colon = rest.rfind(':');
     if (colon == std::string::npos) return false;
@@ -138,10 +143,12 @@ bool tcp_address(const char *text, sockaddr_in &address) {
     return inet_pton(AF_INET, host.c_str(), &address.sin_addr) == 1;
 }
 
-int32_t open_tcp(Port &port, const char *text) {
+int32_t open_net(Port &port, const char *text, bool udp) {
     sockaddr_in address;
-    if (!tcp_address(text, address)) {
-        fail(std::string(text) + ": tcp:// needs an IPv4 address and a port, as tcp://192.0.2.20:4001");
+    if (!net_address(text, address)) {
+        const std::string kind = udp ? "udp" : "tcp";
+        fail(std::string(text) + ": " + kind + ":// needs an IPv4 address and a port, as " + kind +
+             "://192.0.2.20:4001");
         return BAD_SETTINGS;
     }
 #if defined(_WIN32)
@@ -149,7 +156,7 @@ int32_t open_tcp(Port &port, const char *text) {
         fail("Windows sockets cannot be started");
         return CANNOT_OPEN;
     }
-    SOCKET s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    SOCKET s = ::socket(AF_INET, udp ? SOCK_DGRAM : SOCK_STREAM, udp ? IPPROTO_UDP : IPPROTO_TCP);
     if (s == INVALID_SOCKET) {
         fail(system_text(WSAGetLastError()));
         return CANNOT_OPEN;
@@ -165,10 +172,10 @@ int32_t open_tcp(Port &port, const char *text) {
     port.socket = s;
 #else
 #if defined(SOCK_NONBLOCK) && defined(SOCK_CLOEXEC)
-    int s = ::socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    int s = ::socket(AF_INET, (udp ? SOCK_DGRAM : SOCK_STREAM) | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
 #else
     // macOS has no SOCK_NONBLOCK/SOCK_CLOEXEC: the same with fcntl.
-    int s = ::socket(AF_INET, SOCK_STREAM, 0);
+    int s = ::socket(AF_INET, udp ? SOCK_DGRAM : SOCK_STREAM, 0);
     if (s >= 0 && (::fcntl(s, F_SETFL, ::fcntl(s, F_GETFL) | O_NONBLOCK) != 0 ||
                    ::fcntl(s, F_SETFD, FD_CLOEXEC) != 0)) {
         fail(system_text(errno));
@@ -188,7 +195,10 @@ int32_t open_tcp(Port &port, const char *text) {
     }
     port.fd = s;
 #endif
-    port.tcp = true;
+    // Connecting a UDP socket only chooses whom it talks to: it is ready at once.
+    port.tcp = !udp;
+    port.udp = udp;
+    port.connected = udp;
     return 0;
 }
 
@@ -330,8 +340,9 @@ int32_t procerion_serial_open(const char *name, int32_t baud, int32_t parity, in
         fail("no port");
         return BAD_SETTINGS;
     }
-    const bool tcp = std::strncmp(name, "tcp://", 6) == 0;
-    if (!tcp && (data_bits < 5 || data_bits > 8 || parity < 0 || parity > 2 || stop_bits < 1 ||
+    const bool udp = std::strncmp(name, "udp://", 6) == 0;
+    const bool net = udp || std::strncmp(name, "tcp://", 6) == 0;
+    if (!net && (data_bits < 5 || data_bits > 8 || parity < 0 || parity > 2 || stop_bits < 1 ||
                  stop_bits > 2)) {
         fail("5–8 data bits, parity 0 (none), 1 (odd) or 2 (even), 1 or 2 stop bits");
         return BAD_SETTINGS;
@@ -347,7 +358,7 @@ int32_t procerion_serial_open(const char *name, int32_t baud, int32_t parity, in
         Port &port = ports[i];
         if (port.used) continue;
         const int32_t result =
-            tcp ? open_tcp(port, name) : open_serial(port, name, baud, parity, data_bits, stop_bits);
+            net ? open_net(port, name, udp) : open_serial(port, name, baud, parity, data_bits, stop_bits);
         if (result < 0) {
             close_port(port);
             return result;
@@ -377,6 +388,16 @@ int32_t procerion_serial_read(int32_t handle, uint8_t *buffer, int32_t size) {
     const int32_t state = check_connected(*port);
     if (state <= 0) return state;
 #if defined(_WIN32)
+    if (port->udp) {
+        const int n = recv(port->socket, reinterpret_cast<char *>(buffer), size, 0);
+        if (n >= 0) return n;
+        const int error = WSAGetLastError();
+        if (error == WSAEMSGSIZE) return size;
+        // The other machine said that nobody listens there; it may come later.
+        if (error == WSAEWOULDBLOCK || error == WSAECONNRESET || error == WSAENETRESET) return 0;
+        fail(std::string(port->name) + ": " + system_text(error));
+        return LOST;
+    }
     if (port->tcp) {
         const int n = recv(port->socket, reinterpret_cast<char *>(buffer), size, 0);
         if (n > 0) return n;
@@ -402,6 +423,8 @@ int32_t procerion_serial_read(int32_t handle, uint8_t *buffer, int32_t size) {
         return LOST;
     }
     if (n == 0 || errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) return 0;
+    // The other machine said that nobody listens there; it may come later.
+    if (port->udp && errno == ECONNREFUSED) return 0;
     fail(std::string(port->name) + ": " + system_text(errno));
     return LOST;
 #endif
@@ -417,6 +440,15 @@ int32_t procerion_serial_write(int32_t handle, const uint8_t *buffer, int32_t si
     const int32_t state = check_connected(*port);
     if (state <= 0) return state;
 #if defined(_WIN32)
+    if (port->udp) {
+        const int n = send(port->socket, reinterpret_cast<const char *>(buffer), size, 0);
+        if (n >= 0) return n;
+        const int error = WSAGetLastError();
+        if (error == WSAECONNRESET || error == WSAENETRESET) return size;
+        if (error == WSAEWOULDBLOCK) return 0;
+        fail(std::string(port->name) + ": " + system_text(error));
+        return LOST;
+    }
     if (port->tcp) {
         const int n = send(port->socket, reinterpret_cast<const char *>(buffer), size, 0);
         if (n >= 0) return n;
@@ -431,9 +463,11 @@ int32_t procerion_serial_write(int32_t handle, const uint8_t *buffer, int32_t si
     }
     return static_cast<int32_t>(n);
 #else
-    const ssize_t n = port->tcp ? ::send(port->fd, buffer, static_cast<size_t>(size), MSG_NOSIGNAL)
+    const ssize_t n = port->tcp || port->udp
+                                ? ::send(port->fd, buffer, static_cast<size_t>(size), MSG_NOSIGNAL)
                                 : ::write(port->fd, buffer, static_cast<size_t>(size));
     if (n >= 0) return static_cast<int32_t>(n);
+    if (port->udp && errno == ECONNREFUSED) return size;
     if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) return 0;
     fail(std::string(port->name) + ": " + system_text(errno));
     return LOST;

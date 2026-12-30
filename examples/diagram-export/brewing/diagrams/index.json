@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "project": {
+    "id": "prj-e0555650e55cf097eb8d118eb222f87f",
+    "name": "Brewing",
+    "file": "Brewing.procerion"
+  },
+  "paper": {
+    "name": "ANSI B",
+    "width_mm": 431.8,
+    "height_mm": 279.4
+  },
+  "diagrams": [
+    {
+      "id": "dgm-ff69fd4a2337302a918803b62124eceb",
+      "title": "FB_Brewday",
+      "controller": "Brewery",
+      "program": "FB_Brewday",
+      "language": "SFC",
+      "sha256": "d1819869a9906745a42be44855dce26d110b14bcd82adcc36e943ffdfdf59765",
+      "sheets": [
+        {
+          "file": "dgm-ff69fd4a2337302a918803b62124eceb.svg",
+          "sha256": "1709852e9616452452fdc19154c7b2338df9009afa4e86d5db279e897da364e3"
+        },
+        {
+          "file": "dgm-ff69fd4a2337302a918803b62124eceb-2.svg",
+          "sha256": "e4be0df949d4d751e128d8e5dbd0ce36428a83b08bff24e0cf1226d734411e09"
+        },
+        {
+          "file": "dgm-ff69fd4a2337302a918803b62124eceb-3.svg",
+          "sha256": "f2b723a71c08f62ec799bed2f79c9dacc1dcf047a8140396f52e51c6c08fc4e5"
+        }
+      ]
+    }
+  ]
+}

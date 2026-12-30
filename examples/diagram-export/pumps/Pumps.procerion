@@ -1,0 +1,211 @@
+schema_version = 8
+main = "PROGRAM Main\nVAR\n    Lamp : BOOL := FALSE;\n    Counter : INT := 0;\n    Message : STRING := 'Procerion';\nEND_VAR\n(* Editor demo. No ST execution or physical I/O is connected. *)\nIF Counter < 10 THEN\n    Counter := Counter + 1;\n    Lamp := NOT Lamp;\nELSE\n    Counter := 0;\nEND_IF;\n\n// Type La or Cou below to see local variable hints.\nEND_PROGRAM\n\n"
+dialect = "portable"
+
+[information]
+id = "prj-edbebff38bba8588e7dd8e529809d563"
+name = "Pumps"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = ""
+notes = ""
+
+[information.diagrams]
+paper = "A4"
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[objects]]
+name = "FB_Pump"
+kind = "FunctionBlock"
+language = "St"
+source = "FUNCTION_BLOCK FB_Pump\nVAR_INPUT\n    Speed : REAL;\n    Ramp : TIME;\nEND_VAR\nVAR_OUTPUT\n    Flow : REAL;\nEND_VAR\nFlow := Speed;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+name = "Pumps"
+kind = "Program"
+language = "Ld"
+source = "PROGRAM Pumps\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "PROGRAM Pumps\nVAR\n    StartButton, StopButton, RemoteStart, ResetButton, Enabled, LowLevel : BOOL;\n    Running, PumpFault, Ready, PumpLamp, FaultLamp : BOOL;\n    StartDelay : TIME;\n    SpeedSetpoint, FlowA, FlowB, FlowC, FlowD : REAL;\n    PumpA, PumpB, PumpC, PumpD : FB_Pump;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.ladder]
+schema_version = 14
+
+[[objects.ladder.rungs]]
+name = "Start and stop"
+uid = "dgm-f205fb172c85857b8f8071c92ea3f951"
+comment = "Start or RemoteStart for two seconds; then it holds itself until Stop, low level or a fault."
+enabled = true
+output = "Running"
+coil = "Normal"
+
+[objects.ladder.rungs.timer]
+kind = "TON"
+preset_ms = 2000
+elapsed = "StartDelay"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "StartButton"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts.parallel]]
+[[objects.ladder.rungs.branches.contacts.parallel.contacts]]
+variable = "Running"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts.parallel]]
+[[objects.ladder.rungs.branches.contacts.parallel.contacts]]
+variable = "RemoteStart"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "StopButton"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "LowLevel"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "PumpFault"
+normally_closed = true
+
+[[objects.ladder.rungs.coils]]
+output = "PumpLamp"
+coil = "Normal"
+
+[[objects.ladder.rungs]]
+name = "Four pumps in series"
+uid = "dgm-ba738cfb54fbef97e21456e78b5f5d37"
+comment = "Four function blocks in one network: it is cut between two of them."
+enabled = true
+output = "Ready"
+coil = "Normal"
+
+[objects.ladder.rungs.block]
+type_name = "FB_Pump"
+instance = "PumpA"
+
+[objects.ladder.rungs.block.inputs]
+Ramp = "T#5s"
+Speed = "SpeedSetpoint"
+
+[objects.ladder.rungs.block.outputs]
+Flow = "FlowA"
+
+[[objects.ladder.rungs.more_blocks]]
+type_name = "FB_Pump"
+instance = "PumpB"
+
+[objects.ladder.rungs.more_blocks.inputs]
+Ramp = "T#5s"
+Speed = "SpeedSetpoint"
+
+[objects.ladder.rungs.more_blocks.outputs]
+Flow = "FlowB"
+
+[[objects.ladder.rungs.more_blocks]]
+type_name = "FB_Pump"
+instance = "PumpC"
+
+[objects.ladder.rungs.more_blocks.inputs]
+Ramp = "T#5s"
+Speed = "SpeedSetpoint"
+
+[objects.ladder.rungs.more_blocks.outputs]
+Flow = "FlowC"
+
+[[objects.ladder.rungs.more_blocks]]
+type_name = "FB_Pump"
+instance = "PumpD"
+
+[objects.ladder.rungs.more_blocks.inputs]
+Ramp = "T#5s"
+Speed = "SpeedSetpoint"
+
+[objects.ladder.rungs.more_blocks.outputs]
+Flow = "FlowD"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Running"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Enabled"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "LowLevel"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "PumpFault"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Reset"
+uid = "dgm-6daa9a7350ce6dd7d5c7f6f9ba02dde4"
+enabled = true
+output = "PumpFault"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ResetButton"
+normally_closed = false
+edge = "Rising"
+
+[[objects.ladder.rungs]]
+name = "Fault lamp"
+uid = "dgm-608dc5475ece61f9887c1e00d433b971"
+enabled = false
+output = "FaultLamp"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "PumpFault"
+normally_closed = false

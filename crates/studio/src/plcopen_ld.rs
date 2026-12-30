@@ -136,7 +136,7 @@ pub fn portable_body(document: &Document, name: &str, declarations: &str) -> Res
         }
     };
     let level = |variable: String, closed| Contact { bridges: 0, parallel: Vec::new(), variable, normally_closed:closed, edge:Edge::Level };
-    let state_rung = |name: &str, output: String, contacts: Vec<Contact>, comment: String| Rung { label: String::new(), coils: Vec::new(),
+    let state_rung = |name: &str, output: String, contacts: Vec<Contact>, comment: String| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
         name:name.into(),comment,enabled:true,output,coil:Coil::Normal,comparison:None,timer:None,counter:None,block:None,more_blocks:Vec::new(),branches:vec![Branch { contacts }]
     };
     let mut rungs = Vec::new();
@@ -289,7 +289,7 @@ pub fn body(document: &Document, name: &str, declarations: &str) -> Result<Strin
     if document.rungs.is_empty() {
         return Err("Native LD export requires at least one rung.".into());
     }
-    let comparison_variables=if document.rungs.iter().any(|r|r.comparison.is_some()) {Some(crate::bindings::variables(declarations)?)} else {None};
+    let comparison_variables=if document.rungs.iter().any(|r|r.comparison.is_some()) {Some(crate::bindings::with_members(crate::bindings::variables(declarations)?))} else {None};
     let mut used_names:BTreeSet<_>=st_language::lex(declarations,st_language::Dialect::Portable).iter().map(|t|declarations[t.bytes.clone()].to_ascii_uppercase()).collect();
     used_names.insert(name.to_ascii_uppercase());
     let mut timer_number=0u32;
@@ -1061,7 +1061,7 @@ pub(super) fn parse(ld: &Node, name: &str, declarations: &str, startup: Option<c
     let mut nodes = BTreeMap::new();
     let mut orders = BTreeSet::new();
     let mut instances=BTreeSet::new();
-    let variables=crate::bindings::variables(declarations)?;
+    let variables=crate::bindings::with_members(crate::bindings::variables(declarations)?);
     for n in &ld.children {
         n.attrs(if n.name == "contact" || n.name == "coil" {
             &[
@@ -1354,7 +1354,7 @@ pub(super) fn parse(ld: &Node, name: &str, declarations: &str, startup: Option<c
                 crate::plcopen_import::FTrigStartup::WaitForTransition => "\nLD falling-edge source profile selected at import: wait for a TRUE-to-FALSE transition (N).",
             });
         }
-        rungs.push(Rung { label: String::new(), coils: more, block, more_blocks,
+        rungs.push(Rung { uid: String::new(), label: String::new(), coils: more, block, more_blocks,
             name: label,
             comment,
             enabled: true,
@@ -1418,7 +1418,7 @@ mod tests {
         }
     }
     fn fixture() -> Document {
-        let rung = Rung { label: String::new(), coils: Vec::new(), block: None, more_blocks: Vec::new(),
+        let rung = Rung { uid: String::new(), label: String::new(), coils: Vec::new(), block: None, more_blocks: Vec::new(),
             name: "Permissive".into(),
             comment: "A & not B, or C <safe>".into(),
             enabled: true,

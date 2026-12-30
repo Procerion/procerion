@@ -58,6 +58,51 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn the_first_plc_takes_over_the_program_that_was_written_before_it() {
+        let mut studio = Studio::new();
+        let package = plc_catalog::RuntimePackage::parse(include_str!(
+            "../../../packages/org.procerion.runtime/package.toml"
+        ))
+        .unwrap();
+        let entry = RuntimeCatalog {
+            packages: vec![package],
+            warnings: vec![],
+        }
+        .models()
+        .remove(0);
+        studio.source = "PROGRAM Main\nEND_PROGRAM\n".into();
+        studio.runtime.task.interval_ms = 20;
+        studio.objects.push(objects::Object::new(
+            None,
+            "FB_A".into(),
+            objects::Kind::FunctionBlock,
+            objects::Language::St,
+            "",
+        ));
+        let mut add = |name: &str| {
+            studio
+                .add_instance(add_device::DeviceSelection {
+                    name: name.into(),
+                    entry: entry.clone(),
+                })
+                .unwrap()
+        };
+        add("PLC_A");
+        add("PLC_B");
+        let (a, b) = (studio.instances[0].id, studio.instances[1].id);
+        assert_eq!(studio.main_source(Some(a)), "PROGRAM Main\nEND_PROGRAM\n");
+        assert_eq!(studio.instances[0].runtime.task.interval_ms, 20);
+        assert_eq!(studio.objects[0].owner, Some(a));
+        assert!(
+            studio.main_source(None).is_empty(),
+            "nothing is left where it is never built"
+        );
+        assert!(
+            studio.main_source(Some(b)).is_empty(),
+            "the next PLC has its own program"
+        );
+    }
     fn fixture() -> Studio {
         let mut studio = Studio::new();
         let package = plc_catalog::RuntimePackage::parse(include_str!(

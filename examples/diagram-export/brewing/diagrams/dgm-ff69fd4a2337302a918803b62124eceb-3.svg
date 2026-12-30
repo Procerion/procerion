@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="431.8mm" height="279.4mm" viewBox="0 0 431.8 279.4">
+<title>FB_Brewday · Macro step Boil</title>
+<rect x="0" y="0" width="431.8" height="279.4" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<text x="10" y="14.12" font-size="4.5" font-weight="bold">FB_Brewday · Macro step Boil</text>
+<text x="421.8" y="13.76" font-size="3.5" text-anchor="end">Sheet 3 of 3</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#000000" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="130.12,38.64 130.12,52.64" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="130.12,52.64 130.12,57.12" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="130.12,57.12 130.12,61.6" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="130.12,61.6 130.12,74.48" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="130.12,74.48 130.12,78.4" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polygon points="130.12,78.4 129,76.44 131.24,76.44"/>
+<polyline points="124.52,57.12 135.72,57.12" fill="none" stroke="#000000" stroke-width="1.12"/>
+<text x="137.4" y="58.33" font-size="3.36">KettleTemperature &gt;= 99.0 OR Skip</text>
+<polyline points="130.12,87.92 130.12,92.96" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="130.12,92.96 32.12,92.96" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="32.12,92.96 32.12,97.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="32.12,97.44 32.12,101.92" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="32.12,101.92 32.12,121.52" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="32.12,121.52 32.12,125.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polygon points="32.12,125.44 31,123.48 33.24,123.48"/>
+<polyline points="26.52,97.44 37.72,97.44" fill="none" stroke="#000000" stroke-width="1.12"/>
+<text x="39.4" y="98.65" font-size="3.36">HopDue</text>
+<text x="25.4" y="98.5" font-size="2.94" text-anchor="end">1.</text>
+<polyline points="130.12,87.92 130.12,99.68" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="130.12,99.68 228.12,99.68" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="228.12,99.68 228.12,104.16" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="228.12,104.16 228.12,108.64" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="228.12,108.64 228.12,121.52" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="228.12,121.52 228.12,125.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polygon points="228.12,125.44 227,123.48 229.24,123.48"/>
+<polyline points="222.52,104.16 233.72,104.16" fill="none" stroke="#000000" stroke-width="1.12"/>
+<text x="235.4" y="105.37" font-size="3.36">Counted &gt;= Duration OR Skip</text>
+<text x="221.4" y="105.22" font-size="2.94" text-anchor="end">2.</text>
+<polyline points="32.12,134.96 32.12,153.44" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="32.12,153.44 32.12,157.92" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polyline points="32.12,157.92 32.12,164.08" fill="none" stroke="#000000" stroke-width="0.39"/>
+<polygon points="32.12,165.76 30.72,163.52 33.52,163.52"/>
+<text x="34.36" y="166.26" font-size="2.94">→ Boiling</text>
+<polyline points="26.52,157.92 37.72,157.92" fill="none" stroke="#000000" stroke-width="1.12"/>
+<text x="39.4" y="159.13" font-size="3.36">Confirmed OR Skip</text>
+<rect x="109.12" y="29.12" width="42" height="9.52" fill="#ffffff" stroke="#000000" stroke-width="0.56"/>
+<rect x="110.24" y="30.24" width="39.76" height="7.28" fill="#ffffff" stroke="#000000" stroke-width="0.34"/>
+<text x="130.12" y="35.09" font-size="3.36" text-anchor="middle" font-weight="bold">HeatToBoil</text>
+<polyline points="151.12,33.88 153.92,33.88" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="153.92" y="31.64" width="69.16" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<g><title>P1 { Counted := 0.0; Elapsed := 0.0; StartTemp := KettleTemperature; }</title><text x="155.6" y="34.94" font-size="2.94">P1 { Counted := 0.0; Elapsed := 0.0; StartTem…</text></g>
+<polyline points="151.12,38.36 153.92,38.36" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="153.92" y="36.12" width="69.16" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<g><title>N { Step := 8; StepName := 'Heat to boil'; Message := 'Heating the wort to the boil'; MashSetpoint := 0.0; KettleSetpoint := 100.0; Duration := 0.0; Progress := 0.0; IF 99.0 &gt; StartTemp THEN Progress := (KettleTemperature - StartTemp) / (99.0 - StartTemp) * 100.0; END_IF; NextTarget := CONCAT('Boil ', DINT_TO_STRING(TIME_TO_DINT(BoilTime) / 60000)); NextTarget := CONCAT(NextTarget, ' min'); }</title><text x="155.6" y="39.42" font-size="2.94">N { Step := 8; StepName := 'Heat to boil'; Me…</text></g>
+<rect x="153.92" y="40.6" width="69.16" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<g><title>P0 { Counted := 0.0; Elapsed := 0.0; HopsDone := 0; }</title><text x="155.6" y="43.9" font-size="2.94">P0 { Counted := 0.0; Elapsed := 0.0; HopsDon…</text></g>
+<rect x="109.12" y="78.4" width="42" height="9.52" fill="#ffffff" stroke="#000000" stroke-width="0.56"/>
+<text x="130.12" y="84.37" font-size="3.36" text-anchor="middle" font-weight="bold">Boiling</text>
+<polyline points="151.12,83.16 153.92,83.16" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="153.92" y="80.92" width="69.16" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<g><title>N { Step := 9; StepName := 'Boil'; MashSetpoint := 0.0; KettleSetpoint := 100.0; Duration := TIME_TO_REAL(BoilTime) / 1000.0; IF NOT Holding THEN Counted := Counted + Seconds; END_IF; BoilLeft := Duration - Counted; Progress := 0.0; IF Duration &gt; 0.0 THEN Progress := Counted / Duration * 100.0; END_IF; NextTarget := CONCAT('Chill to ', FC_Temp(ChillTemp)); Message := 'Boiling'; (* A hop addition is due when the boil has this much left. *) HopDue := FALSE; IF HopsDone = 0 AND Hop1At &gt; T#0s AND BoilLeft &lt;= TIME_TO_REAL(Hop1At) / 1000.0 THEN HopDue := TRUE; HopNumber := 1; ELSIF HopsDone &lt;= 1 AND Hop2At &gt; T#0s AND BoilLeft &lt;= TIME_TO_REAL(Hop2At) / 1000.0 THEN HopDue := TRUE; HopNumber := 2; ELSIF HopsDone &lt;= 2 AND Hop3At &gt; T#0s AND BoilLeft &lt;= TIME_TO_REAL(Hop3At) / 1000.0 THEN HopDue := TRUE; HopNumber := 3; END_IF; }</title><text x="155.6" y="84.22" font-size="2.94">N { Step := 9; StepName := 'Boil'; MashSetpo…</text></g>
+<rect x="11.12" y="125.44" width="42" height="9.52" fill="#ffffff" stroke="#000000" stroke-width="0.56"/>
+<text x="32.12" y="131.41" font-size="3.36" text-anchor="middle" font-weight="bold">AddHop</text>
+<polyline points="53.12,130.2 55.92,130.2" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="55.92" y="127.96" width="69.16" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<g><title>N { Step := 9; StepName := 'Boil'; MashSetpoint := 0.0; KettleSetpoint := 100.0; Duration := TIME_TO_REAL(BoilTime) / 1000.0; IF NOT Holding THEN Counted := Counted + Seconds; END_IF; BoilLeft := Duration - Counted; Progress := 0.0; IF Duration &gt; 0.0 THEN Progress := Counted / Duration * 100.0; END_IF; NextTarget := CONCAT('Chill to ', FC_Temp(ChillTemp)); Message := CONCAT('Add hop addition ', INT_TO_STRING(HopNumber)); Message := CONCAT(Message, ', then confirm'); }</title><text x="57.6" y="131.26" font-size="2.94">N { Step := 9; StepName := 'Boil'; MashSetpo…</text></g>
+<polyline points="53.12,134.68 55.92,134.68" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="55.92" y="132.44" width="16.5" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<text x="57.6" y="135.74" font-size="2.94">N Waiting</text>
+<rect x="55.92" y="136.92" width="18.15" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<text x="57.6" y="140.22" font-size="2.94">N HopAlert</text>
+<rect x="55.92" y="141.4" width="48.37" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<text x="57.6" y="144.7" font-size="2.94">P0 { HopsDone := HopNumber; }</text>
+<rect x="207.12" y="125.44" width="42" height="9.52" fill="#ffffff" stroke="#000000" stroke-width="0.56"/>
+<text x="228.12" y="131.41" font-size="3.36" text-anchor="middle" font-weight="bold">BoilEnd</text>
+<polyline points="249.12,130.2 251.92,130.2" fill="none" stroke="#000000" stroke-width="0.39"/>
+<rect x="251.92" y="127.96" width="79.59" height="4.48" fill="#ffffff" stroke="#000000" stroke-width="0.28"/>
+<text x="253.6" y="131.26" font-size="2.94">N { StepName := 'Boil'; Message := 'The boil is over'; }</text>
+</g>
+</svg>

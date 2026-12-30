@@ -1166,9 +1166,9 @@ function dataRows(w, canvas, ctx, ratio, width, height, rows, button, historyBut
     ctx.clearRect(0, 0, width, height);
     if (!alarms) {
       table(ctx, width, height, ['Name','Value','Unit'], [0, 0.55, 0.8],
-        rows.map((row, index) => ({cells:[row.label ?? '', rowValue(values[index]), row.unit ?? '']})));
+        rows.map((row, index) => ({cells:[row.label ?? '', rounded(rowValue(values[index]), row.decimals), row.unit ?? '']})));
       canvas.setAttribute('aria-label', 'Table: ' + rows.map((row, index) =>
-        (row.label ?? '') + ' ' + rowValue(values[index]) + ' ' + (row.unit ?? '')).join(', '));
+        (row.label ?? '') + ' ' + rounded(rowValue(values[index]), row.decimals) + ' ' + (row.unit ?? '')).join(', '));
       return;
     }
     const severity = row => Object.hasOwn(severities, row.severity) ? row.severity : 'high';
@@ -1294,7 +1294,7 @@ function drawing(w, card) {
     rows.slice(0, 4).forEach((row, index) => outputs.push({path:row.binding?.trim(), sample:SAMPLE, render: value => {
       if (value === SAMPLE) branches[index] = live ? '—' : samples[index] ?? '—';
       else {
-        const text = rowValue(value), unit = row.unit?.trim();
+        const text = rounded(rowValue(value), row.decimals), unit = row.unit?.trim();
         branches[index] = unit && text !== '—' ? text + ' ' + unit : text;
       }
       show();
@@ -1545,7 +1545,8 @@ for (const [widgetIndex, w] of widgets.entries()) {
           const ms = parseTimeMs(text);
           control.textContent = ms === null ? text : timeText(ms);
         } else {
-          control.textContent = optionLabel(row.input, text) ?? (unit && text !== '—' ? shownNumber(text) + ' ' + unit : shownNumber(text));
+          const number = shownNumber(rounded(text, row.decimals));
+          control.textContent = optionLabel(row.input, text) ?? (unit && text !== '—' ? number + ' ' + unit : number);
         }
       };
       const sample = {number:'12.5', time:'T#30s', switch:'FALSE', button:'FALSE', value:'42'}[kind] ?? '';

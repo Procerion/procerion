@@ -28,7 +28,7 @@ fn toolchain() -> Option<Toolchain> {
 fn library() -> String {
     std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../libraries/serial/0.1.0/FB_SERIAL_PORT.st"),
+            .join("../../libraries/serial/0.1.1/FB_SERIAL_PORT.st"),
     )
     .unwrap()
 }

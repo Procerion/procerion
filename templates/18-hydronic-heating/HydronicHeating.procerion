@@ -1,0 +1,5850 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-a37acab48c3477a90a4252bae898acc0"
+name = "Hydronic heating with a heat pump"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = ""
+notes = ""
+
+[[information.visualizations]]
+id = "heating"
+name = "Heating"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "overview"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 360
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "16 flats · heating"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 380
+y = 10
+width = 90
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "BOARD.CLOCKTEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 480
+y = 10
+width = 400
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "STATETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1000
+y = 8
+width = 130
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heating"
+binding = "ORDER.HEATING"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1140
+y = 8
+width = 130
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "All good"
+binding = "LIMIT.ALLGOOD"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Overview"
+target = "overview"
+icon = "house"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Circuits"
+target = "circuits"
+icon = "thermometer"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Hot water"
+target = "hotwater"
+icon = "droplets"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Energy"
+target = "energy"
+icon = "zap"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Settings"
+target = "settings"
+icon = "settings"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Plant"
+target = "plant"
+icon = "sliders-horizontal"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1068
+height = 372
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 340
+y = 196
+width = 134
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "WATER.HPHEATKW"
+flow_scale = "30"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 340
+y = 312
+width = 134
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "WATER.HPHEATKW"
+flow_scale = "30"
+reverse_flow = true
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 606
+y = 176
+width = 640
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "RADIATORS.FLOW"
+flow_scale = "3"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 606
+y = 336
+width = 640
+height = 18
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "FLOORHEAT.FLOW"
+flow_scale = "4"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 166
+width = 136
+height = 194
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#223145"
+border = "#4a6078"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 208
+y = 170
+width = 128
+height = 30
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Heat pump"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 237
+y = 224
+width = 70
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "motor"
+title = ""
+binding = "CMD.COMPRESSOR"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 88
+width = 136
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Heat"
+binding = "WATER.HPHEATKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 366
+width = 136
+height = 76
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "COP"
+binding = "FIGURES.COP"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 346
+y = 164
+width = 122
+height = 28
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "To the tank"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 346
+y = 334
+width = 122
+height = 28
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Return"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 474
+y = 166
+width = 132
+height = 194
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#223145"
+border = "#4a6078"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 480
+y = 172
+width = 120
+height = 76
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Top"
+binding = "WATER.T_TOP"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 480
+y = 278
+width = 120
+height = 76
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Bottom"
+binding = "WATER.T_BOTTOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 474
+y = 88
+width = 132
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Boiler"
+binding = "WATER.BOILERKW"
+unit = "kW"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 474
+y = 366
+width = 132
+height = 76
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Tank wanted"
+binding = "ORDER.TANKSETPOINT"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 157
+width = 56
+height = 56
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "valve"
+title = ""
+binding = "RADIATORS.VALVE"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 780
+y = 157
+width = 56
+height = 56
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pump"
+title = ""
+binding = "LOOPS.RADIATORON"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 622
+y = 88
+width = 112
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Valve"
+binding = "RADIATORS.VALVE"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 744
+y = 88
+width = 128
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Pump"
+binding = "RADIATORS.SPEED"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 882
+y = 88
+width = 118
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Flow"
+binding = "RADIATORS.T_FLOW"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1010
+y = 88
+width = 118
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Return"
+binding = "RADIATORS.T_RETURN"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1138
+y = 88
+width = 110
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "RADIATORS.T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "24"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 900
+y = 197
+width = 344
+height = 34
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Radiators"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 317
+width = 56
+height = 56
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "valve"
+title = ""
+binding = "FLOORHEAT.VALVE"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 780
+y = 317
+width = 56
+height = 56
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pump"
+title = ""
+binding = "CMD.FLOORPUMP"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 622
+y = 248
+width = 112
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Valve"
+binding = "FLOORHEAT.VALVE"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 744
+y = 248
+width = 128
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Pump"
+binding = "FLOORHEAT.SPEED"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 882
+y = 248
+width = 118
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Flow"
+binding = "FLOORHEAT.T_FLOW"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1010
+y = 248
+width = 118
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Return"
+binding = "FLOORHEAT.T_RETURN"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1138
+y = 248
+width = 110
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "FLOORHEAT.T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "24"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 900
+y = 357
+width = 344
+height = 34
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Floor heating"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 462
+width = 1068
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 512
+width = 166
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Outdoor"
+binding = "WATER.T_OUT"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 368
+y = 512
+width = 166
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Hot water"
+binding = "WATER.T_HOTTOP"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "35"
+warn_low = "40"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 610
+width = 166
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Water pressure"
+binding = "WATER.PRESSURE"
+unit = "bar"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "0.6"
+warn_low = "1"
+warn_high = "2.5"
+alarm_high = "3"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 368
+y = 610
+width = 166
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Main meter"
+binding = "WATER.GRIDKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 552
+y = 512
+width = 348
+height = 188
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Heat to the rooms [kW]"
+binding = "FIGURES.LOADKW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 912
+y = 512
+width = 348
+height = 188
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Buffer tank, top [°C]"
+binding = "WATER.T_TOP"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 528
+height = 410
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 86
+width = 508
+height = 40
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Radiators"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 130
+width = 250
+height = 170
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Mixing valve [%]"
+binding = "RADIATORS.VALVE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 130
+width = 250
+height = 170
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Pump [%]"
+binding = "RADIATORS.SPEED"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 308
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Wanted"
+binding = "RADIATORS.SETPOINT"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 373
+y = 308
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Flow"
+binding = "RADIATORS.T_FLOW"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 544
+y = 308
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Return"
+binding = "RADIATORS.T_RETURN"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 398
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Cooled"
+binding = "LOOPS.RADIATORCOOLING"
+unit = "K"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 373
+y = 398
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Water"
+binding = "RADIATORS.FLOW"
+unit = "m³/h"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 544
+y = 398
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Heat"
+binding = "RADIATORS.HEATKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 502
+width = 528
+height = 198
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Radiators, flow [°C]"
+binding = "RADIATORS.T_FLOW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 732
+y = 80
+width = 528
+height = 410
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 742
+y = 86
+width = 508
+height = 40
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Floor heating"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 742
+y = 130
+width = 250
+height = 170
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Mixing valve [%]"
+binding = "FLOORHEAT.VALVE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1000
+y = 130
+width = 250
+height = 170
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Pump [%]"
+binding = "FLOORHEAT.SPEED"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 742
+y = 308
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Wanted"
+binding = "FLOORHEAT.SETPOINT"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 913
+y = 308
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Flow"
+binding = "FLOORHEAT.T_FLOW"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1084
+y = 308
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Return"
+binding = "FLOORHEAT.T_RETURN"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 742
+y = 398
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Cooled"
+binding = "LOOPS.FLOORCOOLING"
+unit = "K"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 913
+y = 398
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Water"
+binding = "FLOORHEAT.FLOW"
+unit = "m³/h"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1084
+y = 398
+width = 164
+height = 82
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Heat"
+binding = "FLOORHEAT.HEATKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 732
+y = 502
+width = 528
+height = 198
+panel = "circuits"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Floor heating, flow [°C]"
+binding = "FLOORHEAT.T_FLOW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 256
+height = 94
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Top of the tank"
+binding = "WATER.T_HOTTOP"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "35"
+warn_low = "40"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 80
+width = 256
+height = 94
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Bottom of the tank"
+binding = "WATER.T_HOTBOTTOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 186
+width = 256
+height = 94
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "The taps take"
+binding = "WATER.HOTWATERKW"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 186
+width = 256
+height = 94
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Electric heater"
+binding = "WATER.HEATERKW"
+unit = "kW"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 290
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Hot water"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start heating at the top"
+binding = "NEED.HOTWATERFROM"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "40"
+max = "55"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Stop heating at the bottom"
+binding = "NEED.HOTWATERTO"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "45"
+max = "58"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Against legionella, once a week"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The whole tank above"
+binding = "NEED.KILLTEMPERATURE"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "60"
+max = "75"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Do it now"
+binding = "LEGIONELLANOW"
+unit = "Start"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 292
+width = 524
+height = 130
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "Now"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The heat pump heats the hot water"
+binding = "CMD.TOHOTWATER"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Legionella programme"
+binding = "ORDER.LEGIONELLA"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 382
+width = 532
+height = 130
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "Legionella"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Hours since the last time"
+binding = "NEED.SINCEKILL"
+unit = "h"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Times done"
+binding = "NEED.KILLENDED"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 524
+width = 524
+height = 176
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Top of the tank [°C]"
+binding = "WATER.T_HOTTOP"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 524
+width = 532
+height = 176
+panel = "hotwater"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Bottom of the tank [°C]"
+binding = "WATER.T_HOTBOTTOM"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 256
+height = 200
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "From the heat pump [%]"
+binding = "FIGURES.COVERAGE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 80
+width = 256
+height = 94
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "COP since the reset, all heat"
+binding = "FIGURES.DAYCOP"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 186
+width = 256
+height = 94
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "This hour will be"
+binding = "FORECAST"
+unit = "kW"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "50"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 200
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "Now"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heat pump, heat"
+binding = "WATER.HPHEATKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heat pump, electricity"
+binding = "WATER.HPPOWERKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Boiler"
+binding = "WATER.BOILERKW"
+unit = "kW"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main meter"
+binding = "WATER.GRIDKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Boiler steps allowed"
+binding = "NEED.GUARD.STEPS"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 292
+width = 524
+height = 230
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Energy since the reset"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heat from the heat pump"
+binding = "FIGURES.HPKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heat from the boiler"
+binding = "FIGURES.BOILERKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Of this to hot water"
+binding = "FIGURES.HOTWATERKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Electricity"
+binding = "FIGURES.POWERKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start again from zero"
+binding = "BOARD.RESETENERGY"
+unit = "Reset"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 292
+width = 532
+height = 230
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "Power and running"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mean of the last hour"
+binding = "NEED.GUARD.LASTHOUR"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Highest hour"
+binding = "NEED.GUARD.HIGHEST"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Starts of the compressor"
+binding = "NEED.CARE.STARTS"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Hours of the compressor"
+binding = "NEED.CARE.HOURS"
+unit = "h"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Brine from the ground"
+binding = "WATER.T_BRINE"
+unit = "°C"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 534
+width = 524
+height = 166
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Main meter [kW]"
+binding = "WATER.GRIDKW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 534
+width = 532
+height = 166
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "COP of the heat pump"
+binding = "FIGURES.COP"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 524
+height = 300
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Rooms"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Room temperature"
+binding = "NEED.ROOMSETPOINT"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "15"
+max = "25"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Lower at night, 23 to 05"
+binding = "NEED.NIGHTSETBACK"
+unit = "K"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "4"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "No heating above, mean of the day"
+binding = "NEED.HEATINGSTOP"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "8"
+max = "20"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Correction per degree in the room"
+binding = "NEED.ROOMSHARE"
+unit = "K"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "5"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start again after a fault"
+binding = "RESETTRIPS"
+unit = "Reset"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 300
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Heating curves and power"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Radiators, -20 °C outside"
+binding = "NEED.RADIATORFLOW"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "35"
+max = "60"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Floor heating, -20 °C outside"
+binding = "NEED.FLOORFLOW"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "28"
+max = "40"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Most power, mean of an hour"
+binding = "POWERLIMIT"
+unit = "kW"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "20"
+max = "100"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Radiator pump B runs first"
+binding = "PUMP.BFIRST"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fill the heating water"
+binding = "REFILL"
+unit = "Hold"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 524
+height = 308
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Tuning"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mixing valve, radiators"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Gain"
+binding = "LOOPS.RADIATORKP"
+unit = "%/K"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "20"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Integral time"
+binding = "LOOPS.RADIATORTI"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1s"
+max = "10m"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mixing valve, floor heating"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Gain"
+binding = "LOOPS.FLOORKP"
+unit = "%/K"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "20"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Integral time"
+binding = "LOOPS.FLOORTI"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1s"
+max = "10m"
+time = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 392
+width = 532
+height = 148
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Radiators, flow [°C]"
+binding = "RADIATORS.T_FLOW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 552
+width = 532
+height = 148
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Floor heating, flow [°C]"
+binding = "FLOORHEAT.T_FLOW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 524
+height = 300
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Demonstration"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Go through the days"
+binding = "DEMORUN.RUN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rounds"
+binding = "DEMORUN.ROUNDS"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Weather, when it is off"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mean of the day"
+binding = "SCENE.OUTDOORMEAN"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "-30"
+max = "30"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Up and down"
+binding = "SCENE.OUTDOORSWING"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "20"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Time, times real time"
+binding = "SCENE.TIMEFACTOR"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1"
+max = "240"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 300
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Faults, when it is off"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The heat pump has an alarm"
+binding = "SCENE.HEATPUMPFAULT"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Radiator pump A has stopped"
+binding = "SCENE.PUMPAFAULT"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The outdoor sensor is broken"
+binding = "SCENE.SENSORBROKEN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The floor heating valve is stuck"
+binding = "SCENE.FLOORVALVESTUCK"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Leak"
+binding = "SCENE.LEAK"
+unit = "bar/h"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "5"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Cars that charge, 17 to 23"
+binding = "SCENE.CARSKW"
+unit = "kW"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "60"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 1068
+height = 44
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 448
+width = 524
+height = 252
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Outdoor sensor [°C]"
+binding = "WATER.T_OUT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 448
+width = 532
+height = 252
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Pressure of the heating water [bar]"
+binding = "WATER.PRESSURE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1068
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.tests]]
+name = "The heating curve goes through the design point"
+pou = "FC_HeatingCurve"
+cycle_ms = 100
+columns = ["T_Out", "Room", "DesignOut", "DesignFlow", "DesignReturn", "Exponent", "OUT"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+DesignFlow = "50.0"
+DesignOut = "-20.0"
+DesignReturn = "40.0"
+Exponent = "1.3"
+OUT = "50 ± 0.01"
+Room = "21.0"
+T_Out = "-20.0"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+OUT = "37.9 ± 0.1"
+T_Out = "0.0"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+OUT = "21"
+T_Out = "25.0"
+
+[[information.tests]]
+name = "A lasting shortage takes in the boiler, step by step"
+pou = "FB_DegreeMinutes"
+cycle_ms = 100
+columns = ["Enable", "Setpoint", "T", "Seconds", "Deficit", "Steps"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Deficit = "-5"
+Enable = "TRUE"
+Seconds = "60.0"
+Setpoint = "45.0"
+Steps = "0"
+T = "40.0"
+
+[[information.tests.rows]]
+at_ms = 2200
+
+[information.tests.rows.values]
+Steps = "0"
+
+[[information.tests.rows]]
+at_ms = 2300
+
+[information.tests.rows.values]
+Deficit = "-120 ± 0.01"
+Steps = "1"
+
+[[information.tests.rows]]
+at_ms = 4700
+
+[information.tests.rows.values]
+Steps = "2"
+
+[[information.tests.rows]]
+at_ms = 4800
+
+[information.tests.rows.values]
+Deficit = "0"
+Steps = "1"
+T = "48.0"
+
+[[information.tests.rows]]
+at_ms = 4900
+
+[information.tests.rows.values]
+Steps = "0"
+
+[[information.tests]]
+name = "The boiler steps fit under the power of the hour"
+pou = "FB_PowerGuard"
+cycle_ms = 100
+columns = ["PowerKW", "HourOfDay", "Seconds", "LimitKW", "Forecast", "LastHour", "Steps"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Forecast = "40 ± 0.01"
+HourOfDay = "10.5"
+LimitKW = "50.0"
+PowerKW = "40.0"
+Seconds = "0.0"
+Steps = "0"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+Forecast = "20 ± 0.01"
+PowerKW = "0.0"
+Seconds = "300.0"
+Steps = "1"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+Forecast = "56.2 ± 0.1"
+PowerKW = "70.0"
+Seconds = "60.0"
+Steps = "0"
+
+[[information.tests.rows]]
+at_ms = 300
+
+[information.tests.rows.values]
+Forecast = "10.1 ± 0.1"
+HourOfDay = "11.01"
+LastHour = "21.2 ± 0.1"
+PowerKW = "10.0"
+
+[[information.tests]]
+name = "The compressor runs and rests long enough"
+pou = "FB_Compressor"
+cycle_ms = 100
+columns = ["On", "Seconds", "MayStart", "MayStop", "Starts"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+MayStart = "FALSE"
+MayStop = "FALSE"
+On = "TRUE"
+Seconds = "60.0"
+Starts = "1"
+
+[[information.tests.rows]]
+at_ms = 900
+
+[information.tests.rows.values]
+MayStop = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 1000
+
+[information.tests.rows.values]
+MayStart = "FALSE"
+MayStop = "FALSE"
+On = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 1900
+
+[information.tests.rows.values]
+MayStart = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 2000
+
+[information.tests.rows.values]
+On = "TRUE"
+Starts = "2"
+
+[[information.tests]]
+name = "A broken outdoor sensor gives the mean of the day"
+pou = "FB_OutdoorSensor"
+cycle_ms = 100
+columns = ["Raw", "Seconds", "T", "Mean", "Failed"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Failed = "TRUE"
+Raw = "-60.0"
+Seconds = "1.0"
+T = "-5"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+Failed = "FALSE"
+Mean = "-10"
+Raw = "-10.0"
+T = "-10"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+Mean = "-10 ± 0.01"
+Raw = "4.0"
+T = "4"
+
+[[information.tests.rows]]
+at_ms = 300
+
+[information.tests.rows.values]
+Failed = "TRUE"
+Raw = "-60.0"
+T = "-10 ± 0.01"
+
+[[information.tests]]
+name = "The controller reaches its limit and comes straight back"
+pou = "FB_PI"
+cycle_ms = 100
+columns = ["Enable", "SP", "PV", "Kp", "Ti", "StartValue", "CycleTime", "Y", "AtLimit"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+CycleTime = "T#100ms"
+Enable = "FALSE"
+Kp = "10.0"
+PV = "38.0"
+SP = "40.0"
+StartValue = "30.0"
+Ti = "T#10s"
+Y = "30"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+Enable = "TRUE"
+Y = "50.2 ± 0.1"
+
+[[information.tests.rows]]
+at_ms = 60000
+
+[information.tests.rows.values]
+AtLimit = "TRUE"
+Y = "100"
+
+[[information.tests.rows]]
+at_ms = 60100
+
+[information.tests.rows.values]
+PV = "41.0"
+Y = "< 75"
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "(* Supervision, every second: energy, key figures, and the pumps' exercise in the summer. *)\nPROGRAM Main\nVAR\n    ResetEnergy : BOOL;             (* from the HMI *)\n    ClockText : STRING[8];\n    Hours : LREAL;\n    Idle : LREAL;                   (* since the pumps last ran [h] *)\nEND_VAR\nVAR_TEMP\n    Heat : LREAL;\nEND_VAR\n(* The energy of the plant's own day, which may go faster than the clock on the wall. *)\nHours := REAL_TO_LREAL(Scene.TimeFactor) / 3600.0;\nIF ResetEnergy THEN\n    Figures.HpKWh := 0.0;\n    Figures.BoilerKWh := 0.0;\n    Figures.PowerKWh := 0.0;\n    Figures.HotWaterKWh := 0.0;\n    Figures.DayCOP := 0.0;\nEND_IF;\nFigures.LoadKW := Radiators.HeatKW + FloorHeat.HeatKW;\nFigures.HpKWh := Figures.HpKWh + Water.HpHeatKW * Hours;\nFigures.BoilerKWh := Figures.BoilerKWh + (Water.BoilerKW + Water.HeaterKW) * Hours;\nFigures.PowerKWh := Figures.PowerKWh + (Water.HpPowerKW + Water.BoilerKW + Water.HeaterKW) * Hours;\nFigures.HotWaterKWh := Figures.HotWaterKWh + Water.HotWaterKW * Hours;\nIF Water.HpHeatKW > 5.0 THEN\n    Figures.COP := Water.HpHeatKW / Water.HpPowerKW;\nELSE\n    Figures.COP := 0.0;\nEND_IF;\nHeat := Figures.HpKWh + Figures.BoilerKWh;\nIF Heat > 1.0 THEN\n    Figures.Coverage := LREAL_TO_REAL(100.0 * Figures.HpKWh / Heat);\n    Figures.DayCOP := LREAL_TO_REAL(Heat / Figures.PowerKWh);\nEND_IF;\n\n(* A pump that stands still all summer may never start again: a quarter of an hour every day. *)\nIF Order.Heating THEN\n    Idle := 0.0;\n    Order.Exercise := FALSE;\nELSE\n    Idle := Idle + Hours;\n    IF Idle >= 24.25 THEN\n        Idle := 0.25;\n    END_IF;\n    Order.Exercise := Idle < 0.25;\nEND_IF;\nClockText := FC_HourText(LREAL_TO_REAL(Hour));\nEND_PROGRAM\n"
+id = 1
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 100
+name = "Control"
+instance = "MainInstance"
+priority = 1
+
+[[devices.task.calls]]
+program = "PlantModel"
+instance = "Model"
+
+[[devices.task.calls]]
+program = "Demand"
+instance = "Need"
+
+[[devices.task.calls]]
+program = "Circuits"
+instance = "Loops"
+
+[[devices.task.calls]]
+program = "Pumps"
+instance = "Pump"
+
+[[devices.task.calls]]
+program = "HeatSource"
+instance = "Source"
+
+[[devices.task.more]]
+name = "Supervision"
+interval_ms = 1000
+priority = 5
+
+[[devices.task.more.calls]]
+program = "Demo"
+instance = "DemoRun"
+
+[[devices.task.more.calls]]
+program = "@main"
+instance = "Board"
+
+[[devices.task.more.calls]]
+program = "Limits"
+instance = "Limit"
+
+[devices.connection]
+name = "Procerion"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[devices.blackbox]
+format = 1
+task = "Control"
+every = 2
+window = 3000
+pre = 70
+on_watchdog = true
+keep = 20
+min_interval_s = 10
+
+[[devices.blackbox.channels]]
+path = "HALT"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "WATER.PRESSURE"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.T_BOTTOM"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.T_HPIN"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.T_HPOUT"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.T_BRINE"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.HPHEATKW"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "WATER.HPPOWERKW"
+type = "REAL"
+
+[devices.blackbox.trigger]
+channel = 0
+edge = "rising"
+level = 0.5
+
+[[devices.traces]]
+name = "Heat source"
+task = "Control"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "ORDER.TANKSETPOINT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_BOTTOM"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.HPHEATKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.BOILERKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "FIGURES.LOADKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.T_OUT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FIGURES.COP"
+type = "REAL"
+visible = false
+
+[[devices.traces.channels]]
+path = "WATER.HPPOWERKW"
+type = "REAL"
+visible = false
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.T_HPOUT"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_BRINE"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "NEED.SHORTAGE.DEFICIT"
+type = "REAL"
+visible = false
+unit = "K·min"
+
+[[devices.traces.channels]]
+path = "CMD.TOHOTWATER"
+type = "BOOL"
+visible = false
+
+[devices.traces.view]
+board = "Heat source"
+
+[[devices.traces]]
+name = "Heating curve"
+task = "Control"
+every = 10
+buffer = 100000
+mode = "xy"
+
+[[devices.traces.channels]]
+path = "WATER.T_OUT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.SETPOINT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.T_FLOW"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.SETPOINT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.T_FLOW"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[devices.traces.view]
+board = "Heating curve"
+
+[[devices.traces]]
+name = "Radiators"
+task = "Control"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "RADIATORS.SETPOINT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.T_FLOW"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.T_RETURN"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.VALVE"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "RADIATORS.SPEED"
+type = "REAL"
+visible = false
+unit = "%"
+
+[[devices.traces.channels]]
+path = "RADIATORS.FLOW"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "RADIATORS.HEATKW"
+type = "REAL"
+visible = false
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "LOOPS.RADIATORKP"
+type = "REAL"
+visible = false
+unit = "%/K"
+
+[[devices.traces.channels]]
+path = "LOOPS.RADIATORTI"
+type = "TIME"
+visible = false
+
+[devices.traces.view]
+board = "Radiators"
+
+[[devices.traces]]
+name = "Floor heating"
+task = "Control"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.SETPOINT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.T_FLOW"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.T_RETURN"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.VALVE"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.SPEED"
+type = "REAL"
+visible = false
+unit = "%"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.FLOW"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.HEATKW"
+type = "REAL"
+visible = false
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "LOOPS.FLOORKP"
+type = "REAL"
+visible = false
+unit = "%/K"
+
+[[devices.traces.channels]]
+path = "LOOPS.FLOORTI"
+type = "TIME"
+visible = false
+
+[devices.traces.view]
+board = "Floor heating"
+
+[[devices.traces]]
+name = "Hot water"
+task = "Control"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "WATER.T_HOTTOP"
+type = "REAL"
+unit = "°C"
+
+[devices.traces.channels.limits]
+low = 40.0
+
+[[devices.traces.channels]]
+path = "WATER.T_HOTBOTTOM"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.HOTWATERKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.HEATERKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.HPHEATKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "CMD.TOHOTWATER"
+type = "BOOL"
+visible = false
+
+[[devices.traces.channels]]
+path = "ORDER.LEGIONELLA"
+type = "BOOL"
+visible = false
+
+[devices.traces.view]
+board = "Hot water"
+
+[[devices.traces]]
+name = "Power"
+task = "Control"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "WATER.GRIDKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "FORECAST"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "POWERLIMIT"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.BOILERKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.HPPOWERKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "NEED.GUARD.LASTHOUR"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "RADIATORS.T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_OUT"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[devices.traces.view]
+board = "Power"
+
+[[devices.traces]]
+name = "Day"
+task = "Supervision"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "WATER.T_OUT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "RADIATORS.T_ROOM"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "FLOORHEAT.T_ROOM"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_TOP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.T_HOTTOP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "WATER.HPHEATKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.BOILERKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "FIGURES.LOADKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "WATER.GRIDKW"
+type = "REAL"
+visible = false
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "FIGURES.DAYCOP"
+type = "REAL"
+visible = false
+
+[[devices.traces.channels]]
+path = "WATER.PRESSURE"
+type = "REAL"
+visible = false
+unit = "bar"
+
+[[devices.traces.channels]]
+path = "ORDER.HEATING"
+type = "BOOL"
+visible = false
+
+[devices.traces.view]
+board = "Day"
+
+[[devices.scope_views]]
+name = "Heat source"
+seconds = 14400.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Heating curve"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.55
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.xy"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.55
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.channels"]
+
+[[devices.scope_views]]
+name = "Radiators"
+seconds = 900.0
+
+[devices.scope_views.layout]
+share = 0.68
+
+[[devices.scope_views.layout.parts]]
+share = 0.46
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:response"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.55
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:output"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:error", "scope.time"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.3
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:figures"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:results", "org.procerion.control/loop:steps"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:compare", "org.procerion.control/loop:overlay"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.control/loop"
+
+[devices.scope_views.analyses.inputs]
+kp = "LOOPS.RADIATORKP"
+out = "RADIATORS.VALVE"
+pv = "RADIATORS.T_FLOW"
+sp = "RADIATORS.SETPOINT"
+ti = "LOOPS.RADIATORTI"
+
+[devices.scope_views.analyses.settings]
+tolerance = "0.5"
+unit = "°C"
+
+[[devices.scope_views]]
+name = "Floor heating"
+seconds = 900.0
+
+[devices.scope_views.layout]
+share = 0.66
+
+[[devices.scope_views.layout.parts]]
+share = 0.4
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:error"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:output"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.45
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:kept"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:valve"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.control/loop"
+
+[devices.scope_views.analyses.inputs]
+kp = "LOOPS.FLOORKP"
+out = "FLOORHEAT.VALVE"
+pv = "FLOORHEAT.T_FLOW"
+sp = "FLOORHEAT.SETPOINT"
+ti = "LOOPS.FLOORTI"
+
+[devices.scope_views.analyses.settings]
+tolerance = "0.5"
+unit = "°C"
+
+[[devices.scope_views]]
+name = "Hot water"
+seconds = 14400.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Power"
+seconds = 14400.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Sensors"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.45
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.sensors"]
+
+[[devices.scope_views]]
+name = "Compare days"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.62
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.compare"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.records"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.sequence"]
+
+[[devices.scope_views]]
+name = "Day"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[devices.alarms]
+program = "Limits"
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "NoWater"
+message = "Stopped: too little heating water"
+severity = "high"
+condition = "on"
+variable = "DryTrip"
+
+[devices.alarms.alarms.messages]
+nb = "Stoppet: for lite vann i varmeanlegget"
+
+[[devices.alarms.alarms]]
+name = "HeatPump"
+message = "The heat pump has stopped with an alarm"
+severity = "high"
+condition = "on"
+variable = "HpTrip"
+
+[devices.alarms.alarms.messages]
+nb = "Varmepumpa har stoppet med alarm"
+
+[[devices.alarms.alarms]]
+name = "FloorHot"
+message = "The floor heating was too hot, and is stopped"
+severity = "high"
+condition = "on"
+variable = "FloorTrip"
+
+[devices.alarms.alarms.messages]
+nb = "Gulvvarmen var for varm, og er stoppet"
+
+[[devices.alarms.alarms]]
+name = "RoomsCold"
+message = "It is cold in the flats"
+severity = "medium"
+condition = "on"
+variable = "RoomsCold"
+
+[devices.alarms.alarms.messages]
+nb = "Det er kaldt i leilighetene"
+
+[[devices.alarms.alarms]]
+name = "PressureLow"
+message = "Fill the heating water, and look for a leak"
+severity = "medium"
+condition = "on"
+variable = "PressureLow"
+
+[devices.alarms.alarms.messages]
+nb = "Fyll på varmeanlegget, og se etter lekkasje"
+
+[[devices.alarms.alarms]]
+name = "HotWaterCold"
+message = "The hot water is not hot"
+severity = "medium"
+condition = "on"
+variable = "HotWaterCold"
+
+[devices.alarms.alarms.messages]
+nb = "Varmtvannet er ikke varmt"
+
+[[devices.alarms.alarms]]
+name = "PumpFault"
+message = "A radiator pump has stopped"
+severity = "low"
+condition = "on"
+variable = "PumpFault"
+
+[devices.alarms.alarms.messages]
+nb = "En radiatorpumpe har stoppet"
+
+[[devices.alarms.alarms]]
+name = "Sensor"
+message = "The outdoor sensor is broken"
+severity = "low"
+condition = "on"
+variable = "SensorFailed"
+
+[devices.alarms.alarms.messages]
+nb = "Uteføleren er ødelagt"
+
+[[devices.alarms.alarms]]
+name = "PowerHigh"
+message = "This hour uses more power than the limit"
+severity = "low"
+condition = "on"
+variable = "PowerHigh"
+
+[devices.alarms.alarms.messages]
+nb = "Denne timen bruker mer effekt enn grensen"
+
+[[objects]]
+owner = 1
+name = "ST_Water"
+kind = "Dut"
+language = "St"
+source = "(* What the sensors and the meters of the boiler room measure. *)\nTYPE ST_Water :\nSTRUCT\n    T_Out : REAL := -6.0;           (* outdoor sensor [°C]; below -45 or above 45: broken *)\n    T_Top : REAL := 42.0;           (* buffer tank [°C] *)\n    T_Bottom : REAL := 38.0;\n    T_HpIn : REAL := 38.0;          (* water to the heat pump *)\n    T_HpOut : REAL := 42.0;         (* water from the heat pump *)\n    T_Brine : REAL := 2.0;          (* from the boreholes *)\n    T_HotTop : REAL := 53.0;        (* hot-water tank *)\n    T_HotBottom : REAL := 50.0;\n    Pressure : REAL := 1.7;         (* of the heating water [bar] *)\n    HpHeatKW : REAL;                (* heat meter of the heat pump *)\n    HpPowerKW : REAL;               (* electricity to the heat pump *)\n    BoilerKW : REAL;                (* the electric boiler *)\n    HeaterKW : REAL;                (* the electric heater of the hot-water tank *)\n    HotWaterKW : REAL;              (* what the taps take *)\n    GridKW : REAL;                  (* the main meter: heating, cars and everything else *)\n    HpAlarm : BOOL;                 (* the heat pump's own alarm contact *)\n    PumpAFault : BOOL;              (* motor protection *)\n    PumpBFault : BOOL;\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Circuit"
+kind = "Dut"
+language = "St"
+source = "(* A heating circuit with a mixing valve and a pump. *)\nTYPE ST_Circuit :\nSTRUCT\n    T_Flow : REAL := 35.0;          (* to the rooms [°C] *)\n    T_Return : REAL := 30.0;        (* from the rooms [°C] *)\n    T_Room : REAL := 21.0;          (* [°C] *)\n    Setpoint : REAL := 35.0;        (* of T_Flow, from the heating curve [°C] *)\n    Valve : REAL := 40.0;           (* 0 only return water, 100 only from the tank [%] *)\n    Speed : REAL := 50.0;           (* the pump [%] *)\n    Flow : REAL;                    (* [m³/h] *)\n    HeatKW : REAL;                  (* heat meter *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Commands"
+kind = "Dut"
+language = "St"
+source = "(* What the program gives to the boiler room. *)\nTYPE ST_Commands :\nSTRUCT\n    SourcePumps : BOOL;             (* brine pump and charging pump *)\n    Compressor : BOOL;\n    ToHotWater : BOOL;              (* three-way valve: the hot-water tank, not the buffer tank *)\n    BoilerSteps : INT;              (* steps of the electric boiler *)\n    HotWaterHeater : BOOL;\n    RadiatorPumpA : BOOL;\n    RadiatorPumpB : BOOL;\n    FloorPump : BOOL;\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Order"
+kind = "Dut"
+language = "St"
+source = "(* What the building needs now. *)\nTYPE ST_Order :\nSTRUCT\n    Heating : BOOL := TRUE;         (* the heating season *)\n    Night : BOOL;                   (* a little colder in the rooms *)\n    Room : REAL := 21.0;            (* [°C] *)\n    TankSetpoint : REAL := 42.0;    (* no warmer than the circuits need [°C] *)\n    HeatPump : BOOL;                (* the buffer tank wants heat *)\n    HotWater : BOOL;                (* the hot-water tank wants heat *)\n    MayStart : BOOL;                (* the compressor has rested *)\n    MayStop : BOOL;                 (* the compressor has run long enough *)\n    Legionella : BOOL;              (* heating the hot water against bacteria *)\n    Exercise : BOOL;                (* in the summer: the pumps run a little every day *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Figures"
+kind = "Dut"
+language = "St"
+source = "(* Key figures and energy, worked out by the supervision. *)\nTYPE ST_Figures :\nSTRUCT\n    COP : REAL;                     (* of the heat pump, now *)\n    DayCOP : REAL;                  (* since the reset *)\n    Coverage : REAL;                (* the heat pump's share of the heat [%] *)\n    LoadKW : REAL;                  (* both circuits *)\n    HpKWh : LREAL;                  (* heat from the heat pump *)\n    BoilerKWh : LREAL;              (* heat from the boiler and the heater *)\n    PowerKWh : LREAL;               (* electricity for all the heat *)\n    HotWaterKWh : LREAL;\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Scene"
+kind = "Dut"
+language = "St"
+source = "(* The weather, the faults and the clock of the model: from the demonstration or the HMI. *)\nTYPE ST_Scene :\nSTRUCT\n    OutdoorMean : REAL := -6.0;     (* mean of the day [°C] *)\n    OutdoorSwing : REAL := 3.0;     (* up at 15:00 and down at 03:00 [°C] *)\n    CarsKW : REAL := 4.0;           (* the cars that charge *)\n    HeatPumpFault : BOOL;\n    PumpAFault : BOOL;\n    SensorBroken : BOOL;            (* the wire of the outdoor sensor *)\n    FloorValveStuck : BOOL;         (* fully open *)\n    Leak : REAL;                    (* [bar per hour] *)\n    TimeFactor : REAL := 60.0;      (* how fast the day, the tanks and the rooms go; 1 is real time *)\n    StartHour : REAL := 5.5;        (* where a new day starts [h] *)\n    NewDay : UDINT;                 (* counts up: go to StartHour *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "GVL_Heating"
+kind = "Gvl"
+language = "St"
+source = "(* Shared between the programs. *)\nVAR_GLOBAL\n    Water : ST_Water;               (* PlantModel, or your input modules *)\n    Radiators : ST_Circuit;         (* Demand and Circuits; the measurements from PlantModel *)\n    FloorHeat : ST_Circuit;\n    Cmd : ST_Commands;              (* Pumps, HeatSource and Demand *)\n    Order : ST_Order;               (* Demand *)\n    PowerLimit : REAL := 50.0;      (* the HMI: mean of a clock hour, main meter [kW] *)\n    Forecast : REAL;                (* Demand: of the mean of this hour [kW] *)\n    SensorFailed : BOOL;            (* Demand: the outdoor sensor *)\n    PressureGone : BOOL;            (* Demand: the pumps would run dry *)\n    FloorHot : BOOL;                (* Demand: bad for the floor *)\n    Hour : LREAL := 5.5;            (* PlantModel: time of day [h] *)\n    PlantSeconds : REAL := 0.1;     (* PlantModel: how much of the plant's time a scan is; 0.1 with a real plant *)\n    NewStart : BOOL;                (* PlantModel: the time jumped, so the filters begin again *)\n\n    Halt : BOOL;                    (* Pumps: one scan, back to the start of the sequence *)\n    DryTrip : BOOL;                 (* Pumps: too little water, everything stops *)\n    HpTrip : BOOL;                  (* Pumps: the heat pump has stopped with an alarm *)\n    FloorTrip : BOOL;               (* Pumps: the floor heating was too hot *)\n    StateText : STRING[40];         (* HeatSource *)\n\n    Figures : ST_Figures;           (* Main *)\n    Scene : ST_Scene;               (* Demo or the HMI *)\n    ResetTrips : BOOL;              (* Demo or the HMI: start again after a stop *)\n    Refill : BOOL;                  (* Demo or the HMI: opens the filling valve *)\n    LegionellaNow : BOOL;           (* Demo or the HMI: do not wait for the week to pass *)\nEND_VAR\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_HeatingCurve"
+kind = "Function"
+language = "St"
+source = "(* The heating curve: how warm the water must be for the weather, from the plant's design point.\n   A radiator gives heat as its excess temperature to the power of Exponent (EN 442): 1.3 for\n   radiators, 1.1 for a heated floor. *)\nFUNCTION FC_HeatingCurve : REAL\nVAR_INPUT\n    T_Out : REAL;                   (* [°C] *)\n    Room : REAL := 21.0;            (* [°C] *)\n    DesignOut : REAL := -20.0;      (* the coldest day the plant is made for [°C] *)\n    DesignFlow : REAL := 50.0;      (* flow and return on that day [°C] *)\n    DesignReturn : REAL := 40.0;\n    Exponent : REAL := 1.3;\nEND_VAR\nVAR\n    Share : REAL;                   (* of the heat on the coldest day *)\nEND_VAR\nShare := LIMIT(0.0, (Room - T_Out) / MAX(Room - DesignOut, 1.0), 1.2);\nIF Share < 0.001 THEN\n    FC_HeatingCurve := Room;\nELSE\n    FC_HeatingCurve := Room + EXPT(Share, 1.0 / Exponent) * ((DesignFlow + DesignReturn) / 2.0 - Room)\n        + Share * (DesignFlow - DesignReturn) / 2.0;\nEND_IF;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_HourText"
+kind = "Function"
+language = "St"
+source = "(* The time of day as hh:mm. *)\nFUNCTION FC_HourText : STRING[8]\nVAR_INPUT\n    HourOfDay : REAL;               (* [h] *)\nEND_VAR\nVAR\n    Minutes : DINT;\n    HH : STRING[4];\n    MM : STRING[4];\nEND_VAR\nMinutes := REAL_TO_DINT(HourOfDay * 60.0 - 0.5) MOD 1440;\nHH := DINT_TO_STRING(100 + Minutes / 60);\nMM := DINT_TO_STRING(100 + Minutes MOD 60);\nFC_HourText := CONCAT(RIGHT(HH, 2), ':', RIGHT(MM, 2));\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_Taps"
+kind = "Function"
+language = "St"
+source = "(* The model's hot water: how much of a day's use the taps take per hour, from the time of day. *)\nFUNCTION FC_Taps : REAL\nVAR_INPUT\n    H : REAL;                       (* [h] *)\nEND_VAR\nIF H >= 6.5 AND H < 8.5 THEN\n    FC_Taps := 0.225;\nELSIF H >= 18.0 AND H < 22.0 THEN\n    FC_Taps := 0.0875;\nELSIF H >= 8.5 AND H < 18.0 THEN\n    FC_Taps := 0.017;\nELSE\n    FC_Taps := 0.005;\nEND_IF;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_PI"
+kind = "FunctionBlock"
+language = "St"
+source = "(* A PI controller with limits. The integral stops at a limit, and starts from StartValue. *)\nFUNCTION_BLOCK FB_PI\nVAR_INPUT\n    Enable : BOOL;                  (* FALSE: the output is StartValue *)\n    SP : REAL;                      (* setpoint *)\n    PV : REAL;                      (* measurement *)\n    Kp : REAL := 1.0;               (* output per unit of error *)\n    Ti : TIME := T#30s;             (* integral time; T#0s: P only *)\n    LowLimit : REAL := 0.0;\n    HighLimit : REAL := 100.0;\n    StartValue : REAL := 0.0;\n    CycleTime : TIME := T#100ms;    (* the interval of the task *)\nEND_VAR\nVAR_OUTPUT\n    Y : REAL;\n    AtLimit : BOOL;\nEND_VAR\nVAR\n    Error : REAL;\n    Integral : REAL;\n    Wanted : REAL;\nEND_VAR\nIF NOT Enable THEN\n    Integral := LIMIT(LowLimit, StartValue, HighLimit);\n    Y := Integral;\n    AtLimit := FALSE;\n    RETURN;\nEND_IF;\nError := SP - PV;\nIF Ti > T#0s THEN\n    Integral := Integral + Kp * Error * TIME_TO_REAL(CycleTime) / TIME_TO_REAL(Ti);\nEND_IF;\nWanted := Kp * Error + Integral;\nY := LIMIT(LowLimit, Wanted, HighLimit);\nAtLimit := Y <> Wanted;\nIF AtLimit THEN\n    (* No more than what holds the output at its limit. *)\n    Integral := LIMIT(LowLimit, Integral, HighLimit);\n    IF Wanted > HighLimit AND Error > 0.0 THEN\n        Integral := MIN(Integral, MAX(LowLimit, HighLimit - Kp * Error));\n    ELSIF Wanted < LowLimit AND Error < 0.0 THEN\n        Integral := MAX(Integral, MIN(HighLimit, LowLimit - Kp * Error));\n    END_IF;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_OutdoorSensor"
+kind = "FunctionBlock"
+language = "St"
+source = "(* The outdoor temperature: a replacement when the sensor is broken, and a slow mean as the walls feel it. *)\nFUNCTION_BLOCK FB_OutdoorSensor\nVAR_INPUT\n    Raw : REAL;                     (* the sensor [°C] *)\n    Seconds : REAL;                 (* time gone since the last call *)\n    Restart : BOOL;                 (* the mean begins at the sensor's value *)\n    Replacement : REAL := -5.0;     (* when the sensor never worked [°C] *)\n    MeanHours : REAL := 24.0;       (* time constant of the mean *)\nEND_VAR\nVAR_OUTPUT\n    T : REAL;                       (* [°C] *)\n    Mean : REAL;                    (* [°C] *)\n    Failed : BOOL;\nEND_VAR\nVAR\n    Known : BOOL;\n    Slow : LREAL;\nEND_VAR\nFailed := Raw < -45.0 OR Raw > 45.0;\nIF Failed THEN\n    (* The last mean is nearer the truth than any fixed number. *)\n    IF Known THEN\n        T := LREAL_TO_REAL(Slow);\n    ELSE\n        T := Replacement;\n    END_IF;\nELSE\n    T := Raw;\n    IF Restart OR NOT Known THEN\n        Slow := REAL_TO_LREAL(Raw);\n        Known := TRUE;\n    END_IF;\n    Slow := Slow + (REAL_TO_LREAL(Raw) - Slow) * REAL_TO_LREAL(MIN(Seconds / 3600.0 / MAX(MeanHours, 0.01), 1.0));\nEND_IF;\nIF Known THEN\n    Mean := LREAL_TO_REAL(Slow);\nELSE\n    Mean := Replacement;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_DegreeMinutes"
+kind = "FunctionBlock"
+language = "St"
+source = "(* When the heat pump is not enough: counts how much too cold the water is, and for how long, and\n   takes in one more step of the boiler for every StepSize. A short dip starts nothing. *)\nFUNCTION_BLOCK FB_DegreeMinutes\nVAR_INPUT\n    Enable : BOOL;\n    Setpoint : REAL;                (* [°C] *)\n    T : REAL;                       (* [°C] *)\n    Seconds : REAL;                 (* time gone since the last call *)\n    StepSize : REAL := 120.0;       (* [K·min] *)\n    MostSteps : INT := 3;\nEND_VAR\nVAR_OUTPUT\n    Deficit : REAL;                 (* 0 or below [K·min] *)\n    Steps : INT;\nEND_VAR\nIF NOT Enable THEN\n    Deficit := 0.0;\n    Steps := 0;\n    RETURN;\nEND_IF;\nIF T > Setpoint + 2.0 THEN\n    (* Warm enough: the heat pump goes on alone, and the count starts again. *)\n    Deficit := 0.0;\nEND_IF;\nDeficit := LIMIT(-StepSize * (INT_TO_REAL(MostSteps) + 0.5), Deficit + (T - Setpoint) * Seconds / 60.0, 0.0);\nIF Steps < MostSteps AND Deficit <= -StepSize * INT_TO_REAL(Steps + 1) THEN\n    Steps := Steps + 1;\nELSIF Steps > 0 AND Deficit > -StepSize * (INT_TO_REAL(Steps) - 0.7) THEN\n    Steps := Steps - 1;\nEND_IF;\nSteps := LIMIT(0, Steps, MostSteps);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_PowerGuard"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Keeps the mean power of the clock hour under a limit, as the grid tariff counts it: tells how many\n   steps of a load may be on. *)\nFUNCTION_BLOCK FB_PowerGuard\nVAR_INPUT\n    PowerKW : REAL;                 (* the main meter, with the load in it *)\n    HourOfDay : REAL;               (* [h] *)\n    Seconds : REAL;                 (* time gone since the last call *)\n    LimitKW : REAL := 50.0;         (* the mean of an hour *)\n    StepKW : REAL := 10.0;          (* one step of the load *)\n    MostSteps : INT := 3;\n    Restart : BOOL;                 (* begins a new hour *)\nEND_VAR\nVAR_OUTPUT\n    Forecast : REAL;                (* the hour's mean, if the power stays as it is [kW] *)\n    LastHour : REAL;                (* [kW] *)\n    Highest : REAL;                 (* of the whole hours so far [kW] *)\n    Steps : INT;                    (* allowed now *)\nEND_VAR\nVAR\n    Used : LREAL;                   (* in this hour [kWh] *)\n    Seen : INT := -1;               (* the hour *)\n    Whole : BOOL;                   (* this hour was followed from its start *)\n    Remaining : REAL;               (* of the hour [h] *)\n    Waited : REAL;                  (* since the last change [s] *)\n    ThisHour : INT;\nEND_VAR\nThisHour := REAL_TO_INT(HourOfDay - 0.5);\nIF Restart OR Seen < 0 THEN\n    Seen := ThisHour;\n    (* As if the power had been the same since the hour began. *)\n    Used := REAL_TO_LREAL(PowerKW * LIMIT(0.0, HourOfDay - INT_TO_REAL(ThisHour), 1.0));\n    Whole := FALSE;\nELSIF ThisHour <> Seen THEN\n    Seen := ThisHour;\n    LastHour := LREAL_TO_REAL(Used);\n    IF Whole THEN\n        Highest := MAX(Highest, LastHour);\n    END_IF;\n    Used := 0.0;\n    Whole := TRUE;\nEND_IF;\nUsed := Used + REAL_TO_LREAL(PowerKW * Seconds / 3600.0);\nRemaining := LIMIT(0.0, 1.0 - (HourOfDay - INT_TO_REAL(ThisHour)), 1.0);\nForecast := LREAL_TO_REAL(Used) + PowerKW * Remaining;\n\n(* A step changes the forecast by its power in what is left of the hour. *)\nWaited := Waited + Seconds;\nIF Forecast > LimitKW AND Waited >= 60.0 AND Steps > 0 THEN\n    Steps := Steps - 1;\n    Waited := 0.0;\nELSIF Forecast + 1.2 * StepKW * MAX(Remaining, 0.2) < LimitKW AND Waited >= 300.0 AND Steps < MostSteps THEN\n    Steps := Steps + 1;\n    Waited := 0.0;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_Compressor"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Saves the compressor: a least time on and a least time off, and counts its starts and hours. *)\nFUNCTION_BLOCK FB_Compressor\nVAR_INPUT\n    On : BOOL;\n    Seconds : REAL;                 (* time gone since the last call *)\n    LeastRun : TIME := T#10m;\n    LeastRest : TIME := T#10m;\nEND_VAR\nVAR_OUTPUT\n    MayStart : BOOL := TRUE;\n    MayStop : BOOL;\n    Starts : UDINT;\n    Hours : LREAL;\nEND_VAR\nVAR\n    Was : BOOL;\n    Ran : REAL;                     (* [s] *)\n    Rested : REAL := 100000.0;      (* the first start needs no rest [s] *)\nEND_VAR\nIF On AND NOT Was THEN\n    Starts := Starts + 1;\n    Ran := 0.0;\nELSIF Was AND NOT On THEN\n    Rested := 0.0;\nEND_IF;\nWas := On;\nIF On THEN\n    Ran := MIN(Ran + Seconds, 100000.0);\n    Hours := Hours + REAL_TO_LREAL(Seconds) / 3600.0;\nELSE\n    Rested := MIN(Rested + Seconds, 100000.0);\nEND_IF;\nMayStart := NOT On AND Rested >= TIME_TO_REAL(LeastRest) / 1000.0;\nMayStop := On AND Ran >= TIME_TO_REAL(LeastRun) / 1000.0;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_TankModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: a water tank in two layers. Charging takes water from the bottom and gives it back to the top;\n   drawing takes it from the top and gives it back to the bottom. *)\nFUNCTION_BLOCK FB_TankModel\nVAR_INPUT\n    Seconds : REAL;                 (* time gone since the last call *)\n    Litres : REAL := 1000.0;\n    ChargeFlow : REAL;              (* [m³/h] *)\n    T_Charge : REAL;                (* [°C] *)\n    DrawFlow : REAL;                (* [m³/h] *)\n    T_Back : REAL;                  (* [°C] *)\n    TopKW : REAL;                   (* heat straight to the top *)\n    BottomKW : REAL;                (* a coil or a heater at the bottom *)\n    T_Start : REAL := 40.0;         (* the first time [°C] *)\nEND_VAR\nVAR_OUTPUT\n    T_Top : REAL;\n    T_Bottom : REAL;\nEND_VAR\nVAR\n    Top : LREAL;\n    Bottom : LREAL;\n    Started : BOOL;\n    Layer : LREAL;                  (* litres of water in a layer *)\n    Charged : LREAL;                (* litres since the last call *)\n    Drawn : LREAL;\n    Down : LREAL;                   (* litres from the top to the bottom *)\n    Carried : LREAL;                (* what that water holds [l·K] *)\n    NewTop : LREAL;\nEND_VAR\nIF NOT Started THEN\n    Started := TRUE;\n    Top := REAL_TO_LREAL(T_Start);\n    Bottom := Top - 3.0;\nEND_IF;\nLayer := REAL_TO_LREAL(Litres) / 2.0;\nCharged := REAL_TO_LREAL(ChargeFlow * Seconds / 3.6);\nDrawn := REAL_TO_LREAL(DrawFlow * Seconds / 3.6);\nDown := Charged - Drawn;\nIF Down > 0.0 THEN\n    Carried := Down * Top;\nELSE\n    Carried := Down * Bottom;\nEND_IF;\nNewTop := Top + (Charged * REAL_TO_LREAL(T_Charge) - Drawn * Top - Carried + REAL_TO_LREAL(TopKW * Seconds / 4.186)) / Layer;\nBottom := Bottom + (Drawn * REAL_TO_LREAL(T_Back) - Charged * Bottom + Carried + REAL_TO_LREAL(BottomKW * Seconds / 4.186)) / Layer;\nTop := NewTop;\n(* Warm water rises. *)\nIF Bottom > Top THEN\n    Top := (Top + Bottom) / 2.0;\n    Bottom := Top;\nEND_IF;\nT_Top := LREAL_TO_REAL(Top);\nT_Bottom := LREAL_TO_REAL(Bottom);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_HeatPumpModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: a brine-to-water heat pump. The warmer the water, the less heat and the more electricity. *)\nFUNCTION_BLOCK FB_HeatPumpModel\nVAR_INPUT\n    On : BOOL;\n    T_In : REAL;                    (* water [°C] *)\n    T_Brine : REAL;                 (* [°C] *)\n    Flow : REAL := 5.0;             (* of the water [m³/h] *)\n    NominalKW : REAL := 30.0;       (* brine 0 °C, water 35 °C *)\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    HeatKW : REAL;\n    PowerKW : REAL;\n    T_Leaving : REAL;               (* [°C] *)\nEND_VAR\nVAR\n    Turning : REAL;                 (* 0 to 1 *)\n    Condensing : REAL;\n    Evaporating : REAL;\n    Full : REAL;\n    COP : REAL;\nEND_VAR\nTurning := Turning + (SEL(On, 0.0, 1.0) - Turning) * MIN(TIME_TO_REAL(CycleTime) / 5000.0, 1.0);\nCondensing := T_In + 7.0;\nEvaporating := T_Brine - 6.0;\nFull := NominalKW * (1.0 + 0.028 * T_Brine) * (1.0 - 0.004 * (T_In - 30.0));\nCOP := 0.52 * (Condensing + 273.0) / MAX(Condensing - Evaporating, 15.0);\nHeatKW := Full * Turning;\nPowerKW := HeatKW / COP;\nT_Leaving := T_In + HeatKW / (1.163 * MAX(Flow, 0.5));\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_CircuitModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: a mixing valve, a pump, and radiators or a heated floor with thermostats in the rooms. *)\nFUNCTION_BLOCK FB_CircuitModel\nVAR_INPUT\n    T_Supply : REAL;                (* the top of the tank [°C] *)\n    Valve : REAL;                   (* [%] *)\n    PumpOn : BOOL;\n    Speed : REAL;                   (* [%] *)\n    T_Room : REAL;                  (* [°C] *)\n    Thermostat : REAL := 21.5;      (* closes above this [°C] *)\n    DesignKW : REAL := 27.0;\n    DesignFlow : REAL := 50.0;      (* on the coldest day [°C] *)\n    DesignReturn : REAL := 40.0;\n    Exponent : REAL := 1.3;\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    T_Flow : REAL := 35.0;\n    T_Return : REAL := 30.0;\n    Flow : REAL;                    (* [m³/h] *)\n    FromTank : REAL;                (* the part of it that comes from the tank [m³/h] *)\n    HeatKW : REAL;\nEND_VAR\nVAR\n    Dt : REAL;\n    Position : REAL := 40.0;        (* of the valve motor [%] *)\n    Turning : REAL;                 (* 0 to 1 *)\n    Excess : REAL;\n    MostFlow : REAL;\n    Goal : REAL;\nEND_VAR\nDt := TIME_TO_REAL(CycleTime) / 1000.0;\n(* The motor goes from closed to open in a minute. *)\nPosition := Position + LIMIT(-Dt / 0.6, LIMIT(0.0, Valve, 100.0) - Position, Dt / 0.6);\nTurning := Turning + (SEL(PumpOn, 0.0, Speed / 100.0) - Turning) * MIN(Dt / 2.0, 1.0);\nMostFlow := DesignKW / (1.163 * (DesignFlow - DesignReturn));\nFlow := MostFlow * Turning * LIMIT(0.15, 1.0 - 0.6 * (T_Room - Thermostat), 1.0);\nIF Flow > 0.02 THEN\n    Goal := T_Return + Position / 100.0 * (T_Supply - T_Return);\n    T_Flow := T_Flow + (Goal - T_Flow) * MIN(Dt / 5.0, 1.0);\n    Excess := MAX((T_Flow + T_Return) / 2.0 - T_Room, 0.0) / ((DesignFlow + DesignReturn) / 2.0 - 21.0);\n    HeatKW := DesignKW * EXPT(Excess, Exponent);\n    HeatKW := MIN(HeatKW, 1.163 * Flow * MAX(T_Flow - T_Room, 0.0));\n    Goal := T_Flow - HeatKW / (1.163 * Flow);\n    T_Return := T_Return + (Goal - T_Return) * MIN(Dt / 20.0, 1.0);\nELSE\n    HeatKW := 0.0;\n    T_Flow := T_Flow + (T_Room - T_Flow) * MIN(Dt / 120.0, 1.0);\n    T_Return := T_Return + (T_Room - T_Return) * MIN(Dt / 120.0, 1.0);\nEND_IF;\nFromTank := Flow * Position / 100.0;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_RoomModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: the rooms of a circuit. The walls hold the heat for a day and more. *)\nFUNCTION_BLOCK FB_RoomModel\nVAR_INPUT\n    Seconds : REAL;                 (* time gone since the last call *)\n    HeatKW : REAL;\n    T_Out : REAL;                   (* [°C] *)\n    Loss : REAL := 0.65;            (* [kW/K] *)\n    GainKW : REAL := 3.0;           (* people, lamps and machines *)\n    Hours : REAL := 30.0;           (* time constant *)\nEND_VAR\nVAR_OUTPUT\n    T : REAL := 21.0;               (* [°C] *)\nEND_VAR\nVAR\n    Temp : LREAL := 21.0;\nEND_VAR\nTemp := Temp + (REAL_TO_LREAL((HeatKW + GainKW) / Loss + T_Out) - Temp) * REAL_TO_LREAL(Seconds / 3600.0 / Hours);\nT := LREAL_TO_REAL(Temp);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "PlantModel"
+kind = "Program"
+language = "St"
+source = "(* The boiler room, the building and the people, simulated: 100 ms. With a real plant this program goes,\n   and another one fills Water, the measurements of the circuits and Hour. *)\nPROGRAM PlantModel\nVAR\n    HeatPump : FB_HeatPumpModel;\n    Buffer : FB_TankModel;\n    HotTank : FB_TankModel;\n    RadiatorSide : FB_CircuitModel;\n    FloorSide : FB_CircuitModel;\n    OldFlats : FB_RoomModel;\n    NewFlats : FB_RoomModel;\n    Outdoor : LREAL := -6.0;\n    Filled : LREAL := 1.5;          (* the pressure at 20 °C [bar] *)\n    Brine : LREAL := 2.0;\n    Seen : UDINT;\n    Hours : LREAL;                  (* of the plant, in this scan *)\n    ToTank : REAL;                  (* [m³/h] *)\n    Back : REAL;                    (* water from the circuits [°C] *)\n    Drawn : REAL;                   (* [m³/h] *)\n    Taps : REAL;                    (* [m³/h] *)\n    OthersKW : REAL;\n    H : REAL;\nEND_VAR\nVAR CONSTANT\n    CYCLE : TIME := T#100ms;\n    COLD : REAL := 6.0;             (* water from the street [°C] *)\n    DAILY : REAL := 1.9;            (* hot water for 16 flats, at 51 °C [m³] *)\nEND_VAR\n\n(* The clock and the weather. *)\nPlantSeconds := 0.1 * LIMIT(0.0, Scene.TimeFactor, 240.0);\nHours := REAL_TO_LREAL(PlantSeconds) / 3600.0;\nHour := Hour + Hours;\nIF Hour >= 24.0 THEN\n    Hour := Hour - 24.0;\nEND_IF;\nNewStart := Scene.NewDay <> Seen;\nIF NewStart THEN\n    Seen := Scene.NewDay;\n    Hour := REAL_TO_LREAL(Scene.StartHour);\nEND_IF;\nH := LREAL_TO_REAL(Hour);\nIF NewStart THEN\n    Outdoor := REAL_TO_LREAL(Scene.OutdoorMean + Scene.OutdoorSwing * COS(0.2618 * (H - 15.0)));\nELSE\n    Outdoor := Outdoor + (REAL_TO_LREAL(Scene.OutdoorMean + Scene.OutdoorSwing * COS(0.2618 * (H - 15.0))) - Outdoor) * Hours;\nEND_IF;\nWater.T_Out := SEL(Scene.SensorBroken, LREAL_TO_REAL(Outdoor), -60.0);\n\n(* The heat pump, into one tank or the other. *)\nHeatPump(On := Cmd.Compressor AND NOT Scene.HeatPumpFault, T_In := SEL(Cmd.ToHotWater, Water.T_Bottom, Water.T_HotBottom + 2.0),\n    T_Brine := Water.T_Brine, CycleTime := CYCLE);\nWater.HpAlarm := Scene.HeatPumpFault;\nWater.HpHeatKW := HeatPump.HeatKW;\nWater.HpPowerKW := HeatPump.PowerKW + SEL(Cmd.SourcePumps, 0.0, 0.6);\nWater.T_HpIn := SEL(Cmd.ToHotWater, Water.T_Bottom, Water.T_HotBottom + 2.0);\nWater.T_HpOut := HeatPump.T_Leaving;\nBrine := Brine + (3.0 - 0.12 * REAL_TO_LREAL(HeatPump.HeatKW) - Brine) * Hours / 5.0;\nWater.T_Brine := LREAL_TO_REAL(Brine);\nWater.BoilerKW := 10.0 * INT_TO_REAL(Cmd.BoilerSteps);\nWater.HeaterKW := SEL(Cmd.HotWaterHeater, 0.0, 18.0);\n\n(* The circuits take water from the top of the buffer tank and give it back to the bottom. *)\nWater.PumpAFault := Scene.PumpAFault;\nRadiatorSide(T_Supply := Water.T_Top, Valve := Radiators.Valve, PumpOn := Cmd.RadiatorPumpA AND NOT Scene.PumpAFault OR Cmd.RadiatorPumpB,\n    Speed := Radiators.Speed, T_Room := Radiators.T_Room, CycleTime := CYCLE);\nFloorSide(T_Supply := Water.T_Top, Valve := SEL(Scene.FloorValveStuck, FloorHeat.Valve, 100.0), PumpOn := Cmd.FloorPump,\n    Speed := FloorHeat.Speed, T_Room := FloorHeat.T_Room, DesignKW := 18.5, DesignFlow := 35.0, DesignReturn := 30.0,\n    Exponent := 1.1, CycleTime := CYCLE);\nRadiators.T_Flow := RadiatorSide.T_Flow;\nRadiators.T_Return := RadiatorSide.T_Return;\nRadiators.Flow := RadiatorSide.Flow;\nRadiators.HeatKW := RadiatorSide.HeatKW;\nFloorHeat.T_Flow := FloorSide.T_Flow;\nFloorHeat.T_Return := FloorSide.T_Return;\nFloorHeat.Flow := FloorSide.Flow;\nFloorHeat.HeatKW := FloorSide.HeatKW;\nDrawn := RadiatorSide.FromTank + FloorSide.FromTank;\nBack := (RadiatorSide.FromTank * RadiatorSide.T_Return + FloorSide.FromTank * FloorSide.T_Return + 0.001 * Water.T_Bottom) / (Drawn + 0.001);\nToTank := SEL(Cmd.SourcePumps AND NOT Cmd.ToHotWater, 0.0, 5.0);\nBuffer(Seconds := PlantSeconds, Litres := 1500.0, ChargeFlow := ToTank, T_Charge := HeatPump.T_Leaving,\n    DrawFlow := Drawn, T_Back := Back, TopKW := Water.BoilerKW - 0.2, T_Start := 42.0);\nWater.T_Top := Buffer.T_Top;\nWater.T_Bottom := Buffer.T_Bottom;\n\n(* Hot water: a colder tank gives more litres for the same shower. *)\nTaps := DAILY * FC_Taps(H) * (51.0 - COLD) / MAX(Water.T_HotTop - COLD, 20.0);\nWater.HotWaterKW := 1.163 * Taps * (Water.T_HotTop - COLD);\nHotTank(Seconds := PlantSeconds, Litres := 2000.0, DrawFlow := Taps, T_Back := COLD, TopKW := -1.2,\n    BottomKW := Water.HeaterKW + SEL(Cmd.ToHotWater, 0.0, HeatPump.HeatKW), T_Start := 53.0);\nWater.T_HotTop := HotTank.T_Top;\nWater.T_HotBottom := HotTank.T_Bottom;\n\n(* The rooms. *)\nOldFlats(Seconds := PlantSeconds, HeatKW := Radiators.HeatKW, T_Out := LREAL_TO_REAL(Outdoor), Loss := 0.65, GainKW := 3.0);\nNewFlats(Seconds := PlantSeconds, HeatKW := FloorHeat.HeatKW, T_Out := LREAL_TO_REAL(Outdoor), Loss := 0.45, GainKW := 2.0);\nRadiators.T_Room := OldFlats.T;\nFloorHeat.T_Room := NewFlats.T;\n\n(* The pressure follows the temperature of the water, and the leak. *)\nFilled := MAX(Filled - REAL_TO_LREAL(Scene.Leak) * Hours, 0.0);\nIF Refill THEN\n    Filled := MIN(Filled + 0.008, 1.5);\nEND_IF;\nWater.Pressure := MAX(LREAL_TO_REAL(Filled) + 0.008 * ((Water.T_Top + Water.T_Bottom) / 2.0 - 20.0), 0.0);\n\n(* The main meter. The cars charge from 17 to 23. *)\nOthersKW := 6.0;\nIF H >= 6.5 AND H < 9.0 OR H >= 16.0 AND H < 22.0 THEN\n    OthersKW := 11.0;\nEND_IF;\nIF H >= 17.0 AND H < 23.0 THEN\n    OthersKW := OthersKW + Scene.CarsKW;\nEND_IF;\nWater.GridKW := OthersKW + Water.HpPowerKW + Water.BoilerKW + Water.HeaterKW;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Demand"
+kind = "Program"
+language = "St"
+source = "(* What the building needs, and from where it is cheapest: 100 ms. *)\nPROGRAM Demand\nVAR\n    RoomSetpoint : REAL := 21.0;    (* [°C] *)\n    NightSetback : REAL := 1.0;     (* from 23:00 to 05:00 [K] *)\n    HeatingStop : REAL := 14.0;     (* no heating when the mean of the day is warmer [°C] *)\n    RadiatorFlow : REAL := 50.0;    (* at -20 °C outside [°C] *)\n    FloorFlow : REAL := 35.0;       (* at -20 °C outside [°C] *)\n    RoomShare : REAL := 1.5;        (* the water's correction for each degree in the room *)\n    HotWaterFrom : REAL := 46.0;    (* top of the tank: the heat pump starts [°C] *)\n    HotWaterTo : REAL := 53.0;      (* bottom of the tank: enough [°C] *)\n    KillTemperature : REAL := 65.0; (* against legionella, in the whole tank [°C] *)\n    Outdoor : FB_OutdoorSensor;\n    Shortage : FB_DegreeMinutes;\n    Guard : FB_PowerGuard;\n    Care : FB_Compressor;           (* least time on and off, starts and hours *)\n    HotMinutes : REAL;              (* the whole tank above KillTemperature *)\n    SinceKill : LREAL := 60.0;      (* [h] *)\n    KillEnded : UDINT;              (* times done *)\n    H : REAL;\n    T : REAL;\nEND_VAR\nH := LREAL_TO_REAL(Hour);\nOutdoor(Raw := Water.T_Out, Seconds := PlantSeconds, Restart := NewStart);\nIF Outdoor.Mean > HeatingStop THEN\n    Order.Heating := FALSE;\nELSIF Outdoor.Mean < HeatingStop - 2.0 THEN\n    Order.Heating := TRUE;\nEND_IF;\nOrder.Night := H >= 23.0 OR H < 5.0;\nOrder.Room := RoomSetpoint - SEL(Order.Night, 0.0, NightSetback);\n\n(* The heating curves, corrected a little by the rooms. *)\nT := FC_HeatingCurve(Outdoor.T, Order.Room, -20.0, RadiatorFlow, RadiatorFlow - 10.0, 1.3);\nRadiators.Setpoint := LIMIT(20.0, T + LIMIT(-4.0, RoomShare * (Order.Room - Radiators.T_Room), 4.0), 60.0);\nT := FC_HeatingCurve(Outdoor.T, Order.Room, -20.0, FloorFlow, FloorFlow - 5.0, 1.1);\nFloorHeat.Setpoint := LIMIT(20.0, T + LIMIT(-2.0, 0.5 * RoomShare * (Order.Room - FloorHeat.T_Room), 2.0), 40.0);\n\n(* The tank is no warmer than the circuits need: every degree less saves electricity. *)\nOrder.TankSetpoint := MAX(Radiators.Setpoint, FloorHeat.Setpoint) + 3.0;\nIF NOT Order.Heating OR Water.T_Bottom > Order.TankSetpoint OR Water.T_Top > Order.TankSetpoint + 5.0 THEN\n    Order.HeatPump := FALSE;\nELSIF Water.T_Top < Order.TankSetpoint THEN\n    Order.HeatPump := TRUE;\nEND_IF;\n\n(* Hot water goes first. *)\nIF Water.T_HotTop < HotWaterFrom OR Water.T_HotBottom < 32.0\n    OR H >= 4.0 AND H < 5.0 AND Water.T_HotBottom < HotWaterTo - 3.0 THEN  (* full before the morning *)\n    Order.HotWater := TRUE;\nELSIF Water.T_HotBottom >= HotWaterTo THEN\n    Order.HotWater := FALSE;\nEND_IF;\n(* Once a week, at night, the whole tank gets hot enough to kill legionella. *)\nSinceKill := SinceKill + REAL_TO_LREAL(PlantSeconds) / 3600.0;\nIF LegionellaNow OR SinceKill > 156.0 AND H >= 1.0 AND H < 4.0 THEN\n    Order.Legionella := TRUE;\nEND_IF;\nIF Order.Legionella AND Water.T_HotBottom >= KillTemperature THEN\n    HotMinutes := HotMinutes + PlantSeconds / 60.0;\n    IF HotMinutes >= 30.0 THEN\n        Order.Legionella := FALSE;\n        SinceKill := 0.0;\n        KillEnded := KillEnded + 1;\n    END_IF;\nELSE\n    HotMinutes := 0.0;\nEND_IF;\nCmd.HotWaterHeater := NOT DryTrip AND (Order.Legionella AND Water.T_HotBottom < KillTemperature + 3.0 OR HpTrip AND Order.HotWater);\n\n(* The boiler helps when the heat pump is not enough, within the power limit. *)\nShortage(Enable := Order.Heating, Setpoint := Order.TankSetpoint, T := Water.T_Top,\n    Seconds := SEL(Cmd.ToHotWater AND Water.T_Top > Order.TankSetpoint - 8.0, PlantSeconds, 0.0),   (* a little hot water is no shortage *)\n    StepSize := SEL(HpTrip, 120.0, 30.0));\nGuard(PowerKW := Water.GridKW, HourOfDay := H, Seconds := PlantSeconds, LimitKW := PowerLimit, Restart := NewStart);\nCmd.BoilerSteps := MIN(Shortage.Steps, Guard.Steps);\nIF DryTrip OR Water.T_Top > 70.0 THEN\n    Cmd.BoilerSteps := 0;\nEND_IF;\n\nCare(On := Cmd.Compressor, Seconds := PlantSeconds);\nOrder.MayStart := Care.MayStart;\nOrder.MayStop := Care.MayStop;\nForecast := Guard.Forecast;\nSensorFailed := Outdoor.Failed;\nPressureGone := Water.Pressure < 0.6;\nFloorHot := FloorHeat.T_Flow > 42.0;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Circuits"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Circuits\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Radiators : ST_Circuit;\n    FloorHeat : ST_Circuit;\n    Cmd : ST_Commands;\nEND_VAR\nVAR\n    RadiatorKp : REAL := 2.0;       (* mixing valve [% per K] *)\n    RadiatorTi : TIME := T#25s;\n    FloorKp : REAL := 2.0;          (* [% per K] *)\n    FloorTi : TIME := T#25s;\n    RadiatorDrop : REAL := 8.0;     (* flow minus return: what the pump holds [K] *)\n    FloorDrop : REAL := 5.0;        (* [K] *)\n    RadiatorOn : BOOL;\n    RadiatorCooling : REAL;         (* measured, flow minus return [K] *)\n    FloorCooling : REAL;            (* [K] *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Radiator pump on"
+comment = "Either of the two pumps"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Any"
+x = 144.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Cmd.RadiatorPumpA"
+IN2 = "Cmd.RadiatorPumpB"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "RadiatorOn"
+x = 394.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "RadiatorOn"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Radiators, mixing valve"
+comment = "Holds the temperature from the heating curve"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "UserFb"
+name = "RadiatorLoop"
+x = 151.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "RadiatorOn"
+KP = "RadiatorKp"
+PV = "Radiators.T_Flow"
+SP = "Radiators.Setpoint"
+STARTVALUE = "30.0"
+TI = "RadiatorTi"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Output"
+name = "Radiators.Valve"
+x = 401.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Radiators.Valve"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "Radiators, pump speed"
+comment = "More flow when the water cools too much on its way"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Sub"
+name = "Cooling"
+x = 151.0
+y = 64.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Radiators.T_Flow"
+IN2 = "Radiators.T_Return"
+
+[objects.fbd.networks.graph.blocks.output_values]
+OUT = "RadiatorCooling"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "RadiatorSpeed"
+x = 572.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "RadiatorOn"
+KP = "3.0"
+LOWLIMIT = "30.0"
+PV = "RadiatorDrop"
+STARTVALUE = "60.0"
+TI = "T#60s"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Output"
+name = "Radiators.Speed"
+x = 822.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Radiators.Speed"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Floor heating, mixing valve"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "UserFb"
+name = "FloorLoop"
+x = 151.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "Cmd.FloorPump"
+KP = "FloorKp"
+PV = "FloorHeat.T_Flow"
+SP = "FloorHeat.Setpoint"
+STARTVALUE = "20.0"
+TI = "FloorTi"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Output"
+name = "FloorHeat.Valve"
+x = 401.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FloorHeat.Valve"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Floor heating, pump speed"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Sub"
+name = "Cooling"
+x = 151.0
+y = 64.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "FloorHeat.T_Flow"
+IN2 = "FloorHeat.T_Return"
+
+[objects.fbd.networks.graph.blocks.output_values]
+OUT = "FloorCooling"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "FloorSpeed"
+x = 558.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "Cmd.FloorPump"
+KP = "5.0"
+LOWLIMIT = "30.0"
+PV = "FloorDrop"
+STARTVALUE = "60.0"
+TI = "T#60s"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Output"
+name = "FloorHeat.Speed"
+x = 808.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FloorHeat.Speed"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects]]
+owner = 1
+name = "Pumps"
+kind = "Program"
+language = "Ld"
+source = "PROGRAM Pumps\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Water : ST_Water;\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    DryTrip : BOOL;\n    HpTrip : BOOL;\n    FloorTrip : BOOL;\n    ResetTrips : BOOL;\n    PressureGone : BOOL;\n    FloorHot : BOOL;\nEND_VAR\nVAR\n    BFirst : BOOL;                  (* pump B runs, and A stands by *)\n    RadiatorsWanted : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.ladder]
+schema_version = 10
+
+[[objects.ladder.rungs]]
+name = "Too little water: everything stops"
+enabled = true
+output = "DryTrip"
+coil = "Set"
+
+[objects.ladder.rungs.timer]
+kind = "TON"
+preset_ms = 3000
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "PressureGone"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Filled and reset"
+enabled = true
+output = "DryTrip"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ResetTrips"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "PressureGone"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Alarm from the heat pump"
+enabled = true
+output = "HpTrip"
+coil = "Set"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.HpAlarm"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Repaired and reset"
+enabled = true
+output = "HpTrip"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ResetTrips"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.HpAlarm"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "The sequence goes back to its start"
+enabled = true
+output = "Halt"
+coil = "Rising"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "DryTrip"
+normally_closed = false
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "HpTrip"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Too hot for the floor"
+enabled = true
+output = "FloorTrip"
+coil = "Set"
+
+[objects.ladder.rungs.timer]
+kind = "TON"
+preset_ms = 3000
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "FloorHot"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "The floor is reset"
+enabled = true
+output = "FloorTrip"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ResetTrips"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "FloorHot"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Water to the radiators"
+enabled = true
+output = "RadiatorsWanted"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Heating"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "DryTrip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Exercise"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "DryTrip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Radiator pump A"
+enabled = true
+output = "Cmd.RadiatorPumpA"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RadiatorsWanted"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "BFirst"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.PumpAFault"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RadiatorsWanted"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "BFirst"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.PumpBFault"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.PumpAFault"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Radiator pump B"
+enabled = true
+output = "Cmd.RadiatorPumpB"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RadiatorsWanted"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "BFirst"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.PumpBFault"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RadiatorsWanted"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "BFirst"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.PumpAFault"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Water.PumpBFault"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Floor heating pump"
+enabled = true
+output = "Cmd.FloorPump"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Heating"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "DryTrip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "FloorTrip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Exercise"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "DryTrip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "FloorTrip"
+normally_closed = true
+
+[[objects]]
+owner = 1
+name = "HeatSource"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM HeatSource\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    DryTrip : BOOL;\n    HpTrip : BOOL;\n    StateText : STRING[40];\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "Halt"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Off"
+initial = true
+comment = "Waits for the tanks"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StateText := 'Heat pump: rests';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "Pumps"
+initial = false
+comment = "Brine and water flow before the compressor starts"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.SourcePumps"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StateText := 'Heat pump: starts its pumps';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Heating"
+initial = false
+offset = [140, 0]
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.SourcePumps"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.Compressor"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StateText := 'Heat pump: heats the building';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "HotWater"
+initial = false
+comment = "The three-way valve turns"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.SourcePumps"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.Compressor"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.ToHotWater"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StateText := 'Heat pump: heats the hot water';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "Overrun"
+initial = false
+comment = "Takes the last heat out"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Cmd.SourcePumps"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StateText := 'Heat pump: stops';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "Tripped"
+initial = false
+comment = "Reset on the HMI"
+offset = [420, 0]
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StateText := 'Heat pump: stopped by a fault';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "NOT DryTrip AND NOT HpTrip AND Order.MayStart AND (Order.HeatPump OR Order.HotWater)"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [1]
+to = [6]
+condition = "DryTrip OR HpTrip"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [2]
+to = [4]
+condition = "Pumps.T >= T#10s AND Order.HotWater"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [2]
+to = [3]
+condition = "Pumps.T >= T#10s"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [3]
+to = [4]
+condition = "Order.HotWater"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [3]
+to = [5]
+condition = "NOT Order.HeatPump AND Order.MayStop"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [4]
+to = [3]
+condition = "NOT Order.HotWater AND Order.HeatPump"
+
+[[objects.sfc.transitions]]
+id = 9
+from = [4]
+to = [5]
+condition = "NOT Order.HotWater AND Order.MayStop"
+
+[[objects.sfc.transitions]]
+id = 10
+from = [5]
+to = [1]
+condition = "Overrun.T >= T#10s"
+
+[[objects.sfc.transitions]]
+id = 11
+from = [6]
+to = [1]
+condition = "NOT DryTrip AND NOT HpTrip"
+
+[[objects]]
+owner = 1
+name = "Demo"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Demo\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Scene : ST_Scene;\n    Hour : LREAL;\n    ResetTrips : BOOL;\n    Refill : BOOL;\n    LegionellaNow : BOOL;\n    HpTrip : BOOL;\n    FloorTrip : BOOL;\n    Water : ST_Water;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the days by itself; off gives the HMI the plant *)\n    Winter : ST_Scene;              (* as the structure starts *)\n    Summer : ST_Scene := (OutdoorMean := 18.0, OutdoorSwing := 5.0, StartHour := 10.0);\n    Day : UDINT;\n    Rounds : UDINT;\n    SceneText : STRING[70];         (* what happens now *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "NOT Run"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Manual"
+initial = true
+comment = "The HMI decides"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene := Winter; ResetTrips := FALSE; Refill := FALSE; LegionellaNow := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Manual: choose on the page Plant';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "WinterMorning"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Day := Scene.NewDay + 1; Scene := Winter; Scene.NewDay := Day; ResetTrips := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A winter morning: the heat pump keeps the house warm';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Showers"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Everyone showers, and hot water goes first';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "PumpStops"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.PumpAFault := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Radiator pump A stops, and pump B takes over';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "SensorBreaks"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.PumpAFault := FALSE; Scene.SensorBroken := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The outdoor sensor is broken: the mean of the day is used';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "Leak"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.SensorBroken := FALSE; Scene.Leak := 0.6;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A leak: the pressure of the heating water falls';"
+
+[[objects.sfc.steps]]
+id = 7
+name = "Filling"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.Leak := 0.0; Refill := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The leak is mended, and the plant is filled';"
+
+[[objects.sfc.steps]]
+id = 8
+name = "ValveSticks"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Refill := FALSE; Scene.FloorValveStuck := TRUE; Scene.OutdoorMean := -14.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Colder outside, and the valve of the floor heating is stuck';"
+
+[[objects.sfc.steps]]
+id = 9
+name = "ValveMended"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.FloorValveStuck := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The valve is mended';"
+
+[[objects.sfc.steps]]
+id = 10
+name = "FloorReset"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetTrips := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The floor heating is reset';"
+
+[[objects.sfc.steps]]
+id = 11
+name = "CarsCharge"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetTrips := FALSE; Scene.CarsKW := 22.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The cars charge: the boiler holds back under the power limit';"
+
+[[objects.sfc.steps]]
+id = 12
+name = "HeatPumpStops"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.HeatPumpFault := TRUE; Scene.CarsKW := 4.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The heat pump has stopped: the boiler takes over';"
+
+[[objects.sfc.steps]]
+id = 13
+name = "HeatPumpBack"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.HeatPumpFault := FALSE; ResetTrips := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The heat pump is repaired and reset';"
+
+[[objects.sfc.steps]]
+id = 14
+name = "Night"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetTrips := FALSE; Scene.TimeFactor := 240.0; Scene.OutdoorMean := -10.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The night goes faster, with cooler rooms';"
+
+[[objects.sfc.steps]]
+id = 15
+name = "Legionella"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "LegionellaNow := TRUE; Scene.TimeFactor := 120.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Once a week: the hot water gets hot enough to kill bacteria';"
+
+[[objects.sfc.steps]]
+id = 16
+name = "EarlyMorning"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "LegionellaNow := FALSE; Scene.TimeFactor := 240.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The rooms get warm again before people wake';"
+
+[[objects.sfc.steps]]
+id = 17
+name = "SummerDay"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Day := Scene.NewDay + 1; Scene := Summer; Scene.NewDay := Day; Rounds := Rounds + 1;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A summer day: only hot water, and the pumps get their exercise';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "Run"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [2]
+to = [3]
+condition = "WinterMorning.T >= T#5s AND Hour >= 6.5"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [3]
+to = [4]
+condition = "Hour >= 9.0"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [4]
+to = [5]
+condition = "Hour >= 10.0"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [5]
+to = [6]
+condition = "Hour >= 11.0"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [6]
+to = [7]
+condition = "Water.Pressure < 0.9 OR Hour >= 14.0"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [7]
+to = [8]
+condition = "Filling.T >= T#20s"
+
+[[objects.sfc.transitions]]
+id = 9
+from = [8]
+to = [9]
+condition = "FloorTrip AND ValveSticks.T >= T#20s OR Hour >= 16.5"
+
+[[objects.sfc.transitions]]
+id = 10
+from = [9]
+to = [10]
+condition = "ValveMended.T >= T#25s"
+
+[[objects.sfc.transitions]]
+id = 11
+from = [10]
+to = [11]
+condition = "FloorReset.T >= T#3s"
+
+[[objects.sfc.transitions]]
+id = 12
+from = [11]
+to = [12]
+condition = "Hour >= 19.5"
+
+[[objects.sfc.transitions]]
+id = 13
+from = [12]
+to = [13]
+condition = "Hour >= 21.5"
+
+[[objects.sfc.transitions]]
+id = 14
+from = [13]
+to = [14]
+condition = "HeatPumpBack.T >= T#5s AND Hour >= 22.5"
+
+[[objects.sfc.transitions]]
+id = 15
+from = [14]
+to = [15]
+condition = "Hour >= 1.0 AND Hour < 12.0"
+
+[[objects.sfc.transitions]]
+id = 16
+from = [15]
+to = [16]
+condition = "Hour >= 4.5"
+
+[[objects.sfc.transitions]]
+id = 17
+from = [16]
+to = [17]
+condition = "Hour >= 6.0"
+
+[[objects.sfc.transitions]]
+id = 18
+from = [17]
+to = [2]
+condition = "SummerDay.T >= T#5s AND Hour >= 14.0"
+
+[[objects]]
+owner = 1
+name = "Limits"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Limits\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Water : ST_Water;\n    Radiators : ST_Circuit;\n    FloorHeat : ST_Circuit;\n    Order : ST_Order;\n    PowerLimit : REAL;\n    Forecast : REAL;\n    SensorFailed : BOOL;\nEND_VAR\nVAR\n    PressureLimit : REAL := 1.0;    (* [bar] *)\n    HotWaterLimit : REAL := 40.0;   (* [°C] *)\n    RoomLimit : REAL := 19.0;       (* [°C] *)\n    PressureLow : BOOL;\n    HotWaterCold : BOOL;\n    RoomsCold : BOOL;\n    PowerHigh : BOOL;\n    PumpFault : BOOL;\n    AllGood : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Pressure of the heating water"
+comment = "Fill before the pumps run dry"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Lt"
+name = "Low"
+x = 124.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Water.Pressure"
+IN2 = "PressureLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 374.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#5s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "PressureLow"
+x = 624.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "PressureLow"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Hot water"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Lt"
+name = "Low"
+x = 124.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Water.T_HotTop"
+IN2 = "HotWaterLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 377.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#20s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "HotWaterCold"
+x = 627.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "HotWaterCold"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "Rooms"
+comment = "The colder of the two parts of the house"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Min"
+name = "Coldest"
+x = 137.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Radiators.T_Room"
+IN2 = "FloorHeat.T_Room"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Lt"
+name = "Low"
+x = 418.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "RoomLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "InSeason"
+x = 725.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "Order.Heating"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Ton"
+name = "Lasting"
+x = 978.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#30s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Output"
+name = "RoomsCold"
+x = 1228.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "RoomsCold"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Power of the clock hour"
+comment = "The forecast is over the limit"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Gt"
+name = "High"
+x = 97.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Forecast"
+IN2 = "PowerLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 351.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#10s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "PowerHigh"
+x = 601.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "PowerHigh"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Radiator pumps"
+comment = "One of them has stopped"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Any"
+x = 137.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Water.PumpAFault"
+IN2 = "Water.PumpBFault"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 387.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#2s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "PumpFault"
+x = 637.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "PumpFault"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 6
+name = "All good"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Nor"
+name = "None"
+x = 110.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 6
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "PressureLow"
+IN2 = "HotWaterCold"
+IN3 = "RoomsCold"
+IN4 = "PowerHigh"
+IN5 = "PumpFault"
+IN6 = "SensorFailed"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "AllGood"
+x = 360.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AllGood"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false

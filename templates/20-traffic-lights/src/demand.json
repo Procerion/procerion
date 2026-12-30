@@ -1,0 +1,276 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    MainRoad : ST_Group;\n    LeftTurn : ST_Group;\n    SideRoad : ST_Group;\n    WalkSide : ST_Group;\n    WalkMain : ST_Group;\n    AskMain : BOOL;\n    FixedPlan : BOOL;\n    LeftWaits : BOOL;\n    SideWaits : BOOL;\n    MainMayEnd : BOOL;\n    LeftMayEnd : BOOL;\n    SideMayEnd : BOOL;\nEND_VAR\nVAR\n    MaxMain : REAL := 40.0;         (* longest green when others wait [s] *)\n    MaxLeft : REAL := 15.0;         (* [s] *)\n    MaxSide : REAL := 25.0;         (* [s] *)\n    PlanMain : REAL := 35.0;        (* fixed times [s] *)\n    PlanLeft : REAL := 10.0;        (* [s] *)\n    PlanSide : REAL := 20.0;        (* [s] *)\n    Gap : REAL := 2.5;              (* between two cars: the queue has gone [s] *)\n    BusHold : TIME := T#20s;        (* the longest a bus gets extra *)\n    BusFirst : BOOL;                (* a bus comes on the main road *)\n    OthersWait : BOOL;              (* for the main road to end *)\n    MainEmpty : REAL;               (* since the last car [s] *)\n    LeftEmpty : REAL;               (* [s] *)\n    SideEmpty : REAL;               (* [s] *)\n    MainWaited : REAL;              (* the others, during this green [s] *)\n    LeftWaited : REAL;              (* [s] *)\n    SideWaited : REAL;              (* [s] *)\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Someone waits to turn left",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Any",
+     "inputs": {
+      "IN1": "Sens.LeftStop",
+      "IN2": "FixedPlan"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LeftWaits",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Any"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Someone waits on the side road",
+   "comment": "Cars, people across the main road, an ambulance; always when the loop is broken",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Any",
+     "inputs": {
+      "IN1": "Sens.SideStop",
+      "IN2": "AskMain",
+      "IN3": "Sens.Ambulance",
+      "IN4": "Sens.SideLoopFault",
+      "IN5": "FixedPlan"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "SideWaits",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Any"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "A bus on the main road",
+   "comment": "It gets a longer green, or its green earlier, but not for ever",
+   "blocks": [
+    {
+     "kind": "ton",
+     "name": "TooLong",
+     "inputs": {
+      "IN": "Sens.Bus",
+      "PT": "BusHold"
+     }
+    },
+    {
+     "kind": "and",
+     "name": "Comes",
+     "inputs": {
+      "IN1": "Sens.Bus",
+      "IN2": {
+       "block": "TooLong",
+       "not": true
+      }
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "BusFirst",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Comes"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Someone waits for the main road to end",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Either",
+     "inputs": {
+      "IN1": "LeftWaits",
+      "IN2": "SideWaits"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "OthersWait",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Either"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Main road: may its green end?",
+   "comment": "People across the side road must be done",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Cars",
+     "inputs": {
+      "IN1": "Sens.MainStop",
+      "IN2": "Sens.MainFar"
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_GreenTime",
+     "name": "MainTime",
+     "inputs": {
+      "GreenFor": "MainRoad.GreenFor",
+      "Cars": {
+       "block": "Cars"
+      },
+      "OthersWait": "OthersWait",
+      "Finish": "Sens.Ambulance",
+      "Hold": "BusFirst",
+      "MinGreen": "10.0",
+      "MaxGreen": "MaxMain",
+      "PlanGreen": "PlanMain",
+      "Gap": "Gap",
+      "Fixed": "FixedPlan"
+     },
+     "outputs": {
+      "Empty": "MainEmpty",
+      "Waited": "MainWaited"
+     }
+    },
+    {
+     "kind": "and",
+     "name": "Done",
+     "inputs": {
+      "IN1": {
+       "block": "MainTime",
+       "pin": "MayEnd"
+      },
+      "IN2": "WalkSide.Red"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "MainMayEnd",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Done"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Left turns: may their green end?",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Finish",
+     "inputs": {
+      "IN1": "Sens.Ambulance",
+      "IN2": "BusFirst"
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_GreenTime",
+     "name": "LeftTime",
+     "inputs": {
+      "GreenFor": "LeftTurn.GreenFor",
+      "Cars": "Sens.LeftStop",
+      "OthersWait": "TRUE",
+      "Finish": {
+       "block": "Finish"
+      },
+      "MinGreen": "5.0",
+      "MaxGreen": "MaxLeft",
+      "PlanGreen": "PlanLeft",
+      "Gap": "Gap",
+      "Fixed": "FixedPlan"
+     },
+     "outputs": {
+      "Empty": "LeftEmpty",
+      "Waited": "LeftWaited"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LeftMayEnd",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "LeftTime",
+       "pin": "MayEnd"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Side road: may its green end?",
+   "comment": "People across the main road must be done",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Cars",
+     "inputs": {
+      "IN1": "Sens.SideStop",
+      "IN2": "Sens.SideFar"
+     }
+    },
+    {
+     "kind": "user_fb",
+     "fb": "FB_GreenTime",
+     "name": "SideTime",
+     "inputs": {
+      "GreenFor": "SideRoad.GreenFor",
+      "Cars": {
+       "block": "Cars"
+      },
+      "OthersWait": "TRUE",
+      "Finish": "BusFirst",
+      "Hold": "Sens.Ambulance",
+      "LoopFault": "Sens.SideLoopFault",
+      "MinGreen": "6.0",
+      "MaxGreen": "MaxSide",
+      "PlanGreen": "PlanSide",
+      "Gap": "Gap",
+      "Fixed": "FixedPlan"
+     },
+     "outputs": {
+      "Empty": "SideEmpty",
+      "Waited": "SideWaited"
+     }
+    },
+    {
+     "kind": "and",
+     "name": "Done",
+     "inputs": {
+      "IN1": {
+       "block": "SideTime",
+       "pin": "MayEnd"
+      },
+      "IN2": "WalkMain.Red"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "SideMayEnd",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Done"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

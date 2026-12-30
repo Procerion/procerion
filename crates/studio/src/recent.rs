@@ -24,8 +24,8 @@ fn save(projects: Vec<PathBuf>) -> Result<(), String> {
     std::fs::write(file(), text).map_err(|e| e.to_string())
 }
 pub fn remember(path: &Path) -> Result<(), String> {
-    // Screenshot QA opens projects without changing the user's list.
-    if std::env::args().any(|arg| arg == "--preview-capture") {
+    // Screenshot QA and the command line open projects without changing the user's list.
+    if std::env::args().any(|arg| arg == "--preview-capture" || arg == crate::cli::FLAG) {
         return Ok(());
     }
     let path = path.canonicalize().map_err(|e| e.to_string())?;

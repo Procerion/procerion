@@ -341,6 +341,7 @@ impl Studio {
             }
             if let Some(alarms) = &panel.alarms {
                 if let Some(program) = alarms.program_among(&calls) {
+                    let program = if program == "@main" { "Main" } else { program };
                     for alarm in &alarms.alarms {
                         let expression =
                             alarm.condition == crate::alarm_config::Condition::Expression;

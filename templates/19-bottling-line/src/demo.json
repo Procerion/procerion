@@ -1,0 +1,400 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Scene : ST_Scene;\n    Order : ST_Order;\n    StartCmd : BOOL;\n    StopCmd : BOOL;\n    ResetTrips : BOOL;\n    WantedFormat : INT;\n    ActiveFormat : INT;\n    CapTrip : BOOL;\n    RejectTrip : BOOL;\n    Filling : BOOL;\n    NewRound : BOOL;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the shift by itself; off gives the HMI the line *)\n    Good : ST_Scene;                (* as the structure starts: no faults *)\n    Rounds : UDINT;\n    SceneText : STRING[70];         (* what happens now *)\nEND_VAR\n",
+ "reset": "NOT Run",
+ "steps": [
+  {
+   "name": "Manual",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Good; StartCmd := FALSE; StopCmd := FALSE; ResetTrips := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Manual: choose on the page Plant';"
+    }
+   ],
+   "initial": true
+  },
+  {
+   "name": "Begin",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene := Good; WantedFormat := 2; NewRound := TRUE; ResetTrips := TRUE; StopCmd := FALSE; StartCmd := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The line starts: the horn first, then the belts';"
+    }
+   ]
+  },
+  {
+   "name": "Runs",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "StartCmd := FALSE; ResetTrips := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Half-litre bottles: four are filled at a time';"
+    }
+   ]
+  },
+  {
+   "name": "Clogs",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.Clog := 14.0;"
+    },
+    {
+     "code": "SceneText := 'Nozzle 3 clogs slowly, and its valve stays open longer';"
+    }
+   ]
+  },
+  {
+   "name": "CrookedCap",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.Clog := 0.0; Scene.CrookedCap := TRUE;"
+    },
+    {
+     "code": "SceneText := 'A crooked cap: the bottle is rejected';"
+    }
+   ]
+  },
+  {
+   "name": "NoCases",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.CrookedCap := FALSE; Scene.NoCases := TRUE;"
+    },
+    {
+     "code": "SceneText := 'No empty cases: the bottles stand in line back to the filler';"
+    }
+   ]
+  },
+  {
+   "name": "CasesBack",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.NoCases := FALSE;"
+    },
+    {
+     "code": "SceneText := 'Cases again';"
+    }
+   ]
+  },
+  {
+   "name": "FewBottles",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.NoBottles := TRUE;"
+    },
+    {
+     "code": "SceneText := 'No empty bottles: the filler waits';"
+    }
+   ]
+  },
+  {
+   "name": "NoCaps",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.NoBottles := FALSE; Scene.NoCaps := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The caps run out: three wrong in a row hold the line';"
+    }
+   ]
+  },
+  {
+   "name": "CapsFilled",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.NoCaps := FALSE; ResetTrips := TRUE; StartCmd := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Caps are filled, and the line starts again';"
+    }
+   ]
+  },
+  {
+   "name": "GuardOpens",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; StartCmd := FALSE; Scene.GuardOpen := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Someone opens a guard';"
+    }
+   ]
+  },
+  {
+   "name": "GuardCloses",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.GuardOpen := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The guard is closed again';"
+    }
+   ]
+  },
+  {
+   "name": "AfterGuard",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := TRUE; StartCmd := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Reset and start';"
+    }
+   ]
+  },
+  {
+   "name": "PusherSticks",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; StartCmd := FALSE; Scene.PusherStuck := TRUE; Scene.CrookedCap := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The pusher is stuck, and a bad bottle comes';"
+    }
+   ]
+  },
+  {
+   "name": "TakenAway",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.PusherStuck := FALSE; Scene.CrookedCap := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The bottle is taken away by hand';"
+    }
+   ]
+  },
+  {
+   "name": "AfterPusher",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := TRUE; StartCmd := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Reset and start';"
+    }
+   ]
+  },
+  {
+   "name": "Emergency",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; StartCmd := FALSE; Scene.EStop := TRUE;"
+    },
+    {
+     "code": "SceneText := 'Emergency stop in the middle of a filling';"
+    }
+   ]
+  },
+  {
+   "name": "Released",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "Scene.EStop := FALSE;"
+    },
+    {
+     "code": "SceneText := 'The button is pulled out, and the air comes back';"
+    }
+   ]
+  },
+  {
+   "name": "AfterStop",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := TRUE; StartCmd := TRUE;"
+    },
+    {
+     "code": "SceneText := 'The half-filled bottles are let out and rejected';"
+    }
+   ]
+  },
+  {
+   "name": "ToLitre",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "ResetTrips := FALSE; StartCmd := FALSE; WantedFormat := 3;"
+    },
+    {
+     "code": "SceneText := 'Change to one litre: the line runs empty and is cleared';"
+    }
+   ]
+  },
+  {
+   "name": "StartLitre",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "StartCmd := TRUE;"
+    },
+    {
+     "code": "SceneText := 'One-litre bottles';"
+    }
+   ]
+  },
+  {
+   "name": "Litre",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "StartCmd := FALSE;"
+    },
+    {
+     "code": "SceneText := 'One-litre bottles: slower, but twice the juice';"
+    }
+   ]
+  },
+  {
+   "name": "ToHalf",
+   "actions": [
+    {
+     "qualifier": "P1",
+     "code": "WantedFormat := 2;"
+    },
+    {
+     "code": "SceneText := 'Back to half a litre';"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Manual",
+   "to": "Begin",
+   "condition": "Run"
+  },
+  {
+   "from": "Begin",
+   "to": "Runs",
+   "condition": "Begin.T >= T#500ms"
+  },
+  {
+   "from": "Runs",
+   "to": "Clogs",
+   "condition": "Runs.T >= T#45s"
+  },
+  {
+   "from": "Clogs",
+   "to": "CrookedCap",
+   "condition": "Clogs.T >= T#110s"
+  },
+  {
+   "from": "CrookedCap",
+   "to": "NoCases",
+   "condition": "CrookedCap.T >= T#12s"
+  },
+  {
+   "from": "NoCases",
+   "to": "CasesBack",
+   "condition": "NoCases.T >= T#45s"
+  },
+  {
+   "from": "CasesBack",
+   "to": "FewBottles",
+   "condition": "CasesBack.T >= T#25s"
+  },
+  {
+   "from": "FewBottles",
+   "to": "NoCaps",
+   "condition": "FewBottles.T >= T#30s"
+  },
+  {
+   "from": "NoCaps",
+   "to": "CapsFilled",
+   "condition": "NoCaps.T >= T#12s AND CapTrip OR NoCaps.T >= T#40s"
+  },
+  {
+   "from": "CapsFilled",
+   "to": "GuardOpens",
+   "condition": "CapsFilled.T >= T#35s"
+  },
+  {
+   "from": "GuardOpens",
+   "to": "GuardCloses",
+   "condition": "GuardOpens.T >= T#8s"
+  },
+  {
+   "from": "GuardCloses",
+   "to": "AfterGuard",
+   "condition": "GuardCloses.T >= T#2s"
+  },
+  {
+   "from": "AfterGuard",
+   "to": "PusherSticks",
+   "condition": "AfterGuard.T >= T#30s"
+  },
+  {
+   "from": "PusherSticks",
+   "to": "TakenAway",
+   "condition": "PusherSticks.T >= T#8s AND RejectTrip OR PusherSticks.T >= T#30s"
+  },
+  {
+   "from": "TakenAway",
+   "to": "AfterPusher",
+   "condition": "TakenAway.T >= T#5s"
+  },
+  {
+   "from": "AfterPusher",
+   "to": "Emergency",
+   "condition": "AfterPusher.T >= T#30s AND Filling"
+  },
+  {
+   "from": "Emergency",
+   "to": "Released",
+   "condition": "Emergency.T >= T#8s"
+  },
+  {
+   "from": "Released",
+   "to": "AfterStop",
+   "condition": "Released.T >= T#10s"
+  },
+  {
+   "from": "AfterStop",
+   "to": "ToLitre",
+   "condition": "AfterStop.T >= T#30s"
+  },
+  {
+   "from": "ToLitre",
+   "to": "StartLitre",
+   "condition": "ToLitre.T >= T#22s AND ActiveFormat = 3 AND NOT Order.Changing"
+  },
+  {
+   "from": "StartLitre",
+   "to": "Litre",
+   "condition": "StartLitre.T >= T#500ms"
+  },
+  {
+   "from": "Litre",
+   "to": "ToHalf",
+   "condition": "Litre.T >= T#75s"
+  },
+  {
+   "from": "ToHalf",
+   "to": "Begin",
+   "condition": "ToHalf.T >= T#22s AND ActiveFormat = 2 AND NOT Order.Changing"
+  }
+ ]
+}

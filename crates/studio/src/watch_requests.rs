@@ -229,13 +229,14 @@ impl Studio {
             Some(first.ok_or_else(|| crate::i18n::format("No task runs {}, so it has no values.", &[owner.trim_start_matches('@')]))?)
         };
         let runtime = self.current_runtime_mut();
-        let found: Vec<_> = runtime
-            .last_artifact()
+        let artifact = runtime.last_artifact();
+        let found: Vec<_> = artifact
             .map(|a| a.variables.as_slice())
             .unwrap_or_default()
             .iter()
             .filter(|v| match &prefix {
-                None => !v.path.contains('.'),
+                // A structure's members too, but not all of an instance's insides.
+                None => v.path.matches('.').count() < 2 && artifact.is_some_and(|a| a.is_global(&v.path)),
                 Some(instance) => v
                     .path
                     .to_ascii_uppercase()

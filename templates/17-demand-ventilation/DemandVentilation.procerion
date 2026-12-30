@@ -1,0 +1,6063 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-e47918d474a583a97a2495112f6a0498"
+name = "Demand-controlled ventilation"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = ""
+notes = ""
+
+[[information.visualizations]]
+id = "ventilation"
+name = "Ventilation"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "overview"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 360
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "School · ventilation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 380
+y = 10
+width = 90
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "BOARD.CLOCKTEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 480
+y = 10
+width = 400
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "UNIT.STATETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1000
+y = 8
+width = 130
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Running"
+binding = "UNIT.RUNNING"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1140
+y = 8
+width = 130
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "All good"
+binding = "LIMIT.ALLGOOD"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Overview"
+target = "overview"
+icon = "fan"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Zones"
+target = "zones"
+icon = "users"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Energy"
+target = "energy"
+icon = "zap"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Settings"
+target = "settings"
+icon = "settings"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Plant"
+target = "plant"
+icon = "sliders-horizontal"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1068
+height = 352
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 184
+width = 1044
+height = 22
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "AIR.V_EXT"
+flow_scale = "9000"
+duct = true
+reverse_flow = true
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 312
+width = 1044
+height = 22
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "pipe"
+title = ""
+binding = "AIR.V_SUP"
+flow_scale = "9000"
+duct = true
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 208
+width = 110
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Exhaust"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 286
+width = 110
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Outdoor"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 1130
+y = 208
+width = 120
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "From the zones"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 1130
+y = 286
+width = 120
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "To the zones"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 330
+y = 172
+width = 46
+height = 46
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "UNIT.DAMPERSOPEN"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 330
+y = 300
+width = 46
+height = 46
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "UNIT.DAMPERSOPEN"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 474
+y = 160
+width = 92
+height = 198
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#223145"
+border = "#4a6078"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 484
+y = 219
+width = 72
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "fan"
+title = ""
+binding = "CMD.WHEEL"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 474
+y = 164
+width = 92
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Recovery"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 660
+y = 167
+width = 56
+height = 56
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "fan"
+title = ""
+binding = "CMD.EXTRACTSPEED"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 660
+y = 295
+width = 56
+height = 56
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "fan"
+title = ""
+binding = "CMD.SUPPLYSPEED"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 830
+y = 297
+width = 52
+height = 52
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "valve"
+title = ""
+binding = "CMD.HEATINGVALVE"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 960
+y = 297
+width = 52
+height = 52
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "valve"
+title = ""
+binding = "CMD.COOLINGVALVE"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 816
+y = 272
+width = 80
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Heating"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 946
+y = 272
+width = 80
+height = 24
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Cooling"
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 86
+width = 130
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Exhaust"
+binding = "AIR.T_EXH"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 620
+y = 86
+width = 136
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Extract fan"
+binding = "CMD.EXTRACTSPEED"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 872
+y = 86
+width = 150
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Extract"
+binding = "AIR.V_EXT"
+unit = "m³/h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1112
+y = 86
+width = 136
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Extract"
+binding = "AIR.T_EXT"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 204
+y = 357
+width = 130
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Outdoor"
+binding = "AIR.T_OUT"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 456
+y = 361
+width = 128
+height = 66
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Recovered"
+binding = "AIR.T_REC"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 620
+y = 357
+width = 136
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Supply fan"
+binding = "CMD.SUPPLYSPEED"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 792
+y = 357
+width = 126
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Water"
+binding = "AIR.T_WATER"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "7"
+warn_low = "12"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 946
+y = 357
+width = 150
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Supply"
+binding = "AIR.V_SUP"
+unit = "m³/h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1112
+y = 357
+width = 136
+height = 70
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Supply"
+binding = "AIR.T_SUP"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 442
+width = 1068
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 492
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "East wing"
+binding = "ZONES[1].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 600
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[1].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 326
+y = 492
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "West wing"
+binding = "ZONES[2].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 326
+y = 600
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[2].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 461
+y = 492
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Canteen"
+binding = "ZONES[3].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 461
+y = 600
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[3].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 595
+y = 492
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Offices"
+binding = "ZONES[4].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 595
+y = 600
+width = 126
+height = 100
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[4].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 736
+y = 492
+width = 524
+height = 208
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Supply air [m³/h]"
+binding = "AIR.V_SUP"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 261
+height = 432
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 84
+width = 241
+height = 40
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "East wing"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 126
+width = 241
+height = 158
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Demand [%]"
+binding = "ZONES[1].DEMAND"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[1].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 327
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "CO₂"
+binding = "ZONES[1].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 210
+y = 448
+width = 44
+height = 44
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "ZONES[1].DAMPER"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 364
+width = 241
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Air"
+binding = "ZONES[1].FLOW"
+unit = "m³/h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 262
+y = 436
+width = 181
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Damper"
+binding = "ZONES[1].DAMPER"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 461
+y = 80
+width = 261
+height = 432
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 471
+y = 84
+width = 241
+height = 40
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "West wing"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 471
+y = 126
+width = 241
+height = 158
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Demand [%]"
+binding = "ZONES[2].DEMAND"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 471
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[2].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 596
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "CO₂"
+binding = "ZONES[2].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 479
+y = 448
+width = 44
+height = 44
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "ZONES[2].DAMPER"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 471
+y = 364
+width = 241
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Air"
+binding = "ZONES[2].FLOW"
+unit = "m³/h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 531
+y = 436
+width = 181
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Damper"
+binding = "ZONES[2].DAMPER"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 730
+y = 80
+width = 261
+height = 432
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 84
+width = 241
+height = 40
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Canteen"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 126
+width = 241
+height = 158
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Demand [%]"
+binding = "ZONES[3].DEMAND"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[3].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 865
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "CO₂"
+binding = "ZONES[3].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 748
+y = 448
+width = 44
+height = 44
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "ZONES[3].DAMPER"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 740
+y = 364
+width = 241
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Air"
+binding = "ZONES[3].FLOW"
+unit = "m³/h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 800
+y = 436
+width = 181
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Damper"
+binding = "ZONES[3].DAMPER"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 999
+y = 80
+width = 261
+height = 432
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1009
+y = 84
+width = 241
+height = 40
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Offices"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 1009
+y = 126
+width = 241
+height = 158
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Demand [%]"
+binding = "ZONES[4].DEMAND"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1009
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Room"
+binding = "ZONES[4].T_ROOM"
+unit = "°C"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "17"
+warn_low = "19"
+warn_high = "25"
+alarm_high = "27"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1134
+y = 290
+width = 116
+height = 70
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "CO₂"
+binding = "ZONES[4].CO2"
+unit = "ppm"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1000"
+alarm_high = "1200"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1017
+y = 448
+width = 44
+height = 44
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "damper"
+title = ""
+binding = "ZONES[4].DAMPER"
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 1009
+y = 364
+width = 241
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Air"
+binding = "ZONES[4].FLOW"
+unit = "m³/h"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1069
+y = 436
+width = 181
+height = 66
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Damper"
+binding = "ZONES[4].DAMPER"
+unit = "%"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 524
+width = 530
+height = 176
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "CO₂, east wing [ppm]"
+binding = "ZONES[1].CO2"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 730
+y = 524
+width = 530
+height = 176
+panel = "zones"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "CO₂, canteen [ppm]"
+binding = "ZONES[3].CO2"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 256
+height = 200
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "gauge"
+title = "Heat recovery [%]"
+binding = "FIGURES.EFFICIENCY"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+alarm_low = "50"
+warn_low = "65"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 80
+width = 256
+height = 94
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Specific fan power"
+binding = "FIGURES.SFP"
+unit = "kW/(m³/s)"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "2"
+alarm_high = "2.5"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 460
+y = 186
+width = 256
+height = 94
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Filter, times a clean one"
+binding = "FIGURES.FILTERSHARE"
+decimals = 2
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "1.8"
+alarm_high = "2.5"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 200
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "Now"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Recovered heat"
+binding = "FIGURES.RECOVEREDKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heating coil"
+binding = "AIR.HEATKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Cooling coil"
+binding = "AIR.COOLKW"
+unit = "kW"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fans"
+binding = "FIGURES.FANKW"
+unit = "kW"
+decimals = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Duct pressure"
+binding = "AIR.P_DUCT"
+unit = "Pa"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 292
+width = 524
+height = 230
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Energy since the reset"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Recovered"
+binding = "FIGURES.RECOVEREDKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heating"
+binding = "FIGURES.HEATKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Cooling"
+binding = "FIGURES.COOLKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fans"
+binding = "FIGURES.FANKWH"
+unit = "kWh"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start again from zero"
+binding = "BOARD.RESETENERGY"
+unit = "Reset"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 292
+width = 532
+height = 230
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "Supervision"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Filters clogged"
+binding = "LIMIT.FILTERDIRTY"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Heat recovery gives too little"
+binding = "LIMIT.RECOVERYPOOR"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air too cold"
+binding = "LIMIT.SUPPLYCOLD"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Bad air in a zone"
+binding = "LIMIT.AIRPOOR"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The fans use too much"
+binding = "LIMIT.SFPHIGH"
+severity = "medium"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 534
+width = 524
+height = 166
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Recovered heat [kW]"
+binding = "FIGURES.RECOVEREDKW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 534
+width = 532
+height = 166
+panel = "energy"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Fan power [kW]"
+binding = "FIGURES.FANKW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 524
+height = 300
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Operation"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Run now, whatever the time"
+binding = "BOARD.MANUAL"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start"
+binding = "BOARD.STARTAT"
+unit = "h"
+kind = "number"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "24"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Stop"
+binding = "BOARD.STOPAT"
+unit = "h"
+kind = "number"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "24"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Night cooling"
+binding = "BOARD.ALLOWNIGHTCOOLING"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Start again after fire or frost"
+binding = "RESETSTOP"
+unit = "Reset"
+kind = "button"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 300
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Temperatures and air"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air, -10 °C outside"
+binding = "BOARD.WINTERSUPPLY"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "15"
+max = "24"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply air, 20 °C outside"
+binding = "BOARD.SUMMERSUPPLY"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "14"
+max = "22"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Room, radiators"
+binding = "ZONECTL.HEATSETPOINT"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "15"
+max = "25"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "CO₂ with most air"
+binding = "ZONECTL.CO2LIMIT"
+unit = "ppm"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "700"
+max = "1500"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 524
+height = 308
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Tuning"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Duct pressure"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Gain"
+binding = "LOOPS.PRESSUREKP"
+unit = "%/Pa"
+kind = "number"
+decimals = 2
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "2"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Integral time"
+binding = "LOOPS.PRESSURETI"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1s"
+max = "5m"
+time = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Supply temperature"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Gain"
+binding = "LOOPS.TEMPERATUREKP"
+unit = "%/K"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "20"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Integral time"
+binding = "LOOPS.TEMPERATURETI"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1s"
+max = "30m"
+time = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 392
+width = 532
+height = 148
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Supply air [°C]"
+binding = "AIR.T_SUP"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 552
+width = 532
+height = 148
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Duct pressure [Pa]"
+binding = "AIR.P_DUCT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 524
+height = 300
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Demonstration"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Go through the days"
+binding = "DEMORUN.RUN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rounds"
+binding = "DEMORUN.ROUNDS"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Weather, when it is off"
+binding = ""
+kind = "heading"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Mean of the day"
+binding = "SCENE.OUTDOORMEAN"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "-30"
+max = "35"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Up and down"
+binding = "SCENE.OUTDOORSWING"
+unit = "°C"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "10"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Sun, 0 to 1"
+binding = "SCENE.SUN"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "1"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 80
+width = 532
+height = 300
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Faults, when it is off"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The wheel's belt is off"
+binding = "SCENE.WHEELBROKEN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "No hot water"
+binding = "SCENE.NOHOTWATER"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Filters, 1 = clean"
+binding = "SCENE.FILTERDIRT"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1"
+max = "5"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fire alarm"
+binding = "SCENE.FIRE"
+kind = "switch"
+confirm = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Time, times real time"
+binding = "SCENE.TIMEFACTOR"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1"
+max = "240"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 1068
+height = 44
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 448
+width = 524
+height = 252
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Outdoor air [°C]"
+binding = "AIR.T_OUT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 728
+y = 448
+width = 532
+height = 252
+panel = "plant"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Water from the heating coil [°C]"
+binding = "AIR.T_WATER"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1068
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.tests]]
+name = "The controller reaches its limit and comes straight back"
+pou = "FB_PI"
+cycle_ms = 100
+columns = ["Enable", "SP", "PV", "Kp", "Ti", "StartValue", "CycleTime", "Y", "AtLimit"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+CycleTime = "T#100ms"
+Enable = "FALSE"
+Kp = "10.0"
+PV = "18.0"
+SP = "20.0"
+StartValue = "30.0"
+Ti = "T#10s"
+Y = "30"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+Enable = "TRUE"
+Y = "50.2 ± 0.1"
+
+[[information.tests.rows]]
+at_ms = 5000
+
+[information.tests.rows.values]
+AtLimit = "FALSE"
+Y = "60 ± 0.3"
+
+[[information.tests.rows]]
+at_ms = 60000
+
+[information.tests.rows.values]
+AtLimit = "TRUE"
+Y = "100"
+
+[[information.tests.rows]]
+at_ms = 60100
+
+[information.tests.rows.values]
+PV = "21.0"
+Y = "< 75"
+
+[[information.tests]]
+name = "Cooling, wheel and heating in turn"
+pou = "FB_Split"
+cycle_ms = 100
+columns = ["X", "From0", "At100", "Y"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+At100 = "100.0"
+From0 = "66.0"
+X = "50.0"
+Y = "0"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+X = "83.0"
+Y = "50 ± 0.01"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+At100 = "0.0"
+From0 = "24.0"
+X = "12.0"
+Y = "50 ± 0.01"
+
+[[information.tests.rows]]
+at_ms = 300
+
+[information.tests.rows.values]
+X = "30.0"
+Y = "0"
+
+[[information.tests.rows]]
+at_ms = 400
+
+[information.tests.rows.values]
+At100 = "5.0"
+From0 = "5.0"
+Y = "0"
+
+[[information.tests]]
+name = "CO2 and heat ask for air, the damper follows the flow"
+pou = "FB_VavZone"
+cycle_ms = 100
+columns = ["Enable", "Occupied", "CO2", "T_Room", "Flow", "Demand", "FlowSetpoint", "Damper", "Radiator"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+CO2 = "500.0"
+Damper = "5"
+Demand = "0"
+Enable = "FALSE"
+Flow = "0.0"
+FlowSetpoint = "0"
+Occupied = "TRUE"
+Radiator = "30 ± 0.1"
+T_Room = "21.0"
+
+[[information.tests.rows]]
+at_ms = 1000
+
+[information.tests.rows.values]
+Enable = "TRUE"
+FlowSetpoint = "300"
+
+[[information.tests.rows]]
+at_ms = 2000
+
+[information.tests.rows.values]
+CO2 = "775.0"
+Demand = "50 ± 0.1"
+FlowSetpoint = "650 ± 1"
+
+[[information.tests.rows]]
+at_ms = 3000
+
+[information.tests.rows.values]
+Demand = "100"
+FlowSetpoint = "1000"
+Radiator = "0"
+T_Room = "24.5"
+
+[[information.tests.rows]]
+at_ms = 20000
+
+[information.tests.rows.values]
+Damper = "100"
+
+[[information.tests.rows]]
+at_ms = 21000
+
+[information.tests.rows.values]
+Damper = "< 100"
+Flow = "1500.0"
+
+[[information.tests]]
+name = "The duct pressure follows the damper that is most open"
+pou = "FB_PressureReset"
+cycle_ms = 100
+columns = ["Enable", "MostOpen", "Rate", "Setpoint"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Enable = "FALSE"
+MostOpen = "50.0"
+Rate = "1.0"
+Setpoint = "100"
+
+[[information.tests.rows]]
+at_ms = 1000
+
+[information.tests.rows.values]
+Enable = "TRUE"
+MostOpen = "85.0"
+Setpoint = "100"
+
+[[information.tests.rows]]
+at_ms = 2000
+
+[information.tests.rows.values]
+MostOpen = "100.0"
+
+[[information.tests.rows]]
+at_ms = 12000
+
+[information.tests.rows.values]
+MostOpen = "40.0"
+Setpoint = "110 ± 0.2"
+
+[[information.tests.rows]]
+at_ms = 80000
+
+[information.tests.rows.values]
+Setpoint = "50"
+
+[[information.tests]]
+name = "Water in the air at 20 °C and 50 %"
+pou = "FC_WaterContent"
+cycle_ms = 100
+columns = ["T", "RH", "OUT"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+OUT = "7.26 ± 0.05"
+RH = "50.0"
+T = "20.0"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+OUT = "1.44 ± 0.05"
+RH = "90.0"
+T = "-10.0"
+
+[[information.tests]]
+name = "The clock"
+pou = "FC_HourText"
+cycle_ms = 100
+columns = ["HourOfDay", "OUT"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+HourOfDay = "6.51"
+OUT = "06:30"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+HourOfDay = "0.01"
+OUT = "00:00"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+HourOfDay = "23.99"
+OUT = "23:59"
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "(* Supervision, every second: when the unit runs, the supply temperature, energy and key figures. *)\nPROGRAM Main\nVAR\n    Manual : BOOL;                  (* runs whatever the clock says *)\n    StartAt : REAL := 6.5;          (* [h] *)\n    StopAt : REAL := 16.5;          (* [h] *)\n    WinterSupply : REAL := 20.0;    (* supply air when it is -10 °C or colder outside *)\n    SummerSupply : REAL := 17.0;    (* supply air when it is 20 °C or warmer *)\n    AllowNightCooling : BOOL := TRUE;\n    Cold : FB_Split;\n    Hours : LREAL;\n    ResetEnergy : BOOL;             (* from the HMI *)\n    ClockText : STRING[8];\n    I : INT;\nEND_VAR\nVAR_TEMP\n    H : REAL;\n    Flow : REAL;\nEND_VAR\nH := LREAL_TO_REAL(Hour);\nOrder.Occupied := H >= StartAt AND H < StopAt;\n(* Cool the walls at night when the day was warm, but not below 20 °C. *)\nIF NOT AllowNightCooling OR Order.Occupied OR Manual OR H > 12.0 AND H < 22.0 THEN\n    Order.NightCooling := FALSE;\nELSIF Air.T_Ext > 22.5 AND Air.T_Out < Air.T_Ext - 4.0 AND Air.T_Out > 10.0 THEN\n    Order.NightCooling := TRUE;\nELSIF Air.T_Ext < 20.5 OR Air.T_Out > Air.T_Ext - 2.0 THEN\n    Order.NightCooling := FALSE;\nEND_IF;\nOrder.Start := Order.Occupied OR Order.NightCooling OR Manual;\nCold(X := Air.T_Out, From0 := 20.0, At100 := -10.0);\nIF Order.NightCooling THEN\n    Order.SupplyTemperature := 14.0;\nELSE\n    Order.SupplyTemperature := SummerSupply + Cold.Y / 100.0 * (WinterSupply - SummerSupply);\nEND_IF;\n\n(* Key figures, only with air through the unit. *)\nFigures.FanKW := Air.P_Sup + Air.P_Ext;\nFlow := MAX(Air.V_Sup, Air.V_Ext);\nIF Unit.Running AND Air.V_Sup > 1000.0 THEN\n    Figures.SFP := Figures.FanKW / (Flow / 3600.0);\n    Figures.FilterShare := Air.dP_Out / (9.0 * (Air.V_Sup / 3600.0) * (Air.V_Sup / 3600.0));\n    Figures.RecoveredKW := 0.000335 * Air.V_Sup * (Air.T_Rec - Air.T_Out);\n    IF Air.T_Ext - Air.T_Out > 5.0 THEN\n        Figures.Efficiency := 100.0 * (Air.T_Rec - Air.T_Out) / (Air.T_Ext - Air.T_Out);\n    END_IF;\nELSE\n    Figures.SFP := 0.0;\n    Figures.RecoveredKW := 0.0;\n    Figures.Efficiency := 0.0;\nEND_IF;\nFigures.HighestCO2 := 0.0;\nFOR I := 1 TO 4 DO\n    Figures.HighestCO2 := MAX(Figures.HighestCO2, Zones[I].CO2);\nEND_FOR;\n\n(* The energy of the plant's own day, which may go faster than the clock on the wall. *)\nHours := REAL_TO_LREAL(Scene.TimeFactor) / 3600.0;\nIF ResetEnergy THEN\n    Figures.RecoveredKWh := 0.0;\n    Figures.HeatKWh := 0.0;\n    Figures.CoolKWh := 0.0;\n    Figures.FanKWh := 0.0;\nEND_IF;\nFigures.RecoveredKWh := Figures.RecoveredKWh + Figures.RecoveredKW * Hours;\nFigures.HeatKWh := Figures.HeatKWh + Air.HeatKW * Hours;\nFigures.CoolKWh := Figures.CoolKWh + Air.CoolKW * Hours;\nFigures.FanKWh := Figures.FanKWh + Figures.FanKW * Hours;\nClockText := FC_HourText(H);\nEND_PROGRAM\n"
+id = 1
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 100
+name = "Control"
+instance = "MainInstance"
+priority = 1
+
+[[devices.task.calls]]
+program = "PlantModel"
+instance = "Model"
+
+[[devices.task.calls]]
+program = "ZoneControl"
+instance = "ZoneCtl"
+
+[[devices.task.calls]]
+program = "Regulation"
+instance = "Loops"
+
+[[devices.task.calls]]
+program = "Sequence"
+instance = "UnitSeq"
+
+[[devices.task.more]]
+name = "Supervision"
+interval_ms = 1000
+priority = 5
+
+[[devices.task.more.calls]]
+program = "Demo"
+instance = "DemoRun"
+
+[[devices.task.more.calls]]
+program = "@main"
+instance = "Board"
+
+[[devices.task.more.calls]]
+program = "Limits"
+instance = "Limit"
+
+[devices.connection]
+name = "Procerion"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[devices.blackbox]
+format = 1
+task = "Control"
+every = 2
+window = 3000
+pre = 70
+on_watchdog = true
+keep = 20
+min_interval_s = 10
+
+[[devices.blackbox.channels]]
+path = "HALT"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "AIR.T_WATER"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "AIR.T_REC"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "AIR.T_SUP"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "AIR.T_OUT"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "AIR.V_SUP"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "AIR.V_EXT"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "CMD.HEATINGVALVE"
+type = "REAL"
+
+[[devices.blackbox.channels]]
+path = "CMD.WHEEL"
+type = "REAL"
+
+[devices.blackbox.trigger]
+channel = 0
+edge = "rising"
+level = 0.5
+
+[[devices.traces]]
+name = "Air handling unit"
+task = "Control"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "AIR.T_OUT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_REC"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_SUP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_EXT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_EXH"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.RH_OUT"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "AIR.RH_REC"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "AIR.RH_SUP"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "AIR.RH_EXT"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "AIR.V_SUP"
+type = "REAL"
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "AIR.V_EXT"
+type = "REAL"
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "AIR.P_SUP"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "AIR.P_EXT"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "AIR.DP_OUT"
+type = "REAL"
+unit = "Pa"
+
+[[devices.traces.channels]]
+path = "AIR.DP_EXT"
+type = "REAL"
+unit = "Pa"
+
+[[devices.traces.channels]]
+path = "CMD.HEATINGVALVE"
+type = "REAL"
+unit = "%"
+
+[devices.traces.view]
+board = "Air handling unit"
+
+[[devices.traces]]
+name = "Zones"
+task = "Control"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "ZONES[1].CO2"
+type = "REAL"
+unit = "ppm"
+
+[devices.traces.channels.limits]
+high = 1200.0
+
+[[devices.traces.channels]]
+path = "ZONES[2].CO2"
+type = "REAL"
+unit = "ppm"
+
+[devices.traces.channels.limits]
+high = 1200.0
+
+[[devices.traces.channels]]
+path = "ZONES[3].CO2"
+type = "REAL"
+unit = "ppm"
+
+[devices.traces.channels.limits]
+high = 1200.0
+
+[[devices.traces.channels]]
+path = "ZONES[4].CO2"
+type = "REAL"
+unit = "ppm"
+
+[devices.traces.channels.limits]
+high = 1200.0
+
+[[devices.traces.channels]]
+path = "ZONES[1].T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "ZONES[2].T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "ZONES[3].T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "ZONES[4].T_ROOM"
+type = "REAL"
+visible = false
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "ZONES[1].FLOW"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "ZONES[2].FLOW"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "ZONES[3].FLOW"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "ZONES[4].FLOW"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "ZONES[1].DAMPER"
+type = "REAL"
+visible = false
+unit = "%"
+
+[[devices.traces.channels]]
+path = "ZONES[2].DAMPER"
+type = "REAL"
+visible = false
+unit = "%"
+
+[[devices.traces.channels]]
+path = "ZONES[3].DAMPER"
+type = "REAL"
+visible = false
+unit = "%"
+
+[[devices.traces.channels]]
+path = "ZONES[4].DAMPER"
+type = "REAL"
+visible = false
+unit = "%"
+
+[devices.traces.view]
+board = "Zones"
+
+[[devices.traces]]
+name = "Supply temperature"
+task = "Control"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "ORDER.SUPPLYTEMPERATURE"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_SUP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "LOOPS.TEMPERATUREOUT"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "CMD.HEATINGVALVE"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "CMD.WHEEL"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "CMD.COOLINGVALVE"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "AIR.T_REC"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_WATER"
+type = "REAL"
+unit = "°C"
+
+[devices.traces.channels.limits]
+low = 7.0
+
+[[devices.traces.channels]]
+path = "LOOPS.TEMPERATUREKP"
+type = "REAL"
+unit = "%/K"
+
+[[devices.traces.channels]]
+path = "LOOPS.TEMPERATURETI"
+type = "TIME"
+
+[devices.traces.view]
+board = "Supply temperature"
+
+[[devices.traces]]
+name = "Duct pressure"
+task = "Control"
+every = 1
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "PRESSURESETPOINT"
+type = "REAL"
+unit = "Pa"
+
+[[devices.traces.channels]]
+path = "AIR.P_DUCT"
+type = "REAL"
+unit = "Pa"
+
+[[devices.traces.channels]]
+path = "CMD.SUPPLYSPEED"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "CMD.EXTRACTSPEED"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "AIR.V_SUP"
+type = "REAL"
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "AIR.V_EXT"
+type = "REAL"
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "ZONES[1].DAMPER"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "ZONES[2].DAMPER"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "ZONES[3].DAMPER"
+type = "REAL"
+unit = "%"
+
+[[devices.traces.channels]]
+path = "ZONES[4].DAMPER"
+type = "REAL"
+unit = "%"
+
+[devices.traces.view]
+board = "Duct pressure"
+
+[[devices.traces]]
+name = "Day"
+task = "Supervision"
+every = 10
+buffer = 100000
+
+[[devices.traces.channels]]
+path = "AIR.T_OUT"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.T_SUP"
+type = "REAL"
+unit = "°C"
+
+[[devices.traces.channels]]
+path = "AIR.V_SUP"
+type = "REAL"
+visible = false
+unit = "m³/h"
+
+[[devices.traces.channels]]
+path = "FIGURES.HIGHESTCO2"
+type = "REAL"
+visible = false
+unit = "ppm"
+
+[devices.traces.channels.limits]
+high = 1200.0
+
+[[devices.traces.channels]]
+path = "FIGURES.RECOVEREDKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "AIR.HEATKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "AIR.COOLKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "FIGURES.FANKW"
+type = "REAL"
+unit = "kW"
+
+[[devices.traces.channels]]
+path = "FIGURES.SFP"
+type = "REAL"
+unit = "kW/(m³/s)"
+
+[[devices.traces.channels]]
+path = "FIGURES.FILTERSHARE"
+type = "REAL"
+
+[[devices.traces.channels]]
+path = "UNIT.RUNNING"
+type = "BOOL"
+
+[devices.traces.view]
+board = "Day"
+
+[[devices.scope_views]]
+name = "Moist air"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.58
+
+[[devices.scope_views.layout.parts]]
+share = 0.68
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:diagram"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:temperatures", "org.procerion.hvac/ventilation:humidity", "org.procerion.hvac/ventilation:dew"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:air"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:processes", "org.procerion.hvac/ventilation:figures"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.hvac/ventilation"
+
+[devices.scope_views.analyses.inputs]
+dp_ext = "AIR.DP_EXT"
+dp_out = "AIR.DP_OUT"
+p_ext = "AIR.P_EXT"
+p_sup = "AIR.P_SUP"
+rh_ext = "AIR.RH_EXT"
+rh_out = "AIR.RH_OUT"
+rh_rec = "AIR.RH_REC"
+rh_sup = "AIR.RH_SUP"
+t_exh = "AIR.T_EXH"
+t_ext = "AIR.T_EXT"
+t_out = "AIR.T_OUT"
+t_rec = "AIR.T_REC"
+t_sup = "AIR.T_SUP"
+v_ext = "AIR.V_EXT"
+v_sup = "AIR.V_SUP"
+
+[[devices.scope_views]]
+name = "Air handling unit"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.13
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["org.procerion.hvac/ventilation:figures"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.36
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.55
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:unit"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:diagram", "org.procerion.hvac/ventilation:processes"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:temperatures"]
+
+[[devices.scope_views.layout.parts.parts.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:recovery"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:heat", "org.procerion.hvac/ventilation:flows"]
+
+[[devices.scope_views.layout.parts.parts.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:fans", "org.procerion.hvac/ventilation:filters"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.hvac/ventilation"
+
+[devices.scope_views.analyses.inputs]
+dp_ext = "AIR.DP_EXT"
+dp_out = "AIR.DP_OUT"
+p_ext = "AIR.P_EXT"
+p_sup = "AIR.P_SUP"
+rh_ext = "AIR.RH_EXT"
+rh_out = "AIR.RH_OUT"
+rh_rec = "AIR.RH_REC"
+rh_sup = "AIR.RH_SUP"
+t_exh = "AIR.T_EXH"
+t_ext = "AIR.T_EXT"
+t_out = "AIR.T_OUT"
+t_rec = "AIR.T_REC"
+t_sup = "AIR.T_SUP"
+v_ext = "AIR.V_EXT"
+v_sup = "AIR.V_SUP"
+
+[[devices.scope_views]]
+name = "Fans and filters"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.5
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:flows"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:fans"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:filters"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.hvac/ventilation:filter_curve"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.hvac/ventilation"
+
+[devices.scope_views.analyses.inputs]
+dp_ext = "AIR.DP_EXT"
+dp_out = "AIR.DP_OUT"
+p_ext = "AIR.P_EXT"
+p_sup = "AIR.P_SUP"
+rh_ext = "AIR.RH_EXT"
+rh_out = "AIR.RH_OUT"
+rh_rec = "AIR.RH_REC"
+rh_sup = "AIR.RH_SUP"
+t_exh = "AIR.T_EXH"
+t_ext = "AIR.T_EXT"
+t_out = "AIR.T_OUT"
+t_rec = "AIR.T_REC"
+t_sup = "AIR.T_SUP"
+v_ext = "AIR.V_EXT"
+v_sup = "AIR.V_SUP"
+
+[devices.scope_views.analyses.settings]
+filter_limit = "150"
+
+[[devices.scope_views]]
+name = "Zones"
+seconds = 900.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Supply temperature"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.68
+
+[[devices.scope_views.layout.parts]]
+share = 0.46
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:response"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.55
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:output"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:error", "scope.time"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.3
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:figures"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:results", "org.procerion.control/loop:steps"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:compare", "org.procerion.control/loop:overlay"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.control/loop"
+
+[devices.scope_views.analyses.inputs]
+kp = "LOOPS.TEMPERATUREKP"
+out = "LOOPS.TEMPERATUREOUT"
+pv = "AIR.T_SUP"
+sp = "ORDER.SUPPLYTEMPERATURE"
+ti = "LOOPS.TEMPERATURETI"
+
+[devices.scope_views.analyses.settings]
+tolerance = "0.3"
+unit = "°C"
+
+[[devices.scope_views]]
+name = "Duct pressure"
+seconds = 300.0
+
+[devices.scope_views.layout]
+share = 0.66
+
+[[devices.scope_views.layout.parts]]
+share = 0.4
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts.parts]]
+share = 0.5
+stacked = true
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:error"]
+
+[[devices.scope_views.layout.parts.parts.parts]]
+panels = ["org.procerion.control/loop:output"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.45
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:kept"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["org.procerion.control/loop:valve"]
+
+[[devices.scope_views.analyses]]
+tool = "org.procerion.control/loop"
+
+[devices.scope_views.analyses.inputs]
+out = "CMD.SUPPLYSPEED"
+pv = "AIR.P_DUCT"
+sp = "PRESSURESETPOINT"
+
+[devices.scope_views.analyses.settings]
+tolerance = "5"
+unit = "Pa"
+
+[[devices.scope_views]]
+name = "Sensors"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.45
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.sensors"]
+
+[[devices.scope_views]]
+name = "Air balance"
+seconds = 600.0
+
+[devices.scope_views.layout]
+share = 0.4
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.6
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.airflow"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.commissioning"]
+
+[[devices.scope_views]]
+name = "Compare days"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.62
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.compare"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.records"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.sequence"]
+
+[[devices.scope_views]]
+name = "Day"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[devices.alarms]
+program = "Limits"
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "Fire"
+message = "Fire alarm: the unit extracts smoke"
+severity = "high"
+condition = "on"
+variable = "Unit.FireMode"
+
+[devices.alarms.alarms.messages]
+nb = "Brannalarm: aggregatet trekker ut røyk"
+
+[[devices.alarms.alarms]]
+name = "Frost"
+message = "Stopped: the heating coil is about to freeze"
+severity = "high"
+condition = "on"
+variable = "Unit.FrostStop"
+
+[devices.alarms.alarms.messages]
+nb = "Stoppet: varmebatteriet er i ferd med å fryse"
+
+[[devices.alarms.alarms]]
+name = "SupplyCold"
+message = "The supply air is too cold"
+severity = "medium"
+condition = "on"
+variable = "SupplyCold"
+
+[devices.alarms.alarms.messages]
+nb = "Tilluften er for kald"
+
+[[devices.alarms.alarms]]
+name = "RecoveryPoor"
+message = "The heat recovery gives too little"
+severity = "medium"
+condition = "on"
+variable = "RecoveryPoor"
+
+[devices.alarms.alarms.messages]
+nb = "Varmegjenvinneren gir for lite"
+
+[[devices.alarms.alarms]]
+name = "FilterDirty"
+message = "Change the filters"
+severity = "low"
+condition = "on"
+variable = "FilterDirty"
+
+[devices.alarms.alarms.messages]
+nb = "Bytt filtrene"
+
+[[devices.alarms.alarms]]
+name = "AirPoor"
+message = "Bad air in a zone"
+severity = "low"
+condition = "on"
+variable = "AirPoor"
+
+[devices.alarms.alarms.messages]
+nb = "Dårlig luft i en sone"
+
+[[devices.alarms.alarms]]
+name = "FanPower"
+message = "The fans use too much power"
+severity = "low"
+condition = "on"
+variable = "SfpHigh"
+
+[devices.alarms.alarms.messages]
+nb = "Viftene bruker for mye effekt"
+
+[[objects]]
+owner = 1
+name = "ST_Air"
+kind = "Dut"
+language = "St"
+source = "(* What the sensors of the air handling unit measure. *)\nTYPE ST_Air :\nSTRUCT\n    T_Out : REAL := -8.0;           (* outdoor air [°C] *)\n    T_Rec : REAL := 15.0;           (* after the heat recovery *)\n    T_Sup : REAL := 19.0;           (* supply air *)\n    T_Ext : REAL := 21.0;           (* extract air *)\n    T_Exh : REAL := 5.0;            (* exhaust air *)\n    RH_Out : REAL := 85.0;          (* relative humidity [%] *)\n    RH_Rec : REAL := 30.0;\n    RH_Sup : REAL := 30.0;\n    RH_Ext : REAL := 30.0;\n    V_Sup : REAL;                   (* airflow [m³/h] *)\n    V_Ext : REAL;\n    P_Sup : REAL;                   (* fan power [kW] *)\n    P_Ext : REAL;\n    dP_Out : REAL;                  (* pressure drop of the filters [Pa] *)\n    dP_Ext : REAL;\n    P_Duct : REAL;                  (* pressure in the supply duct [Pa] *)\n    T_Water : REAL := 30.0;         (* water leaving the heating coil [°C] *)\n    HeatKW : REAL;                  (* the heating coil *)\n    CoolKW : REAL;                  (* the cooling coil *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Commands"
+kind = "Dut"
+language = "St"
+source = "(* What the program gives to the air handling unit. *)\nTYPE ST_Commands :\nSTRUCT\n    SupplySpeed : REAL;             (* supply fan [%] *)\n    ExtractSpeed : REAL;            (* extract fan [%] *)\n    Wheel : REAL;                   (* heat recovery wheel [%] *)\n    HeatingValve : REAL;            (* [%] *)\n    CoolingValve : REAL;            (* [%] *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Unit"
+kind = "Dut"
+language = "St"
+source = "(* Where the air handling unit is in its sequence. *)\nTYPE ST_Unit :\nSTRUCT\n    DampersOpen : BOOL;             (* outdoor and exhaust dampers *)\n    SupplyOn : BOOL;\n    ExtractOn : BOOL;\n    Preheat : BOOL;                 (* warm water in the coil before the air comes *)\n    Running : BOOL;\n    FireMode : BOOL;                (* extracts smoke, supplies nothing *)\n    FrostStop : BOOL;\n    StateText : STRING[40];\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Order"
+kind = "Dut"
+language = "St"
+source = "(* What the supervision wants from the unit and the zones. *)\nTYPE ST_Order :\nSTRUCT\n    Start : BOOL;                   (* the unit is to run *)\n    Occupied : BOOL;                (* working hours: ordinary room temperature *)\n    NightCooling : BOOL;            (* all zones take cool night air *)\n    SupplyTemperature : REAL := 19.0;   (* [°C] *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Figures"
+kind = "Dut"
+language = "St"
+source = "(* Key figures and energy, worked out by the supervision. *)\nTYPE ST_Figures :\nSTRUCT\n    RecoveredKW : REAL;             (* from the wheel to the supply air *)\n    Efficiency : REAL;              (* of the heat recovery, after the supply air [%] *)\n    SFP : REAL;                     (* both fans [kW/(m³/s)] *)\n    FanKW : REAL;                   (* both fans *)\n    FilterShare : REAL := 1.0;      (* the filter's drop over that of a clean one *)\n    HighestCO2 : REAL := 450.0;     (* of the zones [ppm] *)\n    RecoveredKWh : LREAL;\n    HeatKWh : LREAL;\n    CoolKWh : LREAL;\n    FanKWh : LREAL;\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Zone"
+kind = "Dut"
+language = "St"
+source = "(* A zone with its VAV dampers, room sensors and radiators. *)\nTYPE ST_Zone :\nSTRUCT\n    CO2 : REAL := 450.0;            (* [ppm] *)\n    T_Room : REAL := 20.0;          (* [°C] *)\n    Flow : REAL;                    (* supply air [m³/h] *)\n    FlowSetpoint : REAL;            (* [m³/h] *)\n    Damper : REAL := 20.0;          (* [%] *)\n    Radiator : REAL;                (* [%] *)\n    Demand : REAL;                  (* 0 least air, 100 most [%] *)\n    People : REAL;                  (* only known to the model *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Scene"
+kind = "Dut"
+language = "St"
+source = "(* The weather, the faults and the clock of the model: from the demonstration or the HMI. *)\nTYPE ST_Scene :\nSTRUCT\n    OutdoorMean : REAL := -8.0;     (* mean of the day [°C] *)\n    OutdoorSwing : REAL := 3.0;     (* up at 15:00 and down at 03:00 [°C] *)\n    OutdoorHumidity : REAL := 85.0; (* at the mean temperature [%] *)\n    Sun : REAL := 0.1;              (* 0 cloudy, 1 clear summer day *)\n    FilterDirt : REAL := 1.0;       (* 1 clean, 2 twice the pressure drop *)\n    WheelBroken : BOOL;             (* the belt is off *)\n    NoHotWater : BOOL;              (* the heating plant has stopped *)\n    Fire : BOOL;                    (* from the fire alarm *)\n    TimeFactor : REAL := 60.0;      (* how fast the day and the rooms go; 1 is real time *)\n    StartHour : REAL := 6.4;        (* where a new day starts [h] *)\n    NewDay : UDINT;                 (* counts up: go to StartHour *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "GVL_Plant"
+kind = "Gvl"
+language = "St"
+source = "(* Shared between the programs. The Control task writes the first group, Supervision the second. *)\nVAR_GLOBAL\n    Air : ST_Air;                   (* PlantModel, or your input modules *)\n    Cmd : ST_Commands;              (* Regulation *)\n    Unit : ST_Unit;                 (* Sequence *)\n    Zones : ARRAY[1..4] OF ST_Zone; (* ZoneControl; the measurements from PlantModel *)\n    PressureSetpoint : REAL := 120.0;   (* ZoneControl: supply duct [Pa] *)\n    Hour : LREAL := 6.4;            (* PlantModel: time of day [h] *)\n    Halt : BOOL;                    (* Regulation: one scan, back to the start of the sequence *)\n    FrostTrip : BOOL;               (* Regulation: the coil is about to freeze *)\n\n    Order : ST_Order;               (* Main *)\n    Figures : ST_Figures;           (* Main *)\n    Scene : ST_Scene;               (* Demo or the HMI *)\n    ResetStop : BOOL;               (* Demo or the HMI: start again after a frost or fire stop *)\nEND_VAR\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_SaturationPressure"
+kind = "Function"
+language = "St"
+source = "(* Pressure of water vapour in saturated air [Pa], over ice below 0 °C (Magnus). *)\nFUNCTION FC_SaturationPressure : REAL\nVAR_INPUT\n    T : REAL;                       (* [°C] *)\nEND_VAR\nIF T >= 0.0 THEN\n    FC_SaturationPressure := 611.2 * EXP(17.62 * T / (243.12 + T));\nELSE\n    FC_SaturationPressure := 611.2 * EXP(22.46 * T / (272.62 + T));\nEND_IF;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_WaterContent"
+kind = "Function"
+language = "St"
+source = "(* Water in the air [g/kg dry air] from temperature and relative humidity, at sea level. *)\nFUNCTION FC_WaterContent : REAL\nVAR_INPUT\n    T : REAL;                       (* [°C] *)\n    RH : REAL;                      (* [%] *)\nEND_VAR\nVAR\n    Vapour : REAL;\nEND_VAR\nVapour := LIMIT(0.0, RH, 100.0) / 100.0 * FC_SaturationPressure(T);\nFC_WaterContent := 622.0 * Vapour / (101325.0 - Vapour);\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_RelativeHumidity"
+kind = "Function"
+language = "St"
+source = "(* Relative humidity [%] from temperature and water content, at sea level. *)\nFUNCTION FC_RelativeHumidity : REAL\nVAR_INPUT\n    T : REAL;                       (* [°C] *)\n    X : REAL;                       (* [g/kg dry air] *)\nEND_VAR\nFC_RelativeHumidity := LIMIT(0.0, 100.0 * 101325.0 * X / (622.0 + X) / FC_SaturationPressure(T), 100.0);\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_HourText"
+kind = "Function"
+language = "St"
+source = "(* The time of day as hh:mm. *)\nFUNCTION FC_HourText : STRING[8]\nVAR_INPUT\n    HourOfDay : REAL;               (* [h] *)\nEND_VAR\nVAR\n    Minutes : DINT;\n    HH : STRING[4];\n    MM : STRING[4];\nEND_VAR\nMinutes := REAL_TO_DINT(HourOfDay * 60.0 - 0.5) MOD 1440;\nHH := DINT_TO_STRING(100 + Minutes / 60);\nMM := DINT_TO_STRING(100 + Minutes MOD 60);\nFC_HourText := CONCAT(RIGHT(HH, 2), ':', RIGHT(MM, 2));\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_Presence"
+kind = "Function"
+language = "St"
+source = "(* The model's people: the share of each zone's seats in use, from the time of day. *)\nFUNCTION FC_Presence : REAL\nVAR_INPUT\n    Zone : INT;                     (* 1 and 2 classrooms, 3 canteen, 4 offices *)\n    H : REAL;                       (* [h] *)\nEND_VAR\nFC_Presence := 0.0;\nCASE Zone OF\n    1, 2:\n        IF (H >= 8.25 AND H < 10.0) OR (H >= 10.25 AND H < 11.25) OR (H >= 12.0 AND H < 14.75) THEN\n            FC_Presence := 0.95;\n        ELSIF H >= 10.0 AND H < 12.0 THEN\n            FC_Presence := 0.1;\n        END_IF;\n        IF Zone = 2 AND H >= 13.0 THEN\n            FC_Presence := 0.45 * FC_Presence;  (* half of the classes are out *)\n        END_IF;\n    3:\n        IF H >= 11.25 AND H < 12.0 THEN\n            FC_Presence := 0.9;\n        ELSIF H >= 7.5 AND H < 15.0 THEN\n            FC_Presence := 0.08;\n        END_IF;\n    4:\n        IF H >= 7.5 AND H < 16.0 THEN\n            FC_Presence := 0.8;\n        END_IF;\nELSE\n    FC_Presence := 0.0;\nEND_CASE;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_PI"
+kind = "FunctionBlock"
+language = "St"
+source = "(* A PI controller with limits. The integral stops at a limit, and starts from StartValue. *)\nFUNCTION_BLOCK FB_PI\nVAR_INPUT\n    Enable : BOOL;                  (* FALSE: the output is StartValue *)\n    SP : REAL;                      (* setpoint *)\n    PV : REAL;                      (* measurement *)\n    Kp : REAL := 1.0;               (* output per unit of error *)\n    Ti : TIME := T#30s;             (* integral time; T#0s: P only *)\n    LowLimit : REAL := 0.0;\n    HighLimit : REAL := 100.0;\n    StartValue : REAL := 0.0;\n    CycleTime : TIME := T#100ms;    (* the interval of the task *)\nEND_VAR\nVAR_OUTPUT\n    Y : REAL;\n    AtLimit : BOOL;\nEND_VAR\nVAR\n    Error : REAL;\n    Integral : REAL;\n    Wanted : REAL;\nEND_VAR\nIF NOT Enable THEN\n    Integral := LIMIT(LowLimit, StartValue, HighLimit);\n    Y := Integral;\n    AtLimit := FALSE;\n    RETURN;\nEND_IF;\nError := SP - PV;\nIF Ti > T#0s THEN\n    Integral := Integral + Kp * Error * TIME_TO_REAL(CycleTime) / TIME_TO_REAL(Ti);\nEND_IF;\nWanted := Kp * Error + Integral;\nY := LIMIT(LowLimit, Wanted, HighLimit);\nAtLimit := Y <> Wanted;\nIF AtLimit THEN\n    (* No more than what holds the output at its limit. *)\n    Integral := LIMIT(LowLimit, Integral, HighLimit);\n    IF Wanted > HighLimit AND Error > 0.0 THEN\n        Integral := MIN(Integral, MAX(LowLimit, HighLimit - Kp * Error));\n    ELSIF Wanted < LowLimit AND Error < 0.0 THEN\n        Integral := MAX(Integral, MIN(HighLimit, LowLimit - Kp * Error));\n    END_IF;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_Split"
+kind = "FunctionBlock"
+language = "St"
+source = "(* One part of a sequence: 0 % at From0, 100 % at At100. From0 may be the higher one. *)\nFUNCTION_BLOCK FB_Split\nVAR_INPUT\n    X : REAL;                       (* the controller's output [%] *)\n    From0 : REAL := 0.0;\n    At100 : REAL := 100.0;\nEND_VAR\nVAR_OUTPUT\n    Y : REAL;                       (* [%] *)\nEND_VAR\nIF ABS(At100 - From0) < 0.001 THEN\n    Y := 0.0;\nELSE\n    Y := LIMIT(0.0, 100.0 * (X - From0) / (At100 - From0), 100.0);\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_VavZone"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Air to a zone after need: CO2 and temperature ask for a flow between least and most, and the\n   damper holds that flow whatever the duct pressure is. The radiator holds the zone warm. *)\nFUNCTION_BLOCK FB_VavZone\nVAR_INPUT\n    Enable : BOOL;                  (* the unit runs *)\n    Occupied : BOOL;                (* working hours *)\n    AllAir : BOOL;                  (* night cooling or smoke: most air *)\n    CO2 : REAL;                     (* [ppm] *)\n    T_Room : REAL;                  (* [°C] *)\n    Flow : REAL;                    (* measured [m³/h] *)\n    FlowMin : REAL := 300.0;        (* [m³/h] *)\n    FlowMax : REAL := 1000.0;       (* [m³/h] *)\n    CO2Low : REAL := 600.0;         (* more air from here [ppm] *)\n    CO2High : REAL := 950.0;        (* most air here *)\n    CoolFrom : REAL := 22.5;        (* more air from here [°C] *)\n    CoolFull : REAL := 24.5;        (* most air here *)\n    HeatSetpoint : REAL := 21.0;    (* radiator, working hours [°C] *)\n    Setback : REAL := 2.0;          (* lower outside working hours [K] *)\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    Demand : REAL;                  (* [%] *)\n    FlowSetpoint : REAL;            (* [m³/h] *)\n    Damper : REAL;                  (* [%] *)\n    Radiator : REAL;                (* [%] *)\nEND_VAR\nVAR\n    FlowLoop : FB_PI;\n    ForAir : REAL;\n    ForCooling : REAL;\n    Goal : REAL;\nEND_VAR\nForAir := LIMIT(0.0, (CO2 - CO2Low) / MAX(CO2High - CO2Low, 1.0), 1.0);\nForCooling := LIMIT(0.0, (T_Room - CoolFrom) / MAX(CoolFull - CoolFrom, 0.1), 1.0);\nIF AllAir THEN\n    Demand := 100.0;\nELSE\n    Demand := 100.0 * MAX(ForAir, ForCooling);\nEND_IF;\nIF Enable THEN\n    FlowSetpoint := FlowMin + Demand / 100.0 * (FlowMax - FlowMin);\nELSE\n    FlowSetpoint := 0.0;\nEND_IF;\n(* In % of the largest flow, so the same tuning suits every size. *)\nFlowLoop(Enable := Enable, SP := 100.0 * FlowSetpoint / FlowMax, PV := 100.0 * Flow / FlowMax,\n    Kp := 0.4, Ti := T#5s, LowLimit := 5.0, HighLimit := 100.0, CycleTime := CycleTime);\nDamper := FlowLoop.Y;\n\nGoal := HeatSetpoint;\nIF NOT Occupied THEN\n    Goal := Goal - Setback;\nEND_IF;\nRadiator := LIMIT(0.0, 60.0 * (Goal + 0.5 - T_Room), 100.0);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_PressureReset"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Lets the fans work no harder than the zone that needs most: the duct pressure goes down until the\n   most open damper is between 80 and 90 %. *)\nFUNCTION_BLOCK FB_PressureReset\nVAR_INPUT\n    Enable : BOOL;                  (* FALSE: holds StartPressure *)\n    MostOpen : REAL;                (* the most open damper [%] *)\n    Lowest : REAL := 50.0;          (* [Pa] *)\n    Highest : REAL := 200.0;        (* [Pa] *)\n    StartPressure : REAL := 100.0;  (* [Pa] *)\n    Rate : REAL := 3.0;             (* the fastest change [Pa/s] *)\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    Setpoint : REAL := 100.0;       (* [Pa] *)\nEND_VAR\nVAR\n    Pull : REAL;\nEND_VAR\nIF NOT Enable THEN\n    Setpoint := LIMIT(Lowest, StartPressure, Highest);\n    RETURN;\nEND_IF;\nIF MostOpen > 90.0 THEN\n    Pull := (MostOpen - 90.0) / 5.0;\nELSIF MostOpen < 80.0 THEN\n    Pull := (MostOpen - 80.0) / 20.0;\nELSE\n    Pull := 0.0;\nEND_IF;\nSetpoint := LIMIT(Lowest, Setpoint + LIMIT(-1.0, Pull, 1.0) * Rate * TIME_TO_REAL(CycleTime) / 1000.0, Highest);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_FanModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: a fan, its filter and the unit's resistance, blowing into ducts with VAV dampers. *)\nFUNCTION_BLOCK FB_FanModel\nVAR_INPUT\n    Speed : REAL;                   (* [%] *)\n    Opening : REAL;                 (* all dampers together: m³/s at 1 Pa *)\n    Dirt : REAL := 1.0;             (* 1: a clean filter *)\n    FanPressure : REAL := 850.0;    (* at full speed without flow [Pa] *)\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    Flow : REAL;                    (* [m³/h] *)\n    DuctPressure : REAL;            (* [Pa] *)\n    FilterDrop : REAL;              (* [Pa] *)\n    PowerKW : REAL;\nEND_VAR\nVAR\n    Running : REAL;                 (* the fan's own speed, 0 to 1 *)\n    Q : REAL;                       (* [m³/s] *)\n    Total : REAL;                   (* what the fan gives [Pa] *)\n    Goal : REAL;\n    Dt : REAL;\nEND_VAR\nVAR CONSTANT\n    CURVE : REAL := 16.0;           (* the fan's pressure falls with the flow [Pa/(m³/s)²] *)\n    COILS : REAL := 26.0;           (* dampers, wheel and coils *)\n    FILTER : REAL := 9.0;           (* a clean filter: 80 Pa at 3 m³/s *)\nEND_VAR\nDt := TIME_TO_REAL(CycleTime) / 1000.0;\nRunning := Running + LIMIT(-Dt / 15.0, LIMIT(0.0, Speed, 100.0) / 100.0 - Running, Dt / 15.0);\nTotal := FanPressure * Running * Running;\nGoal := Total / (1.0 + (CURVE + COILS + FILTER * Dirt) * Opening * Opening);\nDuctPressure := DuctPressure + (Goal - DuctPressure) * MIN(Dt / 0.8, 1.0);\nQ := Opening * SQRT(MAX(DuctPressure, 0.0));\nFlow := 3600.0 * Q;\nFilterDrop := FILTER * Dirt * Q * Q;\nPowerKW := MAX(Total - CURVE * Q * Q, 0.0) * Q / 600.0 + 0.12 * Running * Running * Running;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_UnitModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: heat recovery wheel, heating coil with water, and cooling coil. *)\nFUNCTION_BLOCK FB_UnitModel\nVAR_INPUT\n    T_Out : REAL;                   (* [°C] *)\n    X_Out : REAL;                   (* water content [g/kg] *)\n    T_Ext : REAL;\n    X_Ext : REAL;\n    FlowSupply : REAL;              (* [m³/h] *)\n    FlowExtract : REAL;             (* [m³/h] *)\n    Wheel : REAL;                   (* [%] *)\n    HeatingValve : REAL;            (* [%] *)\n    CoolingValve : REAL;            (* [%] *)\n    NoHotWater : BOOL;\n    HeatMax : REAL := 60.0;         (* [kW] *)\n    CoolMax : REAL := 85.0;         (* [kW] *)\n    CycleTime : TIME := T#100ms;\nEND_VAR\nVAR_OUTPUT\n    T_Rec : REAL := 15.0;\n    X_Rec : REAL;\n    T_Sup : REAL := 19.0;\n    X_Sup : REAL;\n    T_Exh : REAL := 5.0;\n    T_Water : REAL := 30.0;         (* leaving the heating coil *)\n    HeatKW : REAL;\n    CoolKW : REAL;\nEND_VAR\nVAR\n    Dt : REAL;\n    Turning : REAL := 1.0;          (* the wheel's own speed, 0 to 1 *)\n    Share : REAL;                   (* of the difference, given to the supply air *)\n    Carried : REAL;                 (* kW per K in the supply air *)\n    Balance : REAL;\n    T_Hot : REAL := 60.0;           (* the water to the coil *)\n    Before : REAL;\n    Goal : REAL;\nEND_VAR\nDt := TIME_TO_REAL(CycleTime) / 1000.0;\nTurning := Turning + (LIMIT(0.0, Wheel, 100.0) / 100.0 - Turning) * MIN(Dt / 5.0, 1.0);\nIF NoHotWater THEN\n    T_Hot := T_Hot + (5.0 - T_Hot) * MIN(Dt / 30.0, 1.0);\nELSE\n    T_Hot := T_Hot + (60.0 - T_Hot) * MIN(Dt / 20.0, 1.0);\nEND_IF;\n\nIF FlowSupply > 300.0 THEN\n    Carried := 0.000335 * FlowSupply;\n    Balance := LIMIT(0.0, FlowExtract / FlowSupply, 1.2);\n    (* Slow air has more time in the wheel, and a slow wheel carries less. *)\n    Share := MIN((0.90 - 0.10 * FlowSupply / 10800.0) * Turning * (1.6 - 0.6 * Turning), Balance);\n    Before := T_Out + Share * (T_Ext - T_Out);\n    T_Rec := T_Rec + (Before - T_Rec) * MIN(Dt / 8.0, 1.0);\n    X_Rec := X_Out + 0.6 * Share * (X_Ext - X_Out);\n    Goal := T_Ext - (T_Rec - T_Out) / MAX(Balance, 0.3);\n    T_Exh := T_Exh + (Goal - T_Exh) * MIN(Dt / 8.0, 1.0);\n\n    HeatKW := MAX(HeatMax * LIMIT(0.0, HeatingValve, 100.0) / 100.0 * (T_Hot - T_Rec) / 45.0, 0.0);\n    HeatKW := MIN(HeatKW, Carried * MAX(T_Hot - 5.0 - T_Rec, 0.0));\n    CoolKW := MIN(CoolMax * LIMIT(0.0, CoolingValve, 100.0) / 100.0, Carried * 1.4 * MAX(T_Rec - 9.0, 0.0));\n    Before := T_Rec + HeatKW / Carried;\n    (* Some of the cooling takes water out of humid air instead of making it colder. *)\n    IF X_Rec > 8.0 THEN\n        Goal := Before - 0.72 * CoolKW / Carried;\n    ELSE\n        Goal := Before - CoolKW / Carried;\n    END_IF;\n    T_Sup := T_Sup + (Goal - T_Sup) * MIN(Dt / 12.0, 1.0);\n    X_Sup := MIN(X_Rec, FC_WaterContent(T_Sup, 96.0));\n    Goal := T_Rec + (T_Hot - T_Rec) * (0.22 + 0.55 * HeatingValve / 100.0);\nELSE\n    (* Still air: the unit stands in a room, but the outdoor damper is never quite tight. *)\n    HeatKW := 0.0;\n    CoolKW := 0.0;\n    Before := MIN(18.5, T_Out + 24.0);\n    T_Rec := T_Rec + (Before - T_Rec) * MIN(Dt / 120.0, 1.0);\n    T_Sup := T_Sup + (18.0 - T_Sup) * MIN(Dt / 120.0, 1.0);\n    T_Exh := T_Exh + (Before - T_Exh) * MIN(Dt / 120.0, 1.0);\n    X_Rec := MIN(X_Ext, FC_WaterContent(T_Rec, 95.0));\n    X_Sup := MIN(X_Ext, FC_WaterContent(T_Sup, 95.0));\n    Goal := Before + (T_Hot - Before) * LIMIT(0.0, HeatingValve, 100.0) / 100.0;\nEND_IF;\nT_Water := T_Water + (Goal - T_Water) * MIN(Dt / 10.0, 1.0);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_ZoneModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Model: the air and the walls of a zone, with people, sun, radiators and ventilation. *)\nFUNCTION_BLOCK FB_ZoneModel\nVAR_INPUT\n    Seconds : LREAL;                (* time gone since the last call, in the zone's own time *)\n    Flow : REAL;                    (* [m³/h] *)\n    T_Sup : REAL;\n    X_Sup : REAL;                   (* [g/kg] *)\n    T_Out : REAL;\n    People : REAL;\n    SunKW : REAL;\n    RadiatorKW : REAL;\n    Volume : REAL := 800.0;         (* [m³] *)\n    Loss : REAL := 0.3;             (* through walls and windows [kW/K] *)\n    Mass : REAL := 2.5;             (* [kWh/K] *)\nEND_VAR\nVAR_OUTPUT\n    CO2 : REAL := 450.0;            (* [ppm] *)\n    T : REAL := 20.0;               (* [°C] *)\n    X : REAL := 4.0;                (* [g/kg] *)\nEND_VAR\nVAR\n    Ppm : LREAL := 450.0;\n    Temp : LREAL := 19.6;\n    Water : LREAL := 4.0;\n    Hours : LREAL;\n    Changes : LREAL;                (* of the air, in this time *)\n    HeatIn : REAL;                  (* [kW] *)\n    V : REAL;\nEND_VAR\nHours := Seconds / 3600.0;\nV := MAX(Flow, 0.05 * Volume);      (* some air always leaks in *)\nChanges := MIN(V / Volume * Hours, 0.5);\nPpm := Ppm + (420.0 - Ppm) * Changes + People * 16000.0 / Volume * Hours;\nWater := Water + (X_Sup - Water) * Changes + People * 45.0 / (1.2 * Volume) * Hours;\nHeatIn := 0.075 * People + SunKW + RadiatorKW - Loss * (LREAL_TO_REAL(Temp) - T_Out)\n    + 0.000335 * Flow * (T_Sup - LREAL_TO_REAL(Temp));\nTemp := Temp + HeatIn / Mass * Hours;\nCO2 := LREAL_TO_REAL(Ppm);\nT := LREAL_TO_REAL(Temp);\nX := LREAL_TO_REAL(Water);\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "PlantModel"
+kind = "Program"
+language = "St"
+source = "(* The building and the air handling unit, simulated: 100 ms. With a real plant this program goes, and\n   another one fills Air, the measurements of Zones and Hour. *)\nPROGRAM PlantModel\nVAR\n    SupplyFan : FB_FanModel;\n    ExtractFan : FB_FanModel;\n    Coils : FB_UnitModel;\n    Rooms : ARRAY[1..4] OF FB_ZoneModel;\n    Sizes : ARRAY[1..4] OF REAL := [0.105, 0.105, 0.125, 0.045];    (* the dampers, m³/s at 1 Pa *)\n    Seats : ARRAY[1..4] OF REAL := [112.0, 112.0, 150.0, 25.0];\n    RadiatorKW : ARRAY[1..4] OF REAL := [16.0, 16.0, 14.0, 8.0];\n    Openings : REAL;\n    Share : REAL;\n    T_Mix : REAL := 20.0;           (* the air from all zones *)\n    X_Mix : REAL := 4.0;\n    X_Out : REAL;\n    FlowSum : REAL;\n    Position : ARRAY[1..4] OF REAL; (* where the damper motors are [%] *)\n    Seen : UDINT;\n    Seconds : LREAL;\n    Height : REAL;                  (* of the sun, 0 to 1 *)\n    I : INT;\nEND_VAR\nVAR CONSTANT\n    CYCLE : TIME := T#100ms;\n    SMOKE : REAL := 0.25;           (* the extract side in a fire: every damper open *)\nEND_VAR\n\n(* The clock and the weather. *)\nSeconds := 0.1 * REAL_TO_LREAL(LIMIT(0.0, Scene.TimeFactor, 240.0));\nHour := Hour + Seconds / 3600.0;\nIF Hour >= 24.0 THEN\n    Hour := Hour - 24.0;\nEND_IF;\nIF Scene.NewDay <> Seen THEN\n    Seen := Scene.NewDay;\n    Hour := REAL_TO_LREAL(Scene.StartHour);\nEND_IF;\nAir.T_Out := Scene.OutdoorMean + Scene.OutdoorSwing * COS(0.2618 * (LREAL_TO_REAL(Hour) - 15.0));\nX_Out := MIN(FC_WaterContent(Scene.OutdoorMean, Scene.OutdoorHumidity), FC_WaterContent(Air.T_Out, 100.0));\nHeight := MAX(0.0, SIN(0.2618 * (LREAL_TO_REAL(Hour) - 6.0)));\n\n(* The dampers and the fans. A damper goes from closed to open in 30 s. *)\nOpenings := 0.0;\nFOR I := 1 TO 4 DO\n    Position[I] := Position[I] + LIMIT(-0.33, Zones[I].Damper - Position[I], 0.33);\n    Openings := Openings + Sizes[I] * EXPT(MAX(Position[I], 1.0) / 100.0, 1.6);\nEND_FOR;\nIF NOT Unit.DampersOpen THEN\n    Openings := 0.002;\nEND_IF;\nSupplyFan(Speed := Cmd.SupplySpeed, Opening := Openings, Dirt := Scene.FilterDirt, CycleTime := CYCLE);\nIF Unit.FireMode THEN\n    Openings := SMOKE;\nEND_IF;\nExtractFan(Speed := Cmd.ExtractSpeed, Opening := Openings, Dirt := 0.8 * Scene.FilterDirt,\n    FanPressure := 800.0, CycleTime := CYCLE);\nAir.V_Sup := SupplyFan.Flow;\nAir.P_Sup := SupplyFan.PowerKW;\nAir.dP_Out := SupplyFan.FilterDrop;\nAir.P_Duct := SupplyFan.DuctPressure;\nAir.V_Ext := ExtractFan.Flow;\nAir.P_Ext := ExtractFan.PowerKW;\nAir.dP_Ext := ExtractFan.FilterDrop;\n\n(* The unit. *)\nCoils(T_Out := Air.T_Out, X_Out := X_Out, T_Ext := T_Mix, X_Ext := X_Mix, FlowSupply := Air.V_Sup,\n    FlowExtract := Air.V_Ext, Wheel := SEL(Scene.WheelBroken, Cmd.Wheel, 0.0),\n    HeatingValve := Cmd.HeatingValve, CoolingValve := Cmd.CoolingValve,\n    NoHotWater := Scene.NoHotWater, CycleTime := CYCLE);\nAir.T_Rec := Coils.T_Rec;\nAir.T_Sup := Coils.T_Sup;\nAir.T_Ext := T_Mix;\nAir.T_Exh := Coils.T_Exh;\nAir.T_Water := Coils.T_Water;\nAir.HeatKW := Coils.HeatKW;\nAir.CoolKW := Coils.CoolKW;\nAir.RH_Out := FC_RelativeHumidity(Air.T_Out, X_Out);\nAir.RH_Rec := FC_RelativeHumidity(Air.T_Rec, Coils.X_Rec);\nAir.RH_Sup := FC_RelativeHumidity(Air.T_Sup, Coils.X_Sup);\nAir.RH_Ext := FC_RelativeHumidity(Air.T_Ext, X_Mix);\n\n(* The zones share the air after their dampers. *)\nFlowSum := 0.0;\nT_Mix := 0.0;\nX_Mix := 0.0;\nFOR I := 1 TO 4 DO\n    Share := 0.0;\n    IF Unit.DampersOpen THEN\n        Share := Sizes[I] * EXPT(MAX(Position[I], 1.0) / 100.0, 1.6) * SQRT(Air.P_Duct) * 3600.0;\n    END_IF;\n    Zones[I].Flow := Share;\n    Zones[I].People := Seats[I] * FC_Presence(I, LREAL_TO_REAL(Hour));\n    Rooms[I](Seconds := Seconds, Flow := Share, T_Sup := Air.T_Sup, X_Sup := Coils.X_Sup, T_Out := Air.T_Out,\n        People := Zones[I].People, SunKW := 5.0 * Scene.Sun * Height,\n        RadiatorKW := Zones[I].Radiator / 100.0 * RadiatorKW[I],\n        Volume := 7000.0 * Sizes[I], Loss := 3.0 * Sizes[I], Mass := 24.0 * Sizes[I]);\n    Zones[I].CO2 := Rooms[I].CO2;\n    Zones[I].T_Room := Rooms[I].T;\n    FlowSum := FlowSum + Share + 1.0;\n    T_Mix := T_Mix + (Share + 1.0) * Rooms[I].T;\n    X_Mix := X_Mix + (Share + 1.0) * Rooms[I].X;\nEND_FOR;\nT_Mix := T_Mix / FlowSum;\nX_Mix := X_Mix / FlowSum;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ZoneControl"
+kind = "Program"
+language = "St"
+source = "(* The four zones and the duct pressure they need: 100 ms. *)\nPROGRAM ZoneControl\nVAR\n    Vav : ARRAY[1..4] OF FB_VavZone;\n    Pressure : FB_PressureReset;\n    LeastFlow : ARRAY[1..4] OF REAL := [600.0, 600.0, 700.0, 350.0];    (* [m³/h] *)\n    MostFlow : ARRAY[1..4] OF REAL := [3400.0, 3400.0, 4000.0, 1500.0];\n    HeatSetpoint : REAL := 21.0;    (* [°C] *)\n    CO2Limit : REAL := 950.0;       (* most air here [ppm] *)\n    MostOpen : REAL;                (* [%] *)\n    I : INT;\nEND_VAR\nMostOpen := 0.0;\nFOR I := 1 TO 4 DO\n    Vav[I](Enable := Unit.SupplyOn, Occupied := Order.Occupied, AllAir := Order.NightCooling,\n        CO2 := Zones[I].CO2, T_Room := Zones[I].T_Room, Flow := Zones[I].Flow,\n        FlowMin := LeastFlow[I], FlowMax := MostFlow[I], CO2Low := CO2Limit - 350.0, CO2High := CO2Limit,\n        HeatSetpoint := HeatSetpoint, CycleTime := T#100ms);\n    Zones[I].Demand := Vav[I].Demand;\n    Zones[I].FlowSetpoint := Vav[I].FlowSetpoint;\n    Zones[I].Damper := Vav[I].Damper;\n    Zones[I].Radiator := Vav[I].Radiator;\n    MostOpen := MAX(MostOpen, Vav[I].Damper);\nEND_FOR;\nPressure(Enable := Unit.Running, MostOpen := MostOpen, CycleTime := T#100ms);\nPressureSetpoint := Pressure.Setpoint;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Regulation"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Regulation\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Air : ST_Air;\n    Cmd : ST_Commands;\n    Unit : ST_Unit;\n    Order : ST_Order;\n    Scene : ST_Scene;\n    PressureSetpoint : REAL;\n    Halt : BOOL;\n    FrostTrip : BOOL;\n    ResetStop : BOOL;\nEND_VAR\nVAR\n    PressureKp : REAL := 0.12;      (* supply fan [% per Pa] *)\n    PressureTi : TIME := T#3s;\n    ExtractShare : REAL := 1.03;    (* a little more out than in keeps the walls dry *)\n    TemperatureKp : REAL := 2.0;    (* [% per K] *)\n    TemperatureTi : TIME := T#18s;\n    TemperatureOut : REAL;          (* 0 cooling, 28 to 62 the wheel, 100 heating [%] *)\n    FrostValve : REAL;              (* [%] *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Supply fan"
+comment = "Holds the duct pressure the zones need"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "UserFb"
+name = "PressureLoop"
+x = 137.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "Unit.SupplyOn"
+HIGHLIMIT = "100.0"
+KP = "PressureKp"
+PV = "Air.P_Duct"
+SP = "PressureSetpoint"
+TI = "PressureTi"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Output"
+name = "Cmd.SupplySpeed"
+x = 387.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Cmd.SupplySpeed"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Extract fan"
+comment = "Follows the supply air; full speed in a fire"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Mul"
+name = "Follow"
+x = 110.0
+y = 88.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Air.V_Sup"
+IN2 = "ExtractShare"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Max"
+name = "Least"
+x = 371.0
+y = 88.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "1500.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "UserFb"
+name = "ExtractLoop"
+x = 684.0
+y = 64.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "Unit.ExtractOn"
+KP = "0.002"
+PV = "Air.V_Ext"
+TI = "T#4s"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 4
+kind = "Sel"
+name = "Smoke"
+x = 991.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Unit.FireMode"
+IN1 = "100.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 5
+kind = "Output"
+name = "Cmd.ExtractSpeed"
+x = 1242.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Cmd.ExtractSpeed"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "Supply temperature"
+comment = "One controller, then cooling, wheel and heating in turn"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "UserFb"
+name = "TemperatureLoop"
+x = 184.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_PI"
+type_name = "FB_PI"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "ENABLE"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PV"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "KP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "TI"
+kind = "TIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOWLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HIGHLIMIT"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "STARTVALUE"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CYCLETIME"
+kind = "TIME"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "ATLIMIT"
+kind = "BOOL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+ENABLE = "Unit.Running"
+KP = "TemperatureKp"
+PV = "Air.T_Sup"
+SP = "Order.SupplyTemperature"
+STARTVALUE = "64.0"
+TI = "TemperatureTi"
+
+[objects.fbd.networks.graph.blocks.output_values]
+Y = "TemperatureOut"
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Cooling, wheel"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "UserFb"
+name = "CoolingPart"
+x = 124.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_Split"
+type_name = "FB_SPLIT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "X"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FROM0"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "AT100"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+AT100 = "0.0"
+FROM0 = "24.0"
+X = "TemperatureOut"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Output"
+name = "Cmd.CoolingValve"
+x = 374.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Cmd.CoolingValve"
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "UserFb"
+name = "WheelPart"
+x = 124.0
+y = 208.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_Split"
+type_name = "FB_SPLIT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "X"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FROM0"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "AT100"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+AT100 = "62.0"
+FROM0 = "28.0"
+X = "TemperatureOut"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 4
+kind = "Output"
+name = "Cmd.Wheel"
+x = 374.0
+y = 184.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Cmd.Wheel"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Heating with frost protection"
+comment = "Cold return water opens the valve; preheating before the air comes"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "UserFb"
+name = "HeatingPart"
+x = 124.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_Split"
+type_name = "FB_SPLIT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "X"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FROM0"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "AT100"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+AT100 = "100.0"
+FROM0 = "66.0"
+X = "TemperatureOut"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "FrostPart"
+x = 124.0
+y = 208.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_Split"
+type_name = "FB_SPLIT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "X"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FROM0"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "AT100"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "Y"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+AT100 = "9.0"
+FROM0 = "18.0"
+X = "Air.T_Water"
+
+[objects.fbd.networks.graph.blocks.output_values]
+Y = "FrostValve"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 3
+kind = "Sel"
+name = "Warm"
+x = 124.0
+y = 376.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+G = "Unit.Preheat"
+IN0 = "0.0"
+IN1 = "50.0"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 4
+kind = "Max"
+name = "Highest"
+x = 411.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 3
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 5
+kind = "Output"
+name = "Cmd.HeatingValve"
+x = 661.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Cmd.HeatingValve"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 4
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 2
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 6
+name = "Frost stop"
+comment = "Stays until it is reset"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Lt"
+name = "Cold"
+x = 104.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Air.T_Water"
+IN2 = "7.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "And"
+name = "WithAir"
+x = 411.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "Unit.SupplyOn"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Ton"
+name = "Lasting"
+x = 661.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#5s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Sr"
+name = "Kept"
+x = 941.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+R = "ResetStop"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Output"
+name = "FrostTrip"
+x = 1191.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FrostTrip"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 7
+name = "Halt"
+comment = "One scan: the sequence goes back to Off"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Any"
+x = 97.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "FrostTrip"
+IN2 = "Scene.Fire"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Rising"
+name = "Edge"
+x = 347.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "Halt"
+x = 597.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "Halt"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects]]
+owner = 1
+name = "Sequence"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Sequence\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Unit : ST_Unit;\n    Order : ST_Order;\n    Scene : ST_Scene;\n    Halt : BOOL;\n    FrostTrip : BOOL;\n    ResetStop : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "Halt"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Off"
+initial = true
+comment = "Dampers closed"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Off';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "Dampers"
+initial = false
+comment = "Air can pass, and the coil gets warm"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.DampersOpen"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.Preheat"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Opening the dampers';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "ExtractFan"
+initial = false
+comment = "Warm air to the wheel first"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.DampersOpen"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.ExtractOn"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.Preheat"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Extract fan starts';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "SupplyFan"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.DampersOpen"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.ExtractOn"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.SupplyOn"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.Preheat"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Supply fan starts';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "Run"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.DampersOpen"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.ExtractOn"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.SupplyOn"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.Running"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Running';"
+
+[[objects.sfc.steps]]
+id = 7
+name = "Stopping"
+initial = false
+comment = "The fans run down before the dampers close"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.DampersOpen"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Stopping';"
+
+[[objects.sfc.steps]]
+id = 8
+name = "SmokeExtract"
+initial = false
+comment = "Supplies nothing, extracts all it can"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.DampersOpen"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.ExtractOn"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.FireMode"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Fire: extracts smoke';"
+
+[[objects.sfc.steps]]
+id = 9
+name = "Frozen"
+initial = false
+comment = "The valve opens; reset on the HMI"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Unit.FrostStop"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Unit.StateText := 'Stopped: frost danger';"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [3]
+to = [8]
+condition = "Scene.Fire"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [3]
+to = [9]
+condition = "FrostTrip"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [3]
+to = [4]
+condition = "Order.Start"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [4]
+to = [5]
+condition = "Dampers.T >= T#10s"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [5]
+to = [6]
+condition = "ExtractFan.T >= T#8s"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [6]
+to = [2]
+condition = "SupplyFan.T >= T#8s"
+
+[[objects.sfc.transitions]]
+id = 9
+from = [2]
+to = [7]
+condition = "NOT Order.Start"
+
+[[objects.sfc.transitions]]
+id = 10
+from = [7]
+to = [3]
+condition = "Stopping.T >= T#15s"
+
+[[objects.sfc.transitions]]
+id = 11
+from = [8]
+to = [3]
+condition = "NOT Scene.Fire AND ResetStop"
+
+[[objects.sfc.transitions]]
+id = 12
+from = [9]
+to = [3]
+condition = "NOT FrostTrip"
+
+[[objects]]
+owner = 1
+name = "Demo"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Demo\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Scene : ST_Scene;\n    Hour : LREAL;\n    Unit : ST_Unit;\n    ResetStop : BOOL;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the days by itself; off gives the HMI the plant *)\n    Winter : ST_Scene;              (* as the structure starts *)\n    Summer : ST_Scene := (OutdoorMean := 22.0, OutdoorSwing := 6.5, OutdoorHumidity := 58.0, Sun := 1.0, StartHour := 11.0);\n    Day : UDINT;\n    Rounds : UDINT;\n    SceneText : STRING[60];         (* what happens now *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "NOT Run"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Manual"
+initial = true
+comment = "The HMI decides"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene := Winter; ResetStop := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Manual: choose on the page Plant';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "WinterMorning"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Day := Scene.NewDay + 1; Scene := Winter; Scene.NewDay := Day; ResetStop := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A winter morning: the unit starts at 06:30';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Classes"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The pupils arrive, and CO2 asks for more air';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "WheelStops"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.WheelBroken := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The belt of the heat recovery wheel is off';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "WheelRepaired"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.WheelBroken := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The wheel turns again; the canteen fills at 11:15';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "DirtyFilters"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.FilterDirt := 2.4;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The filters are clogged, and the fans work harder';"
+
+[[objects.sfc.steps]]
+id = 7
+name = "FireAlarm"
+initial = false
+comment = "20 s"
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.Fire := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Fire alarm: the unit extracts smoke';"
+
+[[objects.sfc.steps]]
+id = 8
+name = "AfterFire"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.Fire := FALSE; Scene.FilterDirt := 1.0; ResetStop := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The alarm is over; the filters are new';"
+
+[[objects.sfc.steps]]
+id = 9
+name = "Afternoon"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetStop := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Back to normal, with fewer people';"
+
+[[objects.sfc.steps]]
+id = 10
+name = "HeatingStops"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.NoHotWater := TRUE; Scene.OutdoorMean := -15.0; Scene.WheelBroken := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'No hot water, no wheel and colder: frost danger';"
+
+[[objects.sfc.steps]]
+id = 11
+name = "HeatingBack"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.NoHotWater := FALSE; Scene.OutdoorMean := -8.0; Scene.WheelBroken := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The heat is back, and the coil thaws';"
+
+[[objects.sfc.steps]]
+id = 12
+name = "Restart"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetStop := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The frost stop is reset';"
+
+[[objects.sfc.steps]]
+id = 13
+name = "WinterEvening"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetStop := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The unit stops at 16:30';"
+
+[[objects.sfc.steps]]
+id = 14
+name = "SummerDay"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Day := Scene.NewDay + 1; Scene := Summer; Scene.NewDay := Day;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A hot summer day: the wheel stops and the coil cools';"
+
+[[objects.sfc.steps]]
+id = 15
+name = "SummerNight"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.TimeFactor := 240.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The night goes faster: cool air through the building';"
+
+[[objects.sfc.steps]]
+id = 16
+name = "SummerMorning"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.TimeFactor := 60.0; Rounds := Rounds + 1;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The next morning, with cool walls';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "Run"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [2]
+to = [3]
+condition = "WinterMorning.T >= T#5s AND Hour >= 8.25"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [3]
+to = [4]
+condition = "Hour >= 9.0"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [4]
+to = [5]
+condition = "Hour >= 10.0"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [5]
+to = [6]
+condition = "Hour >= 12.25"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [6]
+to = [7]
+condition = "Hour >= 13.25"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [7]
+to = [8]
+condition = "FireAlarm.T >= T#20s"
+
+[[objects.sfc.transitions]]
+id = 9
+from = [8]
+to = [9]
+condition = "AfterFire.T >= T#3s"
+
+[[objects.sfc.transitions]]
+id = 10
+from = [9]
+to = [10]
+condition = "Hour >= 15.0"
+
+[[objects.sfc.transitions]]
+id = 11
+from = [10]
+to = [11]
+condition = "Unit.FrostStop AND HeatingStops.T >= T#10s OR HeatingStops.T >= T#90s"
+
+[[objects.sfc.transitions]]
+id = 12
+from = [11]
+to = [12]
+condition = "HeatingBack.T >= T#15s"
+
+[[objects.sfc.transitions]]
+id = 13
+from = [12]
+to = [13]
+condition = "Restart.T >= T#3s"
+
+[[objects.sfc.transitions]]
+id = 14
+from = [13]
+to = [14]
+condition = "Hour >= 17.0"
+
+[[objects.sfc.transitions]]
+id = 15
+from = [14]
+to = [15]
+condition = "SummerDay.T >= T#5s AND Hour >= 17.0"
+
+[[objects.sfc.transitions]]
+id = 16
+from = [15]
+to = [16]
+condition = "Hour >= 6.0 AND Hour < 12.0"
+
+[[objects.sfc.transitions]]
+id = 17
+from = [16]
+to = [2]
+condition = "Hour >= 8.5"
+
+[[objects]]
+owner = 1
+name = "Limits"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Limits\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Air : ST_Air;\n    Cmd : ST_Commands;\n    Unit : ST_Unit;\n    Order : ST_Order;\n    Figures : ST_Figures;\nEND_VAR\nVAR\n    FilterLimit : REAL := 1.8;      (* times the drop of a clean filter *)\n    EfficiencyLimit : REAL := 60.0; (* [%] *)\n    CO2Limit : REAL := 1200.0;      (* [ppm] *)\n    SfpLimit : REAL := 2.5;         (* [kW/(m³/s)] *)\n    FilterDirty : BOOL;\n    RecoveryPoor : BOOL;\n    SupplyCold : BOOL;\n    AirPoor : BOOL;\n    SfpHigh : BOOL;\n    AllGood : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Filters"
+comment = "The same limit at every airflow"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Gt"
+name = "High"
+x = 157.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Figures.FilterShare"
+IN2 = "FilterLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "And"
+name = "WithAir"
+x = 458.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "Unit.Running"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Ton"
+name = "Lasting"
+x = 711.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#20s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "FilterDirty"
+x = 961.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "FilterDirty"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Heat recovery"
+comment = "Only when the wheel is asked for all it has"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Lt"
+name = "Low"
+x = 151.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Figures.Efficiency"
+IN2 = "EfficiencyLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Gt"
+name = "FullSpeed"
+x = 151.0
+y = 184.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Cmd.Wheel"
+IN2 = "95.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "Both"
+x = 451.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 3
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN3 = "Unit.Running"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Ton"
+name = "Lasting"
+x = 705.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#20s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Output"
+name = "RecoveryPoor"
+x = 955.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "RecoveryPoor"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "Supply air"
+comment = "3 °C colder than it is to be"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Sub"
+name = "Missing"
+x = 184.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Order.SupplyTemperature"
+IN2 = "Air.T_Sup"
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 2
+kind = "Gt"
+name = "Much"
+x = 434.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "3.0"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "WithAir"
+x = 735.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "Unit.Running"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Ton"
+name = "Lasting"
+x = 988.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#20s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 5
+kind = "Output"
+name = "SupplyCold"
+x = 1238.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SupplyCold"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 4
+to = 5
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Air in the zones"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Gt"
+name = "High"
+x = 151.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Figures.HighestCO2"
+IN2 = "CO2Limit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 404.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#10s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "AirPoor"
+x = 654.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AirPoor"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Fan power"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "REAL"
+id = 1
+kind = "Gt"
+name = "High"
+x = 104.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Figures.SFP"
+IN2 = "SfpLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 357.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#30s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "SfpHigh"
+x = 607.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SfpHigh"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 6
+name = "All good"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Nor"
+name = "None"
+x = 110.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 5
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "FilterDirty"
+IN2 = "RecoveryPoor"
+IN3 = "SupplyCold"
+IN4 = "AirPoor"
+IN5 = "SfpHigh"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "AllGood"
+x = 360.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AllGood"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false

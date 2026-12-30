@@ -1,0 +1,34 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Air : ST_Air;\n    Cmd : ST_Commands;\n    Unit : ST_Unit;\n    Order : ST_Order;\n    Figures : ST_Figures;\nEND_VAR\nVAR\n    FilterLimit : REAL := 1.8;      (* times the drop of a clean filter *)\n    EfficiencyLimit : REAL := 60.0; (* [%] *)\n    CO2Limit : REAL := 1200.0;      (* [ppm] *)\n    SfpLimit : REAL := 2.5;         (* [kW/(m³/s)] *)\n    FilterDirty : BOOL;\n    RecoveryPoor : BOOL;\n    SupplyCold : BOOL;\n    AirPoor : BOOL;\n    SfpHigh : BOOL;\n    AllGood : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Filters",
+   "comment": "The same limit at every airflow",
+   "blocks": [ { "kind": "gt", "name": "High", "type": "REAL", "inputs": { "IN1": "Figures.FilterShare", "IN2": "FilterLimit" } }, { "kind": "and", "name": "WithAir", "inputs": { "IN1": { "block": "High" }, "IN2": "Unit.Running" } }, { "kind": "ton", "name": "Lasting", "inputs": { "IN": { "block": "WithAir" }, "PT": "T#20s" } }, { "kind": "output", "variable": "FilterDirty", "inputs": { "IN": { "block": "Lasting" } } } ]
+  },
+  {
+   "name": "Heat recovery",
+   "comment": "Only when the wheel is asked for all it has",
+   "blocks": [ { "kind": "lt", "name": "Low", "type": "REAL", "inputs": { "IN1": "Figures.Efficiency", "IN2": "EfficiencyLimit" } }, { "kind": "gt", "name": "FullSpeed", "type": "REAL", "inputs": { "IN1": "Cmd.Wheel", "IN2": "95.0" } }, { "kind": "and", "name": "Both", "inputs": { "IN1": { "block": "Low" }, "IN2": { "block": "FullSpeed" }, "IN3": "Unit.Running" } }, { "kind": "ton", "name": "Lasting", "inputs": { "IN": { "block": "Both" }, "PT": "T#20s" } }, { "kind": "output", "variable": "RecoveryPoor", "inputs": { "IN": { "block": "Lasting" } } } ]
+  },
+  {
+   "name": "Supply air",
+   "comment": "3 °C colder than it is to be",
+   "blocks": [ { "kind": "sub", "name": "Missing", "type": "REAL", "inputs": { "IN1": "Order.SupplyTemperature", "IN2": "Air.T_Sup" } }, { "kind": "gt", "name": "Much", "type": "REAL", "inputs": { "IN1": { "block": "Missing" }, "IN2": "3.0" } }, { "kind": "and", "name": "WithAir", "inputs": { "IN1": { "block": "Much" }, "IN2": "Unit.Running" } }, { "kind": "ton", "name": "Lasting", "inputs": { "IN": { "block": "WithAir" }, "PT": "T#20s" } }, { "kind": "output", "variable": "SupplyCold", "inputs": { "IN": { "block": "Lasting" } } } ]
+  },
+  {
+   "name": "Air in the zones",
+   "comment": "",
+   "blocks": [ { "kind": "gt", "name": "High", "type": "REAL", "inputs": { "IN1": "Figures.HighestCO2", "IN2": "CO2Limit" } }, { "kind": "ton", "name": "Lasting", "inputs": { "IN": { "block": "High" }, "PT": "T#10s" } }, { "kind": "output", "variable": "AirPoor", "inputs": { "IN": { "block": "Lasting" } } } ]
+  },
+  {
+   "name": "Fan power",
+   "comment": "",
+   "blocks": [ { "kind": "gt", "name": "High", "type": "REAL", "inputs": { "IN1": "Figures.SFP", "IN2": "SfpLimit" } }, { "kind": "ton", "name": "Lasting", "inputs": { "IN": { "block": "High" }, "PT": "T#30s" } }, { "kind": "output", "variable": "SfpHigh", "inputs": { "IN": { "block": "Lasting" } } } ]
+  },
+  {
+   "name": "All good",
+   "blocks": [ { "kind": "nor", "name": "None", "inputs": { "IN1": "FilterDirty", "IN2": "RecoveryPoor", "IN3": "SupplyCold", "IN4": "AirPoor", "IN5": "SfpHigh" } }, { "kind": "output", "variable": "AllGood", "inputs": { "IN": { "block": "None" } } } ]
+  }
+ ]
+}

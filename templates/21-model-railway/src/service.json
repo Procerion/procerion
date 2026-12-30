@@ -1,0 +1,216 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Rail : ST_Rail;\n    Track : ST_Track;\n    Order : ST_Order;\n    Passenger : ST_Train;\n    Goods : ST_Train;\n    ServiceWanted : BOOL;\n    ResetFault : BOOL;\n    ServiceText : STRING[60];\nEND_VAR\n",
+ "steps": [
+  {
+   "name": "Closed",
+   "actions": [
+    {
+     "variable": "Order.PowerOff"
+    },
+    {
+     "code": "ServiceText := 'Closed';"
+    }
+   ],
+   "initial": true
+  },
+  {
+   "name": "PowerUp",
+   "actions": [
+    {
+     "variable": "Order.PowerOn"
+    },
+    {
+     "code": "ServiceText := 'Switches the power on';"
+    }
+   ]
+  },
+  {
+   "name": "Look",
+   "comment": "Each train must stand on its own track",
+   "actions": [
+    {
+     "code": "ServiceText := 'Looks for the trains';"
+    }
+   ],
+   "offset": [
+    -240,
+    0
+   ]
+  },
+  {
+   "name": "Placing",
+   "comment": "From here the program knows where they are",
+   "actions": [
+    {
+     "variable": "Order.Place"
+    },
+    {
+     "code": "ServiceText := 'Finds the trains';"
+    }
+   ],
+   "offset": [
+    -240,
+    0
+   ]
+  },
+  {
+   "name": "Running",
+   "actions": [
+    {
+     "variable": "Order.Run"
+    },
+    {
+     "code": "ServiceText := 'Open: the trains run';"
+    }
+   ]
+  },
+  {
+   "name": "Homing",
+   "comment": "They stop when they come home",
+   "actions": [
+    {
+     "code": "ServiceText := 'Closes: the trains go home';"
+    }
+   ]
+  },
+  {
+   "name": "Halted",
+   "comment": "A short circuit, or somebody pressed stop",
+   "actions": [
+    {
+     "variable": "Order.Fault"
+    },
+    {
+     "code": "ServiceText := 'Stopped: mend the fault, then reset';"
+    }
+   ],
+   "offset": [
+    220,
+    0
+   ]
+  },
+  {
+   "name": "Lost",
+   "comment": "The trains drive on: use the button on the station!",
+   "actions": [
+    {
+     "variable": "Order.Fault"
+    },
+    {
+     "variable": "Order.Forget"
+    },
+    {
+     "code": "ServiceText := 'No contact with the station: press its stop button';"
+    }
+   ],
+   "offset": [
+    220,
+    0
+   ]
+  },
+  {
+   "name": "Caught",
+   "comment": "Nobody knows where the trains are now",
+   "actions": [
+    {
+     "variable": "Order.Fault"
+    },
+    {
+     "variable": "Order.Forget"
+    },
+    {
+     "variable": "Order.StopAll"
+    },
+    {
+     "code": "ServiceText := 'Stopped: put both trains home, then reset';"
+    }
+   ],
+   "offset": [
+    220,
+    0
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Closed",
+   "to": "PowerUp",
+   "condition": "ServiceWanted AND Rail.Online AND Closed.T >= T#1s"
+  },
+  {
+   "from": "PowerUp",
+   "to": "Look",
+   "condition": "Rail.Good AND NOT Passenger.Placed"
+  },
+  {
+   "from": "PowerUp",
+   "to": "Running",
+   "condition": "Rail.Good AND Passenger.Placed"
+  },
+  {
+   "from": "PowerUp",
+   "to": "Halted",
+   "condition": "PowerUp.T >= T#5s"
+  },
+  {
+   "from": "Look",
+   "to": "Placing",
+   "condition": "Track.Occupied[1] AND Track.Occupied[2] AND Look.T >= T#1s"
+  },
+  {
+   "from": "Look",
+   "to": "Closed",
+   "condition": "NOT ServiceWanted OR NOT Rail.Good"
+  },
+  {
+   "from": "Placing",
+   "to": "Running",
+   "condition": "Passenger.Placed AND Goods.Placed AND Placing.T >= T#1s"
+  },
+  {
+   "from": "Running",
+   "to": "Halted",
+   "condition": "NOT Rail.Good"
+  },
+  {
+   "from": "Running",
+   "to": "Homing",
+   "condition": "NOT ServiceWanted"
+  },
+  {
+   "from": "Homing",
+   "to": "Halted",
+   "condition": "NOT Rail.Good"
+  },
+  {
+   "from": "Homing",
+   "to": "Running",
+   "condition": "ServiceWanted"
+  },
+  {
+   "from": "Homing",
+   "to": "Closed",
+   "condition": "Passenger.Home AND Goods.Home AND Homing.T >= T#3s"
+  },
+  {
+   "from": "Halted",
+   "to": "Lost",
+   "condition": "NOT Rail.Online"
+  },
+  {
+   "from": "Halted",
+   "to": "PowerUp",
+   "condition": "ResetFault AND Halted.T >= T#1s"
+  },
+  {
+   "from": "Lost",
+   "to": "Caught",
+   "condition": "Rail.Online"
+  },
+  {
+   "from": "Caught",
+   "to": "PowerUp",
+   "condition": "ResetFault AND Track.Occupied[1] AND Track.Occupied[2]"
+  }
+ ]
+}

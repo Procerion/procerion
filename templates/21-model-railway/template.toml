@@ -1,0 +1,18 @@
+schema_version = 1
+id = "org.procerion.model-railway"
+name = "Model railway"
+description = "Two trains on a digital model railway (DCC), run through a Z21 command station or one that speaks its protocol. They follow each other through seven blocks, stop at the station, and wait for points and a level crossing. A simulated station and railway are built in, so it runs without a railway. Not tried on a real one yet."
+category = "Model railway"
+order = 24
+project = "ModelRailway.procerion"
+highlights = [
+    "Procerion Runtime project with two tasks: Control (20 ms) and Supervision (0.5 s); ST, FBD, SFC and Ladder",
+    "The library Model railway: command station, locomotives, points, feedback, blocks, trains and a level crossing",
+    "Two trains never get the same block, and wait for points that move and barriers that are up",
+    "Somebody can drive a train with a handset: it still stops where it must",
+    "Lost carriages, points and barriers that stick, short circuits, the stop button and a cable that is out",
+    "A simulated command station answers with the same bytes as a real one: change one variable for the real railway",
+    "Runs from a PC with Simulate too: no PLC is needed for the first try with a real railway",
+    "HMI with six pages, and the railway from above with both trains; seven alarms in English and Norwegian; three tests",
+    "Six scope views and eight recordings to open without a PLC; a black box",
+]

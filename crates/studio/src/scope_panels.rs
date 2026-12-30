@@ -1,7 +1,7 @@
 //! Draws the panels an analysis gives (`plc_runtime_client::analysis::Panel`) in a view of the
 //! scope: a phasor diagram, a table, bars, lines, a chart, values and texts, in Studio's colours.
 use crate::i18n::format;
-use crate::scope::{color, padded, ticks, time_text, trace, value_axis};
+use crate::scope::{axis_time, color, padded, ticks, time_text, time_ticks, trace, value_axis};
 use crate::theme;
 use eframe::egui::{self, vec2, Align2, Color32, FontId, Pos2, Rect, Sense, Shape, Stroke};
 use plc_runtime_client::analysis::{Bars, Chart, ChartAxis, Curve, Level, Line, Lines, Panel, Phasors, Plane, Scale, Table, Values, Vector};
@@ -781,9 +781,10 @@ fn show_lines(ui: &mut egui::Ui, id: egui::Id, lines: &Lines, at: Option<f64>) -
     let small = FontId::proportional(11.);
     let x_of = |x: f64| plot.left() + ((x - start) / width) as f32 * plot.width();
     value_axis(&painter, plot, (low, high), theme::muted());
-    for x in ticks(start, end, ((plot.width() / 80.) as usize).max(2)) {
+    let count = ((plot.width() / 80.) as usize).max(2);
+    for x in if lines.time { time_ticks(start, end, count) } else { ticks(start, end, count) } {
         painter.line_segment([Pos2::new(x_of(x), plot.top()), Pos2::new(x_of(x), plot.bottom())], grid);
-        let text = if lines.time { time_text(x, width) } else { number_short(x) };
+        let text = if lines.time { axis_time(x, width) } else { number_short(x) };
         painter.text(Pos2::new(x_of(x), plot.bottom() + 3.), Align2::CENTER_TOP, text, small.clone(), theme::muted());
     }
     painter.text(rect.min + vec2(0., 8.), Align2::LEFT_CENTER, &lines.y_name, small.clone(), theme::muted());
@@ -846,14 +847,14 @@ fn show_lines(ui: &mut egui::Ui, id: egui::Id, lines: &Lines, at: Option<f64>) -
     if let Some(at) = at.filter(|t| lines.time && (start..=end).contains(t)) {
         let x = x_of(at);
         inside.line_segment([Pos2::new(x, plot.top()), Pos2::new(x, plot.bottom())], Stroke::new(1.5_f32, theme::accent()));
-        let galley = inside.layout_no_wrap(format!("A  {}", time_text(at, width)), FontId::proportional(11.), theme::accent());
+        let galley = inside.layout_no_wrap(format!("A  {}", axis_time(at, width)), FontId::proportional(11.), theme::accent());
         let left = (x + 4.).min(plot.right() - galley.size().x - 4.);
         inside.galley(Pos2::new(left, plot.top() + 3.), galley, theme::accent());
     }
     let pointer = response.hover_pos().filter(|p| plot.contains(*p))?;
     let x = start + ((pointer.x - plot.left()) / plot.width()) as f64 * width;
     inside.line_segment([Pos2::new(pointer.x, plot.top()), Pos2::new(pointer.x, plot.bottom())], Stroke::new(1_f32, theme::muted().gamma_multiply(0.6)));
-    let mut text = if lines.time { time_text(x, width) } else { number_short(x) };
+    let mut text = if lines.time { axis_time(x, width) } else { number_short(x) };
     for line in &lines.lines {
         let after = line.x.partition_point(|v| *v < x);
         let near = if after > 0 && line.x.get(after).is_none_or(|v| v - x > x - line.x[after - 1]) { after - 1 } else { after };

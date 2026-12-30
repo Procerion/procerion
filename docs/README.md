@@ -20,11 +20,13 @@ German and French and describe how to use each function.
 
 - [Procerion Runtime](PROCERION-RUNTIME.md)
 - [Plugin API v1](PLUGIN-API.md), schema and examples in [plugin-api/v1](plugin-api/v1)
+- [Diagrams for an electrical design tool](DIAGRAM-EXPORT.md): the SVG pages and their index, for those who read them
 - [Writing an extension](WRITING-AN-EXTENSION.md): adapters, tools and packages from the working example
 - [Signal bus v1](SIGNALBUSS.md), schema in [bus/v1](bus/v1)
 - [Communication between PLC and HMI](HMI-KOMMUNIKASJON.md)
 - [OpenPLC adapter](OPENPLC.md)
-- [MCP server](MCP.md)
+- [Command line](CLI.md): projects made, checked, built and tested from scripts, CI and agents
+- [MCP servers](MCP.md): an AI assistant that reads, or makes, a project
 
 ## Devices and fieldbuses
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Runs in the same Node process as the STruC++ compiler (GPL-3.0), so its licence must be
 // GPL-compatible; see LICENSING.md.
-import {bindGlobalLocations} from './gvl-locations.mjs';
+import {bindGlobalLocations, withGlobals} from './gvl-locations.mjs';
 import {prepareSource} from './openplc-configuration.mjs';
 import {standardSources} from './iec-standard-library.mjs';
 import {rewriteSourceMapped} from './st-rewrite.mjs';
@@ -32,7 +32,11 @@ const prepared = bindGlobalLocations(originalSource, {analyze,walkAST}, {additio
 const source = prepared.source;
 const additionalSources = standardSources(compilerRoot, source);
 const md5 = createHash('md5').update(source).update(getVersion()).update(additionalSources.map(s => s.source).join('')).digest('hex');
-const result = compile(source, { debug: true, md5, additionalSources });
+let result = compile(source, { debug: true, md5, additionalSources });
+if (getVersion() !== '0.7.0') {
+  const { generateDebugTable } = await import(pathToFileURL(path.join(compilerRoot, 'dist/backend/debug-table-gen.js')));
+  result = withGlobals(result, generateDebugTable, md5);
+}
 if (!result.success || !result.debugTableCpp || !result.debugMap) {
   console.error('ST compilation failed.');
   // Back to the written source: lines keep their numbers, and a moved part (an SFC condition) goes

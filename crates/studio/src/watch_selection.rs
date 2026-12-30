@@ -26,8 +26,8 @@ fn depth(path: &str) -> usize {
 /// What an open program needs for its online values, for one program instance (`prefix` =
 /// `"<INSTANCE>."`, upper case): first the instance's own variables, the members the editor
 /// shows (`extra`, relative to the instance, such as the output of a function block box in
-/// Ladder) and the globals; then the other members of the FB instances inside it.
-pub fn online_reads(variables: &[Variable], prefix: &str, extra: &[String]) -> (Vec<String>, Vec<String>) {
+/// Ladder) and the globals; then the members of global structures and of the FB instances inside it.
+pub fn online_reads(variables: &[Variable], prefix: &str, extra: &[String], global: &dyn Fn(&str) -> bool) -> (Vec<String>, Vec<String>) {
     let extra: BTreeSet<String> = extra.iter().map(|path| path.to_ascii_uppercase()).collect();
     let (mut own, mut globals, mut members) = (Vec::new(), Vec::new(), Vec::new());
     for path in variables.iter().map(|v| &v.path) {
@@ -39,6 +39,7 @@ pub fn online_reads(variables: &[Variable], prefix: &str, extra: &[String]) -> (
         match upper.strip_prefix(prefix) {
             Some(rest) if !rest.contains('.') || extra.contains(rest) => own.push(path.clone()),
             Some(_) => members.push(path.clone()),
+            None if global(path) => members.push(path.clone()),
             None => {}
         }
     }
@@ -169,7 +170,7 @@ mod tests {
         // except one the editor shows (a Ladder box's output). Other programs are left out.
         variables.push(variable("POU_1.ProcerionLdState_N1_Block.Lamp".into()));
         variables.push(variable("MAIN.Other".into()));
-        let (first, members) = online_reads(&variables, "POU_1.", &["ProcerionLdState_N1_Block.Lamp".into()]);
+        let (first, members) = online_reads(&variables, "POU_1.", &["ProcerionLdState_N1_Block.Lamp".into()], &|path| path.starts_with("Power."));
         assert_eq!(first.len(), 9);
         assert!((5..12).all(|i| first.contains(&format!("POU_1.N1_B{i}_Block_{i}"))));
         assert!(first.contains(&"POU_1.ProcerionLdState_N1_Block.Lamp".to_owned()));

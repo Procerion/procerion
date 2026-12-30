@@ -78,6 +78,14 @@ The device view shows the PLC and its couplers as they are connected, with the m
 - The design owns the cards, channels and function texts; the program owns the name of a variable once it exists. The addresses are Studio's, computed from the modules in order, and can differ from those in the drawing.
 - The project remembers what each channel became, so the next import of the same design shows only what changed. A card gone from the design leaves its module and variables in place until you say otherwise. Undo the import works while the window is open.
 
+## Diagrams for the electrical design
+
+- Project → Diagrams for the electrical design… writes the FBD and Ladder networks and SFC charts as pages (SVG) in the folder diagrams beside the project file, each time the project is saved. OpenECraft or another design tool can show them in its drawing set. DIAGRAM-EXPORT in the documentation describes the files.
+- Each diagram has an ID that stays when the network or program is renamed, moved or changed. A copy gets its own. Copy ID gives it to paste into the other program.
+- Choose A3, A4 or ANSI B. A diagram too large to read on one page is cut between its blocks into sheets that refer to each other. Macro steps are sheets of their own.
+- Only diagrams that changed are written again, so the other program sees what is new.
+- Studio 0.999.373 and older cannot open a project once the export has been switched on.
+
 ## Devices that are set up, not programmed
 
 - Protection relays, drives and the like can have their settings in the project when a package for them is installed. Device settings → Settings from file in the project tree reads the maker's file. WRITING-AN-EXTENSION describes how such a package is made; the repository has an example with a made-up relay.

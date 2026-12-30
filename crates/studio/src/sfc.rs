@@ -58,14 +58,14 @@ pub(crate) mod tests {
 
     /// Init → Work (a macro step: Fill → Heat → Done) → Init.
     pub(crate) fn with_macro() -> Chart {
-        let mut body = Chart { schema_version: 1, reset: String::new(), steps: vec![step(1, "Fill", true), step(2, "Heat", false), step(3, "Done", false)], transitions: Vec::new() };
+        let mut body = Chart { uid: String::new(), schema_version: 1, reset: String::new(), steps: vec![step(1, "Fill", true), step(2, "Heat", false), step(3, "Done", false)], transitions: Vec::new() };
         body.steps[0].actions.push(Action { qualifier: Qualifier::N, target: Target::Variable("Lamp".into()), time_ms: 0 });
         body.steps[0].actions.push(Action { qualifier: Qualifier::P1, target: Target::Code("Count := Count + 1;".into()), time_ms: 0 });
         body.transitions = vec![transition(1, 1, 2, "Fill.T >= T#10ms"), transition(2, 2, 3, "Heat.T >= T#10ms")];
         let mut work = step(2, "Work", false);
         work.body = Some(body);
         Chart {
-            schema_version: 1,
+            uid: String::new(), schema_version: 1,
             reset: String::new(),
             steps: vec![step(1, "Init", true), work],
             transitions: vec![transition(1, 1, 2, "Start"), transition(2, 2, 1, "Work.T >= T#5ms")],

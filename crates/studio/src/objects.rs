@@ -500,7 +500,7 @@ impl Object {
                     #[cfg(test)]
                     ui.ctx().data_mut(|data|{data.insert_temp(panel_id.with("rect"),rect);data.insert_temp(panel_id.with("splitter"),splitter);});
                 });
-                self.fbd.binding_types = crate::bindings::variables(&self.declarations).unwrap_or_default();
+                self.fbd.binding_types = crate::bindings::with_members(crate::bindings::variables(&self.declarations).unwrap_or_default());
                 self.fbd.binding_variables = self.fbd.binding_types.iter().filter(|(_, kind)| matches!(kind.as_str(), "BOOL" | "INT" | "DINT" | "REAL")).map(|(name, _)| name.clone()).collect();
                 let clip=ui.clip_rect();
                 ui.set_clip_rect(clip.intersect(ui.available_rect_before_wrap()));

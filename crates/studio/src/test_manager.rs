@@ -145,9 +145,11 @@ impl Expect {
     /// Whether `actual` (as the runtime gives it: TIME in ns) meets the expectation.
     pub fn check(&self, actual: &Value, kind: &str) -> bool {
         let value = || {
+            // The runtime writes 64-bit numbers, and so TIME, as text.
             let v = actual
                 .as_f64()
-                .or_else(|| actual.as_bool().map(|b| b as u8 as f64))?;
+                .or_else(|| actual.as_bool().map(|b| b as u8 as f64))
+                .or_else(|| actual.as_str()?.parse().ok())?;
             Some(if is_time(kind) { v / 1e6 } else { v })
         };
         match self {
@@ -174,6 +176,10 @@ impl Expect {
 pub fn shown(actual: &Value, kind: &str) -> String {
     match actual {
         Value::Bool(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
+        Value::String(s) if is_time(kind) => s
+            .parse::<f64>()
+            .map_or_else(|_| s.clone(), |ns| format!("T#{}ms", trim_number(ns / 1e6))),
+        Value::String(s) if !is_text(kind) => s.clone(),
         Value::String(s) => format!("'{s}'"),
         Value::Number(n) if is_time(kind) => {
             let ms = n.as_f64().unwrap_or(0.0) / 1e6;
@@ -216,7 +222,11 @@ pub fn literal(text: &str, kind: &str) -> Result<String, String> {
             }
         }
         V::String(s) => format!("'{}'", s.replace('$', "$$").replace('\'', "$'")),
-        other => other.to_json().to_string(),
+        // 64-bit numbers are text in JSON.
+        other => match other.to_json() {
+            Value::String(number) => number,
+            number => number.to_string(),
+        },
     })
 }
 
@@ -589,23 +599,65 @@ fn execute(job: &Job) -> Result<Outcome, String> {
         Vec::new(),
         |_| {},
     )?;
-    let mut command = std::process::Command::new(&job.runtime);
-    command
-        .arg("test")
-        .arg(&artifact.zip)
-        .args(["--cycle-ms", &job.plan.cycle_ms.to_string()])
-        .args(["--scans", &job.plan.scans.to_string()])
-        .args(["--trace", &job.plan.traces.join(",")]);
+    let outcome = run_built(job, &artifact, started);
+    crate::build::discard(&artifact);
+    outcome
+}
+
+/// The answer of the runtime as a command: one JSON object. One that takes longer than `limit`,
+/// as a loop in the program that never ends, is stopped.
+pub(crate) fn runtime_answer(
+    mut command: std::process::Command,
+    runtime: &std::path::Path,
+    limit: std::time::Duration,
+) -> Result<Value, String> {
+    use std::io::Read;
+    use std::process::Stdio;
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x0800_0000);
     }
-    let output = command
-        .output()
-        .map_err(|e| format!("{}: {e}", job.runtime.display()))?;
-    if !output.status.success() {
-        let error = String::from_utf8_lossy(&output.stderr);
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("{}: {e}", runtime.display()))?;
+    // Both are read while it runs, or a full pipe would hold it.
+    let read = |mut from: Box<dyn Read + Send>| {
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            let _ = from.read_to_end(&mut bytes);
+            bytes
+        })
+    };
+    let out = child.stdout.take().map(|s| read(Box::new(s)));
+    let err = child.stderr.take().map(|s| read(Box::new(s)));
+    let started = std::time::Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
+            break Some(status);
+        }
+        if started.elapsed() > limit {
+            let _ = child.kill();
+            let _ = child.wait();
+            break None;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    };
+    let bytes = |thread: Option<std::thread::JoinHandle<Vec<u8>>>| {
+        thread.and_then(|t| t.join().ok()).unwrap_or_default()
+    };
+    let (out, err) = (bytes(out), bytes(err));
+    let Some(status) = status else {
+        return Err(crate::i18n::format(
+            "The program did not finish within {} s; a loop in it may never end.",
+            &[&limit.as_secs().to_string()],
+        ));
+    };
+    if !status.success() {
+        let error = String::from_utf8_lossy(&err);
         return Err(error
             .lines()
             .last()
@@ -614,7 +666,25 @@ fn execute(job: &Job) -> Result<Outcome, String> {
             .trim()
             .to_owned());
     }
-    let answer: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
+    serde_json::from_slice(&out).map_err(|e| e.to_string())
+}
+
+/// The longest a test may take.
+const TEST_LIMIT: std::time::Duration = std::time::Duration::from_secs(120);
+
+fn run_built(
+    job: &Job,
+    artifact: &crate::build::Artifact,
+    started: std::time::Instant,
+) -> Result<Outcome, String> {
+    let mut command = std::process::Command::new(&job.runtime);
+    command
+        .arg("test")
+        .arg(&artifact.zip)
+        .args(["--cycle-ms", &job.plan.cycle_ms.to_string()])
+        .args(["--scans", &job.plan.scans.to_string()])
+        .args(["--trace", &job.plan.traces.join(",")]);
+    let answer = runtime_answer(command, &job.runtime, TEST_LIMIT)?;
     let mut outcome = evaluate(&job.plan, &answer);
     outcome.seconds = started.elapsed().as_secs_f64();
     Ok(outcome)
@@ -708,6 +778,11 @@ impl Studio {
             toolchain,
             runtime,
         })
+    }
+
+    /// Runs one test and waits for it (the command line).
+    pub(crate) fn run_test_now(&self, index: usize) -> Result<Outcome, String> {
+        execute(&self.test_job(index)?)
     }
 
     /// Runs the tests `indices` one after the other in the background.
@@ -1185,6 +1260,9 @@ mod tests {
         assert!(!check("<> 0", "DINT", serde_json::json!(0)));
         assert!(check("TRUE", "BOOL", serde_json::json!(true)));
         assert!(check("T#2s", "TIME", serde_json::json!(2_000_000_000i64)));
+        // As the runtime writes it.
+        assert!(check("T#2s", "TIME", serde_json::json!("2000000000")));
+        assert_eq!(shown(&serde_json::json!("2000000000"), "TIME"), "T#2000ms");
         assert!(check("'Ready'", "STRING", serde_json::json!("Ready")));
         assert!(Expect::parse("lots", "INT").is_err());
         assert_eq!(literal("21,5", "REAL").unwrap(), "21.5");

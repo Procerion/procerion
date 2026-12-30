@@ -108,8 +108,11 @@ Views by field of work in the scope: the menu, and the phasors of a three-phase 
   carries the Git history. Project and I/O reports as HTML, PDF and CSV.
 - Import from PLCopen XML and from CODESYS projects (through a local CODESYS
   installation), export to PLCopen XML.
-- Built-in help in English, Norwegian, German and French, an MCP server for
-  the help and the project, and an optional chat assistant (Claude or a local
+- A command line, `procerion-cli`, that makes, checks, builds and tests projects
+  for scripts, CI and agents ([docs/CLI.md](docs/CLI.md)).
+- Built-in help in English, Norwegian, German and French, MCP servers for
+  the help and the project ([docs/MCP.md](docs/MCP.md)): with one of them an AI
+  assistant can make, build, test and simulate a whole project; and an optional chat assistant (Claude or a local
   Ollama model).
 - User interface in English, Norwegian (bokmål), German and French.
 

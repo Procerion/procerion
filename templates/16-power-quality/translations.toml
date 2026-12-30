@@ -1,0 +1,46 @@
+# Texts of this template per language; see templates/README.md.
+
+[nb]
+name = "Strømkvalitet i en tavle"
+description = "Mål spenninger, strømmer, effekt, overharmoniske, ubalanse og spenningshendelser i en hovedtavle, med et simulert nett som går gjennom motorstart, spenningsdipp, avbrudd, kortslutning og mer. Ti skopvisninger er klare, med opptak å åpne."
+category = "Energi / Strømkvalitet"
+highlights = [
+    "Procerion Runtime-prosjekt med to tasker: Fast (1 ms) måler kurvene, Slow (100 ms) gjør resten; ST, FBD og SFC",
+    "En modell av nettet, en motor på 37 kW, en omformer, sol, en varmeovn og et kondensatorbatteri: kjører med Simuler, uten maskinvare",
+    "En demonstrasjon på 131 s: motorstart, kondensatortrinn, overharmoniske, ubalanse, dipp, spenningsstigning, avbrudd, flimmer, sol, kortslutning",
+    "RMS, effekt, cos φ, forvrengning, 5. og 7. overharmoniske, ubalanse og frekvens over ti perioder",
+    "Dipper, spenningsstigninger og avbrudd med dybde og varighet, en liste over de siste, og energi i begge retninger",
+    "Ti skopvisninger: kurver, strømkvalitet, visere, effekt, impedans, spenningshendelse, frekvenser, XY, sammenligning, langsomme verdier",
+    "Fem opptak å åpne i skopet uten PLS, fire tracer, og en svart boks som lagrer hver spenningshendelse",
+    "HMI med sidene Oversikt, Kvalitet, Hendelser, Anlegg og Alarmer (engelske tekster); åtte alarmer på engelsk og norsk; fem tester",
+]
+
+[de]
+name = "Netzqualität in einer Schaltanlage"
+description = "Spannungen, Ströme, Leistung, Oberschwingungen, Unsymmetrie und Spannungsereignisse in einer Hauptverteilung messen, mit einem simulierten Netz, das Motorstart, Spannungseinbruch, Unterbrechung, Kurzschluss und mehr durchläuft. Zehn Oszilloskop-Ansichten sind fertig, mit Aufzeichnungen zum Öffnen."
+category = "Energie / Netzqualität"
+highlights = [
+    "Procerion-Runtime-Projekt mit zwei Tasks: Fast (1 ms) misst die Kurven, Slow (100 ms) macht den Rest; ST, FBD und SFC",
+    "Ein Modell des Netzes, eines 37-kW-Motors, eines Umrichters, von PV, Heizer und Kondensatorbatterie: läuft mit Simulieren, ohne Hardware",
+    "Eine Vorführung von 131 s: Motorstart, Kondensatorstufen, Oberschwingungen, Unsymmetrie, Einbruch, Überhöhung, Unterbrechung, Flicker, PV, Kurzschluss",
+    "Effektivwerte, Leistung, cos φ, Verzerrung, 5. und 7. Oberschwingung, Unsymmetrie und Frequenz über zehn Perioden",
+    "Einbrüche, Überhöhungen und Unterbrechungen mit Tiefe und Dauer, eine Liste der letzten, und Energie in beide Richtungen",
+    "Zehn Ansichten: Kurven, Netzqualität, Zeiger, Leistung, Impedanz, Spannungsereignis, Frequenzen, XY, Vergleich, langsame Werte",
+    "Fünf Aufzeichnungen für das Oszilloskop ohne SPS, vier Traces und eine Blackbox, die jedes Spannungsereignis speichert",
+    "HMI mit den Seiten Übersicht, Qualität, Ereignisse, Anlage und Alarme (englische Texte); acht Alarme auf Englisch und Norwegisch; fünf Tests",
+]
+
+[fr]
+name = "Qualité de l'énergie dans un tableau"
+description = "Mesurer tensions, courants, puissance, harmoniques, déséquilibre et événements de tension dans un tableau principal, avec un réseau simulé qui passe par un démarrage de moteur, un creux, une coupure, un court-circuit et plus. Dix vues de l'oscilloscope sont prêtes, avec des enregistrements à ouvrir."
+category = "Énergie / Qualité de l'énergie"
+highlights = [
+    "Projet Procerion Runtime avec deux tâches : Fast (1 ms) mesure les ondes, Slow (100 ms) fait le reste ; ST, FBD et SFC",
+    "Un modèle du réseau, d'un moteur de 37 kW, d'un variateur, du solaire, d'un chauffage et de condensateurs : fonctionne avec Simuler, sans matériel",
+    "Une démonstration de 131 s : démarrage de moteur, condensateurs, harmoniques, déséquilibre, creux, surtension, coupure, papillotement, solaire, court-circuit",
+    "Valeurs efficaces, puissance, cos φ, distorsion, harmoniques 5 et 7, déséquilibre et fréquence sur dix périodes",
+    "Creux, surtensions et coupures avec profondeur et durée, une liste des derniers, et énergie dans les deux sens",
+    "Dix vues : ondes, qualité, phaseurs, puissance, impédance, événement de tension, fréquences, XY, comparaison, valeurs lentes",
+    "Cinq enregistrements à ouvrir dans l'oscilloscope sans automate, quatre traces, et une boîte noire qui garde chaque événement de tension",
+    "IHM avec les pages Vue d'ensemble, Qualité, Événements, Installation et Alarmes (textes anglais) ; huit alarmes en anglais et norvégien ; cinq tests",
+]

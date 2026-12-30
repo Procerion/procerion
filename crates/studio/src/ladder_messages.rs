@@ -170,7 +170,7 @@ mod tests {
         let mut studio = studio();
         studio.objects[0].ladder.rungs[0].output = "Lamp".into();
         let mut rung = ladder::Rung {
-            label: String::new(),
+            uid: String::new(), label: String::new(),
             output: String::new(),
             ..Default::default()
         };

@@ -1,0 +1,153 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Water : ST_Water;\n    Cmd : ST_Commands;\n    Order : ST_Order;\n    Halt : BOOL;\n    DryTrip : BOOL;\n    HpTrip : BOOL;\n    FloorTrip : BOOL;\n    ResetTrips : BOOL;\n    PressureGone : BOOL;\n    FloorHot : BOOL;\nEND_VAR\nVAR\n    BFirst : BOOL;                  (* pump B runs, and A stands by *)\n    RadiatorsWanted : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Too little water: everything stops",
+   "output": "DryTrip",
+   "branches": [
+    [
+     "PressureGone"
+    ]
+   ],
+   "coil": "Set",
+   "timer": {
+    "kind": "TON",
+    "preset_ms": 3000
+   }
+  },
+  {
+   "name": "Filled and reset",
+   "output": "DryTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT PressureGone"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Alarm from the heat pump",
+   "output": "HpTrip",
+   "branches": [
+    [
+     "Water.HpAlarm"
+    ]
+   ],
+   "coil": "Set"
+  },
+  {
+   "name": "Repaired and reset",
+   "output": "HpTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT Water.HpAlarm"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "The sequence goes back to its start",
+   "output": "Halt",
+   "branches": [
+    [
+     "DryTrip"
+    ],
+    [
+     "HpTrip"
+    ]
+   ],
+   "coil": "Rising"
+  },
+  {
+   "name": "Too hot for the floor",
+   "output": "FloorTrip",
+   "branches": [
+    [
+     "FloorHot"
+    ]
+   ],
+   "coil": "Set",
+   "timer": {
+    "kind": "TON",
+    "preset_ms": 3000
+   }
+  },
+  {
+   "name": "The floor is reset",
+   "output": "FloorTrip",
+   "branches": [
+    [
+     "ResetTrips",
+     "NOT FloorHot"
+    ]
+   ],
+   "coil": "Reset"
+  },
+  {
+   "name": "Water to the radiators",
+   "output": "RadiatorsWanted",
+   "branches": [
+    [
+     "Order.Heating",
+     "NOT DryTrip"
+    ],
+    [
+     "Order.Exercise",
+     "NOT DryTrip"
+    ]
+   ]
+  },
+  {
+   "name": "Radiator pump A",
+   "output": "Cmd.RadiatorPumpA",
+   "branches": [
+    [
+     "RadiatorsWanted",
+     "NOT BFirst",
+     "NOT Water.PumpAFault"
+    ],
+    [
+     "RadiatorsWanted",
+     "BFirst",
+     "Water.PumpBFault",
+     "NOT Water.PumpAFault"
+    ]
+   ]
+  },
+  {
+   "name": "Radiator pump B",
+   "output": "Cmd.RadiatorPumpB",
+   "branches": [
+    [
+     "RadiatorsWanted",
+     "BFirst",
+     "NOT Water.PumpBFault"
+    ],
+    [
+     "RadiatorsWanted",
+     "NOT BFirst",
+     "Water.PumpAFault",
+     "NOT Water.PumpBFault"
+    ]
+   ]
+  },
+  {
+   "name": "Floor heating pump",
+   "output": "Cmd.FloorPump",
+   "branches": [
+    [
+     "Order.Heating",
+     "NOT DryTrip",
+     "NOT FloorTrip"
+    ],
+    [
+     "Order.Exercise",
+     "NOT DryTrip",
+     "NOT FloorTrip"
+    ]
+   ]
+  }
+ ]
+}

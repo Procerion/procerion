@@ -1,0 +1,233 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Rail : ST_Rail;\n    Passenger : ST_Train;\n    Goods : ST_Train;\n    WestFailed : BOOL;\n    EastFailed : BOOL;\n    GateFailed : BOOL;\n    ServiceWanted : BOOL;\nEND_VAR\nVAR\n    ShortCircuit : BOOL;\n    StopPressed : BOOL;\n    NoContact : BOOL;\n    PointsFault : BOOL;\n    BarrierFault : BOOL;\n    TrainLate : BOOL;\n    LongWait : BOOL;\n    WaitLimit : TIME := T#30s;      (* for a train at a red signal *)\n    AllGood : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Short circuit in the rails",
+   "blocks": [
+    {
+     "kind": "and",
+     "name": "Now",
+     "inputs": {
+      "IN1": "Rail.Short",
+      "IN2": "Rail.Online"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "ShortCircuit",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Now"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Somebody pressed stop",
+   "blocks": [
+    {
+     "kind": "and",
+     "name": "Now",
+     "inputs": {
+      "IN1": "Rail.Stopped",
+      "IN2": "Rail.Online"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "StopPressed",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Now"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "No contact with the command station",
+   "blocks": [
+    {
+     "kind": "and",
+     "name": "Missed",
+     "inputs": {
+      "IN1": "ServiceWanted",
+      "IN2": {
+       "block": "Answers",
+       "not": true
+      }
+     }
+    },
+    {
+     "kind": "input",
+     "name": "Answers",
+     "variable": "Rail.Online"
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Missed"
+      },
+      "PT": "T#2s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "NoContact",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Points that do not move",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Either",
+     "inputs": {
+      "IN1": "WestFailed",
+      "IN2": "EastFailed"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "PointsFault",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Either"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Barriers that do not come down",
+   "blocks": [
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": "GateFailed",
+      "PT": "T#1s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "BarrierFault",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "A train that did not arrive",
+   "blocks": [
+    {
+     "kind": "or",
+     "name": "Either",
+     "inputs": {
+      "IN1": "Passenger.Late",
+      "IN2": "Goods.Late"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "TrainLate",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Either"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "A train waits long",
+   "comment": "Something stands in the way: a lost carriage, points or barriers",
+   "blocks": [
+    {
+     "kind": "ton",
+     "name": "First",
+     "inputs": {
+      "IN": "Passenger.Waiting",
+      "PT": "WaitLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Second",
+     "inputs": {
+      "IN": "Goods.Waiting",
+      "PT": "WaitLimit"
+     }
+    },
+    {
+     "kind": "or",
+     "name": "Either",
+     "inputs": {
+      "IN1": {
+       "block": "First"
+      },
+      "IN2": {
+       "block": "Second"
+      }
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LongWait",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Either"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "All good",
+   "blocks": [
+    {
+     "kind": "nor",
+     "name": "None",
+     "inputs": {
+      "IN1": "ShortCircuit",
+      "IN2": "StopPressed",
+      "IN3": "NoContact",
+      "IN4": "PointsFault",
+      "IN5": "BarrierFault",
+      "IN6": "TrainLate",
+      "IN7": "LongWait"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "AllGood",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "None"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

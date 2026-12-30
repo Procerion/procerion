@@ -16,16 +16,22 @@ Der Assistent ist ein Chat in Studio, der Sie durch das ganze Projekt begleitet:
 
 - Die Hilfeseiten und Beispiele lesen und mit denselben Schaltflächennamen antworten, die Studio zeigt.
 - Eine Projektvorlage von der Startseite vorschlagen und ihre README und Quellen lesen, damit Sie mit einem funktionierenden Programm beginnen.
-- Das Projekt lesen: Geräte, Objekte, ST-Quellen, FBD und Ladder sowie Fehler und Warnungen aus ST-Prüfung und Build.
-- Einen Vorschlag mit derselben Prüfung wie „ST prüfen“ kontrollieren, bevor Sie ihn sehen, ohne das Projekt zu ändern.
-- Einen Probe-Build mit dem echten Compiler für Ihre Steuerung machen, von einem Vorschlag oder vom Projekt, wie es ist, um zu finden, was „ST prüfen“ nicht sieht. Nichts wird hochgeladen, und Ihr eigener letzter Build bleibt.
-- Die Watch-Werte lesen und sehen, welche Variablen geforct sind, während Sie testen. Er kann nicht schreiben oder forcen.
-- Eine Änderung an Main oder einem ST-Objekt vorschlagen. Sie sehen die Änderung Zeile für Zeile und wählen Änderung übernehmen oder Ablehnen. Eine übernommene Änderung lässt sich mit Strg+Z rückgängig machen.
+- Mit Claude: das ganze Projekt erstellen und ändern. Er arbeitet an einem Entwurf, einer Kopie des Projekts, wie es in Studio geöffnet ist, und kann ST schreiben, FBD, Ladder und SFC zeichnen, Bedienbilder (HMI), Alarme, Rezepte, Traces und Tests anlegen, eine SPS und Bibliotheken hinzufügen und die Tasks einrichten.
+- Den Entwurf auf Ihrem Computer prüfen, erstellen, testen und simulieren, bevor er Ihnen etwas zeigt. Nichts wird hochgeladen, und Ihr eigener letzter Build bleibt.
+- Alles als einen Vorschlag zeigen, mit dem, was neu, geändert und entfernt ist. Klicken Sie auf eine geänderte ST-Quelle, um sie Zeile für Zeile zu sehen. „Ins Projekt übernehmen“ setzt ihn ein, „Zurücknehmen“ entfernt ihn wieder, solange Sie das Projekt danach nicht geändert haben, und „Ablehnen“ verwirft den Entwurf.
+- Fehler und Warnungen, die Watch-Werte und die geforcten Variablen lesen, während Sie testen. Er kann nicht in die SPS schreiben oder forcen.
+- Mit einem lokalen Modell in Ollama: das Projekt lesen, ST prüfen und probeweise erstellen und jeweils eine Änderung an Main oder einem ST-Objekt vorschlagen. „Änderung übernehmen“ setzt sie ein, und Strg+Z macht sie rückgängig.
+
+## Gut zu wissen
+
+- Ein Vorschlag ist nicht gespeichert: Speichern Sie das Projekt nach dem Übernehmen. Sind Sie mit der SPS verbunden, wird die Verbindung beim Übernehmen getrennt; das Programm auf der SPS bleibt unverändert.
+- Ändern Sie das Projekt, während der Assistent arbeitet, sagt die Karte das vor dem Übernehmen.
+- Um das Programm ohne SPS auszuprobieren, übernehmen Sie den Vorschlag und drücken Simulieren.
 
 ## Was er nicht kann
 
-- Speichern, einen Build behalten, hochladen, forcen oder die Steuerung starten und stoppen. Das tun Sie selbst.
-- FBD und Ladder ändern.
+- Speichern, hochladen, forcen oder die Steuerung starten und stoppen. Das tun Sie selbst.
+- E/A-Module, Koppler und KNX einrichten. Das tun Sie in der Geräteansicht.
 
 ## Datenschutz
 

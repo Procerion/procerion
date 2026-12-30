@@ -1,0 +1,130 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Figures : ST_Figures;\n    AskSide : BOOL;\n    AskMain : BOOL;\n    Trip : BOOL;\nEND_VAR\nVAR\n    QueueLimit : INT := 25;         (* cars that stand still *)\n    WaitLimit : TIME := T#90s;      (* for people *)\n    LongQueue : BOOL;\n    LongWait : BOOL;\n    LoopFault : BOOL;\n    AllGood : BOOL;\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Long queues",
+   "blocks": [
+    {
+     "kind": "gt",
+     "name": "Many",
+     "type": "INT",
+     "inputs": {
+      "IN1": "Figures.Queue",
+      "IN2": "QueueLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": {
+       "block": "Many"
+      },
+      "PT": "T#60s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LongQueue",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "People wait too long",
+   "blocks": [
+    {
+     "kind": "ton",
+     "name": "SideLong",
+     "inputs": {
+      "IN": "AskSide",
+      "PT": "WaitLimit"
+     }
+    },
+    {
+     "kind": "ton",
+     "name": "MainLong",
+     "inputs": {
+      "IN": "AskMain",
+      "PT": "WaitLimit"
+     }
+    },
+    {
+     "kind": "or",
+     "name": "Either",
+     "inputs": {
+      "IN1": {
+       "block": "SideLong"
+      },
+      "IN2": {
+       "block": "MainLong"
+      }
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LongWait",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Either"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "The loop of the side road",
+   "blocks": [
+    {
+     "kind": "ton",
+     "name": "Lasting",
+     "inputs": {
+      "IN": "Sens.SideLoopFault",
+      "PT": "T#2s"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "LoopFault",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "Lasting"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "All good",
+   "blocks": [
+    {
+     "kind": "nor",
+     "name": "None",
+     "inputs": {
+      "IN1": "LongQueue",
+      "IN2": "LongWait",
+      "IN3": "LoopFault",
+      "IN4": "Trip"
+     }
+    },
+    {
+     "kind": "output",
+     "variable": "AllGood",
+     "type": "BOOL",
+     "inputs": {
+      "IN": {
+       "block": "None"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

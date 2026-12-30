@@ -1,0 +1,39 @@
+{
+ "declarations": "VAR_EXTERNAL\n    Air : ST_Air;\n    Cmd : ST_Commands;\n    Unit : ST_Unit;\n    Order : ST_Order;\n    Scene : ST_Scene;\n    PressureSetpoint : REAL;\n    Halt : BOOL;\n    FrostTrip : BOOL;\n    ResetStop : BOOL;\nEND_VAR\nVAR\n    PressureKp : REAL := 0.12;      (* supply fan [% per Pa] *)\n    PressureTi : TIME := T#3s;\n    ExtractShare : REAL := 1.03;    (* a little more out than in keeps the walls dry *)\n    TemperatureKp : REAL := 2.0;    (* [% per K] *)\n    TemperatureTi : TIME := T#18s;\n    TemperatureOut : REAL;          (* 0 cooling, 28 to 62 the wheel, 100 heating [%] *)\n    FrostValve : REAL;              (* [%] *)\nEND_VAR\n",
+ "networks": [
+  {
+   "name": "Supply fan",
+   "comment": "Holds the duct pressure the zones need",
+   "blocks": [ { "kind": "user_fb", "fb": "FB_PI", "name": "PressureLoop", "inputs": { "Enable": "Unit.SupplyOn", "SP": "PressureSetpoint", "PV": "Air.P_Duct", "Kp": "PressureKp", "Ti": "PressureTi", "HighLimit": "100.0" } }, { "kind": "output", "variable": "Cmd.SupplySpeed", "type": "REAL", "inputs": { "IN": { "block": "PressureLoop", "pin": "Y" } } } ]
+  },
+  {
+   "name": "Extract fan",
+   "comment": "Follows the supply air; full speed in a fire",
+   "blocks": [ { "kind": "mul", "name": "Follow", "type": "REAL", "inputs": { "IN1": "Air.V_Sup", "IN2": "ExtractShare" } }, { "kind": "max", "name": "Least", "type": "REAL", "inputs": { "IN1": { "block": "Follow" }, "IN2": "1500.0" } }, { "kind": "user_fb", "fb": "FB_PI", "name": "ExtractLoop", "inputs": { "Enable": "Unit.ExtractOn", "SP": { "block": "Least" }, "PV": "Air.V_Ext", "Kp": "0.002", "Ti": "T#4s" } }, { "kind": "sel", "name": "Smoke", "type": "REAL", "inputs": { "G": "Unit.FireMode", "IN0": { "block": "ExtractLoop", "pin": "Y" }, "IN1": "100.0" } }, { "kind": "output", "variable": "Cmd.ExtractSpeed", "type": "REAL", "inputs": { "IN": { "block": "Smoke" } } } ]
+  },
+  {
+   "name": "Supply temperature",
+   "comment": "One controller, then cooling, wheel and heating in turn",
+   "blocks": [ { "kind": "user_fb", "fb": "FB_PI", "name": "TemperatureLoop", "inputs": { "Enable": "Unit.Running", "SP": "Order.SupplyTemperature", "PV": "Air.T_Sup", "Kp": "TemperatureKp", "Ti": "TemperatureTi", "StartValue": "64.0" }, "outputs": { "Y": "TemperatureOut" } } ]
+  },
+  {
+   "name": "Cooling, wheel",
+   "blocks": [ { "kind": "user_fb", "fb": "FB_Split", "name": "CoolingPart", "inputs": { "X": "TemperatureOut", "From0": "24.0", "At100": "0.0" } }, { "kind": "output", "variable": "Cmd.CoolingValve", "type": "REAL", "inputs": { "IN": { "block": "CoolingPart", "pin": "Y" } } }, { "kind": "user_fb", "fb": "FB_Split", "name": "WheelPart", "inputs": { "X": "TemperatureOut", "From0": "28.0", "At100": "62.0" } }, { "kind": "output", "variable": "Cmd.Wheel", "type": "REAL", "inputs": { "IN": { "block": "WheelPart", "pin": "Y" } } } ]
+  },
+  {
+   "name": "Heating with frost protection",
+   "comment": "Cold return water opens the valve; preheating before the air comes",
+   "blocks": [ { "kind": "user_fb", "fb": "FB_Split", "name": "HeatingPart", "inputs": { "X": "TemperatureOut", "From0": "66.0", "At100": "100.0" } }, { "kind": "user_fb", "fb": "FB_Split", "name": "FrostPart", "inputs": { "X": "Air.T_Water", "From0": "18.0", "At100": "9.0" }, "outputs": { "Y": "FrostValve" } }, { "kind": "sel", "name": "Warm", "type": "REAL", "inputs": { "G": "Unit.Preheat", "IN0": "0.0", "IN1": "50.0" } }, { "kind": "max", "name": "Highest", "type": "REAL", "inputs": { "IN1": { "block": "HeatingPart", "pin": "Y" }, "IN2": { "block": "FrostPart", "pin": "Y" }, "IN3": { "block": "Warm" } } }, { "kind": "output", "variable": "Cmd.HeatingValve", "type": "REAL", "inputs": { "IN": { "block": "Highest" } } } ]
+  },
+  {
+   "name": "Frost stop",
+   "comment": "Stays until it is reset",
+   "blocks": [ { "kind": "lt", "name": "Cold", "type": "REAL", "inputs": { "IN1": "Air.T_Water", "IN2": "7.0" } }, { "kind": "and", "name": "WithAir", "inputs": { "IN1": { "block": "Cold" }, "IN2": "Unit.SupplyOn" } }, { "kind": "ton", "name": "Lasting", "inputs": { "IN": { "block": "WithAir" }, "PT": "T#5s" } }, { "kind": "sr", "name": "Kept", "inputs": { "S1": { "block": "Lasting" }, "R": "ResetStop" } }, { "kind": "output", "variable": "FrostTrip", "inputs": { "IN": { "block": "Kept" } } } ]
+  },
+  {
+   "name": "Halt",
+   "comment": "One scan: the sequence goes back to Off",
+   "blocks": [ { "kind": "or", "name": "Any", "inputs": { "IN1": "FrostTrip", "IN2": "Scene.Fire" } }, { "kind": "r_trig", "name": "Edge", "inputs": { "CLK": { "block": "Any" } } }, { "kind": "output", "variable": "Halt", "inputs": { "IN": { "block": "Edge" } } } ]
+  }
+ ]
+}

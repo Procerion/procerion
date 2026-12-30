@@ -176,7 +176,7 @@ impl Net {
         template.input_values.clear();
         template.output_values.clear();
         Self {
-            network: networks::Network {
+            network: networks::Network { uid: String::new(),
                 enabled: true,
                 id,
                 name: name.into(),

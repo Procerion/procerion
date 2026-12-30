@@ -121,6 +121,12 @@ PROCERION_EXPORT void procerion_sync_threads(uint32_t threads);
  */
 PROCERION_EXPORT uint32_t procerion_take_fault(char *out, uint32_t size);
 
+/*
+ * Optional (runtime v0.96.0), for a simulation: from now on UTC_SECONDS() gives utc plus the
+ * time the running task was released at, not the computer's clock.
+ */
+PROCERION_EXPORT void procerion_simulate_utc(int64_t utc);
+
 /* Located variables. */
 PROCERION_EXPORT uint32_t procerion_located_count(void);
 PROCERION_EXPORT uint32_t procerion_located_info(uint32_t index, procerion_located *out);

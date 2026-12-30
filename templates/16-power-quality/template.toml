@@ -1,0 +1,17 @@
+schema_version = 1
+id = "org.procerion.power-quality"
+name = "Power quality in a switchboard"
+description = "Measure voltages, currents, power, harmonics, unbalance and voltage events in a main switchboard, with a simulated network that goes through a motor start, a dip, an interruption, a short circuit and more. Ten scope views are ready, with recordings to open."
+category = "Energy / Power quality"
+order = 19
+project = "PowerQuality.procerion"
+highlights = [
+    "Procerion Runtime project with two tasks: Fast (1 ms) measures the waves, Slow (100 ms) does the rest; ST, FBD and SFC",
+    "A model of the network, a 37 kW motor, a drive, solar, a heater and a capacitor bank: runs with Simulate, without hardware",
+    "A demonstration of 131 s: motor start, capacitor steps, harmonics, unbalance, dip, swell, interruption, flicker, solar, short circuit",
+    "RMS, power, cos φ, distortion, 5th and 7th harmonic, unbalance and frequency over ten periods",
+    "Dips, swells and interruptions with depth and duration, a list of the latest, and energy in both directions",
+    "Ten scope views: waves, power quality, phasors, power, impedance, voltage event, frequencies, XY, comparison, slow values",
+    "Five recordings to open in the scope without a PLC, four traces, and a black box that saves every voltage event",
+    "HMI with the pages Overview, Quality, Events, Plant and Alarms; eight alarms in English and Norwegian; five tests",
+]

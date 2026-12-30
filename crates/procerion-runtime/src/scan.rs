@@ -534,6 +534,12 @@ impl Scanner {
         self.simulated_period = Some(period_ns);
     }
 
+    /// UTC_SECONDS() in the program gives `utc` in the first scan and follows the simulated
+    /// clock from there (runtime v0.96.0; a program built before keeps the computer's clock).
+    pub fn simulate_utc(&mut self, utc: i64) {
+        self.program.simulate_utc(utc);
+    }
+
     /// The fault in the program's code from the last scan, if any.
     pub fn take_program_fault(&mut self) -> Option<String> {
         self.program_fault.take()

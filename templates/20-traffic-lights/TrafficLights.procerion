@@ -1,0 +1,8390 @@
+schema_version = 11
+main = ""
+dialect = "portable"
+
+[information]
+id = "prj-e0a730189c4b9e61ae60b5d6bed4bb66"
+name = "Traffic lights at a junction"
+customer = ""
+site = ""
+responsible = ""
+contact = ""
+revision = ""
+status = ""
+description = ""
+notes = ""
+
+[[information.visualizations]]
+id = "junction"
+name = "Junction"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "overview"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 56
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 12
+y = 4
+width = 250
+height = 48
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Traffic lights"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 270
+y = 10
+width = 220
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MODETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 500
+y = 10
+width = 220
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "STAGETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 730
+y = 10
+width = 100
+height = 36
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "BOARD.CLOCKTEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 850
+y = 8
+width = 200
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Flashes for a fault"
+binding = "TRIP"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1150
+y = 8
+width = 120
+height = 40
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "All good"
+binding = "LIMIT.ALLGOOD"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 56
+width = 170
+height = 664
+
+[information.visualizations.design.widgets.preset]
+kind = "button_rail"
+title = ""
+binding = ""
+button_margin = 2
+rail_layout = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Overview"
+target = "overview"
+icon = "house"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Greens"
+target = "greens"
+icon = "activity"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Waiting"
+target = "waiting"
+icon = "gauge"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Settings"
+target = "settings"
+icon = "sliders-horizontal"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Traffic"
+target = "traffic"
+icon = "wrench"
+height = 52
+alignment = "top"
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Alarms"
+target = "alarms"
+icon = "bell"
+height = 52
+alignment = "top"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#111821"
+border_width = 0
+radius = 0
+button_background = "#111821"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 206
+height = 300
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 198
+y = 86
+width = 194
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Main road"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 202
+y = 126
+width = 186
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red"
+binding = "OUT.MAINRED"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Yellow"
+binding = "OUT.MAINYELLOW"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Green"
+binding = "OUT.MAINGREEN"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 226
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "MAINROAD.GREENFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 302
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Red for"
+binding = "MAINROAD.REDFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 407
+y = 80
+width = 206
+height = 300
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 413
+y = 86
+width = 194
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Left turns"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 417
+y = 126
+width = 186
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red"
+binding = "OUT.LEFTRED"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Yellow"
+binding = "OUT.LEFTYELLOW"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Green"
+binding = "OUT.LEFTGREEN"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 415
+y = 226
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "LEFTTURN.GREENFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 415
+y = 302
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Red for"
+binding = "LEFTTURN.REDFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 622
+y = 80
+width = 206
+height = 300
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 628
+y = 86
+width = 194
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Side road"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 632
+y = 126
+width = 186
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red"
+binding = "OUT.SIDERED"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Yellow"
+binding = "OUT.SIDEYELLOW"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Green"
+binding = "OUT.SIDEGREEN"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 630
+y = 226
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "SIDEROAD.GREENFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 630
+y = 302
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Red for"
+binding = "SIDEROAD.REDFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 837
+y = 80
+width = 206
+height = 300
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 843
+y = 86
+width = 194
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Walk, side road"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 847
+y = 126
+width = 186
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red"
+binding = "OUT.WALKSIDERED"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Green"
+binding = "OUT.WALKSIDEGREEN"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 845
+y = 226
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "WALKSIDE.GREENFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 845
+y = 302
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Red for"
+binding = "WALKSIDE.REDFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1052
+y = 80
+width = 206
+height = 300
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1058
+y = 86
+width = 194
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Walk, main road"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 1062
+y = 126
+width = 186
+height = 96
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red"
+binding = "OUT.WALKMAINRED"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Green"
+binding = "OUT.WALKMAINGREEN"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 1060
+y = 226
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "WALKMAIN.GREENFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1060
+y = 302
+width = 190
+height = 72
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Red for"
+binding = "WALKMAIN.REDFOR"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 1066
+height = 40
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 444
+width = 342
+height = 60
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Reset after a fault"
+target = ""
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "RESETTRIPS"
+kind = "momentary"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#2b4a6b"
+border = "#2a3747"
+border_width = 1
+radius = 6
+button_background = "#2b4a6b"
+button_text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 516
+width = 342
+height = 184
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "Someone waits"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Left turns"
+binding = "LEFTWAITS"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Side road"
+binding = "SIDEWAITS"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Across the side road"
+binding = "ASKSIDE"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Across the main road"
+binding = "ASKMAIN"
+severity = "medium"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 546
+y = 444
+width = 172
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Cars that stand still"
+binding = "FIGURES.QUEUE"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "20"
+alarm_high = "35"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 726
+y = 444
+width = 172
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "A car waits, lately"
+binding = "FIGURES.WAITNOW"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.limits]
+warn_high = "35"
+alarm_high = "60"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 906
+y = 444
+width = 172
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Cars per hour"
+binding = "FIGURES.CARSPERHOUR"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1086
+y = 444
+width = 172
+height = 90
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "The last round"
+binding = "FIGURES.CYCLE"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 546
+y = 546
+width = 352
+height = 154
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Cars that stand still"
+binding = "FIGURES.QUEUE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 908
+y = 546
+width = 350
+height = 154
+panel = "overview"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "A car waits, lately [s]"
+binding = "FIGURES.WAITNOW"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 346
+height = 390
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 86
+width = 330
+height = 40
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Main road"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 132
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "MAINROAD.GREENFOR"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 370
+y = 132
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Longest"
+binding = "NEED.MAXMAIN"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 222
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Since the last car"
+binding = "NEED.MAINEMPTY"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 370
+y = 222
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Others have waited"
+binding = "NEED.MAINWAITED"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 312
+width = 330
+height = 40
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The green may end"
+binding = "MAINMAYEND"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 200
+y = 358
+width = 330
+height = 104
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = ""
+binding = "MAINROAD.GREENFOR"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 552
+y = 80
+width = 346
+height = 390
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 560
+y = 86
+width = 330
+height = 40
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Left turns"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 560
+y = 132
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "LEFTTURN.GREENFOR"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 730
+y = 132
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Longest"
+binding = "NEED.MAXLEFT"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 560
+y = 222
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Since the last car"
+binding = "NEED.LEFTEMPTY"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 730
+y = 222
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Others have waited"
+binding = "NEED.LEFTWAITED"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 560
+y = 312
+width = 330
+height = 40
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The green may end"
+binding = "LEFTMAYEND"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 560
+y = 358
+width = 330
+height = 104
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = ""
+binding = "LEFTTURN.GREENFOR"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 912
+y = 80
+width = 346
+height = 390
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 920
+y = 86
+width = 330
+height = 40
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "Side road"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 920
+y = 132
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Green for"
+binding = "SIDEROAD.GREENFOR"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1090
+y = 132
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Longest"
+binding = "NEED.MAXSIDE"
+unit = "s"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 920
+y = 222
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Since the last car"
+binding = "NEED.SIDEEMPTY"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1090
+y = 222
+width = 160
+height = 80
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Others have waited"
+binding = "NEED.SIDEWAITED"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 920
+y = 312
+width = 330
+height = 40
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The green may end"
+binding = "SIDEMAYEND"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+border_width = 0
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 920
+y = 358
+width = 330
+height = 104
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = ""
+binding = "SIDEROAD.GREENFOR"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 482
+width = 346
+height = 218
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "Loops"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main road, stop line"
+binding = "SENS.MAINSTOP"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main road, 35 m before"
+binding = "SENS.MAINFAR"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Left turns"
+binding = "SENS.LEFTSTOP"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Side road, stop line"
+binding = "SENS.SIDESTOP"
+severity = "info"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Side road, 35 m before"
+binding = "SENS.SIDEFAR"
+severity = "info"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 552
+y = 482
+width = 346
+height = 218
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "Goes first"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Bus on the main road"
+binding = "NEED.BUSFIRST"
+severity = "medium"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Ambulance on the side road"
+binding = "SENS.AMBULANCE"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 912
+y = 482
+width = 346
+height = 218
+panel = "greens"
+
+[information.visualizations.design.widgets.preset]
+kind = "status_list"
+title = "Watched"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Two greens that cross"
+binding = "CONFLICTTRIP"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A red lamp is dark"
+binding = "REDTRIP"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The loop of the side road"
+binding = "LIMIT.LOOPFAULT"
+severity = "medium"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 206
+height = 110
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Main road"
+binding = "FIGURES.WAITMAIN"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 407
+y = 80
+width = 206
+height = 110
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Left turns"
+binding = "FIGURES.WAITLEFT"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 622
+y = 80
+width = 206
+height = 110
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Side road"
+binding = "FIGURES.WAITSIDE"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 837
+y = 80
+width = 206
+height = 110
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "All cars"
+binding = "FIGURES.WAITCARS"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1052
+y = 80
+width = 206
+height = 110
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "People"
+binding = "FIGURES.WAITWALK"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 202
+width = 640
+height = 250
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "All cars, since the reset [s]"
+binding = "FIGURES.WAITCARS"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 464
+width = 640
+height = 236
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Cars per hour"
+binding = "FIGURES.CARSPERHOUR"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 844
+y = 202
+width = 414
+height = 250
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "table"
+title = "Since the reset"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Cars"
+binding = "FIGURES.CARS"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "People"
+binding = "FIGURES.PEOPLE"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The last bus waited"
+binding = "FIGURES.BUSWAIT"
+unit = "s"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The last ambulance waited"
+binding = "FIGURES.AMBULANCEWAIT"
+unit = "s"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 844
+y = 464
+width = 414
+height = 150
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Compare"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Fixed times, without the loops"
+binding = "FIXEDPLAN"
+kind = "switch"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 844
+y = 626
+width = 414
+height = 74
+panel = "waiting"
+
+[information.visualizations.design.widgets.preset]
+kind = "button"
+title = ""
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.actions]]
+label = "Count again from zero"
+target = ""
+
+[information.visualizations.design.widgets.preset.actions.command]
+path = "BOARD.RESETFIGURES"
+kind = "momentary"
+confirm = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#2b4a6b"
+border = "#2a3747"
+border_width = 1
+radius = 6
+button_background = "#2b4a6b"
+button_text = "#ffffff"
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 528
+height = 300
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "By the traffic"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main road, longest green"
+binding = "NEED.MAXMAIN"
+unit = "s"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "15"
+max = "90"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Left turns, longest green"
+binding = "NEED.MAXLEFT"
+unit = "s"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "6"
+max = "40"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Side road, longest green"
+binding = "NEED.MAXSIDE"
+unit = "s"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "8"
+max = "60"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The queue has gone after"
+binding = "NEED.GAP"
+unit = "s"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "1.5"
+max = "6"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A bus gets no more than"
+binding = "NEED.BUSHOLD"
+kind = "time"
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0s"
+max = "60s"
+time = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 732
+y = 80
+width = 526
+height = 300
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Fixed times"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Use them"
+binding = "FIXEDPLAN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main road"
+binding = "NEED.PLANMAIN"
+unit = "s"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "15"
+max = "90"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Left turns"
+binding = "NEED.PLANLEFT"
+unit = "s"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "6"
+max = "40"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Side road"
+binding = "NEED.PLANSIDE"
+unit = "s"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "8"
+max = "60"
+keypad = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 392
+width = 528
+height = 308
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "At night"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Flash at night"
+binding = "BOARD.NIGHTFLASH"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "From"
+binding = "BOARD.NIGHTFROM"
+unit = "h"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "20"
+max = "24"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "To"
+binding = "BOARD.NIGHTTO"
+unit = "h"
+kind = "number"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "3"
+max = "9"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Flash now"
+binding = "FORCENIGHT"
+kind = "switch"
+confirm = true
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 732
+y = 392
+width = 526
+height = 308
+panel = "settings"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "For safety: only in the program"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Across the side road, flashes"
+binding = "GROUP.CLEARSIDE"
+unit = "s"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Across the main road, flashes"
+binding = "GROUP.CLEARMAIN"
+unit = "s"
+decimals = 0
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red for all after cars"
+binding = "GROUP.BETWEEN.AFTERCARS"
+unit = "s"
+decimals = 1
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red for all after people"
+binding = "GROUP.BETWEEN.AFTERPEOPLE"
+unit = "s"
+decimals = 1
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "traffic"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 528
+height = 150
+panel = "traffic"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Demonstration"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Go through the day"
+binding = "DEMORUN.RUN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Rounds"
+binding = "DEMORUN.ROUNDS"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 242
+width = 528
+height = 60
+panel = "traffic"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 314
+width = 528
+height = 386
+panel = "traffic"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Traffic, when it is off"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Main road, each way"
+binding = "SCENE.MAINFLOW"
+unit = "1/h"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "1200"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Left turns, each way"
+binding = "SCENE.LEFTFLOW"
+unit = "1/h"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "400"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Side road, each way"
+binding = "SCENE.SIDEFLOW"
+unit = "1/h"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "800"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "People, each crossing"
+binding = "SCENE.WALKFLOW"
+unit = "1/h"
+kind = "number"
+decimals = 0
+
+[information.visualizations.design.widgets.preset.rows.input]
+min = "0"
+max = "600"
+keypad = true
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Less outside the busiest hours"
+binding = "SCENE.FOLLOWDAY"
+kind = "switch"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 732
+y = 80
+width = 526
+height = 300
+panel = "traffic"
+
+[information.visualizations.design.widgets.preset]
+kind = "parameters"
+title = "Now"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A bus on the main road"
+binding = "SCENE.BUS"
+unit = "Send"
+kind = "button"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "An ambulance on the side road"
+binding = "SCENE.AMBULANCE"
+unit = "Send"
+kind = "button"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The loop of the side road is broken"
+binding = "SCENE.LOOPBROKEN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Red lamps of the main road are dark"
+binding = "SCENE.REDBROKEN"
+kind = "switch"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A relay sticks: green for people"
+binding = "SCENE.RELAYSTUCK"
+kind = "switch"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 732
+y = 392
+width = 526
+height = 308
+panel = "traffic"
+
+[information.visualizations.design.widgets.preset]
+kind = "trend"
+title = "Cars that stand still"
+binding = "FIGURES.QUEUE"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 180
+y = 64
+width = 1092
+height = 648
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0e141b"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 192
+y = 80
+width = 1066
+height = 620
+panel = "alarms"
+
+[information.visualizations.design.widgets.preset]
+kind = "alarm_list"
+title = "Alarms"
+binding = ""
+plc_alarms = true
+button_margin = 2
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Two greens that cross each other: the signals flash"
+binding = "Limit.Alarm_Conflict_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "To grønne som krysser hverandre: signalene blinker"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "A red lamp is dark: the signals flash"
+binding = "Limit.Alarm_RedLamp_Active"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "En rød lampe er mørk: signalene blinker"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "The loop of the side road is broken: it gets a green in every round"
+binding = "Limit.Alarm_Loop_Active"
+severity = "medium"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Sløyfa i sideveien er brutt: den får grønt i hver runde"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Long queues for more than a minute"
+binding = "Limit.Alarm_Queue_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Lange køer i mer enn ett minutt"
+
+[[information.visualizations.design.widgets.preset.rows]]
+label = "Someone has waited 90 seconds to cross"
+binding = "Limit.Alarm_People_Active"
+severity = "low"
+plc = true
+
+[information.visualizations.design.widgets.preset.rows.labels]
+nb = "Noen har ventet 90 sekunder på å krysse"
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations]]
+id = "map"
+name = "Map"
+
+[information.visualizations.design]
+target = "web"
+canvas = "wide"
+start_panel = "map"
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 0
+width = 1280
+height = 720
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "panel"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#1d3127"
+border_width = 0
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 600
+y = 0
+width = 80
+height = 720
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#39434d"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 0
+y = 324
+width = 1280
+height = 120
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#39434d"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 545
+y = 326
+width = 34
+height = 116
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#5d6b78"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 701
+y = 326
+width = 34
+height = 116
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#5d6b78"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 602
+y = 272
+width = 76
+height = 32
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#5d6b78"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 602
+y = 464
+width = 76
+height = 32
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#5d6b78"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 35
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[1]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1211
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[1]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 81
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[2]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1165
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[2]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 127
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[3]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1119
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[3]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 173
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[4]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1073
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[4]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 219
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[5]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1027
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[5]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 265
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[6]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 981
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[6]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 311
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[7]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 935
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[7]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 357
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[8]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 889
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[8]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 403
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[9]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 843
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[9]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 449
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[10]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 797
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[10]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 495
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[11]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 751
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[11]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 541
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[12]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 705
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[12]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 587
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[13]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 659
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[13]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 633
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[14]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 613
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[14]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 679
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[15]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 567
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[15]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 725
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[16]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 521
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[16]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 771
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[17]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 475
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[17]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 817
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[18]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 429
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[18]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 863
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[19]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 383
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[19]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 909
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[20]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 337
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[20]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 955
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[21]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 291
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[21]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1001
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[22]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 245
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[22]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1047
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[23]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 199
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[23]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 1093
+y = 414
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.EAST.CELLS[24]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 153
+y = 334
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.WEST.CELLS[24]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#e6edf4"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 311
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTEAST.CELLS[7]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 935
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTWEST.CELLS[7]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 357
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTEAST.CELLS[8]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 889
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTWEST.CELLS[8]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 403
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTEAST.CELLS[9]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 843
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTWEST.CELLS[9]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 449
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTEAST.CELLS[10]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 797
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTWEST.CELLS[10]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 495
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTEAST.CELLS[11]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 751
+y = 374
+width = 34
+height = 20
+panel = "map"
+visible_when = "MODEL.LEFTWEST.CELLS[11]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#8fc7ff"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 84
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[8]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 130
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[9]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 176
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[10]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 222
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[11]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 268
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[12]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 314
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[13]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 360
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[14]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 406
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[15]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 452
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[16]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 498
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[17]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 544
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[18]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 590
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[19]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 636
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[20]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 610
+y = 682
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.SOUTH.CELLS[21]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 650
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[8]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 604
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[9]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 558
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[10]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 512
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[11]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 466
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[12]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 420
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[13]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 374
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[14]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 328
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[15]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 282
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[16]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 236
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[17]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 190
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[18]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 144
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[19]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 650
+y = 98
+width = 20
+height = 34
+panel = "map"
+visible_when = "MODEL.NORTH.CELLS[20]"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffd27a"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 455
+y = 452
+width = 76
+height = 54
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0a0e12"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 459
+y = 456
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.LEFTRED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 483
+y = 456
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.LEFTYELLOW"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffc22e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 507
+y = 456
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.LEFTGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 459
+y = 482
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.MAINRED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 483
+y = 482
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.MAINYELLOW"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffc22e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 507
+y = 482
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.MAINGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 749
+y = 262
+width = 76
+height = 54
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0a0e12"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 753
+y = 266
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.MAINRED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 777
+y = 266
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.MAINYELLOW"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffc22e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 801
+y = 266
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.MAINGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 753
+y = 292
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.LEFTRED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 777
+y = 292
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.LEFTYELLOW"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffc22e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 801
+y = 292
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.LEFTGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 566
+y = 180
+width = 28
+height = 76
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0a0e12"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 570
+y = 184
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.SIDERED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 570
+y = 208
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.SIDEYELLOW"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffc22e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 570
+y = 232
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.SIDEGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 686
+y = 512
+width = 28
+height = 76
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#0a0e12"
+border_width = 0
+radius = 3
+
+[[information.visualizations.design.widgets]]
+x = 690
+y = 516
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.SIDERED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 690
+y = 540
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.SIDEYELLOW"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ffc22e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 690
+y = 564
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.SIDEGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 574
+y = 278
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKSIDERED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 574
+y = 278
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKSIDEGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 686
+y = 470
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKSIDERED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 686
+y = 470
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKSIDEGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 552
+y = 450
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKMAINRED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 552
+y = 450
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKMAINGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 708
+y = 298
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKMAINRED"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#ff4b3e"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 708
+y = 298
+width = 20
+height = 20
+panel = "map"
+visible_when = "SENS.LIT.WALKMAINGREEN"
+
+[information.visualizations.design.widgets.preset]
+kind = "rectangle"
+title = ""
+binding = ""
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#35d07a"
+border_width = 0
+radius = 10
+
+[[information.visualizations.design.widgets]]
+x = 24
+y = 16
+width = 420
+height = 50
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "text"
+title = "The junction from above"
+binding = ""
+button_margin = 2
+
+[[information.visualizations.design.widgets]]
+x = 24
+y = 72
+width = 500
+height = 60
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "DEMORUN.SCENETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#9fb0c2"
+
+[[information.visualizations.design.widgets]]
+x = 24
+y = 142
+width = 244
+height = 48
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "MODETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 280
+y = 142
+width = 244
+height = 48
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "status"
+title = ""
+binding = "STAGETEXT"
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+text = "#c9d4df"
+
+[[information.visualizations.design.widgets]]
+x = 860
+y = 540
+width = 190
+height = 110
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "Cars that stand still"
+binding = "FIGURES.QUEUE"
+decimals = 0
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.visualizations.design.widgets]]
+x = 1062
+y = 540
+width = 194
+height = 110
+panel = "map"
+
+[information.visualizations.design.widgets.preset]
+kind = "numeric"
+title = "A car waits, lately"
+binding = "FIGURES.WAITNOW"
+unit = "s"
+decimals = 1
+button_margin = 2
+
+[information.visualizations.design.widgets.preset.style]
+background = "#161f2a"
+border = "#2a3747"
+border_width = 1
+radius = 6
+
+[[information.tests]]
+name = "Cars: red, red and yellow, green, yellow, red"
+pou = "FB_SignalGroup"
+cycle_ms = 100
+columns = ["Reset", "Wanted", "MayStart", "MinGreen", "EndTime", "Red", "Yellow", "Green"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+EndTime = "3.0"
+Green = "FALSE"
+MayStart = "FALSE"
+MinGreen = "6.0"
+Red = "TRUE"
+Reset = "FALSE"
+Wanted = "TRUE"
+Yellow = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 500
+
+[information.tests.rows.values]
+Green = "FALSE"
+MayStart = "TRUE"
+Red = "TRUE"
+Yellow = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 1500
+
+[information.tests.rows.values]
+Green = "TRUE"
+Red = "FALSE"
+Yellow = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 2000
+
+[information.tests.rows.values]
+Green = "TRUE"
+MayStart = "FALSE"
+Wanted = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 7400
+
+[information.tests.rows.values]
+Green = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 7500
+
+[information.tests.rows.values]
+Green = "FALSE"
+Red = "FALSE"
+Yellow = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 10400
+
+[information.tests.rows.values]
+Yellow = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 10500
+
+[information.tests.rows.values]
+Red = "TRUE"
+Yellow = "FALSE"
+
+[[information.tests]]
+name = "People: green, flashing green, red"
+pou = "FB_SignalGroup"
+cycle_ms = 100
+columns = ["Walk", "Wanted", "MayStart", "MinGreen", "EndTime", "State", "Red", "Yellow", "Green"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+EndTime = "11.0"
+Green = "TRUE"
+MayStart = "TRUE"
+MinGreen = "7.0"
+Red = "FALSE"
+State = "2"
+Walk = "TRUE"
+Wanted = "TRUE"
+Yellow = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 6900
+
+[information.tests.rows.values]
+State = "2"
+
+[[information.tests.rows]]
+at_ms = 7000
+
+[information.tests.rows.values]
+Green = "TRUE"
+State = "3"
+Wanted = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 7500
+
+[information.tests.rows.values]
+Green = "FALSE"
+Red = "FALSE"
+Yellow = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 8000
+
+[information.tests.rows.values]
+Green = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 17900
+
+[information.tests.rows.values]
+Red = "FALSE"
+State = "3"
+
+[[information.tests.rows]]
+at_ms = 18000
+
+[information.tests.rows.values]
+Green = "FALSE"
+Red = "TRUE"
+State = "0"
+
+[[information.tests]]
+name = "A green lasts while cars keep coming"
+pou = "FB_GreenTime"
+cycle_ms = 100
+columns = ["GreenFor", "Cars", "OthersWait", "MinGreen", "MaxGreen", "Gap", "MayEnd", "Reason"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Cars = "TRUE"
+Gap = "2.5"
+GreenFor = "0.1"
+MaxGreen = "30.0"
+MayEnd = "FALSE"
+MinGreen = "6.0"
+OthersWait = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+GreenFor = "10.0"
+MayEnd = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 1000
+
+[information.tests.rows.values]
+Cars = "FALSE"
+MayEnd = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 3300
+
+[information.tests.rows.values]
+MayEnd = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 3600
+
+[information.tests.rows.values]
+MayEnd = "TRUE"
+Reason = "1"
+
+[[information.tests.rows]]
+at_ms = 4000
+
+[information.tests.rows.values]
+Cars = "TRUE"
+MayEnd = "FALSE"
+OthersWait = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 33700
+
+[information.tests.rows.values]
+MayEnd = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 34100
+
+[information.tests.rows.values]
+MayEnd = "TRUE"
+Reason = "2"
+
+[[information.tests.rows]]
+at_ms = 34200
+
+[information.tests.rows.values]
+GreenFor = "0.0"
+MayEnd = "FALSE"
+
+[[information.tests]]
+name = "An ambulance ends a green, but never too early"
+pou = "FB_GreenTime"
+cycle_ms = 100
+columns = ["GreenFor", "Cars", "Finish", "Hold", "LoopFault", "MinGreen", "FaultGreen", "MayEnd", "Reason"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Cars = "TRUE"
+FaultGreen = "12.0"
+Finish = "TRUE"
+GreenFor = "3.0"
+Hold = "FALSE"
+LoopFault = "FALSE"
+MayEnd = "FALSE"
+MinGreen = "6.0"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+GreenFor = "6.0"
+MayEnd = "TRUE"
+Reason = "3"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+Hold = "TRUE"
+MayEnd = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 300
+
+[information.tests.rows.values]
+Finish = "FALSE"
+GreenFor = "11.0"
+Hold = "FALSE"
+LoopFault = "TRUE"
+MayEnd = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 400
+
+[information.tests.rows.values]
+GreenFor = "12.0"
+MayEnd = "TRUE"
+Reason = "4"
+
+[[information.tests]]
+name = "Two greens that cross are found in 0.3 seconds"
+pou = "FB_ConflictMonitor"
+cycle_ms = 100
+columns = ["Main", "Left", "Side", "WalkSide", "WalkMain", "Conflict"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+Conflict = "FALSE"
+Left = "FALSE"
+Main = "TRUE"
+Side = "FALSE"
+WalkMain = "FALSE"
+WalkSide = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 1000
+
+[information.tests.rows.values]
+Conflict = "FALSE"
+WalkMain = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 1100
+
+[information.tests.rows.values]
+Conflict = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 1200
+
+[information.tests.rows.values]
+Conflict = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 1300
+
+[information.tests.rows.values]
+Conflict = "FALSE"
+Main = "FALSE"
+Side = "TRUE"
+WalkSide = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 2000
+
+[information.tests.rows.values]
+Conflict = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 2100
+
+[information.tests.rows.values]
+WalkMain = "FALSE"
+WalkSide = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 2300
+
+[information.tests.rows.values]
+Conflict = "TRUE"
+
+[[information.tests]]
+name = "Who crosses whom"
+pou = "FC_Conflict"
+cycle_ms = 100
+columns = ["A", "B", "OUT"]
+
+[[information.tests.rows]]
+at_ms = 0
+
+[information.tests.rows.values]
+A = "1"
+B = "2"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 100
+
+[information.tests.rows.values]
+A = "1"
+B = "3"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 200
+
+[information.tests.rows.values]
+A = "1"
+B = "4"
+OUT = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 300
+
+[information.tests.rows.values]
+A = "1"
+B = "5"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 400
+
+[information.tests.rows.values]
+A = "2"
+B = "3"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 500
+
+[information.tests.rows.values]
+A = "2"
+B = "4"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 600
+
+[information.tests.rows.values]
+A = "2"
+B = "5"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 700
+
+[information.tests.rows.values]
+A = "3"
+B = "4"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 800
+
+[information.tests.rows.values]
+A = "3"
+B = "5"
+OUT = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 900
+
+[information.tests.rows.values]
+A = "4"
+B = "5"
+OUT = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 1000
+
+[information.tests.rows.values]
+A = "3"
+B = "1"
+OUT = "TRUE"
+
+[[information.tests.rows]]
+at_ms = 1100
+
+[information.tests.rows.values]
+A = "5"
+B = "3"
+OUT = "FALSE"
+
+[[information.tests.rows]]
+at_ms = 1200
+
+[information.tests.rows.values]
+A = "1"
+B = "1"
+OUT = "FALSE"
+
+[task]
+interval_ms = 100
+name = "MainTask"
+instance = "MainInstance"
+
+[connection]
+name = "Min PLS"
+adapter = ""
+endpoint = "https://localhost:8443"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[[devices]]
+main = "(* Supervision, once a second: the time of day and how it goes. *)\nPROGRAM Main\nVAR\n    NightFlash : BOOL;              (* the HMI: the signals flash at night *)\n    NightFrom : REAL := 23.0;       (* [h] *)\n    NightTo : REAL := 5.5;          (* [h] *)\n    ResetFigures : BOOL;            (* the HMI or Demo *)\n    ClockText : STRING[8];\n    PeopleFrom : UDINT;             (* the counters at the reset *)\n    LostMainFrom : LREAL;\n    LostLeftFrom : LREAL;\n    LostSideFrom : LREAL;\n    LostWalkFrom : LREAL;\n    MainFrom : UDINT;\n    LeftFrom : UDINT;\n    SideFrom : UDINT;\n    CarsBefore : UDINT;\n    LostBefore : LREAL;\n    CycleTime : REAL;\n    LeftMain : BOOL;                (* another road has had green since *)\n    MainBefore : BOOL;\n    CarsMain : UDINT;\n    CarsLeft : UDINT;\n    CarsSide : UDINT;\n    LostMain : LREAL;\n    LostLeft : LREAL;\n    LostSide : LREAL;\n    New : REAL;\n    H : REAL;\nEND_VAR\nH := LREAL_TO_REAL(Hour);\nClockText := FC_HourText(H);\nNightWanted := ForceNight OR NightFlash AND (H >= NightFrom OR H < NightTo);\n\nIF ResetFigures THEN\n    MainFrom := CountMain;\n    LeftFrom := CountLeft;\n    SideFrom := CountSide;\n    PeopleFrom := CountWalk;\n    LostMainFrom := LossMain;\n    LostLeftFrom := LossLeft;\n    LostSideFrom := LossSide;\n    LostWalkFrom := LossWalk;\n    ResetFigures := FALSE;\nEND_IF;\nCarsMain := CountMain - MainFrom;\nCarsLeft := CountLeft - LeftFrom;\nCarsSide := CountSide - SideFrom;\nLostMain := LossMain - LostMainFrom;\nLostLeft := LossLeft - LostLeftFrom;\nLostSide := LossSide - LostSideFrom;\nFigures.Cars := CarsMain + CarsLeft + CarsSide;\nFigures.People := CountWalk - PeopleFrom;\nFigures.WaitMain := LREAL_TO_REAL(LostMain / UDINT_TO_LREAL(MAX(1, CarsMain)));\nFigures.WaitLeft := LREAL_TO_REAL(LostLeft / UDINT_TO_LREAL(MAX(1, CarsLeft)));\nFigures.WaitSide := LREAL_TO_REAL(LostSide / UDINT_TO_LREAL(MAX(1, CarsSide)));\nFigures.WaitCars := LREAL_TO_REAL((LostMain + LostLeft + LostSide) / UDINT_TO_LREAL(MAX(1, Figures.Cars)));\nFigures.WaitWalk := LREAL_TO_REAL((LossWalk - LostWalkFrom) / UDINT_TO_LREAL(MAX(1, Figures.People)));\n\n(* The last hundred cars or so, and the last five minutes. *)\nNew := UDINT_TO_REAL(CountMain + CountLeft + CountSide - CarsBefore);\nIF New > 0.0 THEN\n    Figures.WaitNow := Figures.WaitNow + MIN(1.0, 0.01 * New) * (LREAL_TO_REAL(LossMain + LossLeft + LossSide - LostBefore) / New - Figures.WaitNow);\nEND_IF;\nFigures.CarsPerHour := Figures.CarsPerHour + (3600.0 * New - Figures.CarsPerHour) / 300.0;\nCarsBefore := CountMain + CountLeft + CountSide;\nLostBefore := LossMain + LossLeft + LossSide;\n\n(* A round of the signals: from one green for the main road to the next, with others between. *)\nCycleTime := CycleTime + 1.0;\nIF MainRoad.State = 0 AND (LeftTurn.State = 2 OR SideRoad.State = 2) THEN\n    LeftMain := TRUE;\nEND_IF;\nIF MainRoad.State = 2 AND NOT MainBefore THEN\n    IF LeftMain THEN\n        Figures.Cycle := CycleTime;\n    END_IF;\n    CycleTime := 0.0;\n    LeftMain := FALSE;\nEND_IF;\nMainBefore := MainRoad.State = 2;\nEND_PROGRAM\n"
+id = 1
+name = "Procerion"
+package = "org.procerion.runtime"
+model = "procerion-runtime"
+
+[devices.task]
+interval_ms = 100
+name = "Control"
+instance = "MainInstance"
+priority = 1
+
+[[devices.task.calls]]
+program = "PlantModel"
+instance = "Model"
+
+[[devices.task.calls]]
+program = "Demand"
+instance = "Need"
+
+[[devices.task.calls]]
+program = "Mode"
+instance = "ModeRun"
+
+[[devices.task.calls]]
+program = "Stage"
+instance = "StageRun"
+
+[[devices.task.calls]]
+program = "Groups"
+instance = "Group"
+
+[[devices.task.calls]]
+program = "Lamps"
+instance = "Lamp"
+
+[[devices.task.calls]]
+program = "Monitor"
+instance = "Watch"
+
+[[devices.task.more]]
+name = "Supervision"
+interval_ms = 1000
+priority = 5
+
+[[devices.task.more.calls]]
+program = "Demo"
+instance = "DemoRun"
+
+[[devices.task.more.calls]]
+program = "@main"
+instance = "Board"
+
+[[devices.task.more.calls]]
+program = "Limits"
+instance = "Limit"
+
+[devices.connection]
+name = "Procerion"
+adapter = "org.procerion.runtime"
+endpoint = "tls://localhost:7400"
+username = ""
+ca_path = ""
+loopback_http = false
+remember_password = false
+
+[devices.blackbox]
+format = 1
+task = "Control"
+every = 1
+window = 600
+pre = 80
+on_watchdog = true
+keep = 20
+min_interval_s = 10
+
+[[devices.blackbox.channels]]
+path = "TRIP"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "GREENCONFLICT"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "REDMISSING"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.MAINGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.LEFTGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.SIDEGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.WALKSIDEGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.WALKMAINGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.MAINRED"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.LEFTRED"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "SENS.LIT.SIDERED"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "OUT.MAINGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "OUT.SIDEGREEN"
+type = "BOOL"
+
+[[devices.blackbox.channels]]
+path = "OUT.WALKMAINGREEN"
+type = "BOOL"
+
+[devices.blackbox.trigger]
+channel = 0
+edge = "rising"
+level = 0.5
+
+[[devices.traces]]
+name = "Signals"
+task = "Control"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "FIGURES.QUEUE"
+type = "INT"
+
+[[devices.traces.channels]]
+path = "OUT.MAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.MAINYELLOW"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.MAINRED"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.LEFTGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.SIDEGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKSIDEGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKMAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.LEFTRED"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.SIDERED"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.LEFTSTOP"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.SIDESTOP"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "ALLARERED"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "TRIP"
+type = "BOOL"
+
+[devices.traces.view]
+board = "Signals"
+
+[[devices.traces]]
+name = "Greens"
+task = "Control"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MAINROAD.GREENFOR"
+type = "REAL"
+unit = "s"
+
+[[devices.traces.channels]]
+path = "LEFTTURN.GREENFOR"
+type = "REAL"
+unit = "s"
+
+[[devices.traces.channels]]
+path = "SIDEROAD.GREENFOR"
+type = "REAL"
+unit = "s"
+
+[[devices.traces.channels]]
+path = "NEED.MAINEMPTY"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "NEED.MAINWAITED"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "SENS.MAINSTOP"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.MAINFAR"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.SIDESTOP"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.SIDEFAR"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "MAINMAYEND"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SIDEMAYEND"
+type = "BOOL"
+
+[devices.traces.view]
+board = "Greens"
+
+[[devices.traces]]
+name = "People"
+task = "Control"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MODEL.ACROSSMAIN.WAITING"
+type = "INT"
+
+[[devices.traces.channels]]
+path = "SENS.BUTTONMAIN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WAITMAIN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.SIDEGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKMAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKMAINRED"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.BUTTONSIDE"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WAITSIDE"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.MAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKSIDEGREEN"
+type = "BOOL"
+
+[devices.traces.view]
+board = "People"
+
+[[devices.traces]]
+name = "Priority"
+task = "Control"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MODEL.EAST.BUSWAIT"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "MODEL.SOUTH.AMBULANCEWAIT"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "FIGURES.QUEUE"
+type = "INT"
+
+[[devices.traces.channels]]
+path = "SENS.BUS"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "NEED.BUSFIRST"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.AMBULANCE"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.MAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.LEFTGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.SIDEGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKSIDEGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKMAINGREEN"
+type = "BOOL"
+
+[devices.traces.view]
+board = "Priority"
+
+[[devices.traces]]
+name = "Conflict"
+task = "Control"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "MAINROAD.GREENFOR"
+type = "REAL"
+unit = "s"
+
+[[devices.traces.channels]]
+path = "SENS.LIT.MAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.LIT.WALKMAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.WALKMAINGREEN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "GREENCONFLICT"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "TRIP"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "ORDER.RUN"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "ORDER.FLASH"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.MAINYELLOW"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "OUT.SIDEYELLOW"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "SENS.LIT.MAINRED"
+type = "BOOL"
+
+[devices.traces.view]
+board = "Conflict"
+
+[[devices.traces]]
+name = "Waiting"
+task = "Supervision"
+every = 1
+buffer = 60000
+
+[[devices.traces.channels]]
+path = "FIGURES.CARSPERHOUR"
+type = "REAL"
+
+[devices.traces.channels.scale]
+raw_low = 0.0
+raw_high = 100.0
+low = 0.0
+high = 1.0
+unit = "×100/h"
+
+[[devices.traces.channels]]
+path = "FIGURES.WAITNOW"
+type = "REAL"
+unit = "s"
+
+[[devices.traces.channels]]
+path = "FIGURES.QUEUE"
+type = "INT"
+
+[[devices.traces.channels]]
+path = "FIGURES.CYCLE"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "FIGURES.WAITCARS"
+type = "REAL"
+unit = "s"
+
+[[devices.traces.channels]]
+path = "FIGURES.WAITSIDE"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "FIGURES.WAITWALK"
+type = "REAL"
+visible = false
+unit = "s"
+
+[[devices.traces.channels]]
+path = "HOUR"
+type = "LREAL"
+visible = false
+unit = "h"
+
+[[devices.traces.channels]]
+path = "ORDER.FLASH"
+type = "BOOL"
+
+[[devices.traces.channels]]
+path = "FIXEDPLAN"
+type = "BOOL"
+
+[devices.traces.view]
+board = "Waiting"
+
+[[devices.scope_views]]
+name = "Signals"
+seconds = 90.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Greens"
+seconds = 120.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "People"
+seconds = 90.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Priority"
+seconds = 60.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Conflict"
+seconds = 10.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Waiting"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.76
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.channels", "scope.events"]
+
+[[devices.scope_views]]
+name = "Waiting over traffic"
+seconds = 86400.0
+
+[devices.scope_views.layout]
+share = 0.6
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.xy"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.55
+stacked = true
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.time"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.channels"]
+
+[[devices.scope_views]]
+name = "Compare waiting"
+seconds = 3600.0
+
+[devices.scope_views.layout]
+share = 0.62
+stacked = true
+
+[[devices.scope_views.layout.parts]]
+panels = ["scope.compare"]
+
+[[devices.scope_views.layout.parts]]
+share = 0.5
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.records"]
+
+[[devices.scope_views.layout.parts.parts]]
+panels = ["scope.sequence"]
+
+[devices.alarms]
+program = "Limits"
+languages = ["nb"]
+
+[[devices.alarms.alarms]]
+name = "Conflict"
+message = "Two greens that cross each other: the signals flash"
+severity = "high"
+condition = "on"
+variable = "ConflictTrip"
+
+[devices.alarms.alarms.messages]
+nb = "To grønne som krysser hverandre: signalene blinker"
+
+[[devices.alarms.alarms]]
+name = "RedLamp"
+message = "A red lamp is dark: the signals flash"
+severity = "high"
+condition = "on"
+variable = "RedTrip"
+
+[devices.alarms.alarms.messages]
+nb = "En rød lampe er mørk: signalene blinker"
+
+[[devices.alarms.alarms]]
+name = "Loop"
+message = "The loop of the side road is broken: it gets a green in every round"
+severity = "medium"
+condition = "on"
+variable = "LoopFault"
+
+[devices.alarms.alarms.messages]
+nb = "Sløyfa i sideveien er brutt: den får grønt i hver runde"
+
+[[devices.alarms.alarms]]
+name = "Queue"
+message = "Long queues for more than a minute"
+severity = "low"
+condition = "on"
+variable = "LongQueue"
+
+[devices.alarms.alarms.messages]
+nb = "Lange køer i mer enn ett minutt"
+
+[[devices.alarms.alarms]]
+name = "People"
+message = "Someone has waited 90 seconds to cross"
+severity = "low"
+condition = "on"
+variable = "LongWait"
+
+[devices.alarms.alarms.messages]
+nb = "Noen har ventet 90 sekunder på å krysse"
+
+[[objects]]
+owner = 1
+name = "ST_Lamps"
+kind = "Dut"
+language = "St"
+source = "(* One signal lamp each: to the outputs, and back from the lamps' current sensors. *)\nTYPE ST_Lamps :\nSTRUCT\n    MainRed : BOOL;\n    MainYellow : BOOL;\n    MainGreen : BOOL;\n    LeftRed : BOOL;\n    LeftYellow : BOOL;\n    LeftGreen : BOOL;\n    SideRed : BOOL;\n    SideYellow : BOOL;\n    SideGreen : BOOL;\n    WalkSideRed : BOOL;             (* across the side road *)\n    WalkSideGreen : BOOL;\n    WalkMainRed : BOOL;             (* across the main road *)\n    WalkMainGreen : BOOL;\n    WaitSide : BOOL;                (* the light in the button: your wish is remembered *)\n    WaitMain : BOOL;\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Sensors"
+kind = "Dut"
+language = "St"
+source = "(* What the junction measures: PlantModel, or your input modules. *)\nTYPE ST_Sensors :\nSTRUCT\n    MainStop : BOOL;                (* loops at the stop line, 1 to 6 m before it *)\n    MainFar : BOOL;                 (* loops 35 m before it *)\n    LeftStop : BOOL;\n    SideStop : BOOL;\n    SideFar : BOOL;\n    SideLoopFault : BOOL;           (* from the card that reads the loop: the wire is broken *)\n    ButtonSide : BOOL;              (* someone wants to cross the side road *)\n    ButtonMain : BOOL;              (* someone wants to cross the main road *)\n    Bus : BOOL;                     (* on the main road, on its way to the stop line *)\n    Ambulance : BOOL;               (* on the side road, on its way to the stop line *)\n    Lit : ST_Lamps;                 (* the lamps that really shine *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Group"
+kind = "Dut"
+language = "St"
+source = "(* A signal group: the lights that always change together. *)\nTYPE ST_Group :\nSTRUCT\n    Red : BOOL := TRUE;\n    Yellow : BOOL;\n    Green : BOOL;\n    State : INT;                    (* 0 red, 1 red and yellow, 2 green, 3 ends: yellow, or green that flashes *)\n    Steady : BOOL;                  (* green that does not flash: people may begin to cross *)\n    GreenFor : REAL;                (* [s] *)\n    RedFor : REAL;                  (* [s] *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Order"
+kind = "Dut"
+language = "St"
+source = "(* What the sequences want: Mode the first ones, Stage the last three. *)\nTYPE ST_Order :\nSTRUCT\n    Flash : BOOL;                   (* yellow that flashes: give way as the signs say *)\n    AllYellow : BOOL;               (* a warning before the signals begin *)\n    Run : BOOL;\n    Close : BOOL;                   (* everything to red, and then flash *)\n    Main : BOOL;                    (* the main road, and people across the side road *)\n    Left : BOOL;                    (* left turns from the main road *)\n    Side : BOOL;                    (* the side road, and people across the main road *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Figures"
+kind = "Dut"
+language = "St"
+source = "(* How it goes, since the last reset. Only the model knows how long each one waits. *)\nTYPE ST_Figures :\nSTRUCT\n    Cars : UDINT;\n    People : UDINT;\n    WaitMain : REAL;                (* mean for a car [s] *)\n    WaitLeft : REAL;                (* [s] *)\n    WaitSide : REAL;                (* [s] *)\n    WaitCars : REAL;                (* all of them [s] *)\n    WaitWalk : REAL;                (* mean for a person [s] *)\n    WaitNow : REAL;                 (* the last hundred cars or so [s] *)\n    CarsPerHour : REAL;             (* the last minutes *)\n    Queue : INT;                    (* cars that stand still *)\n    Cycle : REAL;                   (* the last round of the signals [s] *)\n    AmbulanceWait : REAL;           (* the last one [s] *)\n    BusWait : REAL;                 (* the last one [s] *)\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "ST_Scene"
+kind = "Dut"
+language = "St"
+source = "(* The traffic and the faults of the model: from the demonstration or the HMI. *)\nTYPE ST_Scene :\nSTRUCT\n    MainFlow : REAL := 450.0;       (* cars per hour, each way *)\n    LeftFlow : REAL := 70.0;        (* each way *)\n    SideFlow : REAL := 160.0;       (* each way *)\n    WalkFlow : REAL := 60.0;        (* people per hour, across each road *)\n    FollowDay : BOOL;               (* the traffic is the share of these that the time of day gives *)\n    Bus : BOOL;                     (* turns TRUE: one comes *)\n    Ambulance : BOOL;               (* turns TRUE: one comes *)\n    LoopBroken : BOOL;              (* on the side road *)\n    RedBroken : BOOL;               (* the red lamps of the main road *)\n    RelayStuck : BOOL;              (* green for people across the main road, all the time *)\n    StartHour : REAL := 7.5;        (* time of day when NewDay counts up [h] *)\n    NewDay : UDINT;\nEND_STRUCT\nEND_TYPE\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "GVL_Junction"
+kind = "Gvl"
+language = "St"
+source = "(* Shared between the programs. *)\nVAR_GLOBAL\n    Sens : ST_Sensors;              (* PlantModel, or your input modules *)\n    Out : ST_Lamps;                 (* Lamps: to your output modules *)\n    Order : ST_Order;               (* Mode and Stage *)\n    MainRoad : ST_Group;            (* Groups *)\n    LeftTurn : ST_Group;\n    SideRoad : ST_Group;\n    WalkSide : ST_Group;            (* across the side road, with the main road *)\n    WalkMain : ST_Group;            (* across the main road, with the side road *)\n\n    AskSide : BOOL;                 (* Lamps: the button is remembered until green *)\n    AskMain : BOOL;\n    LeftWaits : BOOL;               (* Demand *)\n    SideWaits : BOOL;               (* Demand *)\n    MainMayEnd : BOOL;              (* Demand *)\n    LeftMayEnd : BOOL;              (* Demand *)\n    SideMayEnd : BOOL;              (* Demand *)\n    AllAreRed : BOOL;               (* Groups *)\n    Blink : BOOL;                   (* Groups: half a second on and off *)\n\n    GreenConflict : BOOL;           (* Monitor: two that cross each other shine green *)\n    RedMissing : BOOL;              (* Monitor: a red lamp should shine, and does not *)\n    ConflictTrip : BOOL;            (* Lamps: these two make the signals flash until they are reset *)\n    RedTrip : BOOL;\n    Trip : BOOL;\n    ResetTrips : BOOL;              (* the HMI or Demo *)\n\n    FixedPlan : BOOL;               (* the HMI: fixed times, as before there were loops *)\n    NightWanted : BOOL;             (* Main: flash now *)\n    ForceNight : BOOL;              (* the HMI or Demo *)\n    ModeText : STRING[40];          (* Mode *)\n    StageText : STRING[40];         (* Stage *)\n    Hour : LREAL := 7.5;            (* PlantModel: time of day [h] *)\n    CountMain : UDINT;              (* PlantModel: cars so far *)\n    CountLeft : UDINT;\n    CountSide : UDINT;\n    CountWalk : UDINT;              (* PlantModel: people so far *)\n    LossMain : LREAL;               (* PlantModel: their waiting in all [s] *)\n    LossLeft : LREAL;\n    LossSide : LREAL;\n    LossWalk : LREAL;\n    Figures : ST_Figures;           (* Main *)\n    Scene : ST_Scene;               (* Demo or the HMI *)\nEND_VAR\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_Conflict"
+kind = "Function"
+language = "St"
+source = "(* Which signal groups cross each other: 1 main road, 2 left turns, 3 side road, 4 people across the\n   side road, 5 people across the main road. *)\nFUNCTION FC_Conflict : BOOL\nVAR_INPUT\n    A : INT;\n    B : INT;\nEND_VAR\nVAR\n    Low : INT;\n    High : INT;\nEND_VAR\nLow := MIN(A, B);\nHigh := MAX(A, B);\nFC_Conflict := Low = 1 AND (High = 2 OR High = 3 OR High = 5)\n    OR Low = 2 AND High > 2\n    OR Low = 3 AND High = 4;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_DayTraffic"
+kind = "Function"
+language = "St"
+source = "(* How much of the busiest hour's traffic there is at a time of day, 0 to 1. Only for the model. *)\nFUNCTION FC_DayTraffic : REAL\nVAR_INPUT\n    Hour : REAL;\nEND_VAR\nIF Hour < 5.0 THEN\n    FC_DayTraffic := 0.05;\nELSIF Hour < 7.5 THEN\n    FC_DayTraffic := 0.05 + 0.95 * (Hour - 5.0) / 2.5;\nELSIF Hour < 8.5 THEN\n    FC_DayTraffic := 1.0;\nELSIF Hour < 10.0 THEN\n    FC_DayTraffic := 1.0 - 0.45 * (Hour - 8.5) / 1.5;\nELSIF Hour < 14.5 THEN\n    FC_DayTraffic := 0.55;\nELSIF Hour < 16.0 THEN\n    FC_DayTraffic := 0.55 + 0.45 * (Hour - 14.5) / 1.5;\nELSIF Hour < 17.0 THEN\n    FC_DayTraffic := 1.0;\nELSE\n    FC_DayTraffic := MAX(0.05, 1.0 - 0.95 * (Hour - 17.0) / 6.0);\nEND_IF;\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FC_HourText"
+kind = "Function"
+language = "St"
+source = "(* The time of day as hh:mm. *)\nFUNCTION FC_HourText : STRING[8]\nVAR_INPUT\n    HourOfDay : REAL;               (* [h] *)\nEND_VAR\nVAR\n    Minutes : DINT;\n    HH : STRING[4];\n    MM : STRING[4];\nEND_VAR\nMinutes := REAL_TO_DINT(HourOfDay * 60.0 - 0.5) MOD 1440;\nHH := DINT_TO_STRING(100 + Minutes / 60);\nMM := DINT_TO_STRING(100 + Minutes MOD 60);\nFC_HourText := CONCAT(RIGHT(HH, 2), ':', RIGHT(MM, 2));\nEND_FUNCTION\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_SignalGroup"
+kind = "FunctionBlock"
+language = "St"
+source = "(* The lights of one signal group. Cars: red, red and yellow, green, yellow, red. People: red, green,\n   green that flashes, red. It begins only when MayStart says that everyone who crosses has left. *)\nFUNCTION_BLOCK FB_SignalGroup\nVAR_INPUT\n    Reset : BOOL;                   (* red at once *)\n    Wanted : BOOL;                  (* green; for people: one green is given *)\n    MayStart : BOOL;\n    Walk : BOOL;                    (* people *)\n    MinGreen : REAL := 6.0;         (* [s] *)\n    EndTime : REAL := 3.0;          (* yellow, or green that flashes: enough to get across [s] *)\n    Seconds : REAL := 0.1;          (* since the last call *)\nEND_VAR\nVAR_OUTPUT\n    State : INT;                    (* 0 red, 1 red and yellow, 2 green, 3 ends *)\n    Red : BOOL := TRUE;\n    Yellow : BOOL;\n    Green : BOOL;                   (* flashes by itself for people *)\n    GreenFor : REAL;                (* [s] *)\n    RedFor : REAL;                  (* [s] *)\nEND_VAR\nVAR\n    T : REAL;                       (* in this state [s] *)\n    Before : INT;\nEND_VAR\nT := T + Seconds;\nIF Reset THEN\n    State := 0;\n    RedFor := 0.0;\nELSE\n    CASE State OF\n        0: IF Wanted AND MayStart THEN\n               State := SEL(Walk, 1, 2);\n           END_IF;\n        1: IF T >= 0.95 THEN\n               State := 2;\n           END_IF;\n        2: IF T >= MinGreen - 0.05 AND (Walk OR NOT Wanted) THEN\n               State := 3;\n           END_IF;\n        3: IF T >= EndTime - 0.05 THEN\n               State := 0;\n           END_IF;\n    ELSE\n        State := 0;\n    END_CASE;\nEND_IF;\nIF State <> Before THEN\n    T := 0.0;\n    Before := State;\nEND_IF;\nRedFor := SEL(State = 0, 0.0, RedFor + Seconds);\nGreenFor := SEL(State = 2, 0.0, T);\nRed := State <= 1;\nYellow := NOT Walk AND (State = 1 OR State = 3);\nGreen := State = 2 OR Walk AND State = 3 AND REAL_TO_INT(T * 10.0) MOD 10 < 5;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_Intergreen"
+kind = "FunctionBlock"
+language = "St"
+source = "(* When each group may start: everyone it crosses has been red for as long as it takes to leave. *)\nFUNCTION_BLOCK FB_Intergreen\nVAR_INPUT\n    State : ARRAY[1..5] OF INT;     (* of the groups; 0 is red *)\n    RedFor : ARRAY[1..5] OF REAL;   (* [s] *)\n    AfterCars : REAL := 2.0;        (* the last car has left [s] *)\n    AfterPeople : REAL := 2.0;      (* on top of the green that flashes [s] *)\nEND_VAR\nVAR_OUTPUT\n    MayStart : ARRAY[1..5] OF BOOL;\nEND_VAR\nVAR\n    I : INT;\n    J : INT;\nEND_VAR\nFOR I := 1 TO 5 DO\n    MayStart[I] := TRUE;\n    FOR J := 1 TO 5 DO\n        IF FC_Conflict(I, J) THEN\n            IF State[J] <> 0 OR RedFor[J] < SEL(J >= 4, AfterCars, AfterPeople) THEN\n                MayStart[I] := FALSE;\n            END_IF;\n        END_IF;\n    END_FOR;\nEND_FOR;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_GreenTime"
+kind = "FunctionBlock"
+language = "St"
+source = "(* How long a green lasts: at least MinGreen, then as long as cars keep coming, and never longer than\n   MaxGreen after someone else began to wait. *)\nFUNCTION_BLOCK FB_GreenTime\nVAR_INPUT\n    GreenFor : REAL;                (* 0 when it is not green [s] *)\n    Cars : BOOL;                    (* a loop sees a car *)\n    OthersWait : BOOL;\n    Finish : BOOL;                  (* someone more important waits *)\n    Hold : BOOL;                    (* someone more important comes here *)\n    LoopFault : BOOL;               (* the loops cannot be trusted: FaultGreen *)\n    Fixed : BOOL;                   (* always PlanGreen *)\n    MinGreen : REAL := 6.0;         (* [s] *)\n    MaxGreen : REAL := 30.0;        (* [s] *)\n    PlanGreen : REAL := 20.0;       (* [s] *)\n    FaultGreen : REAL := 12.0;      (* [s] *)\n    Gap : REAL := 2.5;              (* longer than this between two cars: the queue has gone [s] *)\n    Seconds : REAL := 0.1;          (* since the last call *)\nEND_VAR\nVAR_OUTPUT\n    MayEnd : BOOL;\n    Reason : INT;                   (* why: 1 no more cars, 2 longest green, 3 priority, 4 plan or fault *)\n    Empty : REAL;                   (* since the last car [s] *)\n    Waited : REAL;                  (* the others, during this green [s] *)\nEND_VAR\nIF GreenFor <= 0.0 THEN\n    Empty := 0.0;\n    Waited := 0.0;\n    MayEnd := FALSE;\n    RETURN;\nEND_IF;\nEmpty := SEL(Cars, Empty + Seconds, 0.0);\nIF OthersWait THEN\n    Waited := Waited + Seconds;\nEND_IF;\nMayEnd := FALSE;\nIF GreenFor >= MinGreen AND NOT Hold THEN\n    IF Finish THEN\n        Reason := 3;\n        MayEnd := TRUE;\n    ELSIF Fixed OR LoopFault THEN\n        Reason := 4;\n        MayEnd := GreenFor >= SEL(Fixed, FaultGreen, PlanGreen);\n    ELSIF Empty >= Gap THEN\n        Reason := 1;\n        MayEnd := TRUE;\n    ELSIF Waited >= MaxGreen THEN\n        Reason := 2;\n        MayEnd := TRUE;\n    END_IF;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_ConflictMonitor"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Looks at the lamps that really shine, and knows nothing of why. Two greens that cross each other for\n   three calls in a row are a fault. It has its own list, and does not use FC_Conflict: an error there\n   must not hide itself. *)\nFUNCTION_BLOCK FB_ConflictMonitor\nVAR_INPUT\n    Main : BOOL;                    (* green lamps *)\n    Left : BOOL;\n    Side : BOOL;\n    WalkSide : BOOL;\n    WalkMain : BOOL;\nEND_VAR\nVAR_OUTPUT\n    Conflict : BOOL;\nEND_VAR\nVAR\n    Calls : INT;\nEND_VAR\nIF Main AND (Left OR Side OR WalkMain) OR Left AND (Side OR WalkSide OR WalkMain) OR Side AND WalkSide THEN\n    Calls := MIN(Calls + 1, 3);\nELSE\n    Calls := 0;\nEND_IF;\nConflict := Calls >= 3;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_Random"
+kind = "FunctionBlock"
+language = "St"
+source = "(* Numbers from -1 to 1 that look like chance, the same ones each time. Only for the model. *)\nFUNCTION_BLOCK FB_Random\nVAR_INPUT\n    Seed : UDINT := 1;\nEND_VAR\nVAR_OUTPUT\n    Y : REAL;\nEND_VAR\nVAR\n    State : UDINT;\nEND_VAR\nIF State = 0 THEN\n    State := Seed;\nEND_IF;\nState := (State * 1597 + 51749) MOD 244944;\nY := UDINT_TO_REAL(State) / 122472.0 - 1.0;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_LaneModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* One lane with its cars, the one in front first. Each keeps the speed at which it can still stop\n   behind the next one. Only for the model. *)\nFUNCTION_BLOCK FB_LaneModel\nVAR_INPUT\n    Go : BOOL;                      (* green, or the way is free *)\n    Ends : BOOL;                    (* yellow: those who cannot stop go on *)\n    PerHour : REAL;                 (* cars *)\n    Chance : REAL;                  (* 0 to 1, new for each call *)\n    Bus : BOOL;                     (* turns TRUE: the next one is a bus *)\n    Ambulance : BOOL;\n    Speed : REAL := 13.9;           (* [m/s] *)\nEND_VAR\nVAR_OUTPUT\n    Queue : INT;                    (* cars that stand still *)\n    Cars : UDINT;                   (* over the stop line *)\n    WaitSum : LREAL;                (* of all of them, against driving straight through [s] *)\n    BusWait : REAL;                 (* the last one [s] *)\n    AmbulanceWait : REAL;           (* the last one [s] *)\n    AtStop : BOOL;                  (* the loop at the stop line *)\n    AtFar : BOOL;                   (* the loop 35 m before *)\n    BusNear : BOOL;\n    AmbulanceNear : BOOL;\n    Near : BOOL;                    (* a car less than 60 m away, or in the junction *)\n    Cells : ARRAY[1..24] OF BOOL;   (* for the map: 8 m each, the stop line after the eleventh *)\nEND_VAR\nVAR\n    N : INT;\n    Place : ARRAY[1..30] OF REAL;   (* of the front; 0 is the stop line [m] *)\n    V : ARRAY[1..30] OF REAL;       (* [m/s] *)\n    Age : ARRAY[1..30] OF REAL;     (* [s] *)\n    Kind : ARRAY[1..30] OF INT;     (* 0 car, 1 bus, 2 ambulance *)\n    Outside : INT;                  (* cars that wait for room in the lane *)\n    NextKind : INT;\n    BusBefore : BOOL;\n    AmbulanceBefore : BOOL;\n    Safe : REAL;\n    Room : REAL;\n    Lead : REAL;\n    LeadV : REAL;\n    X : REAL;\n    Lost : REAL;\n    I : INT;\n    Cell : INT;\nEND_VAR\nVAR CONSTANT\n    DT : REAL := 0.1;               (* [s] *)\n    FROM_M : REAL := -110.0;        (* where they appear [m] *)\n    TO_M : REAL := 108.0;           (* and disappear [m] *)\nEND_VAR\nIF Bus AND NOT BusBefore THEN\n    NextKind := 1;\nEND_IF;\nIF Ambulance AND NOT AmbulanceBefore THEN\n    NextKind := 2;\nEND_IF;\nBusBefore := Bus;\nAmbulanceBefore := Ambulance;\nIF Chance < PerHour * DT / 3600.0 OR NextKind > 0 AND Outside = 0 THEN\n    Outside := Outside + 1;\nEND_IF;\nIF Outside > 0 AND N < 30 THEN\n    Room := 100.0;\n    IF N > 0 THEN\n        Room := Place[N] - FROM_M;\n    END_IF;\n    IF Room > 14.0 THEN\n        N := N + 1;\n        Place[N] := FROM_M;\n        V[N] := Speed;\n        IF N > 1 THEN\n            V[N] := MIN(Speed, V[N - 1] + 2.0);\n        END_IF;\n        Age[N] := 0.0;\n        Kind[N] := NextKind;\n        NextKind := 0;\n        Outside := Outside - 1;\n    END_IF;\nEND_IF;\nWaitSum := WaitSum + INT_TO_REAL(Outside) * DT;\n\nFOR I := 1 TO 24 DO\n    Cells[I] := FALSE;\nEND_FOR;\nQueue := Outside;\nAtStop := FALSE;\nAtFar := FALSE;\nBusNear := FALSE;\nAmbulanceNear := FALSE;\nNear := FALSE;\nLead := 1000.0;\nLeadV := Speed;\nFOR I := 1 TO N DO\n    X := Place[I];\n    Room := MAX(0.0, Lead - 7.0 - X);\n    Safe := MIN(Speed, SQRT(9.0 + LeadV * LeadV + 6.0 * Room) - 3.0);\n    IF X < 0.0 AND NOT Go AND NOT (Ends AND X > -V[I] * V[I] / 7.0) THEN\n        Safe := MIN(Safe, SQRT(9.0 + 6.0 * MAX(0.0, -1.0 - X)) - 3.0);\n    END_IF;\n    V[I] := MAX(0.0, MIN(V[I] + 2.0 * DT, Safe));\n    Age[I] := Age[I] + DT;\n    Place[I] := X + V[I] * DT;\n    IF X < 0.0 AND Place[I] >= 0.0 THEN\n        Lost := MAX(0.0, Age[I] + FROM_M / Speed);\n        Cars := Cars + 1;\n        WaitSum := WaitSum + Lost;\n        IF Kind[I] = 1 THEN\n            BusWait := Lost;\n        ELSIF Kind[I] = 2 THEN\n            AmbulanceWait := Lost;\n        END_IF;\n    END_IF;\n    X := Place[I];\n    Lead := X;\n    LeadV := V[I];\n    IF X < 0.0 THEN\n        IF V[I] < 1.0 THEN\n            Queue := Queue + 1;\n        END_IF;\n        BusNear := BusNear OR Kind[I] = 1;\n        AmbulanceNear := AmbulanceNear OR Kind[I] = 2;\n    END_IF;\n    AtStop := AtStop OR X > -6.0 AND X - 4.5 < -1.0;\n    AtFar := AtFar OR X > -35.0 AND X - 4.5 < -33.0;\n    Near := Near OR X > -60.0 AND X < 20.0;\n    Cell := REAL_TO_INT((X + 88.0) / 8.0 + 0.5);\n    IF Cell >= 1 AND Cell <= 24 THEN\n        Cells[Cell] := TRUE;\n    END_IF;\nEND_FOR;\nIF N > 0 AND Place[1] > TO_M THEN\n    FOR I := 2 TO N DO\n        Place[I - 1] := Place[I];\n        V[I - 1] := V[I];\n        Age[I - 1] := Age[I];\n        Kind[I - 1] := Kind[I];\n    END_FOR;\n    N := N - 1;\nEND_IF;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "FB_WalkModel"
+kind = "FunctionBlock"
+language = "St"
+source = "(* People at a crossing: they come, press the button and wait for green. Only for the model. *)\nFUNCTION_BLOCK FB_WalkModel\nVAR_INPUT\n    Go : BOOL;                      (* green, not flashing *)\n    PerHour : REAL;                 (* people *)\n    Chance : REAL;                  (* 0 to 1, new for each call *)\nEND_VAR\nVAR_OUTPUT\n    Waiting : INT;\n    Button : BOOL;\n    Crossing : BOOL;                (* someone is on the road *)\n    People : UDINT;\n    WaitSum : LREAL;                (* [s] *)\nEND_VAR\nVAR\n    Left : REAL;                    (* until the last one is across [s] *)\n    Before : INT;\n    Pressed : REAL;                 (* [s] *)\nEND_VAR\nIF Chance < PerHour * 0.1 / 3600.0 THEN\n    Waiting := Waiting + 1;\nEND_IF;\nWaitSum := WaitSum + INT_TO_REAL(Waiting) * 0.1;\nIF Waiting > Before THEN\n    Pressed := 0.5;\nEND_IF;\nIF Go AND Waiting > 0 THEN\n    People := People + INT_TO_UDINT(Waiting);\n    Waiting := 0;\n    Left := 8.0;\nEND_IF;\nBefore := Waiting;\nPressed := MAX(0.0, Pressed - 0.1);\nButton := Pressed > 0.0;\nLeft := MAX(0.0, Left - 0.1);\nCrossing := Left > 0.0;\nEND_FUNCTION_BLOCK\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "PlantModel"
+kind = "Program"
+language = "St"
+source = "(* The model: cars in six lanes, people at two crossings, and the lamps. 100 ms. It gives Sens from Out.\n   With a real junction, take it out and fill Sens from your inputs. *)\nPROGRAM PlantModel\nVAR\n    East : FB_LaneModel;            (* the main road, from left to right on the map *)\n    West : FB_LaneModel;\n    LeftEast : FB_LaneModel;        (* turn left *)\n    LeftWest : FB_LaneModel;\n    South : FB_LaneModel;           (* the side road, downwards on the map *)\n    North : FB_LaneModel;\n    AcrossSide : FB_WalkModel;\n    AcrossMain : FB_WalkModel;\n    Chance : FB_Random;\n    Luck : ARRAY[1..8] OF REAL;\n    Share : REAL := 1.0;            (* of the busiest hour *)\n    MainGo : BOOL;\n    Free : BOOL;                    (* nobody on the main road: the side road may go when it flashes *)\n    DayBefore : UDINT;\n    I : INT;\nEND_VAR\nIF Scene.NewDay <> DayBefore THEN\n    DayBefore := Scene.NewDay;\n    Hour := Scene.StartHour;\nEND_IF;\nHour := Hour + 0.1 / 3600.0;\nIF Hour >= 24.0 THEN\n    Hour := Hour - 24.0;\nEND_IF;\nShare := SEL(Scene.FollowDay, 1.0, FC_DayTraffic(LREAL_TO_REAL(Hour)));\nFOR I := 1 TO 8 DO\n    Chance();\n    Chance();\n    Luck[I] := 0.5 + 0.5 * Chance.Y;\nEND_FOR;\n\n(* The lamps, with their faults. *)\nSens.Lit := Out;\nIF Scene.RedBroken THEN\n    Sens.Lit.MainRed := FALSE;\nEND_IF;\nIF Scene.RelayStuck THEN\n    Sens.Lit.WalkMainGreen := TRUE;\nEND_IF;\n\n(* The people see the lamps, and give way when they flash. *)\nMainGo := Sens.Lit.MainGreen OR Order.Flash;\nFree := Order.Flash AND NOT East.Near AND NOT West.Near;\nEast(Go := MainGo, Ends := Sens.Lit.MainYellow AND NOT Sens.Lit.MainRed, PerHour := Scene.MainFlow * Share, Chance := Luck[1], Bus := Scene.Bus);\nWest(Go := MainGo, Ends := Sens.Lit.MainYellow AND NOT Sens.Lit.MainRed, PerHour := Scene.MainFlow * Share, Chance := Luck[2]);\nLeftEast(Go := Sens.Lit.LeftGreen OR Free, Ends := Sens.Lit.LeftYellow AND NOT Sens.Lit.LeftRed AND NOT Order.Flash, PerHour := Scene.LeftFlow * Share, Chance := Luck[3], Speed := 9.0);\nLeftWest(Go := Sens.Lit.LeftGreen OR Free, Ends := Sens.Lit.LeftYellow AND NOT Sens.Lit.LeftRed AND NOT Order.Flash, PerHour := Scene.LeftFlow * Share, Chance := Luck[4], Speed := 9.0);\nSouth(Go := Sens.Lit.SideGreen OR Free, Ends := Sens.Lit.SideYellow AND NOT Sens.Lit.SideRed AND NOT Order.Flash, PerHour := Scene.SideFlow * Share, Chance := Luck[5], Ambulance := Scene.Ambulance, Speed := 11.0);\nNorth(Go := Sens.Lit.SideGreen OR Free, Ends := Sens.Lit.SideYellow AND NOT Sens.Lit.SideRed AND NOT Order.Flash, PerHour := Scene.SideFlow * Share, Chance := Luck[6], Speed := 11.0);\nAcrossSide(Go := WalkSide.Steady AND Sens.Lit.WalkSideGreen OR Free, PerHour := Scene.WalkFlow * Share, Chance := Luck[7]);\nAcrossMain(Go := WalkMain.Steady AND Sens.Lit.WalkMainGreen OR Free, PerHour := Scene.WalkFlow * Share, Chance := Luck[8]);\n\nSens.MainStop := East.AtStop OR West.AtStop;\nSens.MainFar := East.AtFar OR West.AtFar;\nSens.LeftStop := LeftEast.AtStop OR LeftWest.AtStop;\nSens.SideStop := (South.AtStop OR North.AtStop) AND NOT Scene.LoopBroken;\nSens.SideFar := (South.AtFar OR North.AtFar) AND NOT Scene.LoopBroken;\nSens.SideLoopFault := Scene.LoopBroken;\nSens.ButtonSide := AcrossSide.Button;\nSens.ButtonMain := AcrossMain.Button;\nSens.Bus := East.BusNear;\nSens.Ambulance := South.AmbulanceNear;\n\nCountMain := East.Cars + West.Cars;\nCountLeft := LeftEast.Cars + LeftWest.Cars;\nCountSide := South.Cars + North.Cars;\nCountWalk := AcrossSide.People + AcrossMain.People;\nLossMain := East.WaitSum + West.WaitSum;\nLossLeft := LeftEast.WaitSum + LeftWest.WaitSum;\nLossSide := South.WaitSum + North.WaitSum;\nLossWalk := AcrossSide.WaitSum + AcrossMain.WaitSum;\nFigures.Queue := East.Queue + West.Queue + LeftEast.Queue + LeftWest.Queue + South.Queue + North.Queue;\nFigures.BusWait := East.BusWait;\nFigures.AmbulanceWait := South.AmbulanceWait;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Groups"
+kind = "Program"
+language = "St"
+source = "(* The five signal groups, and the time between them. 100 ms. *)\nPROGRAM Groups\nVAR\n    MinMain : REAL := 10.0;         (* shortest green [s] *)\n    MinLeft : REAL := 5.0;          (* [s] *)\n    MinSide : REAL := 6.0;          (* [s] *)\n    WalkTime : REAL := 7.0;         (* green for people [s] *)\n    ClearSide : REAL := 7.0;        (* flashes: across the side road, 8 m [s] *)\n    ClearMain : REAL := 11.0;       (* flashes: across the main road, 13 m [s] *)\n    Between : FB_Intergreen;\n    MainLights : FB_SignalGroup;\n    LeftLights : FB_SignalGroup;\n    SideLights : FB_SignalGroup;\n    WalkSideLights : FB_SignalGroup;\n    WalkMainLights : FB_SignalGroup;\n    Tick : INT;\nEND_VAR\nTick := (Tick + 1) MOD 10;\nBlink := Tick < 5;\n\nBetween.State[1] := MainLights.State;\nBetween.State[2] := LeftLights.State;\nBetween.State[3] := SideLights.State;\nBetween.State[4] := WalkSideLights.State;\nBetween.State[5] := WalkMainLights.State;\nBetween.RedFor[1] := MainLights.RedFor;\nBetween.RedFor[2] := LeftLights.RedFor;\nBetween.RedFor[3] := SideLights.RedFor;\nBetween.RedFor[4] := WalkSideLights.RedFor;\nBetween.RedFor[5] := WalkMainLights.RedFor;\nBetween();\n\nMainLights(Reset := NOT Order.Run, Wanted := Order.Main, MayStart := Between.MayStart[1], MinGreen := MinMain);\nLeftLights(Reset := NOT Order.Run, Wanted := Order.Left, MayStart := Between.MayStart[2], MinGreen := MinLeft);\nSideLights(Reset := NOT Order.Run, Wanted := Order.Side, MayStart := Between.MayStart[3], MinGreen := MinSide);\n(* People go with the cars beside them. When others wait, only at the beginning of the green. *)\nWalkSideLights(Reset := NOT Order.Run, Walk := TRUE, MayStart := Between.MayStart[4], MinGreen := WalkTime, EndTime := ClearSide,\n    Wanted := AskSide AND MainLights.State > 0 AND Order.Main AND (MainLights.GreenFor < 5.0 OR NOT (LeftWaits OR SideWaits)));\nWalkMainLights(Reset := NOT Order.Run, Walk := TRUE, MayStart := Between.MayStart[5], MinGreen := WalkTime, EndTime := ClearMain,\n    Wanted := AskMain AND SideLights.State > 0 AND Order.Side AND SideLights.GreenFor < 5.0 AND NOT Sens.Ambulance);\n\nMainRoad.Red := MainLights.Red;\nMainRoad.Yellow := MainLights.Yellow;\nMainRoad.Green := MainLights.Green;\nMainRoad.State := MainLights.State;\nMainRoad.GreenFor := MainLights.GreenFor;\nMainRoad.RedFor := MainLights.RedFor;\nLeftTurn.Red := LeftLights.Red;\nLeftTurn.Yellow := LeftLights.Yellow;\nLeftTurn.Green := LeftLights.Green;\nLeftTurn.State := LeftLights.State;\nLeftTurn.GreenFor := LeftLights.GreenFor;\nLeftTurn.RedFor := LeftLights.RedFor;\nSideRoad.Red := SideLights.Red;\nSideRoad.Yellow := SideLights.Yellow;\nSideRoad.Green := SideLights.Green;\nSideRoad.State := SideLights.State;\nSideRoad.GreenFor := SideLights.GreenFor;\nSideRoad.RedFor := SideLights.RedFor;\nWalkSide.Red := WalkSideLights.Red;\nWalkSide.Green := WalkSideLights.Green;\nWalkSide.State := WalkSideLights.State;\nWalkSide.Steady := WalkSideLights.State = 2;\nWalkSide.GreenFor := WalkSideLights.GreenFor;\nWalkSide.RedFor := WalkSideLights.RedFor;\nWalkMain.Red := WalkMainLights.Red;\nWalkMain.Green := WalkMainLights.Green;\nWalkMain.State := WalkMainLights.State;\nWalkMain.Steady := WalkMainLights.State = 2;\nWalkMain.GreenFor := WalkMainLights.GreenFor;\nWalkMain.RedFor := WalkMainLights.RedFor;\nAllAreRed := MainRoad.State = 0 AND LeftTurn.State = 0 AND SideRoad.State = 0 AND WalkSide.State = 0 AND WalkMain.State = 0;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Monitor"
+kind = "Program"
+language = "St"
+source = "(* Watches the lamps, apart from the programs that light them. 100 ms, and last. *)\nPROGRAM Monitor\nVAR\n    Greens : FB_ConflictMonitor;\n    Dark : TON;                     (* a lamp needs a moment *)\nEND_VAR\nGreens(Main := Sens.Lit.MainGreen, Left := Sens.Lit.LeftGreen, Side := Sens.Lit.SideGreen, WalkSide := Sens.Lit.WalkSideGreen, WalkMain := Sens.Lit.WalkMainGreen);\nGreenConflict := Greens.Conflict;\nDark(IN := Out.MainRed AND NOT Sens.Lit.MainRed OR Out.LeftRed AND NOT Sens.Lit.LeftRed OR Out.SideRed AND NOT Sens.Lit.SideRed\n    OR Out.WalkSideRed AND NOT Sens.Lit.WalkSideRed OR Out.WalkMainRed AND NOT Sens.Lit.WalkMainRed, PT := T#1s);\nRedMissing := Dark.Q;\nEND_PROGRAM\n"
+declarations = "VAR\n    Enable : BOOL;\n    Lamp : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects]]
+owner = 1
+name = "Demand"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Demand\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    MainRoad : ST_Group;\n    LeftTurn : ST_Group;\n    SideRoad : ST_Group;\n    WalkSide : ST_Group;\n    WalkMain : ST_Group;\n    AskMain : BOOL;\n    FixedPlan : BOOL;\n    LeftWaits : BOOL;\n    SideWaits : BOOL;\n    MainMayEnd : BOOL;\n    LeftMayEnd : BOOL;\n    SideMayEnd : BOOL;\nEND_VAR\nVAR\n    MaxMain : REAL := 40.0;         (* longest green when others wait [s] *)\n    MaxLeft : REAL := 15.0;         (* [s] *)\n    MaxSide : REAL := 25.0;         (* [s] *)\n    PlanMain : REAL := 35.0;        (* fixed times [s] *)\n    PlanLeft : REAL := 10.0;        (* [s] *)\n    PlanSide : REAL := 20.0;        (* [s] *)\n    Gap : REAL := 2.5;              (* between two cars: the queue has gone [s] *)\n    BusHold : TIME := T#20s;        (* the longest a bus gets extra *)\n    BusFirst : BOOL;                (* a bus comes on the main road *)\n    OthersWait : BOOL;              (* for the main road to end *)\n    MainEmpty : REAL;               (* since the last car [s] *)\n    LeftEmpty : REAL;               (* [s] *)\n    SideEmpty : REAL;               (* [s] *)\n    MainWaited : REAL;              (* the others, during this green [s] *)\n    LeftWaited : REAL;              (* [s] *)\n    SideWaited : REAL;              (* [s] *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Someone waits to turn left"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Any"
+x = 117.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Sens.LeftStop"
+IN2 = "FixedPlan"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "LeftWaits"
+x = 367.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "LeftWaits"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "Someone waits on the side road"
+comment = "Cars, people across the main road, an ambulance; always when the loop is broken"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Any"
+x = 151.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 5
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Sens.SideStop"
+IN2 = "AskMain"
+IN3 = "Sens.Ambulance"
+IN4 = "Sens.SideLoopFault"
+IN5 = "FixedPlan"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "SideWaits"
+x = 401.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SideWaits"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "A bus on the main road"
+comment = "It gets a longer green, or its green earlier, but not for ever"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Ton"
+name = "TooLong"
+x = 84.0
+y = 64.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN = "Sens.Bus"
+PT = "BusHold"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "And"
+name = "Comes"
+x = 357.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Sens.Bus"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "BusFirst"
+x = 607.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "BusFirst"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 1
+feedback = false
+inverted = true
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "Someone waits for the main road to end"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Either"
+x = 90.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "LeftWaits"
+IN2 = "SideWaits"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "OthersWait"
+x = 340.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "OthersWait"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 5
+name = "Main road: may its green end?"
+comment = "People across the side road must be done"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Cars"
+x = 117.0
+y = 64.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Sens.MainStop"
+IN2 = "Sens.MainFar"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "MainTime"
+x = 451.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_GreenTime"
+type_name = "FB_GREENTIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GREENFOR"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CARS"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "OTHERSWAIT"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FINISH"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HOLD"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOOPFAULT"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FIXED"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "MINGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "MAXGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PLANGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FAULTGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GAP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SECONDS"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "MAYEND"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "REASON"
+kind = "INT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "EMPTY"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "WAITED"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+FINISH = "Sens.Ambulance"
+FIXED = "FixedPlan"
+GAP = "Gap"
+GREENFOR = "MainRoad.GreenFor"
+HOLD = "BusFirst"
+MAXGREEN = "MaxMain"
+MINGREEN = "10.0"
+OTHERSWAIT = "OthersWait"
+PLANGREEN = "PlanMain"
+
+[objects.fbd.networks.graph.blocks.output_values]
+EMPTY = "MainEmpty"
+WAITED = "MainWaited"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "Done"
+x = 838.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "WalkSide.Red"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "MainMayEnd"
+x = 1088.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "MainMayEnd"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 6
+name = "Left turns: may their green end?"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Finish"
+x = 124.0
+y = 112.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Sens.Ambulance"
+IN2 = "BusFirst"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "LeftTime"
+x = 458.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_GreenTime"
+type_name = "FB_GREENTIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GREENFOR"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CARS"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "OTHERSWAIT"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FINISH"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HOLD"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOOPFAULT"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FIXED"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "MINGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "MAXGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PLANGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FAULTGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GAP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SECONDS"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "MAYEND"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "REASON"
+kind = "INT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "EMPTY"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "WAITED"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+CARS = "Sens.LeftStop"
+FIXED = "FixedPlan"
+GAP = "Gap"
+GREENFOR = "LeftTurn.GreenFor"
+MAXGREEN = "MaxLeft"
+MINGREEN = "5.0"
+OTHERSWAIT = "TRUE"
+PLANGREEN = "PlanLeft"
+
+[objects.fbd.networks.graph.blocks.output_values]
+EMPTY = "LeftEmpty"
+WAITED = "LeftWaited"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "LeftMayEnd"
+x = 745.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "LeftMayEnd"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 3
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 7
+name = "Side road: may its green end?"
+comment = "People across the main road must be done"
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Or"
+name = "Cars"
+x = 117.0
+y = 64.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Sens.SideStop"
+IN2 = "Sens.SideFar"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "UserFb"
+name = "SideTime"
+x = 458.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.user_fb]
+object_name = "FB_GreenTime"
+type_name = "FB_GREENTIME"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GREENFOR"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "CARS"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "OTHERSWAIT"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FINISH"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "HOLD"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "LOOPFAULT"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FIXED"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "MINGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "MAXGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "PLANGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "FAULTGREEN"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "GAP"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.inputs]]
+name = "SECONDS"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.user_fb.output]
+name = "MAYEND"
+kind = "BOOL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "REASON"
+kind = "INT"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "EMPTY"
+kind = "REAL"
+
+[[objects.fbd.networks.graph.blocks.user_fb.additional_outputs]]
+name = "WAITED"
+kind = "REAL"
+
+[objects.fbd.networks.graph.blocks.input_values]
+FINISH = "BusFirst"
+FIXED = "FixedPlan"
+GAP = "Gap"
+GREENFOR = "SideRoad.GreenFor"
+HOLD = "Sens.Ambulance"
+LOOPFAULT = "Sens.SideLoopFault"
+MAXGREEN = "MaxSide"
+MINGREEN = "6.0"
+OTHERSWAIT = "TRUE"
+PLANGREEN = "PlanSide"
+
+[objects.fbd.networks.graph.blocks.output_values]
+EMPTY = "SideEmpty"
+WAITED = "SideWaited"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "And"
+name = "Done"
+x = 845.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN2 = "WalkMain.Red"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "SideMayEnd"
+x = 1095.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "SideMayEnd"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects]]
+owner = 1
+name = "Mode"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Mode\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Order : ST_Order;\n    Trip : BOOL;\n    NightWanted : BOOL;\n    AllAreRed : BOOL;\n    ModeText : STRING[40];\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+
+[[objects.sfc.steps]]
+id = 1
+name = "Flashing"
+initial = true
+comment = "Everyone gives way as the signs say"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Flash"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ModeText := 'Flashes yellow';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "Warning"
+initial = false
+comment = "Yellow in every direction"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.AllYellow"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ModeText := 'Begins: yellow';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Begin"
+initial = false
+comment = "Red in every direction, so the junction gets empty"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ModeText := 'Begins: red';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "Running"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Run"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ModeText := 'Runs';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "Closing"
+initial = false
+comment = "The greens end in the usual way"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Run"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Close"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ModeText := 'Ends for the night';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "NOT Trip AND NOT NightWanted AND Flashing.T >= T#5s"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [2]
+to = [3]
+condition = "Warning.T >= T#3s"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [3]
+to = [1]
+condition = "Trip"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [3]
+to = [4]
+condition = "Begin.T >= T#3s"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [4]
+to = [1]
+condition = "Trip"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [4]
+to = [5]
+condition = "NightWanted"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [5]
+to = [1]
+condition = "Trip OR AllAreRed AND Closing.T >= T#5s"
+
+[[objects]]
+owner = 1
+name = "Stage"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Stage\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Order : ST_Order;\n    MainMayEnd : BOOL;\n    LeftMayEnd : BOOL;\n    SideMayEnd : BOOL;\n    LeftWaits : BOOL;\n    SideWaits : BOOL;\n    Sens : ST_Sensors;\n    StageText : STRING[40];\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "NOT Order.Run"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Stand"
+initial = true
+offset = [-140, 0]
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StageText := 'No green';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "MainStage"
+initial = false
+comment = "Rests here when nobody waits"
+offset = [-140, 0]
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Main"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StageText := 'Main road';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "LeftStage"
+initial = false
+comment = "Skipped when nobody turns left"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Left"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StageText := 'Left turns';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "SideStage"
+initial = false
+comment = "Skipped when nobody waits"
+offset = [640, 0]
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "variable"
+value = "Order.Side"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "StageText := 'Side road';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "Order.Run AND NOT Order.Close"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [2]
+to = [4]
+condition = "MainMayEnd AND Sens.Ambulance"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [2]
+to = [3]
+condition = "MainMayEnd AND LeftWaits AND NOT Order.Close"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [2]
+to = [4]
+condition = "MainMayEnd AND SideWaits AND NOT Order.Close"
+
+[[objects.sfc.transitions]]
+id = 2
+from = [2]
+to = [1]
+condition = "MainMayEnd AND Order.Close"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [3]
+to = [4]
+condition = "LeftMayEnd AND SideWaits"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [3]
+to = [2]
+condition = "LeftMayEnd"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [4]
+to = [2]
+condition = "SideMayEnd"
+
+[[objects]]
+owner = 1
+name = "Lamps"
+kind = "Program"
+language = "Ld"
+source = "PROGRAM Lamps\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Order : ST_Order;\n    Out : ST_Lamps;\n    MainRoad : ST_Group;\n    LeftTurn : ST_Group;\n    SideRoad : ST_Group;\n    WalkSide : ST_Group;\n    WalkMain : ST_Group;\n    AskSide : BOOL;\n    AskMain : BOOL;\n    Blink : BOOL;\n    GreenConflict : BOOL;\n    RedMissing : BOOL;\n    ConflictTrip : BOOL;\n    RedTrip : BOOL;\n    Trip : BOOL;\n    ResetTrips : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.ladder]
+schema_version = 7
+
+[[objects.ladder.rungs]]
+name = "Two greens that cross each other"
+enabled = true
+output = "ConflictTrip"
+coil = "Set"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "GreenConflict"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Mended and reset"
+enabled = true
+output = "ConflictTrip"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ResetTrips"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "GreenConflict"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "A red lamp is dark"
+enabled = true
+output = "RedTrip"
+coil = "Set"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RedMissing"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Mended and reset"
+enabled = true
+output = "RedTrip"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ResetTrips"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RedMissing"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Either of them: flash"
+enabled = true
+output = "Trip"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "ConflictTrip"
+normally_closed = false
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "RedTrip"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Someone wants to cross the side road"
+enabled = true
+output = "AskSide"
+coil = "Set"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Sens.ButtonSide"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "They may cross now; green that flashes is too late"
+enabled = true
+output = "AskSide"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "WalkSide.Steady"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Someone wants to cross the main road"
+enabled = true
+output = "AskMain"
+coil = "Set"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Sens.ButtonMain"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "They may cross now; green that flashes is too late"
+enabled = true
+output = "AskMain"
+coil = "Reset"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "WalkMain.Steady"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "The light in the button, side road"
+enabled = true
+output = "Out.WaitSide"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "AskSide"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "The light in the button, main road"
+enabled = true
+output = "Out.WaitMain"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "AskMain"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Main road: red"
+enabled = true
+output = "Out.MainRed"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "MainRoad.Red"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Main road: yellow"
+enabled = true
+output = "Out.MainYellow"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "MainRoad.Yellow"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = false
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Blink"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Main road: green"
+enabled = true
+output = "Out.MainGreen"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "MainRoad.Green"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Left turns: red"
+enabled = true
+output = "Out.LeftRed"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "LeftTurn.Red"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Left turns: yellow"
+enabled = true
+output = "Out.LeftYellow"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "LeftTurn.Yellow"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = false
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Blink"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Left turns: green"
+enabled = true
+output = "Out.LeftGreen"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "LeftTurn.Green"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Side road: red"
+enabled = true
+output = "Out.SideRed"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "SideRoad.Red"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "Side road: yellow"
+enabled = true
+output = "Out.SideYellow"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "SideRoad.Yellow"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = false
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Blink"
+normally_closed = false
+
+[[objects.ladder.rungs]]
+name = "Side road: green"
+enabled = true
+output = "Out.SideGreen"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "SideRoad.Green"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "People, side road: red"
+enabled = true
+output = "Out.WalkSideRed"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "WalkSide.Red"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "People, side road: green"
+enabled = true
+output = "Out.WalkSideGreen"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "WalkSide.Green"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "People, main road: red"
+enabled = true
+output = "Out.WalkMainRed"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "WalkMain.Red"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.AllYellow"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects.ladder.rungs]]
+name = "People, main road: green"
+enabled = true
+output = "Out.WalkMainGreen"
+coil = "Normal"
+
+[[objects.ladder.rungs.branches]]
+[[objects.ladder.rungs.branches.contacts]]
+variable = "WalkMain.Green"
+normally_closed = false
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Order.Flash"
+normally_closed = true
+
+[[objects.ladder.rungs.branches.contacts]]
+variable = "Trip"
+normally_closed = true
+
+[[objects]]
+owner = 1
+name = "Demo"
+kind = "Program"
+language = "Sfc"
+source = "PROGRAM Demo\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Scene : ST_Scene;\n    ForceNight : BOOL;\n    ResetTrips : BOOL;\n    ConflictTrip : BOOL;\n    RedTrip : BOOL;\nEND_VAR\nVAR\n    Run : BOOL := TRUE;             (* goes through the day by itself; off gives the HMI the junction *)\n    Usual : ST_Scene;               (* as the structure starts *)\n    Rounds : UDINT;\n    SceneText : STRING[70];         (* what happens now *)\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Network 1"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[objects.sfc]
+schema_version = 1
+reset = "NOT Run"
+
+[[objects.sfc.steps]]
+id = 1
+name = "Manual"
+initial = true
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene := Usual; ForceNight := FALSE; ResetTrips := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Manual: choose on the page Traffic';"
+
+[[objects.sfc.steps]]
+id = 2
+name = "Quiet"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene := Usual; Scene.MainFlow := 200.0; Scene.LeftFlow := 20.0; Scene.SideFlow := 40.0; ResetTrips := FALSE; ForceNight := FALSE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Little traffic: the main road rests in green';"
+
+[[objects.sfc.steps]]
+id = 3
+name = "Usually"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene := Usual;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Usual traffic: each green lasts as long as cars keep coming';"
+
+[[objects.sfc.steps]]
+id = 4
+name = "Rush"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.MainFlow := 700.0; Scene.LeftFlow := 130.0; Scene.SideFlow := 300.0; Scene.WalkFlow := 100.0;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Rush hour: the longest greens decide';"
+
+[[objects.sfc.steps]]
+id = 5
+name = "BusComes"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene := Usual; Scene.Bus := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A bus on the main road: it gets green';"
+
+[[objects.sfc.steps]]
+id = 6
+name = "AmbulanceComes"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.Bus := FALSE; Scene.Ambulance := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'An ambulance on the side road: the others get red';"
+
+[[objects.sfc.steps]]
+id = 7
+name = "LoopBreaks"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.Ambulance := FALSE; Scene.LoopBroken := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The loop of the side road is broken: it gets a green in every round';"
+
+[[objects.sfc.steps]]
+id = 8
+name = "RedDark"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.LoopBroken := FALSE; Scene.RedBroken := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The red lamps of the main road go dark: the signals flash';"
+
+[[objects.sfc.steps]]
+id = 9
+name = "LampChanged"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.RedBroken := FALSE; ResetTrips := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The lamps are changed and the fault is reset';"
+
+[[objects.sfc.steps]]
+id = 10
+name = "RelaySticks"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetTrips := FALSE; Scene.RelayStuck := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'A relay sticks: two greens at once, and the signals flash';"
+
+[[objects.sfc.steps]]
+id = 11
+name = "RelayChanged"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "Scene.RelayStuck := FALSE; ResetTrips := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'The relay is changed and the fault is reset';"
+
+[[objects.sfc.steps]]
+id = 12
+name = "Night"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ResetTrips := FALSE; Scene.MainFlow := 80.0; Scene.LeftFlow := 10.0; Scene.SideFlow := 20.0; ForceNight := TRUE;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Night: the signals end in the usual way, and flash';"
+
+[[objects.sfc.steps]]
+id = 13
+name = "Morning"
+initial = false
+
+[[objects.sfc.steps.actions]]
+qualifier = "P1"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "ForceNight := FALSE; Rounds := Rounds + 1;"
+
+[[objects.sfc.steps.actions]]
+qualifier = "N"
+
+[objects.sfc.steps.actions.target]
+kind = "code"
+value = "SceneText := 'Morning: yellow, red, and then green for the main road';"
+
+[[objects.sfc.transitions]]
+id = 1
+from = [1]
+to = [2]
+condition = "Run"
+
+[[objects.sfc.transitions]]
+id = 3
+from = [2]
+to = [3]
+condition = "Quiet.T >= T#50s"
+
+[[objects.sfc.transitions]]
+id = 4
+from = [3]
+to = [4]
+condition = "Usually.T >= T#80s"
+
+[[objects.sfc.transitions]]
+id = 5
+from = [4]
+to = [5]
+condition = "Rush.T >= T#130s"
+
+[[objects.sfc.transitions]]
+id = 6
+from = [5]
+to = [6]
+condition = "BusComes.T >= T#45s"
+
+[[objects.sfc.transitions]]
+id = 7
+from = [6]
+to = [7]
+condition = "AmbulanceComes.T >= T#45s"
+
+[[objects.sfc.transitions]]
+id = 8
+from = [7]
+to = [8]
+condition = "LoopBreaks.T >= T#70s"
+
+[[objects.sfc.transitions]]
+id = 9
+from = [8]
+to = [9]
+condition = "RedDark.T >= T#12s AND RedTrip OR RedDark.T >= T#60s"
+
+[[objects.sfc.transitions]]
+id = 10
+from = [9]
+to = [10]
+condition = "LampChanged.T >= T#35s"
+
+[[objects.sfc.transitions]]
+id = 11
+from = [10]
+to = [11]
+condition = "RelaySticks.T >= T#12s AND ConflictTrip OR RelaySticks.T >= T#60s"
+
+[[objects.sfc.transitions]]
+id = 12
+from = [11]
+to = [12]
+condition = "RelayChanged.T >= T#45s"
+
+[[objects.sfc.transitions]]
+id = 13
+from = [12]
+to = [13]
+condition = "Night.T >= T#50s"
+
+[[objects.sfc.transitions]]
+id = 14
+from = [13]
+to = [2]
+condition = "Morning.T >= T#20s"
+
+[[objects]]
+owner = 1
+name = "Limits"
+kind = "Program"
+language = "Fbd"
+source = "PROGRAM Limits\nVAR\nEND_VAR\n\nEND_PROGRAM\n"
+declarations = "VAR_EXTERNAL\n    Sens : ST_Sensors;\n    Figures : ST_Figures;\n    AskSide : BOOL;\n    AskMain : BOOL;\n    Trip : BOOL;\nEND_VAR\nVAR\n    QueueLimit : INT := 25;         (* cars that stand still *)\n    WaitLimit : TIME := T#90s;      (* for people *)\n    LongQueue : BOOL;\n    LongWait : BOOL;\n    LoopFault : BOOL;\n    AllGood : BOOL;\nEND_VAR\n"
+
+[objects.fbd]
+schema_version = 2
+
+[[objects.fbd.networks]]
+enabled = true
+id = 1
+name = "Long queues"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+signal_type = "INT"
+id = 1
+kind = "Gt"
+name = "Many"
+x = 117.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "Figures.Queue"
+IN2 = "QueueLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "Lasting"
+x = 371.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+PT = "T#60s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Output"
+name = "LongQueue"
+x = 621.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "LongQueue"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 2
+name = "People wait too long"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Ton"
+name = "SideLong"
+x = 90.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN = "AskSide"
+PT = "WaitLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Ton"
+name = "MainLong"
+x = 90.0
+y = 184.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN = "AskMain"
+PT = "WaitLimit"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 3
+kind = "Or"
+name = "Either"
+x = 340.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[[objects.fbd.networks.graph.blocks]]
+id = 4
+kind = "Output"
+name = "LongWait"
+x = 590.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "LongWait"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 3
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 2
+to = 3
+pin = 1
+feedback = false
+inverted = false
+
+[[objects.fbd.networks.graph.wires]]
+from = 3
+to = 4
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 3
+name = "The loop of the side road"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Ton"
+name = "Lasting"
+x = 151.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 2
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN = "Sens.SideLoopFault"
+PT = "T#2s"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "LoopFault"
+x = 401.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "LoopFault"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
+
+[[objects.fbd.networks]]
+enabled = true
+id = 4
+name = "All good"
+comment = ""
+
+[objects.fbd.networks.graph]
+schema_version = 1
+
+[[objects.fbd.networks.graph.blocks]]
+id = 1
+kind = "Nor"
+name = "None"
+x = 90.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = ""
+input_count = 4
+
+[objects.fbd.networks.graph.blocks.input_values]
+IN1 = "LongQueue"
+IN2 = "LongWait"
+IN3 = "LoopFault"
+IN4 = "Trip"
+
+[[objects.fbd.networks.graph.blocks]]
+id = 2
+kind = "Output"
+name = "AllGood"
+x = 340.0
+y = 40.0
+value = false
+delay_ms = 1000
+preset = 10
+binding = "AllGood"
+input_count = 2
+
+[[objects.fbd.networks.graph.wires]]
+from = 1
+to = 2
+pin = 0
+feedback = false
+inverted = false
