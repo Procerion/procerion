@@ -52,7 +52,7 @@ impl Zoom {
                 let response = ui.add(
                     crate::theme::field(&mut self.text)
                         .id_salt("application-zoom-value")
-                        .desired_width(46.),
+                        .desired_width(58.),
                 );
                 let escape =
                     response.has_focus() && ui.input(|input| input.key_pressed(egui::Key::Escape));
@@ -86,7 +86,7 @@ impl Zoom {
                             self.text = "100%".into();
                             self.focused = false;
                             self.invalid = false;
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         ui.separator();
                         for value in [25, 50, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300] {

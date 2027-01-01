@@ -1693,8 +1693,8 @@ impl Studio {
             .objects
             .get(dialog.index)
             .is_some_and(|object| object.kind == objects::Kind::FunctionBlock);
-        egui::Window::new(if dialog.delete { crate::i18n::tr("Delete project object") } else { "Rename project object" }).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .id(egui::Id::new("project-object-action")).default_width(720.0).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        egui::Window::new(if dialog.delete { crate::i18n::tr("Delete project object") } else { "Rename project object" }).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
+            .id(egui::Id::unique("project-object-action")).default_width(720.0).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
                 if dialog.delete {
                     ui.label(crate::i18n::format("Delete '{}' from the project?", &[&dialog.name.to_string()]));
                     ui.label(crate::i18n::tr("Its code and diagram will be removed, along with its task calls."));
@@ -1908,7 +1908,7 @@ mod tests {
             (egui::Key::Delete, true, false, true, None),
         ] {
             let mut actual = None;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     events: vec![egui::Event::Key {
                         key,

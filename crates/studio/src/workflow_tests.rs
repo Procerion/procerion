@@ -1324,7 +1324,7 @@ fn simulate_starts_connects_builds_uploads_and_stops() {
 fn record_with_an_instrument(panel: &mut runtime::RuntimePanel, ctx: &egui::Context) {
     let count = panel.last_artifact().unwrap().variables.iter().find(|v| v.path.ends_with(".COUNT")).unwrap().clone();
     let frame = |panel: &mut runtime::RuntimePanel| {
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(ctx, egui::RawInput::default(), |ctx| {
             panel.poll(ctx);
             panel.trend_window(ctx);
         });

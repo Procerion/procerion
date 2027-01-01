@@ -77,7 +77,7 @@ fn local(
     source: &str,
     dialect: st_language::Dialect,
 ) -> Vec<crate::build_diagnostics::Diagnostic> {
-    let id = egui::Id::new(("tree-source-issues", owner, object));
+    let id = egui::Id::unique(("tree-source-issues", owner, object));
     ctx.data_mut(|data| {
         if let Some(cached) = data
             .get_temp::<Cached>(id)

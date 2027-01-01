@@ -74,7 +74,7 @@ impl Studio {
                 .map_or(crate::i18n::tr("Application"), |d| d.name.as_str())
         );
         let topology = self.runtime_topology_snapshot();
-        let id = egui::Id::new(("runtime-io-messages", self.active_device));
+        let id = egui::Id::unique(("runtime-io-messages", self.active_device));
         let report = ctx.data_mut(|data| {
             let cached = data.get_temp::<Arc<Report>>(id);
             if let Some(report) = cached.filter(|r| {
@@ -308,7 +308,8 @@ mod tests {
             }
         }
         for _ in 0..3 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

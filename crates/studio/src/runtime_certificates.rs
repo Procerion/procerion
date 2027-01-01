@@ -400,7 +400,7 @@ impl CertificatesView {
         let mut open = true;
         let mut go = None;
         egui::Window::new(tr("Forny sertifikatet"))
-            .id(egui::Id::new("runtime-certificate-renew"))
+            .id(egui::Id::unique("runtime-certificate-renew"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -437,7 +437,7 @@ impl CertificatesView {
         let mut open = true;
         let mut go = None;
         egui::Window::new(tr("Sertifikat fra annen CA"))
-            .id(egui::Id::new("runtime-certificate-request"))
+            .id(egui::Id::unique("runtime-certificate-request"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -468,7 +468,7 @@ impl CertificatesView {
         let mut open = true;
         let mut go = false;
         egui::Window::new(tr("Installer sertifikatet"))
-            .id(egui::Id::new("runtime-certificate-install"))
+            .id(egui::Id::unique("runtime-certificate-install"))
             .open(&mut open)
             .collapsible(false)
             .default_width(520.)
@@ -511,7 +511,7 @@ impl CertificatesView {
         let mut open = true;
         let mut go = false;
         egui::Window::new(tr("Fjerne sertifikatet?"))
-            .id(egui::Id::new("runtime-certificate-delete"))
+            .id(egui::Id::unique("runtime-certificate-delete"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)

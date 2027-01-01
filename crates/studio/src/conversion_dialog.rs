@@ -50,7 +50,7 @@ impl ConversionDialog {
                 let field = ui.add(
                     crate::theme::field(search)
                         .hint_text(crate::theme::hint(i18n::tr("Søk etter type …")))
-                        .desired_width(180.),
+                        .desired_width(192.),
                 );
                 targets.insert(format!("{id}-search"), field.rect);
                 for kind in [
@@ -65,7 +65,7 @@ impl ConversionDialog {
                     let response = ui.selectable_value(selected, kind, kind.name());
                     targets.insert(format!("{id}-{}", kind.name()), response.rect);
                     if response.clicked() {
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });

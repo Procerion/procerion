@@ -476,7 +476,7 @@ impl FbdEditor {
                         self.state.wire_drag = false;
                         self.state.reveal_network = Some(network.id);
                         self.state.inspector = true;
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });
@@ -487,7 +487,7 @@ impl FbdEditor {
         if supported.iter().any(|k| k == "output") {capabilities.extend(["jump".to_string(), "return".to_string()]);}
         for kind in dynamic_timer_pt {if ["ton","tof","tp"].contains(&kind.as_str()) && supported.iter().any(|k|k==kind) {capabilities.push(format!("{kind}_dynamic_pt"));}}
         let supported=capabilities.as_slice();
-        let scope = ui.id().with("fbd-editor");
+        let scope = ui.scope_id().with("fbd-editor");
         let keyboard = scope.with("keyboard");
         ui.interact(
             Rect::from_min_size(ui.min_rect().min, Vec2::splat(1.)),
@@ -736,7 +736,7 @@ impl FbdEditor {
             self.network_chooser(ui);
             let zoom = self.state.zoom();
             let picker = egui::ComboBox::from_id_salt(scope.with("canvas-zoom"))
-                .width(64.)
+                .width(72.)
                 .selected_text(format!("{:.0}%", zoom * 100.))
                 .show_ui(ui, |ui| {
                     for percent in [25, 50, 75, 100, 125, 150, 200] {
@@ -745,7 +745,7 @@ impl FbdEditor {
                         if response.clicked() {
                             self.state.canvas_zoom = Some(percent as f32 / 100.);
                             self.state.marquee = None;
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                 });
@@ -926,22 +926,22 @@ impl FbdEditor {
             ui.data_mut(|d| d.insert_temp(shown_id, true));
         }
         if narrow && !ui.data(|d| d.get_temp(shown_id)).unwrap_or(false) {
-            egui::SidePanel::right(scope.with("toolbox-folded"))
-                .exact_width(34.)
+            egui::Panel::right(scope.with("toolbox-folded"))
+                .exact_size(34.)
                 .resizable(false)
                 .frame(egui::Frame::new().fill(theme::header()).inner_margin(4))
-                .show_inside(ui, |ui| {
+                .show(ui, |ui| {
                     if crate::icons::tool(ui, true, "pane-right", "Show the toolbox").clicked() {
                         ui.data_mut(|d| d.insert_temp(shown_id, true));
                     }
                 });
         } else {
-            egui::SidePanel::right(scope.with("toolbox"))
-                .default_width(230.)
-                .width_range(200. ..=600.)
+            egui::Panel::right(scope.with("toolbox"))
+                .default_size(230.)
+                .size_range(200. ..=600.)
                 .resizable(true)
                 .frame(egui::Frame::new().fill(theme::header()).inner_margin(10))
-                .show_inside(ui, |ui| {
+                .show(ui, |ui| {
                     ui.set_clip_rect(ui.clip_rect().intersect(diagram_clip));
                     if narrow && crate::icons::tool(ui, true, "disclosure-right", "Hide the toolbox").clicked() {
                         ui.data_mut(|d| d.insert_temp(shown_id, false));
@@ -951,7 +951,7 @@ impl FbdEditor {
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.set_clip_rect(ui.clip_rect().intersect(diagram_clip));
                 self.networks(ui, scope, editable, supported);
             });
@@ -1086,7 +1086,7 @@ impl FbdEditor {
         let editable = editable && supported.iter().any(|kind| kind == "execute");
         let mut close = false;
         let response = egui::Modal::new(scope.with("expanded-execute")).show(ctx, |ui| {
-            ui.set_width(720_f32.min((ctx.screen_rect().width() - 60.).max(200.)));
+            ui.set_width(720_f32.min((ctx.content_rect().width() - 60.).max(200.)));
             ui.heading(crate::i18n::format("Execute · {}", &[&block.name.to_string()]));
             ui.weak(crate::i18n::tr(
                 "Endringer brukes direkte i diagrammet. Bruk Angre for å reversere.",
@@ -1094,7 +1094,7 @@ impl FbdEditor {
             ui.separator();
             egui::ScrollArea::both()
                 .id_salt("expanded-execute-scroll")
-                .max_height((ctx.screen_rect().height() * 0.6).max(120.))
+                .max_height((ctx.content_rect().height() * 0.6).max(120.))
                 .show(ui, |ui| {
                     execute_code_field(
                         ui,
@@ -1698,8 +1698,8 @@ impl FbdEditor {
                                 ui.horizontal(|ui| {
                                     let field = ui.add(crate::theme::field(&mut block.target).char_limit(64).desired_width((ui.available_width() - 30.).max(60.)));
                                     self.targets.insert("jump-target".into(), field.rect);
-                                    ui.menu_button("…", |ui| {
-                                        for label in &labels { if ui.button(label).clicked() { block.target = label.clone(); ui.close_menu(); } }
+                                    procerion_ui::menu::button(ui, "…", |ui| {
+                                        for label in &labels { if ui.button(label).clicked() { block.target = label.clone(); procerion_ui::menu::close(ui); } }
                                         if labels.is_empty() { ui.label(crate::i18n::tr("No network has a label yet.")); }
                                     });
                                 });
@@ -1741,15 +1741,15 @@ impl FbdEditor {
                                 let mut chosen = current.clone();
                                 let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
                                 ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    ui.menu_button("…", |ui| {
+                                    procerion_ui::menu::button(ui, "…", |ui| {
                                         let suitable: Vec<_> = ports.iter().filter(|port| crate::module_ports::suits(port, &definition.type_name, bytes)).collect();
                                         if suitable.is_empty() {
                                             ui.weak(crate::i18n::tr("The selected device has no suitable module. Add it in the device view."));
                                         }
                                         for port in suitable {
-                                            if ui.button(port.label()).clicked() { chosen = port.name.clone(); ui.close_menu(); }
+                                            if ui.button(port.label()).clicked() { chosen = port.name.clone(); procerion_ui::menu::close(ui); }
                                         }
-                                        if !current.is_empty() && ui.button(crate::i18n::tr("None")).clicked() { chosen.clear(); ui.close_menu(); }
+                                        if !current.is_empty() && ui.button(crate::i18n::tr("None")).clicked() { chosen.clear(); procerion_ui::menu::close(ui); }
                                     }).response.on_hover_text(crate::i18n::tr("Choose a module of the selected device."));
                                     let edit = ui.add(crate::theme::field(&mut chosen).hint_text(crate::theme::hint(crate::i18n::tr("None"))).char_limit(32).desired_width(ui.available_width()));
                                     self.targets.insert("block-module".into(), edit.rect);
@@ -1815,12 +1815,12 @@ impl FbdEditor {
                                         ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                             let hint = if wired { crate::i18n::tr("Connected with a wire") } else if output { crate::i18n::tr("Variable") } else { crate::i18n::tr("Constant or variable") };
                                             ui.add_enabled_ui(!wired, |ui| {
-                                                ui.menu_button("…", |ui| {
+                                                procerion_ui::menu::button(ui, "…", |ui| {
                                                     let mut any = false;
                                                     for (variable, declared) in &self.binding_types {
                                                         if crate::fbd_types::SignalType::parse(declared) == Some(kind) {
                                                             any = true;
-                                                            if ui.button(variable).clicked() { text = variable.clone(); ui.close_menu(); }
+                                                            if ui.button(variable).clicked() { text = variable.clone(); procerion_ui::menu::close(ui); }
                                                         }
                                                     }
                                                     if !any { ui.weak(crate::i18n::format("No declared {} variables.", &[kind.name()])); }
@@ -1909,7 +1909,7 @@ impl FbdEditor {
                                         for &kind in block.kind.replacement_options() {
                                             let choice = ui.add_enabled(supported.iter().any(|s| s == kind.id()) && (!dynamic_pt || supported.iter().any(|s|s==&format!("{}_dynamic_pt",kind.id()))) && (!kind.numeric_operation() || kind.numeric_types().contains(&block.signal_type)), egui::Button::new(kind.label()).selected(block.kind == kind));
                                             self.targets.insert(format!("block-kind-{}",kind.id()),choice.rect);
-                                            if choice.clicked() { block.kind = kind; ui.close_menu(); }
+                                            if choice.clicked() { block.kind = kind; procerion_ui::menu::close(ui); }
                                         }
                                     });
                                 self.targets.insert("block-kind-picker".into(),picker.response.rect);
@@ -2002,7 +2002,7 @@ impl FbdEditor {
         let mut apply = false;
         let mut cancel = false;
         let response=egui::Modal::new(scope.with("project-interface-update")).show(ctx,|ui| {
-            ui.set_width(520_f32.min((ctx.screen_rect().width()-60.).max(200.)));
+            ui.set_width(520_f32.min((ctx.content_rect().width()-60.).max(200.)));
             ui.heading(crate::i18n::tr("Update project FB interface"));
             ui.label(crate::i18n::format("{} · {} inputs · {} outputs", &[&plan.definition.type_name.to_string(), &(plan.definition.inputs.len()).to_string(), &(plan.definition.outputs().count()).to_string()]));
             egui::CollapsingHeader::new(crate::i18n::tr("New interface ports")).show(ui,|ui| {
@@ -2054,7 +2054,7 @@ impl FbdEditor {
         };
         let (mut apply, mut cancel) = (false, false);
         let response = egui::Modal::new(scope.with("retype-block")).show(ctx, |ui| {
-            ui.set_width(460_f32.min((ctx.screen_rect().width() - 60.).max(200.)));
+            ui.set_width(460_f32.min((ctx.content_rect().width() - 60.).max(200.)));
             ui.heading(crate::i18n::format("Make {} a {} block?", &[&retype.name, retype.kind.name()]));
             ui.label(crate::i18n::format(
                 "The pin it is connected to is {}. The block takes that type, and its variable {} is removed.",
@@ -2100,7 +2100,7 @@ impl FbdEditor {
         let mut apply = false;
         let mut cancel = false;
         let response = egui::Modal::new(scope.with("project-interface-update-all")).show(ctx, |ui| {
-            ui.set_width(560_f32.min((ctx.screen_rect().width() - 60.).max(200.)));
+            ui.set_width(560_f32.min((ctx.content_rect().width() - 60.).max(200.)));
             ui.heading(crate::i18n::tr("Update all project FB blocks"));
             ui.label(crate::i18n::format("{} blocks get the current interface of their FB:", &[&plan.blocks.len().to_string()]));
             egui::ScrollArea::vertical().id_salt("update-all-blocks").max_height(120.).show(ui, |ui| {
@@ -2211,7 +2211,7 @@ impl FbdEditor {
             if response.clicked() {
                 chosen = Some(peer);
             }
-            response.context_menu(|ui| {
+            procerion_ui::menu::context(&response, |ui| {
                 let allowed = editable
                     && supported.iter().any(|kind| kind == from.kind.id())
                     && supported.iter().any(|kind| kind == to.kind.id());
@@ -2231,7 +2231,7 @@ impl FbdEditor {
                     let mut changed = wire.clone();
                     changed.feedback = feedback;
                     invert = Some(changed);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 let mut inverted = wire.inverted;
                 let response = ui.add_enabled(
@@ -2244,7 +2244,7 @@ impl FbdEditor {
                     let mut changed = wire.clone();
                     changed.inverted = inverted;
                     invert = Some(changed);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 let delete =
                     ui.add_enabled(allowed, egui::Button::new(crate::i18n::tr("Slett kobling")));
@@ -2252,7 +2252,7 @@ impl FbdEditor {
                     .insert(format!("connection-delete-{count}"), delete.rect);
                 if delete.clicked() {
                     remove = Some((wire.to, wire.pin));
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             });
             count += 1;
@@ -2404,7 +2404,7 @@ impl FbdEditor {
                         | BlockKind::DintToReal
                         | BlockKind::RealToDint
                 ) {
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
         }
@@ -2437,7 +2437,7 @@ impl FbdEditor {
                 self.targets.insert("duplicate-selection".into(), response.rect);
                 if response.clicked() { self.state.duplicate_request = self.state.selected; }
                 ui.add_enabled_ui(editable, |ui| {
-                    let menu = ui.menu_button(crate::i18n::tr("Arrange"), |ui| {
+                    let menu = procerion_ui::menu::button(ui, crate::i18n::tr("Arrange"), |ui| {
                         for action in crate::fbd_arrange::Action::ALL {
                             let response = ui.add_enabled(self.state.group.len() >= action.minimum(), egui::Button::new(action.label()));
                             self.targets.insert(format!("arrange-{}", action.id()), response.rect);
@@ -2449,7 +2449,7 @@ impl FbdEditor {
                                     }
                                 }
                                 ui.memory_mut(|memory| memory.request_focus(scope.with("keyboard")));
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         }
                     });
@@ -2486,7 +2486,7 @@ impl FbdEditor {
         } else { None };
         egui::ScrollArea::both()
             .id_salt("networks-scroll")
-            .drag_to_scroll(false)
+            .scroll_source(egui::scroll_area::ScrollSource { drag: egui::scroll_area::DragScroll::Never, ..Default::default() })
             .show(ui, |ui| {
                 let width = self
                     .document
@@ -2665,7 +2665,7 @@ impl FbdEditor {
                                             self.state.inspector = true;
                                             self.state.select_one(None);
                                         }
-                                        title.context_menu(|ui| {
+                                        procerion_ui::menu::context(&title, |ui| {
                                             let paste = ui.add_enabled(
                                                 can_paste,
                                                 egui::Button::new(crate::i18n::tr("Lim inn blokk")),
@@ -2674,7 +2674,7 @@ impl FbdEditor {
                                                 .insert(format!("network-paste-{id}"), paste.rect);
                                             if paste.clicked() {
                                                 paste_target = Some(id);
-                                                ui.close_menu();
+                                                procerion_ui::menu::close(ui);
                                             }
                                             let snap = ui.add_enabled(
                                                 enabled && !network.graph.blocks.is_empty(),
@@ -2686,7 +2686,7 @@ impl FbdEditor {
                                                 .insert(format!("network-snap-{id}"), snap.rect);
                                             if snap.clicked() {
                                                 snap_network = Some(id);
-                                                ui.close_menu();
+                                                procerion_ui::menu::close(ui);
                                             }
                                             for (top, label) in [
                                                 (true, "Flytt network til toppen"),
@@ -2714,7 +2714,7 @@ impl FbdEditor {
                                                     self.state.reveal_network = Some(id);
                                                     self.state.pending = None;
                                                     self.state.wire_drag = false;
-                                                    ui.close_menu();
+                                                    procerion_ui::menu::close(ui);
                                                 }
                                             }
                                             ui.separator();
@@ -2730,7 +2730,7 @@ impl FbdEditor {
                                             );
                                             if copy.clicked() {
                                                 duplicate = Some(id);
-                                                ui.close_menu();
+                                                procerion_ui::menu::close(ui);
                                             }
                                             for (before, label) in [
                                                 (true, "Sett inn network før"),
@@ -2744,7 +2744,7 @@ impl FbdEditor {
                                                     .clicked()
                                                 {
                                                     insert = Some((id, before));
-                                                    ui.close_menu();
+                                                    procerion_ui::menu::close(ui);
                                                 }
                                             }
                                             ui.separator();
@@ -2755,7 +2755,7 @@ impl FbdEditor {
                                                 self.state.active = id;
                                                 self.state.inspector = true;
                                                 self.state.select_one(None);
-                                                ui.close_menu();
+                                                procerion_ui::menu::close(ui);
                                             }
                                             if ui
                                                 .add_enabled(
@@ -2767,7 +2767,7 @@ impl FbdEditor {
                                                 .clicked()
                                             {
                                                 remove = Some(id);
-                                                ui.close_menu();
+                                                procerion_ui::menu::close(ui);
                                             }
                                         });
                                         if !enabled {
@@ -2962,7 +2962,7 @@ fn block_clipboard_menu(
     targets.insert(format!("block-duplicate-{network}-{block}"), duplicate.rect);
     if duplicate.clicked() {
         state.duplicate_request = Some((network, block));
-        ui.close_menu();
+        procerion_ui::menu::close(ui);
     }
     for (cut, label) in [(false, "Kopier blokk"), (true, "Klipp ut blokk")] {
         let response = ui.add_enabled(!cut || editable, egui::Button::new(crate::i18n::tr(label)));
@@ -2975,7 +2975,7 @@ fn block_clipboard_menu(
         );
         if response.clicked() {
             state.clipboard_request = Some((network, block, cut));
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     ui.separator();
@@ -3071,7 +3071,8 @@ fn execute_code_field(
     crate::execute_edit::handle(ui.ctx(), id, &mut block.execute_code, editable);
     let dark = ui.visuals().dark_mode;
     let cache = highlight;
-    let mut layouter = |ui: &egui::Ui, source: &str, _width: f32| {
+    let mut layouter = |ui: &egui::Ui, source: &dyn egui::TextBuffer, _width: f32| {
+        let source = source.as_str();
         if cache
             .as_ref()
             .is_none_or(|(old, theme, _)| old != source || *theme != dark)
@@ -3082,7 +3083,7 @@ fn execute_code_field(
                 crate::editor::highlight(source, st_language::Dialect::Portable, dark),
             ));
         }
-        ui.fonts(|fonts| fonts.layout_job(cache.as_ref().unwrap().2.clone()))
+        ui.fonts_mut(|fonts| fonts.layout_job(cache.as_ref().unwrap().2.clone()))
     };
     let output = ui
         .add_enabled_ui(editable, |ui| {
@@ -3101,7 +3102,7 @@ fn execute_code_field(
     }
     targets.insert("execute-code".into(), output.response.rect);
     let (primary, secondary) = output.cursor_range.map_or((0, 0), |range| {
-        (range.primary.ccursor.index, range.secondary.ccursor.index)
+        (range.primary.index.0, range.secondary.index.0)
     });
     let (line, column, _) = crate::st_position::position(&block.execute_code, primary, secondary);
     crate::theme::note(ui, format!(
@@ -3325,7 +3326,7 @@ fn network_canvas_inner(
                     state.pending = None;
                     ui.memory_mut(|m| m.request_focus(scope.with("keyboard")));
                 }
-                response.context_menu(|ui| {
+                procerion_ui::menu::context(&response, |ui| {
                     if let Some(source) = network.graph.blocks.iter().find(|b| b.id == wire.from) {
                         let signal = crate::fbd_compile::output_signal(&crate::fbd_compile::block_signal_name(network.id, source), wire.from_pin);
                         crate::watch_requests::menu(ui, &[signal], None);
@@ -3367,7 +3368,7 @@ fn network_canvas_inner(
                     );
                     if insert.clicked() {
                         insert_on_wire = Some(wire.clone());
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     let mut feedback = wire.feedback;
                     let mode = ui.add_enabled(
@@ -3385,7 +3386,7 @@ fn network_canvas_inner(
                         let mut changed = wire.clone();
                         changed.feedback = feedback;
                         edit_wire = Some(changed);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     let mut inverted = wire.inverted;
                     let inversion = ui.add_enabled(
@@ -3400,7 +3401,7 @@ fn network_canvas_inner(
                         let mut changed = wire.clone();
                         changed.inverted = inverted;
                         edit_wire = Some(changed);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     let delete = ui.add_enabled(
                         editable,
@@ -3412,7 +3413,7 @@ fn network_canvas_inner(
                     );
                     if delete.clicked() {
                         delete_wire = Some((wire.to, wire.pin));
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 });
             }
@@ -3474,7 +3475,7 @@ fn network_canvas_inner(
             state.reveal = None;
         }
         let header = Rect::from_min_size(rect.min, Vec2::new(rect.width(), 26.));
-        let body = ui.interact(rect, ui.id().with(("body", block.id)), Sense::click());
+        let body = ui.interact(rect, ui.scope_id().with(("body", block.id)), Sense::click());
         if body.double_clicked() {
             if let Some(definition) = &block.user_fb {
                 state.open_project_source = Some(definition.object_name.clone());
@@ -3490,7 +3491,7 @@ fn network_canvas_inner(
         if !block.comment.is_empty() {
             body.clone().on_hover_text(&block.comment);
         }
-        body.context_menu(|ui| {
+        procerion_ui::menu::context(&body, |ui| {
             crate::watch_requests::menu(ui, &watched_names(network.id, block), None);
             ui.separator();
             block_clipboard_menu(ui, state, network.id, block.id, editable, targets);
@@ -3505,7 +3506,7 @@ fn network_canvas_inner(
                 );
                 if convert.clicked() {
                     collapse = Some(block.id);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
             if ui
@@ -3516,7 +3517,7 @@ fn network_canvas_inner(
                 state.active = network.id;
                 state.select_one(Some((network.id, block.id)));
                 state.inspector = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             let disconnect_response = ui.add_enabled(
                 editable
@@ -3533,19 +3534,19 @@ fn network_canvas_inner(
             );
             if disconnect_response.clicked() {
                 disconnect_block = Some(block.id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui
                 .add_enabled(editable, egui::Button::new(crate::i18n::tr("Slett blokk")))
                 .clicked()
             {
                 remove = Some(block.id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
         let drag = ui.interact(
             header,
-            ui.id().with(("block", block.id)),
+            ui.scope_id().with(("block", block.id)),
             Sense::click_and_drag(),
         );
         targets.insert(format!("block-{}-{}", network.id, block.id), header);
@@ -3573,7 +3574,7 @@ fn network_canvas_inner(
         if !block.comment.is_empty() {
             drag.clone().on_hover_text(&block.comment);
         }
-        drag.context_menu(|ui| {
+        procerion_ui::menu::context(&drag, |ui| {
             crate::watch_requests::menu(ui, &watched_names(network.id, block), None);
             ui.separator();
             block_clipboard_menu(ui, state, network.id, block.id, editable, targets);
@@ -3588,7 +3589,7 @@ fn network_canvas_inner(
                 );
                 if convert.clicked() {
                     collapse = Some(block.id);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
             if ui
@@ -3596,7 +3597,7 @@ fn network_canvas_inner(
                 .clicked()
             {
                 state.focus_name = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             let disconnect_response = ui.add_enabled(
                 editable
@@ -3613,14 +3614,14 @@ fn network_canvas_inner(
             );
             if disconnect_response.clicked() {
                 disconnect_block = Some(block.id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui
                 .add_enabled(editable, egui::Button::new(crate::i18n::tr("Slett blokk")))
                 .clicked()
             {
                 remove = Some(block.id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
         let online=crate::online_values::value(ui.ctx(),&crate::fbd_compile::block_signal_name(network.id,block));
@@ -3757,7 +3758,7 @@ fn network_canvas_inner(
             let hit = Rect::from_center_size(p, Vec2::splat(18.));
             targets.insert(format!("input-{}-{}-{pin}", network.id, block.id), hit);
             let response = ui
-                .interact(hit, ui.id().with((block.id, "in", pin)), Sense::click())
+                .interact(hit, ui.scope_id().with((block.id, "in", pin)), Sense::click())
                 .on_hover_text(crate::i18n::format(
                     "{}-inngang · klikk for kobling, høyreklikk for å koble fra",
                     &[block.input_type(pin).unwrap().name()],
@@ -3849,7 +3850,7 @@ fn network_canvas_inner(
             let response = ui
                 .interact(
                     Rect::from_center_size(p, Vec2::splat(18.)),
-                    ui.id().with((block.id, "out", output_pin)),
+                    ui.scope_id().with((block.id, "out", output_pin)),
                     Sense::click_and_drag(),
                 )
                 .on_hover_text(crate::i18n::format(
@@ -4142,7 +4143,7 @@ mod tests {
             let mut test = Self {
                 ctx: egui::Context::default(),
                 editor: FbdEditor {
-                    tools_id: Some(egui::Id::new("fbd-harness")),
+                    tools_id: Some(egui::Id::unique("fbd-harness")),
                     document: Document::demo(),
                     ..Default::default()
                 },
@@ -4158,15 +4159,17 @@ mod tests {
         }
         fn modified_frame(&mut self, events: Vec<egui::Event>, held: egui::Modifiers) {
             let caps = crate::objects::offline_capabilities();
-            let _ = self.ctx.run(
-                egui::RawInput {
-                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1600., 1400.))),
-                    modifiers: if held != egui::Modifiers::NONE { held } else { events.iter().find_map(|event| match event {
+            let _ = procerion_ui::preview::run(&self.ctx, 
+                {
+                let modifiers = if held != egui::Modifiers::NONE { held } else { events.iter().find_map(|event| match event {
                         egui::Event::PointerButton { modifiers, .. } | egui::Event::Key { modifiers, .. } => Some(*modifiers),
                         _ => None,
-                    }).unwrap_or_default() },
-                    events,
+                    }).unwrap_or_default() };
+                egui::RawInput {
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1600., 1400.))),
+                    events: procerion_ui::preview::held(modifiers, events),
                     ..Default::default()
+                }
                 },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
@@ -5717,7 +5720,7 @@ mod tests {
         test.frame(vec![key(egui::Key::Y, egui::Modifiers::COMMAND)]);
         assert_eq!(test.editor.document, duplicated);
         test.ctx
-            .memory_mut(|m| m.request_focus(egui::Id::new("property-field")));
+            .memory_mut(|m| m.request_focus(egui::Id::unique("property-field")));
         test.frame(vec![key(egui::Key::Z, egui::Modifiers::COMMAND)]);
         assert_eq!(test.editor.document, duplicated);
     }
@@ -5741,7 +5744,7 @@ mod tests {
         assert_eq!(test.editor.document.networks[0].graph.blocks.len(), 4);
         let before = test.editor.document.clone();
         test.ctx
-            .memory_mut(|m| m.request_focus(egui::Id::new("other-editor")));
+            .memory_mut(|m| m.request_focus(egui::Id::unique("other-editor")));
         test.frame(vec![key(egui::Key::D, egui::Modifiers::COMMAND)]);
         assert_eq!(test.editor.document, before);
         test.editable = false;

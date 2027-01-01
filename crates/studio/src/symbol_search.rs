@@ -198,7 +198,7 @@ impl Studio {
         let candidates = self.analyzed_symbol_choices();
         let mut chosen = None;
         let mut open = true;
-        egui::Window::new(crate::i18n::tr("G\u{00e5} til analysert symbol")).id(egui::Id::new("go-to-symbol"))
+        egui::Window::new(crate::i18n::tr("G\u{00e5} til analysert symbol")).id(egui::Id::unique("go-to-symbol"))
             .open(&mut open).collapsible(false).default_width(680.).show(ctx, |ui| {
                 let device_source = self.device_analysis_source();
                 ui.horizontal_wrapped(|ui| {
@@ -338,10 +338,10 @@ mod tests {
         studio.symbol_search.begin();
         studio.symbol_search.query = "flag".into();
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             studio.symbol_search_dialog(ctx)
         });
-        let _ = ctx.run(
+        let _ = procerion_ui::preview::run(&ctx, 
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key: egui::Key::Enter,

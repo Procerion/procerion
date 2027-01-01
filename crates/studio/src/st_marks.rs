@@ -159,11 +159,11 @@ impl Marks {
         for (index, mark) in items.iter().enumerate() {
             let start = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(mark.range.start))
+                .pos_from_cursor(egui::text::CCursor::new(mark.range.start))
                 .translate(output.galley_pos.to_vec2());
             let end = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(mark.range.end))
+                .pos_from_cursor(egui::text::CCursor::new(mark.range.end))
                 .translate(output.galley_pos.to_vec2());
             let right = end.left().max(start.left() + 5.);
             let color = if mark.error {
@@ -206,7 +206,7 @@ impl Marks {
             let mark = items[first];
             let position = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(mark.range.start))
+                .pos_from_cursor(egui::text::CCursor::new(mark.range.start))
                 .translate(output.galley_pos.to_vec2());
             let rect = egui::Rect::from_center_size(
                 egui::pos2(gutter.left() + 7., position.center().y),
@@ -251,10 +251,7 @@ impl Marks {
                 );
                 output.state.cursor.set_char_range(Some(range));
                 output.state.clone().store(ui.ctx(), id);
-                output.cursor_range = Some(egui::text::CursorRange {
-                    primary: output.galley.from_ccursor(range.primary),
-                    secondary: output.galley.from_ccursor(range.secondary),
-                });
+                output.cursor_range = Some(range);
                 output.response.request_focus();
                 ui.ctx().request_repaint();
             }

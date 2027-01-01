@@ -214,7 +214,7 @@ pub fn texture(ctx: &egui::Context, splash: bool) -> Option<egui::TextureHandle>
     } else {
         active.definition.branding.logo.as_ref()
     }?;
-    let id = egui::Id::new(("branding-image", &active.key, splash));
+    let id = egui::Id::unique(("branding-image", &active.key, splash));
     if let Some(result) = ctx.data(|d| d.get_temp::<Result<egui::TextureHandle, String>>(id)) {
         return result.ok();
     }
@@ -261,7 +261,7 @@ pub fn banner(ctx: &egui::Context, width: f32) -> Option<egui::TextureHandle> {
     }
     let light = crate::theme::light();
     let pixels = (width * ctx.pixels_per_point()).round().max(1.) as u32;
-    let id = egui::Id::new(("procerion-banner", light, pixels));
+    let id = egui::Id::unique(("procerion-banner", light, pixels));
     if let Some(texture) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
         return Some(texture);
     }
@@ -288,7 +288,7 @@ pub fn banner(ctx: &egui::Context, width: f32) -> Option<egui::TextureHandle> {
     Some(texture)
 }
 fn logo(ui:&mut egui::Ui,height:f32)->bool {
-    if let Some(texture)=texture(ui.ctx(),false){let size=texture.size_vec2();let scale=(height/size.y).min(160./size.x);ui.add(egui::Image::new(&texture).fit_to_exact_size(size*scale));true}else{false}
+    if let Some(texture)=texture(ui.ctx(),false){let size=texture.resolution_vec2();let scale=(height/size.y).min(160./size.x);ui.add(egui::Image::new(&texture).fit_to_exact_size(size*scale));true}else{false}
 }
 #[cfg(test)]
 mod tests {

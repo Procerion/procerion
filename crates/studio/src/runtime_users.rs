@@ -289,7 +289,7 @@ impl UsersView {
             tr("Endre bruker")
         };
         egui::Window::new(title)
-            .id(egui::Id::new("runtime-user-editor"))
+            .id(egui::Id::unique("runtime-user-editor"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -401,7 +401,7 @@ impl UsersView {
         let mut open = true;
         let mut go = false;
         egui::Window::new(tr("Fjerne brukeren?"))
-            .id(egui::Id::new("runtime-user-delete"))
+            .id(egui::Id::unique("runtime-user-delete"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -430,7 +430,7 @@ impl UsersView {
         let mut open = true;
         let mut save = false;
         egui::Window::new(tr("Endre passordet mitt"))
-            .id(egui::Id::new("runtime-own-password"))
+            .id(egui::Id::unique("runtime-own-password"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)

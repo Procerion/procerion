@@ -306,7 +306,7 @@ fn dock(layout: &Layout) -> DockState<String> {
             build(tree, left, a);
             build(tree, right, b);
         } else if !layout.panels.is_empty() {
-            tree.set_active_tab(at, egui_dock::TabIndex((layout.front as usize).min(layout.panels.len() - 1)));
+            let _ = tree.set_active_tab(at, egui_dock::TabIndex((layout.front as usize).min(layout.panels.len() - 1)));
         }
     }
     let mut state = DockState::new(first(layout).panels.clone());
@@ -329,11 +329,11 @@ fn capture(tree: &egui_dock::Tree<String>, at: NodeIndex) -> Option<Layout> {
     };
     match &tree[at] {
         egui_dock::Node::Empty => None,
-        egui_dock::Node::Leaf { tabs, active, .. } => {
+        egui_dock::Node::Leaf(egui_dock::LeafNode { tabs, active, .. }) => {
             (!tabs.is_empty()).then(|| Layout { front: active.0.min(tabs.len() - 1) as u32, ..Layout::tabs(tabs.iter().cloned()) })
         }
-        egui_dock::Node::Horizontal { fraction, .. } => part(false, *fraction),
-        egui_dock::Node::Vertical { fraction, .. } => part(true, *fraction),
+        egui_dock::Node::Horizontal(node) => part(false, node.fraction),
+        egui_dock::Node::Vertical(node) => part(true, node.fraction),
     }
 }
 
@@ -374,7 +374,7 @@ impl egui_dock::TabViewer for Viewer<'_> {
         self.boards.panel_name(tab).into()
     }
     fn id(&mut self, tab: &mut String) -> egui::Id {
-        egui::Id::new(("scope-panel", self.scope.id(), &*tab))
+        egui::Id::unique(("scope-panel", self.scope.id(), &*tab))
     }
     fn allowed_in_windows(&self, _: &mut String) -> bool {
         false
@@ -383,7 +383,7 @@ impl egui_dock::TabViewer for Viewer<'_> {
         [false, false]
     }
     fn ui(&mut self, ui: &mut egui::Ui, tab: &mut String) {
-        let id = egui::Id::new(("scope-panel-ui", self.scope.id(), &*tab));
+        let id = egui::Id::unique(("scope-panel-ui", self.scope.id(), &*tab));
         ui.push_id(id, |ui| match split(tab) {
             Some((tool, panel)) => self.analysed(ui, id, tool, panel),
             None => self.own(ui, tab),
@@ -519,7 +519,7 @@ impl Scope {
             theme::flat(ui);
             let full = self.boards.views.len() >= MAX_VIEWS;
             ui.add_enabled_ui(!full, |ui| {
-                ui.menu_button(tr("+ View"), |ui| self.new_view_menu(ui, &mut ask))
+                procerion_ui::menu::button(ui, tr("+ View"), |ui| self.new_view_menu(ui, &mut ask))
                     .response
                     .on_hover_text(tr("A view of your own: panels you place as you like, also from installed analyses"));
             });
@@ -551,10 +551,10 @@ impl Scope {
             }
             if row.clicked() {
                 *ask = Some(what);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         };
-        let most = (ui.ctx().screen_rect().height() - 220.).max(200.);
+        let most = (ui.ctx().content_rect().height() - 220.).max(200.);
         egui::ScrollArea::vertical().max_height(most).auto_shrink([false, true]).show(ui, |ui| {
             for (field, views) in self.boards.groups() {
                 ui.separator();
@@ -589,23 +589,23 @@ impl Scope {
     fn board_bar(&mut self, ui: &mut egui::Ui) {
         let mut ask = None;
         ui.horizontal_wrapped(|ui| {
-            ui.menu_button(tr("+ Panel"), |ui| self.panel_menu(ui, &mut ask));
+            procerion_ui::menu::button(ui, tr("+ Panel"), |ui| self.panel_menu(ui, &mut ask));
             let analyses = self.boards.view().is_some_and(|v| !v.analyses.is_empty());
             if analyses && ui.add(IconButton::new(Glyph::Settings, tr("Channels and settings")).selected(self.boards.setup)).clicked() {
                 self.boards.setup = !self.boards.setup;
             }
-            ui.menu_button(tr("This view"), |ui| {
+            procerion_ui::menu::button(ui, tr("This view"), |ui| {
                 for (label, what) in [(tr("Gi nytt navn …"), Ask::Rename), (tr("Dupliser"), Ask::Duplicate), (tr("Slett …"), Ask::Remove)] {
                     if ui.button(label).clicked() {
                         ask = Some(what);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
                 if templates::folder().is_some() {
                     ui.separator();
                     if ui.button(tr("Save as template…")).on_hover_text(tr("Keeps the view as a file in your own folder, for other projects and other people")).clicked() {
                         ask = Some(Ask::SaveTemplate);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });
@@ -630,7 +630,7 @@ impl Scope {
             let placed = there.contains(&panel);
             if ui.add_enabled(!placed, egui::Button::new(name)).on_disabled_hover_text(tr("The view has this panel.")).clicked() {
                 *ask = Some(Ask::Panel(panel));
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         };
         theme::note(ui, tr("Skop"));
@@ -638,7 +638,7 @@ impl Scope {
             item(ui, id.into(), tr(name));
         }
         for tool in self.boards.installed() {
-            ui.menu_button(&tool.name, |ui| {
+            procerion_ui::menu::button(ui, &tool.name, |ui| {
                 self.boards.analyser(&tool.key, ui.ctx());
                 if let Some(why) = self.boards.trouble(&tool.key) {
                     ui.colored_label(theme::warning(), why);
@@ -768,16 +768,16 @@ impl Scope {
             ui.add_space(6.);
             egui::Grid::new("scope-view-template").num_columns(2).spacing([10., 7.]).show(ui, |ui| {
                 ui.label(tr("Navn"));
-                ui.add(theme::field(&mut saving.name).desired_width(280.));
+                ui.add(theme::field(&mut saving.name).desired_width(292.));
                 ui.end_row();
                 ui.label(tr("Field of work"));
                 ui.horizontal(|ui| {
-                    ui.add(theme::field(&mut saving.field).desired_width(230.));
-                    ui.menu_button(tr("Velg …"), |ui| {
+                    ui.add(theme::field(&mut saving.field).desired_width(242.));
+                    procerion_ui::menu::button(ui, tr("Velg …"), |ui| {
                         for name in std::iter::once(tr("My views")).chain(fields.iter().map(String::as_str).filter(|n| *n != tr("My views"))) {
                             if ui.button(name).clicked() {
                                 saving.field = name.to_owned();
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         }
                     });
@@ -798,7 +798,7 @@ impl Scope {
                 });
                 ui.end_row();
                 ui.label(tr("Beskrivelse"));
-                ui.add(theme::field(&mut saving.hint).desired_width(280.));
+                ui.add(theme::field(&mut saving.hint).desired_width(292.));
                 ui.end_row();
             });
             if !saving.problem.is_empty() {
@@ -939,7 +939,7 @@ impl Scope {
         };
         let mut viewer = Viewer { scope: self, boards, clicked: None, pressed: None };
         egui_dock::DockArea::new(&mut state)
-            .id(egui::Id::new(("scope-board", viewer.scope.id())))
+            .id(egui::Id::unique(("scope-board", viewer.scope.id())))
             .style(theme::dock_style(ui.ctx()))
             .show_leaf_collapse_buttons(false)
             .show_leaf_close_all_buttons(false)
@@ -1174,7 +1174,7 @@ pub(crate) mod tests {
 
     fn frame(ctx: &egui::Context, scope: &mut Scope) {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 800.))), ..Default::default() };
-        let _ = ctx.run(input, |ctx| {
+        let _ = procerion_ui::preview::run(ctx, input, |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["Fast".into()], true, false));
         });
     }
@@ -1485,7 +1485,7 @@ pub(crate) mod tests {
                         std::fs::write(folder.join(format!("view-template-{theme}-{language}.svg")), picture).unwrap();
                         let picture = crate::ui_preview::render(&ctx, egui::vec2(620., 430.), |ctx| {
                             egui::CentralPanel::default().show(ctx, |ui| {
-                                crate::scope_panels::show(ui, egui::Id::new("chart"), &moist_air(), None);
+                                crate::scope_panels::show(ui, egui::Id::unique("chart"), &moist_air(), None);
                             });
                         });
                         std::fs::write(folder.join(format!("chart-{theme}-{language}.svg")), picture).unwrap();
@@ -1601,10 +1601,10 @@ pub(crate) mod tests {
         // A click in the plot places the marker, the wheel zooms around the pointer.
         let at = egui::pos2(700., 400.);
         let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
-        let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0., 60.), modifiers: Default::default() };
+        let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Unknown, delta: egui::vec2(0., 60.), modifiers: Default::default() };
         for events in [vec![egui::Event::PointerMoved(at)], vec![button(true)], vec![button(false)], vec![wheel], vec![], vec![]] {
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 800.))), events, ..Default::default() };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["Fast".into()], true, false));
             });
         }

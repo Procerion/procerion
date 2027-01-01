@@ -104,7 +104,7 @@ impl Selection {
     /// The list's menu: save and open it as a file, and empty it.
     pub fn menu(&mut self, ui: &mut eframe::egui::Ui) {
         if ui.add_enabled(!self.paths.is_empty(), eframe::egui::Button::new(crate::i18n::tr("Lagre Watch-liste …"))).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             if let Some(path) = rfd::FileDialog::new().add_filter("Watch TOML", &["toml"]).set_file_name("watch.toml").save_file() {
                 self.message = match self.encode().and_then(|text| crate::project_backup::write(&path, &text)) {
                     Ok(()) => crate::i18n::tr("Watch-liste lagret.").into(),
@@ -113,7 +113,7 @@ impl Selection {
             }
         }
         if ui.button(crate::i18n::tr("Åpne Watch-liste …")).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             if let Some(path) = rfd::FileDialog::new().add_filter("Watch TOML", &["toml"]).pick_file() {
                 let result = std::fs::File::open(path).map_err(|e| e.to_string()).and_then(|file| {
                     use std::io::Read;
@@ -130,7 +130,7 @@ impl Selection {
         ui.separator();
         if ui.add_enabled(!self.paths.is_empty(), eframe::egui::Button::new(crate::i18n::tr("Tøm utvalg"))).clicked() {
             self.paths.clear();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     pub fn message(&self) -> &str {

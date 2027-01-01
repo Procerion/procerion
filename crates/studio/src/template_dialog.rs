@@ -205,7 +205,9 @@ mod tests {
         );
         let ctx = egui::Context::default();
         for _ in 0..2 {
-            let _ = ctx.run(Default::default(), |ctx| studio.template_dialog_window(ctx));
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
+                studio.template_dialog_window(ctx)
+            });
         }
         assert!(
             studio.template_dialog.is_some(),

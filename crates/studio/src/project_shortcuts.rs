@@ -83,7 +83,8 @@ mod tests {
                 false,
             ),
         ] {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     events: vec![egui::Event::Key {
                         key,
@@ -115,7 +116,8 @@ mod tests {
         studio.dirty_checked = None;
         studio.refresh_project_title(&ctx);
         assert!(studio.viewport_title.ends_with('*'));
-        let _ = ctx.run(
+        let _ = procerion_ui::preview::run(
+            &ctx,
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key: egui::Key::N,

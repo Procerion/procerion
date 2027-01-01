@@ -97,7 +97,7 @@ impl Peek {
             ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
         let mut navigate = enter && current && self.definition.is_some();
         let response = egui::Modal::new(id.with("peek-definition")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 60.).clamp(220., 760.));
+            ui.set_width((ctx.content_rect().width() - 60.).clamp(220., 760.));
             ui.heading(crate::i18n::tr("Peek Definition"));
             if !current { ui.label(crate::i18n::tr("Source or analysis changed. Close and peek again.")); }
             else if let Some(definition) = &mut self.definition {
@@ -106,7 +106,7 @@ impl Peek {
                 if !definition.datatype.is_empty() { ui.monospace(&definition.datatype); }
                 if !definition.signature.is_empty() { ui.label(crate::editor::highlight(&definition.signature, dialect, ui.visuals().dark_mode)); }
                 if !definition.documentation.is_empty() {
-                    egui::ScrollArea::vertical().id_salt("peek-documentation").max_height((ctx.screen_rect().height() * 0.18).min(140.)).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("peek-documentation").max_height((ctx.content_rect().height() * 0.18).min(140.)).show(ui, |ui| {
                         ui.label(&definition.documentation);
                     });
                 }
@@ -122,7 +122,7 @@ impl Peek {
                         ui.weak(crate::i18n::format("Lines {}–{}", &[&first.0.to_string(), &last.0.to_string()]));
                     }
                 });
-                egui::ScrollArea::both().max_height((ctx.screen_rect().height() * 0.35).min(320.)).show(ui, |ui| {
+                egui::ScrollArea::both().max_height((ctx.content_rect().height() * 0.35).min(320.)).show(ui, |ui| {
                     for (line, text, selected) in &definition.rows {
                         egui::Frame::NONE.fill(if *selected { crate::theme::accent().linear_multiply(0.12) } else { egui::Color32::TRANSPARENT }).show(ui, |ui| {
                             ui.horizontal(|ui| {
@@ -200,7 +200,8 @@ mod tests {
         };
         for (current, expected) in [(false, false), (true, true)] {
             let mut navigate = false;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     events: vec![enter()],
                     ..Default::default()
@@ -208,7 +209,7 @@ mod tests {
                 |ctx| {
                     navigate = peek.show(
                         ctx,
-                        egui::Id::new("test"),
+                        egui::Id::unique("test"),
                         current,
                         st_language::Dialect::Portable,
                     );

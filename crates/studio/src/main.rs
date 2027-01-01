@@ -411,7 +411,7 @@ struct Studio {
     /// focused one is `active`.
     main_active: Option<Tab>,
     dock_active_seen: Tab,
-    dock_focus_seen: Option<(egui_dock::SurfaceIndex, egui_dock::NodeIndex)>,
+    dock_focus_seen: Option<egui_dock::NodePath>,
     /// Documents opened beside the others, with their names when opened: a document whose
     /// tab now names something else (objects removed or reordered) goes back.
     beside: Vec<(Tab, String)>,
@@ -1210,19 +1210,19 @@ impl Studio {
         let ctx = &ui.ctx().clone();
         if ui.button(crate::i18n::tr("Start / New from template…")).clicked() {
             self.start.visible = true;
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Import PLCopen XML…")).on_hover_text(crate::i18n::tr("Preview supported ST, BOOL FBD/LD, SFC, datatypes and named global variable lists.")).clicked() {
             self.choose_plcopen_import();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Import CODESYS project…")).on_hover_text(crate::i18n::tr("Opens a CODESYS V3.5 project (.project) with the CODESYS installed on this PC and previews its ST objects, tasks, libraries and Modbus channels.")).clicked() {
             self.choose_codesys_import();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Import electrical design…")).on_hover_text(crate::i18n::tr("I/O cards, channels, tag names and function texts from an electrical design tool such as OpenECraft, onto the selected controller. Shows the changes before anything is changed.")).clicked() {
             self.choose_electrical_import();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .add_enabled(
@@ -1232,39 +1232,39 @@ impl Studio {
             .clicked()
         {
             self.export_active_source();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.add_enabled(self.active_is_program(), egui::Button::new(crate::i18n::tr("Export PLCopen XML (ST)…")))
             .on_hover_text(crate::i18n::tr("Export active program and its device-scoped source dependencies. FBD/LD are translated to ST. Diagram layout, tasks and hardware configuration are not exported."))
             .clicked() {
             self.export_plcopen_source();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         let native_fbd = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Fbd && o.kind == objects::Kind::Program));
         if ui.add_enabled(native_fbd, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native FBD)…")))
             .on_hover_text(crate::i18n::tr("Preserve BOOL blocks, connections, placement and execution order. Stateful blocks, feedback, numeric blocks and disabled networks currently require ST export."))
             .clicked() {
             self.export_plcopen_fbd();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         let native_ld = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Ld && o.kind == objects::Kind::Program));
         if ui.add_enabled(native_ld, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native BOOL LD)…")))
             .on_hover_text(crate::i18n::tr("Preserve series/parallel BOOL contacts and normal, negated, set/reset coils. Timers, counters, comparisons and edges require ST export.")).clicked() {
-            self.export_plcopen_ld();ui.close_menu();
+            self.export_plcopen_ld();procerion_ui::menu::close(ui);
         }
         let native_sfc = matches!(self.active, Tab::Object(index) if self.objects.get(index).is_some_and(|o| o.owner == self.active_device && o.language == objects::Language::Sfc && matches!(o.kind, objects::Kind::Program | objects::Kind::FunctionBlock)));
         if ui.add_enabled(native_sfc, egui::Button::new(crate::i18n::tr("Export PLCopen XML (native SFC)…")))
             .on_hover_text(crate::i18n::tr("Steps, transitions, selection and simultaneous branches, jumps and actions with ST conditions and code. Other tools draw the layout their own way.")).clicked() {
             self.export_plcopen_sfc();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Preferences…")).clicked() {
             self.preferences.open(preferences::Page::General);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Avslutt")).clicked() {
             self.pending_exit = true;
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .add_enabled(
@@ -1277,10 +1277,10 @@ impl Studio {
         {
             self.pending_open =
                 self.project_path.as_ref().map(|p| project_backup::path(p));
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         self.recovery_menu(ui);
-        ui.menu_button(crate::i18n::tr("Åpne nylig prosjekt"), |ui| self.recent_menu(ui));
+        procerion_ui::menu::button(ui, crate::i18n::tr("Åpne nylig prosjekt"), |ui| self.recent_menu(ui));
         if ui
             .add(
                 egui::Button::new(crate::i18n::tr("Nytt tomt prosjekt …"))
@@ -1294,7 +1294,7 @@ impl Studio {
             .clicked()
         {
             self.pending_new = true;
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .add(
@@ -1309,7 +1309,7 @@ impl Studio {
             .clicked()
         {
             self.choose_project();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .add(
@@ -1323,7 +1323,7 @@ impl Studio {
             .clicked()
         {
             self.save_project(false);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .add(
@@ -1340,7 +1340,7 @@ impl Studio {
             .clicked()
         {
             self.save_project(true);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button(crate::i18n::tr("Lagre som mal …"))
@@ -1348,7 +1348,7 @@ impl Studio {
             .clicked()
         {
             self.begin_save_as_template();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button(crate::i18n::tr("Import from template…"))
@@ -1356,7 +1356,7 @@ impl Studio {
             .clicked()
         {
             self.begin_template_import();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button(crate::i18n::tr("Versions…"))
@@ -1364,7 +1364,7 @@ impl Studio {
             .clicked()
         {
             self.project_git.open(self.project_path.as_deref());
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         ui.separator();
         if ui
@@ -1378,7 +1378,7 @@ impl Studio {
             .clicked()
         {
             self.export_project_package();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .add_enabled(
@@ -1388,15 +1388,15 @@ impl Studio {
             .clicked()
         {
             self.open_project_package();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         ui.separator();
         if ui.button(crate::i18n::tr("Enhetsbeskrivelser …")).clicked() {
             self.open(Tab::Devices);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         ui.separator();
-        ui.menu_button(crate::i18n::tr("All menus"), |ui| self.classic_menus(ui));
+        procerion_ui::menu::button(ui, crate::i18n::tr("All menus"), |ui| self.classic_menus(ui));
     }
     /// The projects opened last, in the File menu and the ribbon.
     fn recent_menu(&mut self, ui: &mut egui::Ui) {
@@ -1412,7 +1412,7 @@ impl Studio {
                 .clicked()
             {
                 self.pending_open = Some(path);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         }
         ui.separator();
@@ -1420,32 +1420,32 @@ impl Studio {
             if let Err(error) = recent::clear() {
                 self.project_message = error;
             }
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     /// The menus Studio had before the ribbon, under File → All menus.
     fn classic_menus(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
-        ui.menu_button(crate::i18n::tr("Rediger"), |ui| {
-            if ui.button(crate::i18n::tr("Search in Project…")).on_hover_text("Ctrl+Shift+F").clicked() {self.begin_project_search();ui.close_menu();}
-            if ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {self.cross_reference.open = true;ui.close_menu();}
+        procerion_ui::menu::button(ui, crate::i18n::tr("Rediger"), |ui| {
+            if ui.button(crate::i18n::tr("Search in Project…")).on_hover_text("Ctrl+Shift+F").clicked() {self.begin_project_search();procerion_ui::menu::close(ui);}
+            if ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {self.cross_reference.open = true;procerion_ui::menu::close(ui);}
             let can_navigate = self.can_navigate_project_search();
-            if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Next Project Match")).shortcut_text("Alt+F3")).clicked() {self.navigate_project_search(false);ui.close_menu();}
-            if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Previous Project Match")).shortcut_text("Alt+Shift+F3")).clicked() {self.navigate_project_search(true);ui.close_menu();}
+            if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Next Project Match")).shortcut_text("Alt+F3")).clicked() {self.navigate_project_search(false);procerion_ui::menu::close(ui);}
+            if ui.add_enabled(can_navigate, egui::Button::new(crate::i18n::tr("Previous Project Match")).shortcut_text("Alt+Shift+F3")).clicked() {self.navigate_project_search(true);procerion_ui::menu::close(ui);}
             ui.label(crate::i18n::tr("Angre / gjør om: Ctrl+Z / Ctrl+Shift+Z"));
             ui.label(crate::i18n::tr(
                 "Klipp ut / kopier / lim inn: Ctrl+X / C / V",
             ));
             crate::theme::note(ui, crate::i18n::tr("Bruk ⌘ i stedet for Ctrl på macOS."));
         });
-        ui.menu_button(crate::i18n::tr("Vis"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Vis"), |ui| {
             if ui
                 .button(crate::i18n::tr("Gå til analysert symbol"))
                 .on_hover_text("Ctrl+T")
                 .clicked()
             {
                 self.symbol_search.begin();
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.checkbox(&mut self.show_tree, crate::i18n::tr("Project tree"));
             ui.checkbox(&mut self.show_messages, crate::i18n::tr("Meldingspanel"));
@@ -1454,12 +1454,12 @@ impl Studio {
             ui.checkbox(&mut self.show_help, crate::i18n::tr("Editorhjelp"));
             ui.checkbox(&mut self.assistant.open, crate::i18n::tr("Assistent"));
             ui.separator();
-            ui.menu_button(crate::i18n::tr("Layout"), |ui| self.layout_menu(ui));
+            procerion_ui::menu::button(ui, crate::i18n::tr("Layout"), |ui| self.layout_menu(ui));
         });
-        ui.menu_button(crate::i18n::tr("Prosjekt"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Prosjekt"), |ui| {
             if ui.button(crate::i18n::tr("Legg til enhet …")).clicked() {
                 self.picker.begin();
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             let caps = self.editor_capabilities(self.active_device);
@@ -1469,12 +1469,12 @@ impl Studio {
             for tab in [Tab::ProjectInfo, Tab::Main, Tab::Libraries, Tab::Tasks, Tab::Io] {
                 if ui.button(tab.label()).clicked() {
                     self.open(tab);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
         });
-        ui.menu_button(crate::i18n::tr("Bygg"), |ui| {
-            if ui.button(crate::i18n::tr("Statisk analyse …")).on_hover_text(crate::i18n::tr("Regler over hele prosjektet: tasks, utganger, deling, løkker, CASE, ubrukte variabler og POU-er.")).clicked() {self.begin_static_analysis();ui.close_menu();}
+        procerion_ui::menu::button(ui, crate::i18n::tr("Bygg"), |ui| {
+            if ui.button(crate::i18n::tr("Statisk analyse …")).on_hover_text(crate::i18n::tr("Regler over hele prosjektet: tasks, utganger, deling, løkker, CASE, ubrukte variabler og POU-er.")).clicked() {self.begin_static_analysis();procerion_ui::menu::close(ui);}
             ui.separator();
             let analysis = self.device_analysis_source();
             if ui.add_enabled(!self.device_semantic.busy && analysis.is_ok(),
@@ -1483,7 +1483,7 @@ impl Studio {
                 .on_disabled_hover_text(analysis.as_ref().err().map(String::as_str).unwrap_or(crate::i18n::tr("Analyse pågår …")))
                 .clicked() {
                 self.request_device_analysis(ctx);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             if ui
@@ -1496,7 +1496,7 @@ impl Studio {
                 self.build_active_program();
                 self.message_tab = 1;
                 self.show_messages = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui
                 .add_enabled(
@@ -1507,17 +1507,17 @@ impl Studio {
                 .clicked()
             {
                 self.build_and_deploy_active_program();
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
-        ui.menu_button(crate::i18n::tr("Online"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Online"), |ui| {
             if ui.button(crate::i18n::tr("Utvidelser …")).clicked() {
                 self.open(Tab::Runtimes);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui.button(crate::i18n::tr("Runtime-tilkobling …")).clicked() {
                 self.open(Tab::Connection);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             let refusal = self.plc_compare_refusal();
             if ui
@@ -1527,16 +1527,16 @@ impl Studio {
                 .clicked()
             {
                 self.compare_with_plc();
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
-        ui.menu_button(crate::i18n::tr("Debug"), |ui| {
-            if ui.button(crate::i18n::tr("Testbehandler …")).on_hover_text(crate::i18n::tr("Tester av egne funksjonsblokker og funksjoner med en tidstabell, kjørt med nøyaktig syklustid.")).clicked() {self.test_manager.open = true;ui.close_menu();}
-            if ui.button(crate::i18n::tr("Profilering …")).on_hover_text(crate::i18n::tr("Hvor lang tid hver POU bruker per kjøring, målt i programmet på PLS-en.")).clicked() {self.profiler.open = true;ui.close_menu();}
-            if ui.button(crate::i18n::tr("Feilsøker …")).on_hover_text(crate::i18n::tr("Stoppunkter, steg og kallstakk i programmet på PLS-en.")).clicked() {self.current_runtime_mut().debug.open = true;ui.close_menu();}
+        procerion_ui::menu::button(ui, crate::i18n::tr("Debug"), |ui| {
+            if ui.button(crate::i18n::tr("Testbehandler …")).on_hover_text(crate::i18n::tr("Tester av egne funksjonsblokker og funksjoner med en tidstabell, kjørt med nøyaktig syklustid.")).clicked() {self.test_manager.open = true;procerion_ui::menu::close(ui);}
+            if ui.button(crate::i18n::tr("Profilering …")).on_hover_text(crate::i18n::tr("Hvor lang tid hver POU bruker per kjøring, målt i programmet på PLS-en.")).clicked() {self.profiler.open = true;procerion_ui::menu::close(ui);}
+            if ui.button(crate::i18n::tr("Feilsøker …")).on_hover_text(crate::i18n::tr("Stoppunkter, steg og kallstakk i programmet på PLS-en.")).clicked() {self.current_runtime_mut().debug.open = true;procerion_ui::menu::close(ui);}
             if ui.button(crate::i18n::tr("Skop")).on_hover_text(crate::i18n::tr("Every cycle recorded by the runtime on its own clock, with cursors and zoom.")).clicked() {
                 self.open(Tab::Scope);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.add_enabled(
                 false,
@@ -1544,11 +1544,11 @@ impl Studio {
             )
             .on_hover_text(crate::i18n::tr("Debug-adapter er ikke tilkoblet"));
         });
-        ui.menu_button(crate::i18n::tr("Verktøy"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Verktøy"), |ui| {
             for tab in [Tab::Devices, Tab::Runtimes] {
                 if ui.button(tab.label()).clicked() {
                     self.open(tab);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
             // Tools the active device's extension offers.
@@ -1557,12 +1557,12 @@ impl Studio {
                     ui.separator();
                     if let Some(outcome) = device_tools::buttons(ui, device, self.project_path.as_deref()) {
                         self.tool_message = Some(outcome);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             }
         });
-        ui.menu_button(crate::i18n::tr("Vindu"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Vindu"), |ui| {
             let can_split = self.tabs.contains(&self.active)
                 && !self.beside.iter().any(|(t, _)| *t == self.active)
                 && self.tabs.len() > 1;
@@ -1572,11 +1572,11 @@ impl Studio {
                 .clicked()
             {
                 self.beside_request = Some((self.active, false));
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui.add_enabled(can_split, egui::Button::new(crate::i18n::tr("Open below"))).clicked() {
                 self.beside_request = Some((self.active, true));
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             for tab in self.tabs.clone() {
@@ -1585,24 +1585,24 @@ impl Studio {
                     .clicked()
                 {
                     self.active = tab;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
         });
-        ui.menu_button(crate::i18n::tr("Hjelp"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Hjelp"), |ui| {
             if ui.button(crate::i18n::tr("Kom i gang")).clicked() {
                 self.help.open_page("GETTING_STARTED");
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui.button(crate::i18n::tr("Hjelp for strukturert tekst (F1)")).clicked() {
                 self.help.show_contents();
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.checkbox(&mut self.show_help, crate::i18n::tr("Vis editorhjelp"));
             ui.separator();
             if ui.button(crate::i18n::tr("Spør assistenten …")).clicked() {
                 self.assistant.open = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
     }
@@ -1698,10 +1698,10 @@ impl Studio {
                                                     self.open(Tab::DeviceView);
                                                 }
                                                 if let device_view::Station::Coupler(coupler) = station {
-                                                    response.context_menu(|ui| {
+                                                    procerion_ui::menu::context(&response, |ui| {
                                                         if ui.button(crate::i18n::tr("Fjern enheten …")).clicked() {
                                                             self.request_coupler_removal(id, coupler);
-                                                            ui.close_menu();
+                                                            procerion_ui::menu::close(ui);
                                                         }
                                                     });
                                                 }
@@ -1767,7 +1767,7 @@ impl Studio {
                             if header.clicked() {
                                 activate = Some(id);
                             }
-                            header.context_menu(|ui| {
+                            procerion_ui::menu::context(&header, |ui| {
                                 if ui
                                     .add_enabled(
                                         !busy && self.instances[index].entry.package.programmable(),
@@ -1784,11 +1784,11 @@ impl Studio {
                                     self.select_device(Some(id));
                                     self.instances[index].runtime.quick_connect();
                                     activate = Some(id);
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                                 if ui.button(crate::i18n::tr("Åpne tilkobling")).clicked() {
                                     activate = Some(id);
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                                 add_device_menu(ui, &mut add_device);
                                 ui.separator();
@@ -1803,7 +1803,7 @@ impl Studio {
                                     .clicked()
                                 {
                                     remove = Some(id);
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                             });
                         }
@@ -1817,7 +1817,7 @@ impl Studio {
                         self.tree_item(ui, Tab::Runtimes, crate::i18n::tr("Utvidelser"));
                     }
                 });
-                root.context_menu(|ui| add_device_menu(ui, &mut add_device));
+                procerion_ui::menu::context(&root, |ui| add_device_menu(ui, &mut add_device));
             });
         if add_device {
             self.picker.begin();
@@ -1831,12 +1831,12 @@ impl Studio {
         }
         let blank = ui.available_rect_before_wrap();
         if blank.is_positive() {
-            ui.interact(
+            let empty = ui.interact(
                 blank,
-                ui.id().with("empty-tree-context"),
+                ui.scope_id().with("empty-tree-context"),
                 egui::Sense::click(),
-            )
-            .context_menu(|ui| add_device_menu(ui, &mut add_device));
+            );
+            procerion_ui::menu::context(&empty, |ui| add_device_menu(ui, &mut add_device));
         }
         if add_device {
             self.picker.begin();
@@ -1867,7 +1867,7 @@ impl Studio {
                     }
                 }
                 let library_count=self.objects.iter().filter(|o|o.owner==owner&&o.library.is_some()).count();
-                let visibility_key=egui::Id::new(("show-library-blocks",owner,self.main_epoch));
+                let visibility_key=egui::Id::unique(("show-library-blocks",owner,self.main_epoch));
                 let mut show_libraries=ui.ctx().data(|d|d.get_temp::<bool>(visibility_key).unwrap_or(false));
                 if library_count>0 && ui.checkbox(&mut show_libraries,crate::i18n::format("Show library blocks ({})", &[&library_count.to_string()])).on_hover_text(crate::i18n::tr("Library sources are read-only. Hidden blocks remain included in builds and the FBD toolbox.")).changed(){ui.ctx().data_mut(|d|d.insert_temp(visibility_key,show_libraries));}
                 let entries: Vec<_> = tree_order(&self.objects, owner)
@@ -1906,15 +1906,15 @@ impl Studio {
                     let mut add_member = None;
                     let (kind, language) = (self.objects[index].kind, self.objects[index].language);
                     let can_have = kind.has_members() && !managed && matches!(language, objects::Language::St | objects::Language::Sfc);
-                    row.context_menu(|ui| {
+                    procerion_ui::menu::context(&row, |ui| {
                         if can_have {
                             if ui.button(crate::i18n::tr("Add method…")).clicked() {
                                 add_member = Some(objects::Kind::Method);
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                             if matches!(kind, objects::Kind::FunctionBlock | objects::Kind::Class) && ui.button(crate::i18n::tr("Add property…")).clicked() {
                                 add_member = Some(objects::Kind::Property);
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                             ui.separator();
                         }
@@ -1923,11 +1923,11 @@ impl Studio {
                             .clicked()
                         {
                             action = Some(false);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui.button(crate::i18n::tr("Delete…    Delete")).clicked() {
                             action = Some(true);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if managed {
                             ui.weak(crate::i18n::tr("Library-managed names cannot be changed."));
@@ -1953,7 +1953,7 @@ impl Studio {
                     self.add_from_menu(owner, choice);
                 }
             });
-        header.context_menu(|ui| {
+        procerion_ui::menu::context(&header, |ui| {
             if let Some(choice) = objects::menu(ui, &caps) {
                 self.add_from_menu(owner, choice);
             }
@@ -2163,7 +2163,7 @@ impl Studio {
                         // when let go in the lower part of the window.
                         if let Some((tab, at)) = strip.inner {
                             if !strip.response.rect.expand(6.).contains(at) && self.tabs.len() > 1 {
-                                let screen = ui.ctx().screen_rect();
+                                let screen = ui.ctx().content_rect();
                                 let below = at.y > pane.top() + (screen.bottom() - pane.top()) * 0.6;
                                 self.open(tab);
                                 self.beside_request = Some((tab, below));
@@ -2253,9 +2253,10 @@ impl Studio {
 
     /// Makes the layout follow the panel switches (View menu, Watch requests, the message
     /// panel's ×) and draws the dockable panes.
-    fn dock(&mut self, ctx: &egui::Context, ladder_inspector: Option<usize>) {
+    fn dock(&mut self, ui: &mut egui::Ui, ladder_inspector: Option<usize>) {
         use dock_layout::Pane;
-        self.layouts.set_width(ctx.available_rect().width());
+        self.layouts.set_width(ui.available_width());
+        page::set_work_area(ui, ui.available_rect_before_wrap());
         // The Visu designer and CNC need the room, as before the dock: messages and the
         // inspector step aside there (the inspector also for libraries) and come back after.
         let mut hidden = match self.active {
@@ -2277,7 +2278,7 @@ impl Studio {
         };
         // In a narrow window the open assistant takes the inspector's place, as before the dock,
         // so the editor keeps its width.
-        if self.assistant.open && ctx.screen_rect().width() < 1280.0 && !hidden.contains(&Pane::Inspector) {
+        if self.assistant.open && ui.content_rect().width() < 1280.0 && !hidden.contains(&Pane::Inspector) {
             hidden.push(Pane::Inspector);
         }
         self.layouts.set_hidden(hidden);
@@ -2325,11 +2326,11 @@ impl Studio {
         let documents_alone = dock_layout::alone(&state, Pane::Documents);
         let mut viewer = DockViewer { studio: self, ladder_inspector, documents_alone, closed: Vec::new(), returned: Vec::new() };
         egui_dock::DockArea::new(&mut state)
-            .id(egui::Id::new("studio-dock"))
-            .style(theme::dock_style(ctx))
+            .id(egui::Id::unique("studio-dock"))
+            .style(theme::dock_style(ui))
             .show_leaf_collapse_buttons(false)
             .show_leaf_close_all_buttons(false)
-            .show(ctx, &mut viewer);
+            .show_inside(ui, &mut viewer);
         let closed = viewer.closed;
         let returned = viewer.returned;
         self.layouts.current = state;
@@ -2375,16 +2376,16 @@ impl Studio {
             self.layouts.use_workspace(dock_layout::Workspace::Programming);
             self.flags_from_layout();
         }
-        self.layouts.persist(ctx.input(|i| i.time));
-        self.watch_window_ui(ctx);
+        self.layouts.persist(ui.input(|i| i.time));
+        self.watch_window_ui(ui);
     }
 
     /// The line at the bottom: the PLC's state first, then the project; settings at the right.
-    pub(crate) fn status_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("status")
-            .exact_height(26.0)
+    pub(crate) fn status_bar(&mut self, ui: &mut egui::Ui) {
+        egui::Panel::bottom("status")
+            .exact_size(26.0)
             .frame(egui::Frame::new().fill(theme::header()).inner_margin(egui::Margin { left: 0, right: 8, top: 0, bottom: 0 }))
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
                     // The PLC's state on its own colour, so online and offline differ at a glance.
                     let (color, _) = self.current_runtime().connection_mark();
@@ -2441,20 +2442,20 @@ impl Studio {
                 .with_title(format!("Procerion · Watch · {}", self.project_name()))
                 .with_inner_size([900., 600.])
                 .with_min_inner_size([480., 320.]),
-            |ctx, class| {
-                if ctx.input(|input| input.viewport().close_requested()) {
+            |ui, class| {
+                if ui.input(|input| input.viewport().close_requested()) {
                     open = false;
                 }
-                let body = |ui: &mut egui::Ui| {
+                let mut body = |ui: &mut egui::Ui| {
                     egui::ScrollArea::vertical()
                         .id_salt("watch-window-scroll")
                         .show(ui, |ui| { self.current_runtime_mut().watch_ui(ui, false); });
                 };
-                if class == egui::ViewportClass::Embedded {
-                    egui::Window::new(crate::i18n::tr("Watch")).open(&mut open).show(ctx, body);
+                if class == egui::ViewportClass::EmbeddedWindow {
+                    body(ui);
                 } else {
-                    egui::CentralPanel::default().show(ctx, body);
-                    variable_drag::chip(ctx);
+                    egui::CentralPanel::default().show(ui, body);
+                    variable_drag::chip(ui);
                 }
             },
         );
@@ -2483,7 +2484,7 @@ impl Studio {
         {
             self.layouts.use_workspace(Workspace::Programming);
             self.flags_from_layout();
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         ui.separator();
         ui.weak(crate::i18n::tr("Workspaces"));
@@ -2491,7 +2492,7 @@ impl Studio {
             if ui.button(workspace.label()).on_hover_text(workspace.hint()).clicked() {
                 self.layouts.use_workspace(workspace);
                 self.flags_from_layout();
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         }
         if !self.layouts.saved.is_empty() {
@@ -2503,7 +2504,7 @@ impl Studio {
                     if ui.button(&name).clicked() {
                         self.layouts.load(&name);
                         self.flags_from_layout();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     if ui.small_button("×").on_hover_text(crate::i18n::tr("Delete this layout")).clicked() {
                         self.layouts.delete(&name);
@@ -2514,7 +2515,7 @@ impl Studio {
         ui.separator();
         ui.weak(crate::i18n::tr("Save the current layout as"));
         ui.horizontal(|ui| {
-            ui.add(crate::theme::field(&mut self.layouts.draft).hint_text(crate::theme::hint(crate::i18n::tr("Name"))).desired_width(160.));
+            ui.add(crate::theme::field(&mut self.layouts.draft).hint_text(crate::theme::hint(crate::i18n::tr("Name"))).desired_width(172.));
             let name = self.layouts.draft.clone();
             let error = dock_layout::name_error(&name);
             let replaces = self.layouts.saved.contains_key(name.trim());
@@ -2526,7 +2527,7 @@ impl Studio {
                 match self.layouts.save_as(&name) {
                     Ok(()) => {
                         self.layouts.draft.clear();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     Err(error) => self.project_message = error,
                 }
@@ -2965,11 +2966,11 @@ impl egui_dock::TabViewer for DockViewer<'_> {
         }
     }
 
-    fn context_menu(&mut self, ui: &mut egui::Ui, tab: &mut Self::Tab, _: egui_dock::SurfaceIndex, _: egui_dock::NodeIndex) {
+    fn context_menu(&mut self, ui: &mut egui::Ui, tab: &mut Self::Tab, _: egui_dock::NodePath) {
         if let dock_layout::Pane::Document(document) = tab {
             if ui.button(crate::i18n::tr("Back into Documents")).clicked() {
                 self.returned.push(*document);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         }
     }
@@ -2991,7 +2992,7 @@ impl egui_dock::TabViewer for DockViewer<'_> {
                     area.min.y -= theme::TAB;
                     ui.set_clip_rect(area);
                 }
-                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(area), |ui| {
+                ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
                     egui::Frame::new().fill(theme::editor()).show(ui, |ui| {
                         ui.set_min_size(ui.available_size());
                         self.studio.documents_area(ui);
@@ -3051,9 +3052,9 @@ impl egui_dock::TabViewer for DockViewer<'_> {
         *tab != dock_layout::Pane::Documents
     }
 
-    fn on_close(&mut self, tab: &mut Self::Tab) -> bool {
+    fn on_close(&mut self, tab: &mut Self::Tab) -> egui_dock::tab_viewer::OnCloseResponse {
         self.closed.push(*tab);
-        true
+        egui_dock::tab_viewer::OnCloseResponse::Close
     }
 
     fn allowed_in_windows(&self, tab: &mut Self::Tab) -> bool {
@@ -3061,7 +3062,7 @@ impl egui_dock::TabViewer for DockViewer<'_> {
     }
 
     fn id(&mut self, tab: &mut Self::Tab) -> egui::Id {
-        egui::Id::new(("dock-pane", *tab))
+        egui::Id::unique(("dock-pane", *tab))
     }
 
     fn scroll_bars(&self, _tab: &Self::Tab) -> [bool; 2] {
@@ -3078,7 +3079,7 @@ fn the_task_page_and_tree_show_each_task() {
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1000.0));
     let frame = |studio: &mut Studio| {
         let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
-        let _ = ctx.run(input, |ctx| studio.dock(ctx, None));
+        let _ = procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None));
     };
     studio.runtime.task.set_calls(vec![task::Call { program: "@main".into(), instance: "Main_1".into() }]);
     let fast = studio.runtime.task.add_task().unwrap();
@@ -3130,7 +3131,7 @@ fn the_symbols_panel_shows_the_live_analysis_of_the_device() {
     let mut shown = String::new();
     for _ in 0..3 {
         let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
-        let output = ctx.run(input, |ctx| studio.dock(ctx, None));
+        let output = procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None));
         shown.clear();
         for clipped in &output.shapes {
             texts(&clipped.shape, &mut shown);
@@ -3174,7 +3175,7 @@ END_VAR
     studio.open(Tab::Object(index));
     let frame = |studio: &mut Studio, events: Vec<egui::Event>| {
         let input = egui::RawInput { screen_rect: Some(screen), events, ..Default::default() };
-        let _ = ctx.run(input, |ctx| studio.dock(ctx, None));
+        let _ = procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None));
     };
     frame(&mut studio, vec![]);
     studio.objects[index].fbd.test_select(network, block);
@@ -3210,7 +3211,7 @@ fn the_device_view_and_io_stay_in_their_panes_of_the_layout() {
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
     let frame = |studio: &mut Studio| {
         let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
-        let _ = ctx.run(input, |ctx| studio.dock(ctx, None));
+        let _ = procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None));
     };
     frame(&mut studio);
     studio.layouts.use_workspace(Workspace::Devices);
@@ -3248,7 +3249,7 @@ fn the_dock_follows_the_panel_switches_and_workspaces() {
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
     let frame = |studio: &mut Studio| {
         let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
-        let _ = ctx.run(input, |ctx| studio.dock(ctx, None));
+        let _ = procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None));
     };
     frame(&mut studio);
     for pane in [Pane::Project, Pane::Documents, Pane::Inspector, Pane::Messages] {
@@ -3306,7 +3307,7 @@ fn the_dock_follows_the_panel_switches_and_workspaces() {
     frame(&mut studio);
     assert!(dock_layout::documents_beside(&studio.layouts.current).is_empty());
     // The layout menu draws.
-    let _ = ctx.run(egui::RawInput::default(), |ctx| {
+    let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
         egui::CentralPanel::default().show(ctx, |ui| studio.layout_menu(ui));
     });
 }
@@ -3320,36 +3321,36 @@ impl eframe::App for Studio {
         }
     }
 
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         self.sync_device_settings();
-        if self.git_update_tick(ctx) {
-            self.capture.update(ctx);
+        if self.git_update_tick(ui) {
+            self.capture.update(ui);
             return;
         }
-        self.start.poll_loading(ctx);
+        self.start.poll_loading(ui);
         if self.splash.active {
-            self.start.ensure_loading(ctx);
-            let shown = self.splash.show(ctx, self.start.loading_status());
+            self.start.ensure_loading(ui);
+            let shown = self.splash.show(ui, self.start.loading_status());
             if !self.splash.active {
-                self.zoom.restore(ctx);
+                self.zoom.restore(ui);
             }
             if shown {
-                self.capture.update(ctx);
+                self.capture.update(ui);
                 return;
             }
         }
         #[cfg(debug_assertions)]
         if self.preview_watch_full {
-            egui::CentralPanel::default().show(ctx, |ui| self.runtime.watch_preview_full(ui));
-            self.capture.update(ctx);
+            egui::CentralPanel::default().show(ui, |ui| self.runtime.watch_preview_full(ui));
+            self.capture.update(ui);
             return;
         }
-        self.recovery_tick(ctx);
+        self.recovery_tick(ui);
         if std::mem::take(&mut self.semantic_check_on_open) {
             self.choose_analysis_entry();
-            self.semantic.request(self.analysis_source(), ctx);
+            self.semantic.request(self.analysis_source(), ui);
         }
-        if ctx.input_mut(|input| {
+        if ui.input_mut(|input| {
             input.consume_key(
                 egui::Modifiers::COMMAND | egui::Modifiers::SHIFT,
                 egui::Key::F,
@@ -3357,11 +3358,11 @@ impl eframe::App for Studio {
         }) {
             self.begin_project_search();
         }
-        self.project_search_shortcuts(ctx);
+        self.project_search_shortcuts(ui);
         self.semantic.poll();
         self.task_semantic.poll();
         self.device_semantic.poll();
-        self.update_project_fbs(ctx);
+        self.update_project_fbs(ui);
         self.update_semantic_marks();
         let semantic_ready = self.semantic.result_source == self.analysis_source()
             && self.semantic.result.as_ref().is_some_and(|r| {
@@ -3461,42 +3462,42 @@ impl eframe::App for Studio {
             }
         }
 
-        self.symbol_search_shortcut(ctx);
-        self.task_diagnostic_shortcuts(ctx);
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F7)) {
+        self.symbol_search_shortcut(ui);
+        self.task_diagnostic_shortcuts(ui);
+        if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F7)) {
             self.build_and_deploy_active_program();
         }
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F7)) {
+        if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F7)) {
             self.build_active_program();
         }
-        if ctx.input(|i| i.viewport().close_requested()) && !self.exit_approved {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        if ui.input(|i| i.viewport().close_requested()) && !self.exit_approved {
+            ui.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.pending_exit = true;
         }
-        self.exit_dialog(ctx);
-        self.project_shortcuts(ctx);
-        self.refresh_project_title(ctx);
-        self.project_dialog(ctx);
-        self.project_package_tick(ctx);
-        self.task_program_dialog(ctx);
-        self.runtime.poll(ctx);
+        self.exit_dialog(ui);
+        self.project_shortcuts(ui);
+        self.refresh_project_title(ui);
+        self.project_dialog(ui);
+        self.project_package_tick(ui);
+        self.task_program_dialog(ui);
+        self.runtime.poll(ui);
         for device in &mut self.instances {
-            device.runtime.poll(ctx);
+            device.runtime.poll(ui);
         }
         self.simulation_tick();
-        self.runtime.trend_window(ctx);
+        self.runtime.trend_window(ui);
         for device in &mut self.instances {
-            device.runtime.trend_window(ctx);
+            device.runtime.trend_window(ui);
         }
         let scope = std::mem::take(&mut self.runtime.scope_requested)
             | self.instances.iter_mut().fold(false, |any, d| std::mem::take(&mut d.runtime.scope_requested) | any);
         if scope {
             self.open(Tab::Scope);
         }
-        self.ribbon_ui(ctx);
-        self.status_bar(ctx);
-        if ctx
-            .data_mut(|data| data.remove_temp::<bool>(egui::Id::new("show-ladder-messages")))
+        self.ribbon_ui(ui);
+        self.status_bar(ui);
+        if ui
+            .data_mut(|data| data.remove_temp::<bool>(egui::Id::unique("show-ladder-messages")))
             .unwrap_or(false)
         {
             self.show_messages = true;
@@ -3515,31 +3516,31 @@ impl eframe::App for Studio {
         };
         if let Some(index) = ladder_inspector {
             let id = self.objects[index].ladder_editor_id();
-            let previous = ctx
-                .data_mut(|data| data.get_temp::<egui::Id>(egui::Id::new("active-ladder-toolbox")));
+            let previous = ui
+                .data_mut(|data| data.get_temp::<egui::Id>(egui::Id::unique("active-ladder-toolbox")));
             if previous != Some(id)
-                || ctx
+                || ui
                     .data_mut(|data| data.remove_temp::<bool>(id.with("ladder-open-toolbox")))
                     .unwrap_or(false)
             {
                 self.show_properties = true;
                 self.inspector_tab = 2;
             }
-            ctx.data_mut(|data| data.insert_temp(egui::Id::new("active-ladder-toolbox"), id));
+            ui.data_mut(|data| data.insert_temp(egui::Id::unique("active-ladder-toolbox"), id));
         } else {
-            ctx.data_mut(|data| data.remove::<egui::Id>(egui::Id::new("active-ladder-toolbox")));
+            ui.data_mut(|data| data.remove::<egui::Id>(egui::Id::unique("active-ladder-toolbox")));
         }
         if ladder_inspector
-            .is_some_and(|index| self.objects[index].take_ladder_inspector_request(ctx))
+            .is_some_and(|index| self.objects[index].take_ladder_inspector_request(ui))
         {
             self.show_properties = true;
             self.inspector_tab = 1;
         }
-        self.assistant_ui(ctx);
-        self.dock(ctx, ladder_inspector);
+        self.assistant_ui(ui);
+        self.dock(ui, ladder_inspector);
         let names: Vec<_> = self.instances.iter().map(|d| d.name.clone()).collect();
         let project = self.project_name();
-        if let Some(selection) = self.picker.show(ctx, &self.runtimes.models(), &names, &project) {
+        if let Some(selection) = self.picker.show(ui, &self.runtimes.models(), &names, &project) {
             let _ = self.add_instance(selection);
         }
         let owner = self.object_picker.owner();
@@ -3558,7 +3559,7 @@ impl eframe::App for Studio {
             None => names,
         };
         let member_parent = self.object_picker.parent().map(|(parent, _)| parent.to_owned());
-        if let Some(request) = self.object_picker.show(ctx, &caps, &names) {
+        if let Some(request) = self.object_picker.show(ui, &caps, &names) {
             if let Some(parent) = member_parent {
                 if let Err(error) = self.add_member(request.owner, &parent, request.kind, &request.name, &request.return_type) {
                     self.project_message = error;
@@ -3572,55 +3573,55 @@ impl eframe::App for Studio {
                 }
             }
         }
-        if let Some(request) = ladder_file::take_request(ctx) {
+        if let Some(request) = ladder_file::take_request(ui) {
             let editor = request.editor;
             let result = self.import_ladder(request);
-            ladder_file::finish(ctx, editor, result);
+            ladder_file::finish(ui, editor, result);
         }
-        self.generated_diagnostic_ui(ctx);
-        self.symbol_search_dialog(ctx);
+        self.generated_diagnostic_ui(ui);
+        self.symbol_search_dialog(ui);
         self.project_search_requests();
         self.extension_offer_requests();
         self.commissioning_requests();
-        self.watch_requests(ctx);
+        self.watch_requests(ui);
         self.cross_reference_requests();
         self.runtime_build_requests();
         self.plc_compare_tick();
-        self.project_search_dialog(ctx);
-        self.cross_reference_window(ctx);
-        self.static_analysis_window(ctx);
-        self.test_manager_window(ctx);
-        self.profiler_window(ctx);
-        self.debugger_frame(ctx);
+        self.project_search_dialog(ui);
+        self.cross_reference_window(ui);
+        self.static_analysis_window(ui);
+        self.test_manager_window(ui);
+        self.profiler_window(ui);
+        self.debugger_frame(ui);
         self.rename_requests();
-        self.rename_dialog(ctx);
-        self.help_requests(ctx);
-        self.visualization_dialogs(ctx);
-        self.trace_dialog_windows(ctx);
-        self.outside_change_window(ctx);
-        self.coupler_removal_window(ctx);
-        self.template_dialog_window(ctx);
-        self.template_import_window(ctx);
-        self.command_search_window(ctx);
-        self.preferences_tick(ctx);
-        self.preferences_window(ctx);
-        self.symbol_dialogs(ctx);
-        self.recipe_dialogs(ctx);
-        self.alarm_dialogs(ctx);
-        self.data_dialogs(ctx);
-        self.extension_dialogs(ctx);
-        self.extension_tick(ctx);
-        self.project_tool_tick(ctx);
-        self.engineering_tick(ctx);
-        self.engineering_window(ctx);
-        self.device_settings_dialogs(ctx);
-        self.visualization_instances(ctx);
-        self.object_action_dialog(ctx);
-        self.plcopen_import_dialog(ctx);
-        self.codesys_import_dialog(ctx);
-        self.electrical_tick(ctx);
-        self.electrical_import_window(ctx);
-        self.diagram_pages_window(ctx);
+        self.rename_dialog(ui);
+        self.help_requests(ui);
+        self.visualization_dialogs(ui);
+        self.trace_dialog_windows(ui);
+        self.outside_change_window(ui);
+        self.coupler_removal_window(ui);
+        self.template_dialog_window(ui);
+        self.template_import_window(ui);
+        self.command_search_window(ui);
+        self.preferences_tick(ui);
+        self.preferences_window(ui);
+        self.symbol_dialogs(ui);
+        self.recipe_dialogs(ui);
+        self.alarm_dialogs(ui);
+        self.data_dialogs(ui);
+        self.extension_dialogs(ui);
+        self.extension_tick(ui);
+        self.project_tool_tick(ui);
+        self.engineering_tick(ui);
+        self.engineering_window(ui);
+        self.device_settings_dialogs(ui);
+        self.visualization_instances(ui);
+        self.object_action_dialog(ui);
+        self.plcopen_import_dialog(ui);
+        self.codesys_import_dialog(ui);
+        self.electrical_tick(ui);
+        self.electrical_import_window(ui);
+        self.diagram_pages_window(ui);
         self.semantic_info_requests();
         self.semantic_definition_requests();
         if self.semantic_info.is_some() {
@@ -3632,7 +3633,7 @@ impl eframe::App for Studio {
             };
             if let Some(target) = semantic::info_window(
                 &mut self.semantic_info,
-                ctx,
+                ui,
                 &analysis_source,
                 self.active_device,
             ) {
@@ -3643,16 +3644,16 @@ impl eframe::App for Studio {
                 }
             }
         }
-        self.update_live_analysis(ctx, std::time::Instant::now());
-        self.update_task_auto_check(ctx, std::time::Instant::now());
-        self.versions_window(ctx);
+        self.update_live_analysis(ui, std::time::Instant::now());
+        self.update_task_auto_check(ui, std::time::Instant::now());
+        self.versions_window(ui);
         // The templates are a window over the workspace (Studio 0.999.264).
         if self.start.visible {
-            self.start_ui(ctx);
+            self.start_ui(ui);
         }
         // Last, so it knows what the place under the pointer does with the variable.
-        variable_drag::chip(ctx);
-        self.capture.update(ctx);
+        variable_drag::chip(ui);
+        self.capture.update(ui);
     }
 }
 
@@ -3807,7 +3808,7 @@ fn add_device_menu(ui: &mut egui::Ui, add: &mut bool) {
         icons::icon(ui, Icon::Plus);
         if ui.button(crate::i18n::tr("Legg til enhet …")).clicked() {
             *add = true;
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     });
 }
@@ -3832,7 +3833,7 @@ mod layout_tests {
         studio.layouts.set_width(size.x);
         let frame = |studio: &mut Studio, events| {
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
-            ctx.run(input, |ctx| studio.dock(ctx, None))
+            procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None))
         };
         frame(&mut studio, vec![]);
         let output = frame(&mut studio, vec![]);
@@ -3869,7 +3870,7 @@ mod layout_tests {
         studio.layouts.set_width(size.x);
         let frame = |studio: &mut Studio, events| {
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
-            ctx.run(input, |ctx| studio.dock(ctx, None))
+            procerion_ui::preview::run(&ctx, input, |ctx| studio.dock(ctx, None))
         };
         let click = |studio: &mut Studio, at| {
             frame(studio, vec![egui::Event::PointerMoved(at)]);
@@ -3912,7 +3913,7 @@ mod layout_tests {
         let request = ladder_file::ImportRequest {
             owner: None,
             program: program.clone(),
-            editor: egui::Id::new("import-test"),
+            editor: egui::Id::unique("import-test"),
         };
         let count = studio.objects.len();
         studio.import_ladder(request.clone()).unwrap();
@@ -3985,11 +3986,11 @@ mod layout_tests {
                 return_type: "BOOL".into(),
             })
             .unwrap();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
         });
         studio.object_picker.begin(None, objects::Kind::Program);
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             studio
                 .object_picker
                 .show(ctx, &objects::offline_capabilities(), &["Main".into()]);
@@ -4043,7 +4044,7 @@ mod layout_tests {
         let pos = egui::pos2(200.0, 500.0);
         let mut opened = false;
         let mut frame = |events| {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -4054,9 +4055,9 @@ mod layout_tests {
                 },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
-                        let id = ui.id().with("empty-tree-context");
+                        let id = ui.scope_id().with("empty-tree-context");
                         studio.tree(ui);
-                        opened = ctx
+                        opened = ui
                             .read_response(id)
                             .is_some_and(|r| r.context_menu_opened());
                     });
@@ -4087,7 +4088,7 @@ mod layout_tests {
         let mut picker = add_device::DevicePicker::default();
         picker.begin();
         let models = sample_models();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             picker.show(ctx, &models, &[], "Plant");
         });
     }
@@ -4123,7 +4124,7 @@ mod layout_tests {
             Tab::Connection,
         ] {
             studio.open(tab);
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
             });
         }

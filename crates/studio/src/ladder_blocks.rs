@@ -131,8 +131,8 @@ pub(crate) fn properties(
                 let response = ui.add(
                     crate::theme::field(&mut value)
                         .hint_text(crate::theme::hint(hint))
-                        .desired_width(170.)
-                        .id(ui.id().with(("ladder-block-pin", &pin.name))),
+                        .desired_width(182.)
+                        .id(ui.scope_id().with(("ladder-block-pin", &pin.name))),
                 );
                 if response.has_focus() {
                     editing = Some(response.id);

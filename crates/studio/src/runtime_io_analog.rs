@@ -157,7 +157,7 @@ impl Editor {
     }
 }
 pub(super) fn show(ui: &mut egui::Ui, owner: u64, current: &mut Option<Config>) {
-    let key = egui::Id::new(("modbus-16bit-inputs", owner));
+    let key = egui::Id::unique(("modbus-16bit-inputs", owner));
     if ui
         .button(crate::i18n::tr("16-bit inputs…"))
         .on_hover_text(crate::i18n::tr("Add or edit raw INT register blocks. No device connection or deployment."))

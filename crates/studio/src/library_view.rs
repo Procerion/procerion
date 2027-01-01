@@ -95,12 +95,12 @@ fn show_source(ui: &mut egui::Ui, package: &Package, index: usize, dialect: Dial
     let mut text = preview_text(source);
     if text.len() < source.len() { ui.label(crate::i18n::tr("Showing the first 64 KiB. Copy ST source includes the complete verified source.")); }
     let dark = ui.visuals().dark_mode;
-    let mut layouter = |ui: &egui::Ui, _: &str, _: f32| {
-        ui.fonts(|fonts| fonts.layout_job(source_job(package, index, dialect, dark, cache).unwrap().clone()))
+    let mut layouter = |ui: &egui::Ui, _: &dyn egui::TextBuffer, _: f32| {
+        ui.fonts_mut(|fonts| fonts.layout_job(source_job(package, index, dialect, dark, cache).unwrap().clone()))
     };
     egui::ScrollArea::both().id_salt(("library-source-scroll", &package.sha256, index)).max_height(240.0).show(ui, |ui| {
         // An immutable &str TextBuffer supports selection/copy without edits.
-        ui.add(egui::TextEdit::multiline(&mut text).id(egui::Id::new(("library-source-text", &package.sha256, index)))
+        ui.add(egui::TextEdit::multiline(&mut text).id(egui::Id::unique(("library-source-text", &package.sha256, index)))
             .code_editor().font(egui::FontId::monospace(14.0)).desired_rows(12).desired_width(f32::INFINITY).layouter(&mut layouter));
     });
     copied
@@ -108,7 +108,7 @@ fn show_source(ui: &mut egui::Ui, package: &Package, index: usize, dialect: Dial
 fn show_scaffold(ui: &mut egui::Ui, source: &str, dialect: Dialect) {
     let mut text = source;
     let job = crate::editor::highlight(source, dialect, ui.visuals().dark_mode);
-    let mut layouter = |ui: &egui::Ui, _: &str, _: f32| ui.fonts(|fonts| fonts.layout_job(job.clone()));
+    let mut layouter = |ui: &egui::Ui, _: &dyn egui::TextBuffer, _: f32| ui.fonts_mut(|fonts| fonts.layout_job(job.clone()));
     egui::ScrollArea::both().id_salt("library-scaffold-scroll").max_height(220.0).show(ui, |ui| {
         ui.add(egui::TextEdit::multiline(&mut text).id_salt("library-scaffold-text")
             .code_editor().font(egui::FontId::monospace(14.0)).desired_rows(10)
@@ -514,7 +514,7 @@ impl Studio {
     }
     pub(super) fn library_view(&mut self, ui: &mut egui::Ui) {
         if let Some(client) = &mut self.library_inspection { client.poll(); }
-        let id = egui::Id::new(("library-repository", self.active_device, self.main_epoch));
+        let id = egui::Id::unique(("library-repository", self.active_device, self.main_epoch));
         let mut view = ui
             .ctx()
             .data_mut(|data| data.get_temp::<View>(id))
@@ -533,7 +533,7 @@ impl Studio {
             |_| (),
         );
         ui.horizontal_wrapped(|ui| {
-            ui.add(crate::theme::field(&mut view.query).hint_text(crate::theme::hint(crate::i18n::tr("Search libraries, versions or function blocks…"))).desired_width(320.0));
+            ui.add(crate::theme::field(&mut view.query).hint_text(crate::theme::hint(crate::i18n::tr("Search libraries, versions or function blocks…"))).desired_width(332.0));
             if ui.button(crate::i18n::tr("Browse library.toml…")).clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("ST library manifest", &["toml"])
@@ -683,7 +683,7 @@ impl Studio {
                                         } else {
                                             ui.horizontal_wrapped(|ui| {
                                                 ui.label(crate::i18n::tr("Instance name"));
-                                                if ui.add(crate::theme::field(&mut view.instance_name).desired_width(240.0)).changed() { view.remember_instance(); }
+                                                if ui.add(crate::theme::field(&mut view.instance_name).desired_width(252.0)).changed() { view.remember_instance(); }
                                                 let suggested = crate::library_scaffold::suggested_instance(&export.name);
                                                 if ui.add_enabled(view.instance_name != suggested, egui::Button::new(crate::i18n::tr("Reset name")))
                                                     .on_hover_text(crate::i18n::tr("Restore the suggested instance name for this block. Copied code is unchanged.")).clicked() { view.reset_instance(); }
@@ -837,7 +837,7 @@ impl Studio {
         }
         if let Some((id, snapshot, references)) = view.removal.clone() {
             let mut close = false;
-            egui::Window::new(crate::i18n::tr("Remove project library")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(egui::Id::new("remove-project-library")).collapsible(false).resizable(true).show(ui.ctx(), |ui| {
+            egui::Window::new(crate::i18n::tr("Remove project library")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().content_rect().center()).id(egui::Id::unique("remove-project-library")).collapsible(false).resizable(true).show(ui.ctx(), |ui| {
                 ui.label(&id);
                 ui.label(crate::i18n::tr("Removes the embedded library sources from this target. The local repository is kept."));
                 if references.is_empty() { ui.label(crate::i18n::tr("No external references found. Remove this library from the project?")); }
@@ -984,10 +984,10 @@ mod source_tests {
         let package = package();let mut studio = Studio::new();
         let before = studio.project_text().unwrap();
         let context = egui::Context::default();
-        let id = egui::Id::new(("library-repository", studio.active_device, studio.main_epoch));
+        let id = egui::Id::unique(("library-repository", studio.active_device, studio.main_epoch));
         let mut view = View { loaded: true, ..Default::default() };view.select_package(package.clone());
         context.data_mut(|data| data.insert_temp(id, view));
-        let _ = context.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&context, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.library_view(ui));
         });
         let result = context.data_mut(|data| data.get_temp::<View>(id)).unwrap();
@@ -1160,7 +1160,7 @@ mod instance_selection_tests {
     fn scaffold_preview_preserves_generated_text() {
         let source = "VAR\n    Pump : FB_PUMP;\nEND_VAR\nPump();\n";
         let original = source.to_owned();let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| show_scaffold(ui, source, Dialect::default()));
         });
         assert_eq!(source, original);
@@ -1248,9 +1248,9 @@ mod catalogue_ui_tests {
   let hits=matching_exports(&package,"scale");assert!(hits.iter().any(|&i|package.manifest.exports[i].name=="FB_ANALOG_SCALE"));
   assert!(matching_exports(&package,"scaling REAL").iter().any(|&i|package.manifest.exports[i].name=="FB_ANALOG_SCALE"));
   let mut app=Studio::new();app.add_library(&package).unwrap();let before=app.project_text().unwrap();
-  let ctx=egui::Context::default();let id=egui::Id::new(("library-repository",app.active_device,app.main_epoch));
+  let ctx=egui::Context::default();let id=egui::Id::unique(("library-repository",app.active_device,app.main_epoch));
   ctx.data_mut(|d|d.insert_temp(id,View{bundled:vec![package],loaded:true,query:"scale".into(),..Default::default()}));
-  let output=ctx.run(egui::RawInput{screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(1600.,1200.))),..Default::default()},|ctx|{egui::CentralPanel::default().show(ctx,|ui|app.library_view(ui));});
+  let output=procerion_ui::preview::run(&ctx, egui::RawInput{screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(1600.,1200.))),..Default::default()},|ctx|{egui::CentralPanel::default().show(ctx,|ui|app.library_view(ui));});
   fn texts(shape:&egui::epaint::Shape,out:&mut String){match shape {egui::epaint::Shape::Text(t)=>out.push_str(t.galley.text()),egui::epaint::Shape::Vec(v)=>for shape in v{texts(shape,out)},_=>{}}}
   let mut rendered=String::new();for shape in output.shapes{texts(&shape.shape,&mut rendered);}
   assert!(rendered.contains("FB_ANALOG_SCALE"),"{rendered}");assert!(rendered.contains("Remove"));assert!(!rendered.contains("Project libraries"));

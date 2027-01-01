@@ -66,12 +66,7 @@ impl<'a> Row<'a> {
         let (rect, response) = ui.allocate_exact_size(size, Sense::click());
         ui.spacing_mut().item_spacing.y = spacing;
         response.widget_info(|| {
-            egui::WidgetInfo::selected(
-                egui::WidgetType::SelectableLabel,
-                true,
-                self.selected,
-                self.label,
-            )
+            egui::WidgetInfo::selected(egui::Role::Button, true, self.selected, self.label)
         });
         let clip = ui.clip_rect();
         let whole = Rect::from_x_y_ranges(clip.x_range(), rect.y_range());
@@ -199,7 +194,7 @@ fn split(label: &str) -> (&str, &str) {
 /// a click anywhere when `folds` (the row opens nothing itself).
 pub fn branch(
     ui: &mut Ui,
-    id: impl std::hash::Hash,
+    id: impl egui::AsIdSalt,
     open: bool,
     folds: bool,
     row: Row,
@@ -228,7 +223,7 @@ pub fn indented(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
     let line = rect.left() + CHEVRON / 2.0;
     let top = rect.top();
     rect.min.x += INDENT;
-    let inner = ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect), |ui| {
+    let inner = ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         body(ui);
     });
@@ -259,7 +254,7 @@ pub fn action_menu<R>(ui: &mut Ui, label: &str, menu: impl FnOnce(&mut Ui) -> R)
         icons::paint(ui, rect, Icon::Plus);
         let text = egui::RichText::new(label).size(TEXT).color(theme::muted());
         ui.add_space(7.0);
-        egui::menu::menu_custom_button(ui, egui::Button::new(text).frame(false), menu).inner
+        procerion_ui::menu::from_button(ui, egui::Button::new(text).frame(false), menu).inner
     })
     .inner
 }
@@ -286,7 +281,7 @@ mod tests {
                 ..Default::default()
             };
             let (mut children, mut clicked, mut rect) = (false, false, Rect::NOTHING);
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     let row = branch(
                         ui,
@@ -323,7 +318,7 @@ mod tests {
         frame(vec![egui::Event::PointerMoved(chevron)]);
         let (_, clicked, _) = frame(click(chevron).to_vec());
         assert!(!clicked, "the chevron only folds");
-        ctx.style_mut(|s| s.animation_time = 0.0);
+        ctx.global_style_mut(|s| s.animation_time = 0.0);
         frame(vec![]);
         assert!(!frame(vec![]).0);
     }

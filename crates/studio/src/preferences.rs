@@ -147,7 +147,7 @@ fn folder(ui: &mut egui::Ui, name: &str, folder: &Path, error: &mut Option<Strin
 /// A small picture of Studio in a theme.
 fn theme_card(ui: &mut egui::Ui, name: &str, colors: theme::Sample, selected: bool) -> bool {
     let (rect, response) = ui.allocate_exact_size(vec2(148., 104.), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, selected, name));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, selected, name));
     let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
     let painter = ui.painter();
     let picture = egui::Rect::from_min_size(rect.min, vec2(rect.width(), 78.));
@@ -184,7 +184,7 @@ impl Studio {
 
     pub(crate) fn preferences_window(&mut self, ctx: &egui::Context) {
         let Some(mut page) = self.preferences.page else { return };
-        let screen = ctx.screen_rect().size();
+        let screen = ctx.content_rect().size();
         let size = vec2((screen.x - 60.).min(900.), (screen.y - 60.).min(640.));
         let mut close = false;
         let mut leave = None;
@@ -193,7 +193,7 @@ impl Studio {
             .stroke(Stroke::new(1_f32, theme::border()))
             .corner_radius(10)
             .inner_margin(16);
-        let shown = egui::Modal::new(egui::Id::new("preferences")).frame(frame).show(ctx, |ui| {
+        let shown = egui::Modal::new(egui::Id::unique("preferences")).frame(frame).show(ctx, |ui| {
             ui.set_width(size.x - 32.);
             ui.set_height(size.y - 32.);
             ui.horizontal(|ui| {
@@ -209,13 +209,13 @@ impl Studio {
                 }
                 ui.add_space(4.);
             }
-            let scope = ui.id();
+            let scope = ui.scope_id();
             if ui.available_width() >= 560. {
-                egui::SidePanel::left(scope.with("preference-pages"))
-                    .exact_width(190.)
+                egui::Panel::left(scope.with("preference-pages"))
+                    .exact_size(190.)
                     .resizable(false)
                     .frame(egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 10, top: 2, bottom: 0 }))
-                    .show_inside(ui, |ui| {
+                    .show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = 2.;
                         for one in Page::ALL {
                             if crate::page::navigation(ui, one.name(), None, page == one).clicked() {
@@ -232,7 +232,7 @@ impl Studio {
             }
             egui::CentralPanel::default()
                 .frame(egui::Frame::new().inner_margin(egui::Margin { left: 16, right: 0, top: 2, bottom: 0 }))
-                .show_inside(ui, |ui| {
+                .show(ui, |ui| {
                     egui::ScrollArea::vertical().id_salt(("preferences", page as u8)).auto_shrink([false, false]).show(ui, |ui| {
                         ui.set_max_width(ui.available_width() - 14.);
                         ui.label(RichText::new(page.name()).size(16.).strong());
@@ -448,13 +448,13 @@ mod tests {
             studio.preferences.open(page);
             for _ in 0..2 {
                 let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1000., 700.))), ..Default::default() };
-                let _ = ctx.run(input, |ctx| studio.preferences_window(ctx));
+                let _ = procerion_ui::preview::run(&ctx, input, |ctx| studio.preferences_window(ctx));
             }
             assert_eq!(studio.preferences.page, Some(page));
             assert_eq!(studio.preferences.error, None);
         }
         studio.auto_check.enabled = false;
-        let _ = ctx.run(Default::default(), |ctx| studio.preferences_tick(ctx));
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| studio.preferences_tick(ctx));
         assert!(!get().live_st);
         let _ = change(|p| *p = Preferences::default());
     }

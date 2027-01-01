@@ -10,7 +10,7 @@ struct Selection {
     open: bool,
 }
 fn id() -> egui::Id {
-    egui::Id::new("runtime-connection-details")
+    egui::Id::unique("runtime-connection-details")
 }
 fn current(ui: &egui::Ui, config: &Config, source: &str) -> Option<Selection> {
     let key = id();
@@ -88,7 +88,7 @@ mod tests {
     fn selection_is_invalidated_by_configuration_or_source_changes() {
         let ctx = egui::Context::default();
         let config = crate::runtime_io::tests::config();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 ui.scope(|child| select(child, &config, "A", "%QX0.0", true));
                 assert_eq!(selected(ui, &config, "A").as_deref(), Some("%QX0.0"));

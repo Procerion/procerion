@@ -857,9 +857,9 @@ impl Studio {
         let mut local_replace = None;
         let mut refresh = false;
         let mut close = false;
-        egui::Modal::new(egui::Id::new("project-source-search")).show(ctx,|ui| {
-            ui.set_width(900_f32.min((ctx.screen_rect().width()-60.).max(180.)));
-            egui::ScrollArea::vertical().id_salt("project-search-body").min_scrolled_height((ctx.screen_rect().height()-100.).clamp(80.,700.)).max_height((ctx.screen_rect().height()-80.).max(80.)).show(ui, |ui| {
+        egui::Modal::new(egui::Id::unique("project-source-search")).show(ctx,|ui| {
+            ui.set_width(900_f32.min((ctx.content_rect().width()-60.).max(180.)));
+            egui::ScrollArea::vertical().id_salt("project-search-body").min_scrolled_height((ctx.content_rect().height()-100.).clamp(80.,700.)).max_height((ctx.content_rect().height()-80.).max(80.)).show(ui, |ui| {
             ui.heading(crate::i18n::tr("Search in Project"));
             if stale_count > 0 {
                 ui.horizontal_wrapped(|ui| {
@@ -893,17 +893,17 @@ impl Studio {
                         changed|=ui.selectable_value(&mut search.source_filter,kind,kind.label()).changed();
                     }
                 });
-                ui.label(crate::i18n::tr("Source / device filter"));changed|=ui.add(crate::theme::field(&mut search.file_filter).desired_width(200.).char_limit(128)).changed();
+                ui.label(crate::i18n::tr("Source / device filter"));changed|=ui.add(crate::theme::field(&mut search.file_filter).desired_width(212.).char_limit(128)).changed();
                 if ui.add_enabled(search.has_filters(),egui::Button::new(crate::i18n::tr("Clear filters"))).on_hover_text(crate::i18n::tr("Search all source types and devices, including comments and strings. Keeps the query, Regex, Match case and Whole word options.")).clicked() {
                     search.clear_filters(); changed=false;
                 }
             });
             if search.regex {
-                ui.menu_button(crate::i18n::tr("Regex examples"), |ui| {
+                procerion_ui::menu::button(ui, crate::i18n::tr("Regex examples"), |ui| {
                     for (index, (name, pattern, help)) in REGEX_EXAMPLES.iter().enumerate() {
                         if ui.button(*name).on_hover_ui(|ui| { ui.monospace(*pattern); ui.label(*help); }).clicked() {
                             search.use_regex_example(index);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                 });
@@ -930,7 +930,7 @@ impl Studio {
             ui.weak(crate::i18n::tr("↑ / ↓ select a result · Enter opens it · Escape closes search"));
             ui.weak(crate::i18n::tr("After opening: Alt+F3 / Alt+Shift+F3 navigate project matches."));
             let reveal=std::mem::take(&mut search.reveal);
-            egui::ScrollArea::vertical().id_salt("project-search-results").min_scrolled_height((ctx.screen_rect().height()*0.45).max(80.)).max_height((ctx.screen_rect().height()*0.45).max(80.)).show(ui,|ui| {
+            egui::ScrollArea::vertical().id_salt("project-search-results").min_scrolled_height((ctx.content_rect().height()*0.45).max(80.)).max_height((ctx.content_rect().height()*0.45).max(80.)).show(ui,|ui| {
                 let mut previous=None;
                 for (index,hit) in search.hits.iter().enumerate() {
                     if previous!=Some(hit.document) {ui.separator();ui.strong(format!("{}{}", search.documents[hit.document].label, if stale[hit.document] { " · Source changed" } else { "" }));previous=Some(hit.document);}
@@ -1708,7 +1708,7 @@ mod tests {
         let before = studio.project_text();
         let ctx = egui::Context::default();
         let press = |studio: &mut Studio, modifiers| {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     events: vec![egui::Event::Key {
                         key: egui::Key::F3,
@@ -1773,7 +1773,7 @@ mod tests {
         let ctx = egui::Context::default();
         let start = studio.source.find("Main").unwrap();
         studio.editor.reveal(start..start + 4);
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 studio
                     .editor
@@ -1956,7 +1956,7 @@ mod tests {
         let before = studio.project_text();
         let ctx = egui::Context::default();
         let render = |studio: &mut Studio, events| {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

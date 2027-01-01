@@ -927,10 +927,10 @@ impl crate::Studio {
             ui.separator();
             let add=ui.add_enabled(self.instances[index].remote_io.len()<64,egui::Button::new(crate::i18n::tr("Add coupler"))).clicked();
             let (mut declare,mut declare_dint)=(false,false);
-            ui.menu_button(crate::i18n::tr("Declare variable"),|ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Declare variable"),|ui| {
                 declare=ui.button(crate::i18n::tr("Declare BOOL…")).on_hover_text(crate::i18n::tr("Create an AT-located BOOL in Main or a GVL for I/O binding.")).clicked();
                 declare_dint=ui.button(crate::i18n::tr("Declare DINT…")).on_hover_text(crate::i18n::tr("Add missing DINT AT declarations for a Modbus data source in Main or a GVL.")).clicked();
-                if declare || declare_dint {ui.close_menu();}
+                if declare || declare_dint {procerion_ui::menu::close(ui);}
             });
             let analyze=ui.add_enabled(!self.device_semantic.busy,egui::Button::new(crate::i18n::tr("Analyze variables"))).on_hover_text(crate::i18n::tr("Refresh ST, GVL and task-bound FB mapping targets.")).clicked();
             if self.device_semantic.busy {ui.spinner();}
@@ -1051,9 +1051,9 @@ impl crate::Studio {
                 if scanner.view==2 {
                 let (mut ip, mut port) = address_parts(&coupler.endpoint);
                 egui::Grid::new(("coupler-setup",coupler.id)).num_columns(2).spacing([18.,8.]).show(ui,|ui| {
-                    ui.label(crate::i18n::tr("Navn")); ui.add(crate::theme::field(&mut coupler.name).desired_width(240.)); ui.end_row();
+                    ui.label(crate::i18n::tr("Navn")); ui.add(crate::theme::field(&mut coupler.name).desired_width(252.)); ui.end_row();
                     ui.label(crate::i18n::tr("IP-adresse"));
-                    let ip_changed = ui.add(crate::theme::field(&mut ip).hint_text(crate::theme::hint("192.168.1.10")).desired_width(240.)).changed();
+                    let ip_changed = ui.add(crate::theme::field(&mut ip).hint_text(crate::theme::hint("192.168.1.10")).desired_width(252.)).changed();
                     ui.end_row();
                     ui.label(crate::i18n::tr("Port"));
                     let port_changed = ui.add_enabled(!ip.trim().is_empty(), egui::DragValue::new(&mut port).range(1..=65535)).changed();
@@ -1132,7 +1132,7 @@ impl crate::Studio {
                         if ui.horizontal(|ui| ui.add_enabled(can_propose,egui::Button::new(crate::i18n::tr("Address suggestions…"))).on_disabled_hover_text(crate::i18n::tr("Run Remote Scan to review address drafts.")).clicked()).inner {scanner.proposals_open=true;}
                         let mut open=scanner.proposals_open;
                         if open {
-                            egui::Window::new(crate::i18n::format("Address suggestions · Slot {} · {}", &[&module.slot.to_string(), &module.model.to_string()])).id(egui::Id::new((owner,coupler.id,"address-proposals-window"))).open(&mut open).resizable(true).default_width(760.).vscroll(true).show(ui.ctx(),|ui| {
+                            egui::Window::new(crate::i18n::format("Address suggestions · Slot {} · {}", &[&module.slot.to_string(), &module.model.to_string()])).id(egui::Id::unique((owner,coupler.id,"address-proposals-window"))).open(&mut open).resizable(true).default_width(760.).vscroll(true).show(ui.ctx(),|ui| {
                                 if let Some(scan)=scanner.proposal_scan(&coupler.endpoint,coupler.unit) {
                                     for direction in [crate::io_mapping::Direction::Input,crate::io_mapping::Direction::Output] {
                                         if module.channels.iter().any(|channel|channel.direction==direction) {

@@ -203,7 +203,7 @@ pub fn decode_base64(text: &str) -> Option<Vec<u8>> {
 struct TextureCache(Vec<(Weak<str>, Option<egui::TextureHandle>)>);
 
 fn texture(ctx: &egui::Context, image: &ImageData) -> Option<egui::TextureHandle> {
-    let id = egui::Id::new("visu-image-textures");
+    let id = egui::Id::unique("visu-image-textures");
     let cached = ctx.data_mut(|data| {
         let cache = data.get_temp_mut_or_default::<TextureCache>(id);
         cache.0.retain(|(source, _)| source.strong_count() > 0);
@@ -276,7 +276,7 @@ pub fn paint(
         }
         return;
     };
-    let size = texture.size_vec2();
+    let size = texture.resolution_vec2();
     let full = Rect::from_min_max(pos2(0., 0.), pos2(1., 1.));
     let (target, uv) = match fit {
         ImageFit::Stretch => (rect, full),

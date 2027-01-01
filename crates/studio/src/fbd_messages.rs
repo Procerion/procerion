@@ -71,7 +71,7 @@ pub(super) fn for_object(
     if object.language != objects::Language::Fbd {
         return vec![];
     }
-    let id = egui::Id::new(("fbd-live-messages", object.owner, &object.name));
+    let id = egui::Id::unique(("fbd-live-messages", object.owner, &object.name));
     let ports = crate::module_ports::active();
     let structures = procerion_codegen::structures::version();
     let report = ctx.data_mut(|data| {
@@ -341,7 +341,7 @@ mod tests {
         };
         let original = studio.objects[0].fbd.document.clone();
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -351,8 +351,8 @@ mod tests {
                     ..Default::default()
                 },
                 |ctx| {
-                    egui::TopBottomPanel::bottom("fbd-messages-test")
-                        .exact_height(190.)
+                    egui::Panel::bottom("fbd-messages-test")
+                        .exact_size(190.)
                         .show(ctx, |ui| studio.messages(ui));
                     egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
                 },

@@ -88,18 +88,19 @@ fn show_local_changes(ui: &mut egui::Ui, review: &Review) {
                 ui.horizontal(|ui| {
                     ui.monospace(&change.status);
                     let shown = change.path.replace(['\r', '\n'], " ↵ ");
-                    ui.add(egui::Label::new(display_line(&shown)).truncate())
-                        .on_hover_text(&change.path)
-                        .context_menu(|ui| {
+                    let line = ui
+                        .add(egui::Label::new(display_line(&shown)).truncate())
+                        .on_hover_text(&change.path);
+                    procerion_ui::menu::context(&line, |ui| {
                             if ui.button(crate::i18n::tr("Copy relative path")).clicked() {
                                 ui.ctx().copy_text(change.path.clone());
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                             if ui.button(crate::i18n::tr("Copy full path")).clicked() {
                                 ui.ctx().copy_text(readable_path(
                                     &review.expected.root.join(&change.path),
                                 ));
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         });
                 });
@@ -221,8 +222,9 @@ fn show_incoming_files(
                     ui.label(file_kind(status));
                     let shown=path.replace(['\r','\n']," ↵ ");
                     let caption=if path.as_str()==current {format!("{} · current project",display_line(&shown))}else{display_line(&shown)};
-                    ui.add_sized([ui.available_width().max(0.),height-4.],egui::Label::new(caption).truncate().halign(egui::Align::Min)).on_hover_text(path).context_menu(|ui|{
-                        if ui.button(crate::i18n::tr("Copy relative path")).clicked(){ui.ctx().copy_text((*path).clone());ui.close_menu();}
+                    let line=ui.add_sized([ui.available_width().max(0.),height-4.],egui::Label::new(caption).truncate().halign(egui::Align::Min)).on_hover_text(path);
+                    procerion_ui::menu::context(&line,|ui|{
+                        if ui.button(crate::i18n::tr("Copy relative path")).clicked(){ui.ctx().copy_text((*path).clone());procerion_ui::menu::close(ui);}
                     });
                 });
             });
@@ -610,7 +612,7 @@ impl Panel {
         }
         let mut request = None;
         let mut compare = None;
-        egui::Window::new(crate::i18n::tr("Incoming update review")).id(egui::Id::new("git-incoming-review")).open(&mut self.opened).default_width(700.).default_height(500.).vscroll(true).show(ctx,|ui|{
+        egui::Window::new(crate::i18n::tr("Incoming update review")).id(egui::Id::unique("git-incoming-review")).open(&mut self.opened).default_width(700.).default_height(500.).vscroll(true).show(ctx,|ui|{
             ui.style_mut().wrap_mode=Some(egui::TextWrapMode::Wrap);
             ui.weak(crate::i18n::tr("Review of a captured snapshot. An update applies exactly the displayed commit. The server may have changed since it was captured."));
             if unsaved {ui.colored_label(crate::theme::warning(),crate::i18n::tr("Editor changes exist. Save and run the review again before updating."));}

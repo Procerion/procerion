@@ -41,9 +41,7 @@ impl Pinned {
             return;
         };
         let view = ui.clip_rect();
-        let left = first
-            .left()
-            .max(view.left() + ui.visuals().clip_rect_margin);
+        let left = first.left().max(view.left());
         let moved = left - first.left();
         if moved > 0.5 {
             let back = Rect::from_min_max(
@@ -73,7 +71,7 @@ impl Pinned {
                 back.y_range(),
             );
             // What has scrolled under the column is not reached through it.
-            ui.interact(back, ui.id().with("pinned-back"), Sense::click());
+            ui.interact(back, ui.scope_id().with("pinned-back"), Sense::click());
         }
         for (row, cell) in self.cells.iter().enumerate() {
             let place = cell.translate(vec2(moved, 0.));
@@ -92,7 +90,7 @@ impl Pinned {
 /// pointer finds them and a shade at the right edge while there is more that way.
 pub fn scroll<R>(
     ui: &mut egui::Ui,
-    id: impl std::hash::Hash,
+    id: impl egui::AsIdSalt,
     max_height: f32,
     contents: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
@@ -116,7 +114,7 @@ pub fn scroll<R>(
             });
         let mut view = output.inner_rect;
         view.max.y = view.max.y.min(view.min.y + output.content_size.y);
-        if output.content_size.x - output.state.offset.x > view.width() + 1. {
+        if output.content_size.x - output.state.clamped_offset().x > view.width() + 1. {
             // The cells fade into the page, which reads as «goes on» in dark and light themes.
             shade(
                 ui.painter(),
@@ -189,7 +187,7 @@ mod tests {
                 events,
                 ..Default::default()
             };
-            let output = ctx.run(input, |ctx| {
+            let output = crate::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     scroll(ui, "table", 200., |ui| {
                         let mut first = Pinned::new(110.);
@@ -208,7 +206,7 @@ mod tests {
                         first.show(ui, |ui, row| {
                             match row.checked_sub(1) {
                                 Some(at) => {
-                                    ui.add(crate::field(&mut names[at]).desired_width(100.))
+                                    ui.add(crate::field(&mut names[at]).desired_width(112.))
                                 }
                                 None => ui.label("Name"),
                             };
@@ -242,6 +240,8 @@ mod tests {
         frame(vec![egui::Event::PointerMoved(pos2(250., 40.))]);
         let wheel = egui::Event::MouseWheel {
             unit: egui::MouseWheelUnit::Point,
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Unknown,
             delta: vec2(-160., 0.),
             modifiers: Default::default(),
         };

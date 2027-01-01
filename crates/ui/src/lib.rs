@@ -3,6 +3,7 @@
 //! knows no language and no product, only the project's logo.
 pub mod brand;
 pub mod look;
+pub mod menu;
 pub mod pictures;
 #[cfg(any(test, feature = "preview"))]
 pub mod preview;

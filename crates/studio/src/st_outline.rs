@@ -693,7 +693,7 @@ impl Outline {
         });
         let mut close = escape;
         egui::Window::new(crate::i18n::tr("Go to Symbol"))
-            .id(ui.id().with("go-to-symbol"))
+            .id(ui.scope_id().with("go-to-symbol"))
             .collapsible(false)
             .resizable(true)
             .default_width(520.)
@@ -869,12 +869,12 @@ impl Outline {
             .show_ui(ui, |ui| {
                 if ui.button(crate::i18n::tr("Go to Symbol…  Ctrl+Shift+O")).clicked() {
                     self.open_symbols();
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.add(
                     crate::theme::field(&mut self.filter)
                         .hint_text(crate::theme::hint(crate::i18n::tr("Søk i deklarasjoner …")))
-                        .desired_width(250.),
+                        .desired_width(262.),
                 );
                 ui.checkbox(
                     &mut self.alphabetical,
@@ -1026,7 +1026,7 @@ mod tests {
         let mut outline = Outline::default();
         let frame = |outline: &mut Outline, events| {
             let mut chosen = None;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     events,
                     ..Default::default()
@@ -1122,7 +1122,7 @@ mod tests {
         outline.open_symbols();
         let navigate = |outline: &mut Outline, events| {
             let mut selected = None;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     events,
                     ..Default::default()

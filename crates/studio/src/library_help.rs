@@ -65,7 +65,7 @@ pub(super) fn preview(ui: &mut egui::Ui, package: &Package, index: usize, dialec
     let Some(source) = package.sources.get(index) else {
         return;
     };
-    let key = egui::Id::new(("library-declared-preview", &package.sha256, index, dialect == Dialect::Codesys));
+    let key = egui::Id::unique(("library-declared-preview", &package.sha256, index, dialect == Dialect::Codesys));
     let ports = ui.ctx().data_mut(|data| {
         if let Some(ports) = data.get_temp::<Vec<Port>>(key) {
             ports
@@ -203,7 +203,7 @@ mod tests {
         assert_eq!(self::ports(unusual,Dialect::Portable).len(),1);
         let before = package.sources[index].clone();
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default()
                 .show(ctx, |ui| preview(ui, &package, index, Dialect::Portable));
         });

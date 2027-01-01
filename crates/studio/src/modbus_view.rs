@@ -582,7 +582,7 @@ impl Inspector {
             .is_some_and(|sample| !visible_rows(sample.request.count, filter).is_empty())
             || (self.channel_mode && !self.channel_history.is_empty());
         ui.add_enabled_ui(enabled, |ui| {
-            ui.menu_button(crate::i18n::tr("Export"), |ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Export"), |ui| {
                 if let Some(snapshot) = &self.snapshot {
                     let previous = self
                         .previous
@@ -597,7 +597,7 @@ impl Inspector {
                             &self.error,
                         ));
                         self.export_message = "Shown values copied as CSV.".into();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     if ui.button(crate::i18n::tr("Save shown CSV…")).clicked() {
                         if let Some(path) = rfd::FileDialog::new()
@@ -617,7 +617,7 @@ impl Inspector {
                                 Err(error) => format!("CSV export failed: {error}"),
                             };
                         }
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
                 if self.channel_mode && !self.channel_history.is_empty() {
@@ -627,7 +627,7 @@ impl Inspector {
                     if ui.button(crate::i18n::tr("Copy all channel samples CSV")).clicked() {
                         ui.ctx().copy_text(self.channel_history_csv());
                         self.export_message="Channel samples copied as CSV.".into();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     if ui.button(crate::i18n::tr("Save all channel samples CSV…")).clicked() {
                         if let Some(path)=rfd::FileDialog::new().add_filter("CSV", &["csv"]).set_file_name("channel-samples.csv").save_file() {
@@ -636,7 +636,7 @@ impl Inspector {
                                 Err(error)=>format!("CSV export failed: {error}"),
                             };
                         }
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });

@@ -20,7 +20,7 @@ impl State {
             ..Default::default()
         }
     }
-    pub fn show(&mut self, ctx: &egui::Context, status: (String, usize, usize, bool)) -> bool {
+    pub fn show(&mut self, ui: &mut egui::Ui, status: (String, usize, usize, bool)) -> bool {
         if !self.active {
             return false;
         }
@@ -28,14 +28,14 @@ impl State {
         let (label, done, total, ready) = status;
         if ready && self.frames > 2 && !self.hold {
             self.active = false;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(true));
-            ctx.send_viewport_cmd(egui::ViewportCommand::Resizable(true));
-            ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(egui::vec2(960., 640.)));
+            ui.send_viewport_cmd(egui::ViewportCommand::Decorations(true));
+            ui.send_viewport_cmd(egui::ViewportCommand::Resizable(true));
+            ui.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(egui::vec2(960., 640.)));
             let size = crate::preview::viewport_size();
-            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+            ui.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
                 size[0], size[1],
             )));
-            ctx.request_repaint();
+            ui.request_repaint();
             return true;
         }
         egui::CentralPanel::default()
@@ -44,18 +44,18 @@ impl State {
                     .fill(crate::theme::editor())
                     .inner_margin(0),
             )
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 let rect = ui.max_rect();
                 let p = ui.painter();
                 let split = rect.left() + rect.width() * 0.66;
                 let right = egui::Rect::from_min_max(egui::pos2(split - 80., rect.top()), rect.max);
-                let texture = crate::branding::texture(ctx, true).or_else(|| {
+                let texture = crate::branding::texture(ui, true).or_else(|| {
                     if self.background.is_none() {
                         if let Ok(image) = image::load_from_memory(include_bytes!(
                             "../assets/start-navigation.png"
                         )) {
                             let rgba = image.thumbnail(700, 800).into_rgba8();
-                            self.background = Some(ctx.load_texture(
+                            self.background = Some(ui.load_texture(
                                 "splash-industrial",
                                 egui::ColorImage::from_rgba_unmultiplied(
                                     [rgba.width() as usize, rgba.height() as usize],
@@ -68,11 +68,11 @@ impl State {
                     self.background.clone()
                 });
                 if let Some(texture) = texture {
-                    let scale = (right.width() / texture.size_vec2().x)
-                        .max(right.height() / texture.size_vec2().y);
+                    let scale = (right.width() / texture.resolution_vec2().x)
+                        .max(right.height() / texture.resolution_vec2().y);
                     let uv = egui::Rect::from_center_size(
                         egui::pos2(0.5, 0.5),
-                        right.size() / (texture.size_vec2() * scale),
+                        right.size() / (texture.resolution_vec2() * scale),
                     );
                     p.image(texture.id(), right, uv, egui::Color32::WHITE);
                 }
@@ -99,10 +99,10 @@ impl State {
                 let x = rect.left() + 36.;
                 let width = (split - 120. - x).max(250.);
                 let mut product = crate::branding::product();
-                let own_logo = crate::branding::texture(ctx, false);
-                let banner = own_logo.is_none().then(|| crate::branding::banner(ctx, width)).flatten();
+                let own_logo = crate::branding::texture(ui, false);
+                let banner = own_logo.is_none().then(|| crate::branding::banner(ui, width)).flatten();
                 if let Some(banner) = banner {
-                    let size = banner.size_vec2();
+                    let size = banner.resolution_vec2();
                     p.image(
                         banner.id(),
                         egui::Rect::from_min_size(
@@ -118,7 +118,7 @@ impl State {
                     }
                 } else if let Some(logo) = own_logo {
                     let size = egui::vec2(
-                        (40. * logo.size_vec2().x / logo.size_vec2().y).min(width),
+                        (40. * logo.resolution_vec2().x / logo.resolution_vec2().y).min(width),
                         40.,
                     );
                     p.image(
@@ -143,7 +143,7 @@ impl State {
                     width,
                 );
                 job.wrap.max_rows = 2;
-                let galley = ui.fonts(|f| f.layout_job(job));
+                let galley = ui.fonts_mut(|f| f.layout_job(job));
                 p.galley(
                     egui::pos2(x, rect.top() + 118.),
                     galley,
@@ -160,7 +160,7 @@ impl State {
                     egui::pos2(x, rect.top() + 237.),
                     egui::vec2(width, 60.),
                 );
-                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(progress_rect), |ui| {
+                ui.scope_builder(egui::UiBuilder::new().max_rect(progress_rect), |ui| {
                     ui.horizontal(|ui| {
                         ui.spinner();
                         ui.label(if ready {
@@ -192,7 +192,7 @@ impl State {
                     .on_hover_text(crate::i18n::tr("Lukk"))
                     .clicked()
                 {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    ui.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
                 ui.painter().rect_stroke(
                     rect.shrink(1.),
@@ -201,7 +201,7 @@ impl State {
                     egui::StrokeKind::Inside,
                 );
             });
-        ctx.request_repaint_after(std::time::Duration::from_millis(30));
+        ui.request_repaint_after(std::time::Duration::from_millis(30));
         true
     }
 }
@@ -222,7 +222,7 @@ mod tests {
     #[test]
     fn ready_workspace_closes_splash_after_initial_paint_without_a_timer(){
         let ctx=egui::Context::default();let mut state=State::native(&[]);
-        for _ in 0..3{let _=ctx.run(egui::RawInput{screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(760.,380.))),..Default::default()},|ctx|{state.show(ctx,("Ready".into(),1,1,true));});}
+        for _ in 0..3{let _=procerion_ui::preview::run(&ctx, egui::RawInput{screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(760.,380.))),..Default::default()},|ctx|{state.show(ctx,("Ready".into(),1,1,true));});}
         assert!(!state.active);
     }
     /// The splash in every appearance: PROCERION_UI_PREVIEW=<folder>, --ignored.

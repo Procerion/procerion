@@ -250,7 +250,7 @@ impl Studio {
         );
         let mut messages = Vec::new();
         for (object, name, source) in sources {
-            let id = egui::Id::new((
+            let id = egui::Id::unique((
                 "st-message-cache",
                 self.active_device,
                 object,
@@ -466,7 +466,7 @@ impl Studio {
         let mut open = true;
         let mut close = false;
         egui::Window::new(crate::i18n::format("Generated ST · {}", &[&view.message.issue.source.to_string()]))
-            .id(egui::Id::new("generated-diagnostic-view")).open(&mut open).default_width(800.).resizable(true)
+            .id(egui::Id::unique("generated-diagnostic-view")).open(&mut open).default_width(800.).resizable(true)
             .show(ctx, |ui| {
                 ui.colored_label(if view.message.warning { theme::accent() } else { crate::theme::error() }, &view.message.issue.message);
                 crate::theme::note(ui, view.message.location());
@@ -474,7 +474,7 @@ impl Studio {
                 if current { ui.weak(crate::i18n::tr("Read-only generated source. This finding has no unique diagram target.")); }
                 else { ui.colored_label(theme::accent(), crate::i18n::tr("Historical snapshot: source or analysis changed. Open a current message to review the updated program.")); }
                 ui.separator();
-                egui::ScrollArea::both().id_salt("generated-diagnostic-lines").max_height((ctx.screen_rect().height()*0.55).max(100.)).show(ui, |ui| {
+                egui::ScrollArea::both().id_salt("generated-diagnostic-lines").max_height((ctx.content_rect().height()*0.55).max(100.)).show(ui, |ui| {
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
                     for (index,line) in view.message.snapshot.lines().enumerate() {
                         let target = index+1 == view.message.issue.line;
@@ -611,7 +611,7 @@ mod tests {
         let source = studio.source.clone();
         let location = studio.st_messages(&ctx)[0].location();
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -695,7 +695,7 @@ mod tests {
             let count = studio.st_message_counts(&ctx, object).0;
             assert!(count > 0);
             let render = |studio: &mut Studio, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -896,7 +896,7 @@ mod tests {
         assert_eq!(studio.st_message_counts(&ctx, None), (1, 0));
         let key = messages[0].key();
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -1190,7 +1190,7 @@ mod tests {
         studio.objects[0].fbd.document.networks[0].graph.blocks[0].name = "ChangedInput".into();
         assert!(!studio.reveal_st_message(&message));
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -1205,7 +1205,10 @@ mod tests {
                 },
             )
         };
-        let _ = render(&mut studio, vec![]);
+        // The window grows to its contents over some frames.
+        for _ in 0..5 {
+            let _ = render(&mut studio, vec![]);
+        }
         let output = render(&mut studio, vec![]);
         assert!(output
             .shapes

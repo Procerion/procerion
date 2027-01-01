@@ -223,14 +223,14 @@ struct PendingEdit {
     request: EditRequest,
 }
 fn pending_id() -> egui::Id {
-    egui::Id::new("runtime-dint-data-source-pending-edit")
+    egui::Id::unique("runtime-dint-data-source-pending-edit")
 }
 pub(super) fn queue_edit(ctx: &egui::Context, owner: u64, request: EditRequest) {
     ctx.data_mut(|data| data.insert_temp(pending_id(), PendingEdit { owner, request }));
     ctx.request_repaint();
 }
 pub(super) fn show(ui: &mut egui::Ui, owner: u64, config: &mut Option<Config>, source: &str) {
-    let id = egui::Id::new("runtime-dint-data-source");
+    let id = egui::Id::unique("runtime-dint-data-source");
     let mut editor = ui.ctx().data_mut(|data| data.get_temp::<Editor>(id));
     if editor.as_ref().is_some_and(|editor| editor.owner != owner) {
         editor = None;
@@ -428,13 +428,13 @@ mod tests {
                 address: "%ID101".into(),
             },
         );
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, 42, &mut config, &source);
             });
         });
         assert_eq!(config, before);
-        let id = egui::Id::new("runtime-dint-data-source");
+        let id = egui::Id::unique("runtime-dint-data-source");
         assert_eq!(
             ctx.data_mut(|data| data.get_temp::<Editor>(id))
                 .unwrap()
@@ -451,7 +451,7 @@ mod tests {
                 address: "%ID101".into(),
             },
         );
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, 42, &mut config, &source);
             });
@@ -471,16 +471,16 @@ mod tests {
             target: None,
             error: String::new(),
         };
-        let id = egui::Id::new("runtime-dint-data-source");
+        let id = egui::Id::unique("runtime-dint-data-source");
         ctx.data_mut(|data| data.insert_temp(id, editor));
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, 42, &mut config, "");
             });
         });
         assert!(config.is_none());
         assert!(ctx.data_mut(|data| data.get_temp::<Editor>(id)).is_some());
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, 43, &mut config, "");
             });

@@ -12,7 +12,7 @@ struct Verdict {
 }
 
 fn verdict_id() -> egui::Id {
-    egui::Id::new("variable-drag-verdict")
+    egui::Id::unique("variable-drag-verdict")
 }
 
 /// The variable being dragged.
@@ -62,7 +62,7 @@ pub fn chip(ctx: &egui::Context) {
         Some(Ok(_)) => egui::CursorIcon::Copy,
         None => egui::CursorIcon::Grabbing,
     });
-    egui::Area::new(egui::Id::new("variable-drag-chip"))
+    egui::Area::new(egui::Id::unique("variable-drag-chip"))
         .order(egui::Order::Tooltip)
         .interactable(false)
         .fixed_pos(pointer + egui::vec2(14., 12.))
@@ -107,7 +107,7 @@ mod tests {
                 events: vec![egui::Event::PointerMoved(at)],
                 ..Default::default()
             };
-            let output = ctx.run(input, |ctx| {
+            let output = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::DragAndDrop::set_payload(ctx, signal());
                 egui::CentralPanel::default().show(ctx, |ui| target(ui, place, answer.clone()));
                 chip(ctx);

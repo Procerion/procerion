@@ -715,10 +715,10 @@ impl Studio {
                     self.select_device(Some(device));
                     self.open(Tab::Recipes(at));
                 }
-                response.context_menu(|ui| {
+                procerion_ui::menu::context(&response, |ui| {
                     if ui.button(tr("Gi nytt navn …")).clicked() {
                         self.recipe_view.rename = Some((device, at, name.clone()));
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     if ui
                         .add_enabled(count < MAX_DEFINITIONS, egui::Button::new(tr("Dupliser")))
@@ -729,12 +729,12 @@ impl Studio {
                         let taken: Vec<&str> = list.iter().map(|d| d.name.as_str()).collect();
                         copy.name = free_name(&format!("{name} {}", tr("kopi")), &taken);
                         list.push(copy);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     ui.separator();
                     if ui.button(tr("Slett …")).clicked() {
                         self.recipe_view.remove = Some((device, at));
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 });
             }
@@ -758,7 +758,7 @@ impl Studio {
                 Some(at),
             );
             let (mut keep, mut done) = (true, false);
-            egui::Window::new(tr("Gi nytt navn")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+            egui::Window::new(tr("Gi nytt navn")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -802,7 +802,7 @@ impl Studio {
                 .map(|d| d.name.clone())
                 .unwrap_or_default();
             let (mut keep, mut done) = (true, false);
-            egui::Window::new(tr("Delete the recipes")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+            egui::Window::new(tr("Delete the recipes")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -1077,7 +1077,7 @@ impl Studio {
                     ui.label(tr("Filter"));
                     ui.add(
                         crate::theme::field(&mut view.filter)
-                            .desired_width(220.)
+                            .desired_width(232.)
                             .hint_text(crate::theme::hint(tr("Path or type"))),
                     );
                     if ui.button("×").on_hover_text(tr("Lukk")).clicked() {
@@ -1144,7 +1144,7 @@ impl Studio {
                 });
                 for (column, recipe) in definition.recipes.iter_mut().enumerate() {
                     ui.vertical(|ui| {
-                        ui.add(crate::theme::field(&mut recipe.name).desired_width(110.).id_salt(("recipe-name", at, column)));
+                        ui.add(crate::theme::field(&mut recipe.name).desired_width(122.).id_salt(("recipe-name", at, column)));
                         ui.horizontal(|ui| {
                             if ui.add_enabled(ready, egui::Button::new(tr("Skriv")).small()).on_hover_text(tr("Writes this recipe to the PLC")).on_disabled_hover_text(tr("Connect to the PLC, with the program built and uploaded.")).clicked() {
                                 write = Some(column);
@@ -1164,12 +1164,12 @@ impl Studio {
                     paths.cell(ui);
                     let variable = &mut definition.variables[row];
                     ui.weak(&variable.kind);
-                    ui.add(crate::theme::field(&mut variable.comment).desired_width(120.).id_salt(("recipe-comment", at, row)));
+                    ui.add(crate::theme::field(&mut variable.comment).desired_width(132.).id_salt(("recipe-comment", at, row)));
                     let kind = variable.kind.clone();
                     for (column, recipe) in definition.recipes.iter_mut().enumerate() {
                         let value = &mut recipe.values[row];
                         let error = (!value.trim().is_empty()).then(|| plc_studio::iec_text::parse(&kind, value.trim()).err()).flatten();
-                        let mut edit = crate::theme::field(value).desired_width(110.).id_salt(("recipe-value", at, row, column));
+                        let mut edit = crate::theme::field(value).desired_width(122.).id_salt(("recipe-value", at, row, column));
                         if error.is_some() {
                             edit = edit.text_color(crate::theme::error());
                         }
@@ -1256,7 +1256,7 @@ impl Studio {
                 .map(|r| r.name.clone())
                 .unwrap_or_default();
             let mut decided = false;
-            egui::Window::new(tr("Write the recipe to the PLC")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
+            egui::Window::new(tr("Write the recipe to the PLC")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().content_rect().center()).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
                 ui.label(crate::i18n::format("Write {} values of {} to {}? The program may change them again in the next scan.", &[&values.len().to_string(), &name, &device_name]));
                 egui::ScrollArea::vertical().max_height(200.).show(ui, |ui| {
                     for (path, value) in &values {
@@ -1388,7 +1388,7 @@ mod tests {
         studio.instances[0].runtime.recipes[0] = sample();
         // The editor draws without a connection or a build.
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.recipes_ui(ui, 0));
         });
         assert_eq!(studio.instances[0].runtime.recipes[0], sample());

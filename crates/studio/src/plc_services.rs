@@ -314,7 +314,7 @@ pub fn show(ui: &mut egui::Ui, settings: &mut Option<Settings>, host: &str, sche
             ui.checkbox(&mut server.writable, crate::i18n::tr("Clients may write coils and holding registers"));
             ui.end_row();
             caption(ui, "Allowed clients");
-            ui.add(crate::theme::field(&mut server.allow).hint_text(crate::theme::hint(crate::i18n::tr("any; or 192.168.10.20,…"))).desired_width(260.));
+            ui.add(crate::theme::field(&mut server.allow).hint_text(crate::theme::hint(crate::i18n::tr("any; or 192.168.10.20,…"))).desired_width(272.));
             ui.end_row();
         });
         ui.label(egui::RichText::new(crate::i18n::tr("OpenPLC's addresses: coils %QX, discrete inputs %IX, input registers %IW, holding registers 0–1023 %QW and from 1024 %MW. Modbus has no login.")).small().color(crate::theme::muted()));
@@ -334,7 +334,7 @@ pub fn show(ui: &mut egui::Ui, settings: &mut Option<Settings>, host: &str, sche
             ui.add(egui::DragValue::new(&mut page.log_lines).range(0..=500));
             ui.end_row();
             caption(ui, "Allowed browsers");
-            ui.add(crate::theme::field(&mut page.allow).hint_text(crate::theme::hint(crate::i18n::tr("any; or 192.168.10.20,…"))).desired_width(260.));
+            ui.add(crate::theme::field(&mut page.allow).hint_text(crate::theme::hint(crate::i18n::tr("any; or 192.168.10.20,…"))).desired_width(272.));
             ui.end_row();
         });
         ui.horizontal(|ui| {
@@ -358,7 +358,7 @@ pub fn show(ui: &mut egui::Ui, settings: &mut Option<Settings>, host: &str, sche
             });
             egui::Grid::new(("plc-services-rtu", index)).num_columns(4).spacing([12., 6.]).show(ui, |ui| {
                 caption(ui, "Serial port");
-                ui.add(crate::theme::field(&mut line.port).hint_text(crate::theme::hint("/dev/ttyO0, COM3")).desired_width(140.));
+                ui.add(crate::theme::field(&mut line.port).hint_text(crate::theme::hint("/dev/ttyO0, COM3")).desired_width(152.));
                 caption(ui, "Baud");
                 egui::ComboBox::from_id_salt(("rtu-baud", index)).selected_text(line.baud.to_string()).show_ui(ui, |ui| {
                     for baud in [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200] {
@@ -527,7 +527,7 @@ mod render_tests {
             }
         }
         for _ in 0..2 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(&ctx, 
                 egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 1400.))), ..Default::default() },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| show(ui, &mut settings, "192.168.10.90", "https"));

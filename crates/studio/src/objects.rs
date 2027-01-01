@@ -366,7 +366,7 @@ impl Object {
         chosen
     }
     pub(crate) fn ladder_editor_id(&self) -> egui::Id {
-        egui::Id::new(("ladder-object", &self.name, self.owner))
+        egui::Id::unique(("ladder-object", &self.name, self.owner))
     }
     pub(crate) fn take_ladder_inspector_request(&self, ctx: &egui::Context) -> bool {
         self.language == Language::Ld
@@ -450,7 +450,7 @@ impl Object {
             if self.language == Language::Ld {
                 if declarations_open {
                     egui::Window::new(crate::i18n::format("Declarations · {}", &[&self.name.to_string()])).id(declaration_id).open(&mut declarations_open).default_width(650.).show(ui.ctx(),|ui| {
-                        egui::ScrollArea::both().max_height(ui.ctx().screen_rect().height()*0.6).show(ui,|ui| {
+                        egui::ScrollArea::both().max_height(ui.ctx().content_rect().height()*0.6).show(ui,|ui| {
                             ui.add_enabled_ui(editable,|ui| {self.editor.show(ui,&mut self.declarations,st_language::Dialect::Portable);});
                         });
                     });
@@ -809,7 +809,7 @@ fn type_choices(source: &str, dialect: st_language::Dialect) -> Vec<TypeChoice> 
 }
 fn datatype_input(
     ui: &mut egui::Ui,
-    id: impl std::hash::Hash,
+    id: impl egui::AsIdSalt,
     value: &mut String,
     choices: &[TypeChoice],
     query: &mut String,
@@ -819,7 +819,7 @@ fn datatype_input(
         ui.add(
             crate::theme::field(value)
                 .id(ui.make_persistent_id((&id, "text")))
-                .desired_width(110.)
+                .desired_width(122.)
                 .hint_text(crate::theme::hint(crate::i18n::tr("Datatype"))),
         );
         egui::ComboBox::from_id_salt((&id, "choices"))
@@ -828,7 +828,7 @@ fn datatype_input(
             .show_ui(ui, |ui| {
                 ui.add(
                     crate::theme::field(query)
-                        .desired_width(270.)
+                        .desired_width(282.)
                         .hint_text(crate::theme::hint(crate::i18n::tr("Search datatype…"))),
                 );
                 let words: Vec<_> = query.split_whitespace().map(str::to_lowercase).collect();
@@ -848,7 +848,7 @@ fn datatype_input(
                         .clicked()
                     {
                         *value = choice.name.clone();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
                 if !found {
@@ -1034,7 +1034,7 @@ impl Picker {
                             ui.add(
                                 crate::theme::field(&mut field.name)
                                     .id(ui.make_persistent_id(("dut-field-name", index)))
-                                    .desired_width(170.)
+                                    .desired_width(182.)
                                     .hint_text(crate::theme::hint(crate::i18n::tr("Field name"))),
                             );
                             datatype_input(
@@ -1113,12 +1113,12 @@ impl Picker {
                             ui.add(
                                 crate::theme::field(&mut value.name)
                                     .id(ui.make_persistent_id(("enum-name", index)))
-                                    .desired_width(200.),
+                                    .desired_width(212.),
                             );
                             ui.add(
                                 crate::theme::field(&mut value.value)
                                     .id(ui.make_persistent_id(("enum-value", index)))
-                                    .desired_width(120.)
+                                    .desired_width(132.)
                                     .hint_text(crate::theme::hint(crate::i18n::tr("Automatic"))),
                             );
                             ui.horizontal(|ui| {
@@ -1200,7 +1200,7 @@ impl Picker {
         };
         egui::Window::new(title).open(&mut open).collapsible(false).resizable(self.kind == Kind::Dut).vscroll(self.kind == Kind::Dut).default_width(460.)
             .default_height(if self.kind == Kind::Dut { 520. } else { 210. })
-            .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).show(ctx, |ui| {
+            .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| {
             let mut entered = false;
             ui.horizontal(|ui| {
                 field(ui, crate::i18n::tr("Navn"));
@@ -1214,7 +1214,7 @@ impl Picker {
                 }
                 ui.horizontal(|ui| {
                     ui.label(crate::i18n::tr(if self.kind == Kind::Property { "Type" } else { "Return type" }));
-                    ui.add(crate::theme::field(&mut self.return_type).id_salt("member-return-type").desired_width(160.));
+                    ui.add(crate::theme::field(&mut self.return_type).id_salt("member-return-type").desired_width(172.));
                     egui::ComboBox::from_id_salt("member-type-choice").selected_text("…").width(40.).show_ui(ui, |ui| {
                         for ty in ["BOOL", "INT", "DINT", "REAL", "LREAL", "TIME", "STRING"] { ui.selectable_value(&mut self.return_type, ty.into(), ty); }
                     });
@@ -1246,7 +1246,7 @@ impl Picker {
                 egui::ComboBox::from_id_salt("pou-language").selected_text(self.language.label()).width(330.).show_ui(ui, |ui| {
                     for lang in [Language::St, Language::Fbd, Language::Ld, Language::Sfc, Language::Cfc] {
                         let enabled = permitted(caps, self.kind, lang);
-                        if ui.add_enabled(enabled, egui::SelectableLabel::new(self.language == lang, lang.label())).on_hover_text(if !lang.implemented() { crate::i18n::tr("Editor er planlagt, men ikke implementert") } else if !enabled { crate::i18n::tr("Ikke støttet av målprofilen eller POU-typen. Første FBD-versjon støtter Program.") } else { crate::i18n::tr("Tilgjengelig for redigering") }).clicked() { self.language = lang; ui.close_menu(); }
+                        if ui.add_enabled(enabled, egui::Button::selectable(self.language == lang, lang.label())).on_hover_text(if !lang.implemented() { crate::i18n::tr("Editor er planlagt, men ikke implementert") } else if !enabled { crate::i18n::tr("Ikke støttet av målprofilen eller POU-typen. Første FBD-versjon støtter Program.") } else { crate::i18n::tr("Tilgjengelig for redigering") }).clicked() { self.language = lang; procerion_ui::menu::close(ui); }
                     }
                 });
                 });
@@ -1269,9 +1269,9 @@ impl Picker {
                 if self.dut_template == DutTemplate::Array {
                     ui.horizontal(|ui| {
                         ui.label(crate::i18n::tr("Lower bound"));
-                        ui.add(crate::theme::field(&mut self.array_lower).id_salt("dut-array-lower").desired_width(90.));
+                        ui.add(crate::theme::field(&mut self.array_lower).id_salt("dut-array-lower").desired_width(102.));
                         ui.label(crate::i18n::tr("Upper bound"));
-                        ui.add(crate::theme::field(&mut self.array_upper).id_salt("dut-array-upper").desired_width(90.));
+                        ui.add(crate::theme::field(&mut self.array_upper).id_salt("dut-array-upper").desired_width(102.));
                     });
                     ui.horizontal(|ui| { ui.label(crate::i18n::tr("Element type")); datatype_input(ui, "dut-array-element", &mut self.array_element, &self.type_choices, &mut self.type_query, &self.name); });
                     if let (Ok(lower), Ok(upper)) = (self.array_lower.trim().parse::<i32>(), self.array_upper.trim().parse::<i32>()) {
@@ -1287,7 +1287,7 @@ impl Picker {
                     });
                     ui.horizontal(|ui| {
                         ui.label(crate::i18n::tr("Maximum length"));
-                        ui.add(crate::theme::field(&mut self.string_length).id_salt("dut-string-length").desired_width(110.));
+                        ui.add(crate::theme::field(&mut self.string_length).id_salt("dut-string-length").desired_width(122.));
                     });
                     ui.weak(crate::i18n::tr("Generates STRING(length) or WSTRING(length). Check ST verifies compiler and target limits."));
                 }
@@ -1351,7 +1351,7 @@ pub enum MenuChoice {
 }
 
 pub fn menu(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice> {
-    ui.menu_button(crate::i18n::tr("Legg til objekt"), |ui| menu_items(ui, caps)).inner.flatten()
+    procerion_ui::menu::button(ui, crate::i18n::tr("Legg til objekt"), |ui| menu_items(ui, caps)).inner.flatten()
 }
 
 /// The same menu from the dimmed row at the end of a program's objects in the tree.
@@ -1380,7 +1380,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
                 .clicked()
             {
                 chosen = Some(MenuChoice::Object(kind));
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         }
         ui.separator();
@@ -1395,7 +1395,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::PersistentVariables);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button("Visualization …")
@@ -1403,7 +1403,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::Visualization);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button("Trace …")
@@ -1411,7 +1411,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::Trace);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button("Symbol Configuration …")
@@ -1419,7 +1419,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::SymbolConfiguration);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button("Recipe Manager …")
@@ -1427,7 +1427,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::RecipeManager);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button("Alarm Configuration …")
@@ -1435,7 +1435,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::AlarmConfiguration);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button("Data Sources …")
@@ -1443,7 +1443,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::DataSources);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui
             .button(crate::i18n::tr("Extension on the PLC…"))
@@ -1451,7 +1451,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
             .clicked()
         {
             chosen = Some(MenuChoice::PlcExtension);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     chosen
@@ -1932,7 +1932,7 @@ UNION
         assert!(object.reveal_fbd_diagnostic(&issue));
         assert!(object.reveal_declarations);
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| object.show(ui, &offline_capabilities()));
         });
         assert!(!object.reveal_declarations);
@@ -1962,7 +1962,7 @@ UNION
         let mut time = 0.;
         let mut render = |object: &mut Object, events, height| {
             time += 0.2;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

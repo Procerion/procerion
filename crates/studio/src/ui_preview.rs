@@ -46,7 +46,7 @@ mod tests {
             crate::theme::set_for_test(&ctx, theme);
             let names: Vec<(String, &str)> = (0..40).map(|i| (format!("MAIN_1.PRICES.PERIODEND[{i}]"), "LINT")).chain([("MAIN_1.PRICELIMIT".to_owned(), "REAL"), ("GVL_IO.PRICEOK".to_owned(), "BOOL")]).collect();
             let items: Vec<_> = names.iter().map(|(path, kind)| crate::variable_picker::Item { path, kind, chosen: path.ends_with("LIMIT") }).collect();
-            let id = egui::Id::new("preview-picker");
+            let id = egui::Id::unique("preview-picker");
             crate::variable_picker::open_for_test(&ctx, id, "price");
             write("watch-search", render(&ctx, egui::vec2(700., 420.), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| crate::variable_picker::field(ui, id, 380., "", &items, "build", 1));
@@ -65,7 +65,7 @@ mod tests {
                 scope.configure(Some(&artifact));
                 scope.add("MAIN.SPEED", "REAL");
                 let moved = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 700.))), events: vec![egui::Event::PointerMoved(egui::pos2(420., 330.))], ..Default::default() };
-                let _ = ctx.run(moved, |_| {});
+                let _ = procerion_ui::preview::run(&ctx, moved, |_| {});
                 write(surface, render(&ctx, egui::vec2(1200., 700.), |ctx| {
                     egui::DragAndDrop::set_payload(ctx, crate::watch_trend::Signal { path: "MAIN.PUMP.PRESSURE".into(), kind: kind.into(), program: artifact.md5.clone(), target: 1 });
                     egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["MainTask".into()], true, false));
@@ -88,7 +88,7 @@ mod tests {
             for (surface, path) in [("sfc", vec![]), ("sfc-macro", vec![4_u32])] {
                 let ctx = egui::Context::default();
                 crate::theme::set_for_test(&ctx, theme);
-                let id = egui::Id::new("preview-sfc");
+                let id = egui::Id::unique("preview-sfc");
                 let selection = if path.is_empty() { 2 } else { 1 };
                 ctx.data_mut(|d| {
                     d.insert_temp(id.with(("sfc-selection", path.clone())), Some(crate::sfc_ui::Selection::Step(selection)));

@@ -80,7 +80,7 @@ pub(super) fn show(
 ) -> bool {
     let id = ui.make_persistent_id(("runtime-modbus-device-settings", coupler.id));
     if ui.button(crate::i18n::tr("Modbus runtime devices…")).on_hover_text(crate::i18n::tr("Edit the addresses used by the PLC runtime. Project coupler addresses are edited separately.")).clicked() {
-        match Editor::new(config,coupler) {Ok(editor)=>ui.data_mut(|data|data.insert_temp(id,editor)),Err(error)=>{ui.colored_label(crate::theme::error(),error);}}
+        match Editor::new(config,coupler) {Ok(editor)=>{ui.data_mut(|data|data.insert_temp(id,editor));},Err(error)=>{ui.colored_label(crate::theme::error(),error);}}
     }
     let Some(mut editor) = ui.data_mut(|data| data.get_temp::<Editor>(id)) else {
         return false;
@@ -220,7 +220,8 @@ mod tests {
             } else {
                 Vec::new()
             };
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -316,7 +317,8 @@ mod tests {
             }
         }
         for frame in 0..3 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

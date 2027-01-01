@@ -17,38 +17,36 @@ pub struct Top<'a> {
 /// Draws the window. `menu` stands at the top right (from the right), `status` is the colour of
 /// the dot and the text at the bottom, with what more there is to say after it.
 pub fn window(
-    ctx: &egui::Context,
+    ui: &mut egui::Ui,
     picture: impl FnOnce(&Painter, Rect),
     top: Top,
     menu: impl FnOnce(&mut egui::Ui),
     status: (Color32, &str, Option<&str>),
     contents: impl FnOnce(&mut egui::Ui),
 ) {
-    follow(ctx);
+    follow(ui);
     let bar = |vertical| {
         Frame::new()
             .fill(panel())
             .inner_margin(Margin::symmetric(14, vertical))
     };
-    egui::TopBottomPanel::top("tool-top")
-        .frame(bar(6))
-        .show(ctx, |ui| {
-            header(
-                ui,
-                picture,
-                [top.title, top.owner],
-                [top.about, top.help],
-                |ui| {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        flat(ui);
-                        menu(ui);
-                    });
-                },
-            );
-        });
-    egui::TopBottomPanel::bottom("tool-status")
+    egui::Panel::top("tool-top").frame(bar(6)).show(ui, |ui| {
+        header(
+            ui,
+            picture,
+            [top.title, top.owner],
+            [top.about, top.help],
+            |ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    flat(ui);
+                    menu(ui);
+                });
+            },
+        );
+    });
+    egui::Panel::bottom("tool-status")
         .frame(bar(3))
-        .show(ctx, |ui| {
+        .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 dot(ui, status.0);
                 note(ui, status.1);
@@ -60,7 +58,7 @@ pub fn window(
     let page = Frame::new()
         .fill(editor())
         .inner_margin(Margin::symmetric(14, 12));
-    egui::CentralPanel::default().frame(page).show(ctx, |ui| {
+    egui::CentralPanel::default().frame(page).show(ui, |ui| {
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {

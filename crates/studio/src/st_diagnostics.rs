@@ -58,7 +58,8 @@ impl Diagnostics {
         self.refresh(source, dialect);
         let issues = &self.cache.as_ref().unwrap().2;
         let mut chosen = None;
-        ui.menu_button(
+        procerion_ui::menu::button(
+            ui,
             format!("{} ({})", crate::i18n::tr("ST-kontroll"), issues.len()),
             |ui| {
                 crate::theme::note(
@@ -79,7 +80,7 @@ impl Diagnostics {
                         .clicked()
                     {
                         chosen = Self::destination(issues, cursor, previous);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
                 ui.separator();
@@ -119,7 +120,7 @@ impl Diagnostics {
                                 .clicked()
                             {
                                 chosen = Some(issue.range.clone());
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         }
                     });

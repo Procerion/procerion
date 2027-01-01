@@ -419,7 +419,7 @@ mod tests {
         let started = Instant::now();
         let mut frames = 0;
         while exporter.busy() {
-            let _ = context.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&context, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| exporter.show_status(ui));
             });
             frames += 1;

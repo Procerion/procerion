@@ -52,7 +52,7 @@ impl Filter {
     }
 }
 pub(super) fn id() -> egui::Id {
-    egui::Id::new("procerion-messages-filter")
+    egui::Id::unique("procerion-messages-filter")
 }
 /// The filters, and the row they took: the issue buttons stand at its right end with room.
 pub(super) fn show(ui: &mut egui::Ui) -> (Filter, bool, egui::Rect) {
@@ -64,7 +64,7 @@ pub(super) fn show(ui: &mut egui::Ui) -> (Filter, bool, egui::Rect) {
     let row = ui.horizontal_wrapped(|ui| {
         ui.add(
             crate::theme::field(&mut filter.query)
-                .desired_width(if ui.available_width() < 640. { 130. } else { 190. })
+                .desired_width(if ui.available_width() < 640. { 142. } else { 202. })
                 .char_limit(256)
                 .hint_text(crate::theme::hint(crate::i18n::tr("Search messages…"))),
         )
@@ -149,7 +149,7 @@ mod tests {
             )
         });
         let render = |events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -225,7 +225,7 @@ mod tests {
             )
         });
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

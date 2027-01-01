@@ -124,7 +124,7 @@ pub(crate) fn parse(source: &str) -> Declarations {
     }
 }
 pub fn lookup(ctx: &egui::Context, source: &str) -> Arc<Declarations> {
-    let id = egui::Id::new("runtime-io-declaration-lookup");
+    let id = egui::Id::unique("runtime-io-declaration-lookup");
     ctx.data_mut(|data| {
         if let Some(value) = data
             .get_temp::<Arc<Declarations>>(id)

@@ -460,7 +460,7 @@ impl crate::Studio {
             .add(
                 crate::theme::field(text)
                     .hint_text(crate::theme::hint("192.168.1.40"))
-                    .desired_width(150.0),
+                    .desired_width(162.0),
             )
             .on_hover_text(tr(
                 "Adapterens IP-adresse, med :port når den ikke bruker 44818.",
@@ -524,7 +524,7 @@ impl crate::Studio {
                 ui.add(egui::DragValue::new(&mut edited.config_instance).range(0..=65_535))
                     .on_hover_text(tr("0: ingen konfigurasjon i forbindelsen (som Input Only i mange EDS-filer)."));
                 ui.label(tr("data"));
-                ui.add(crate::theme::field(&mut edited.config_data).hint_text(crate::theme::hint("hex")).desired_width(160.0))
+                ui.add(crate::theme::field(&mut edited.config_data).hint_text(crate::theme::hint("hex")).desired_width(172.0))
                     .on_hover_text(tr("Konfigurasjonsdata som sendes med Forward_Open, i heksadesimal. Tomt for ingen."));
             });
             ui.end_row();

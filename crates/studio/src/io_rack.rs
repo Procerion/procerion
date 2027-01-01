@@ -208,7 +208,7 @@ impl Rack {
         );
         let area = Rect::from_min_max(rect.min + Vec2::new(5., 27.), rect.max - Vec2::new(5., 43.));
         if let Some(texture) = self.texture(ui.ctx(), model) {
-            let size = texture.size_vec2();
+            let size = texture.resolution_vec2();
             let scale = (area.width() / size.x).min(area.height() / size.y);
             let image = Rect::from_center_size(area.center(), size * scale);
             ui.painter().image(

@@ -147,14 +147,14 @@ impl Studio {
                     if response.clicked() {
                         self.open_trace(device, trace);
                     }
-                    response.context_menu(|ui| {
+                    procerion_ui::menu::context(&response, |ui| {
                         if ui.button(tr("Åpne")).clicked() {
                             self.open_trace(device, trace);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui.button(tr("Gi nytt navn …")).clicked() {
                             self.trace_dialogs.rename = Some((device, trace, name.clone()));
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui
                             .add_enabled(count < MAX_TRACES, egui::Button::new(tr("Dupliser")))
@@ -169,12 +169,12 @@ impl Studio {
                             {
                                 *active += 1;
                             }
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         ui.separator();
                         if ui.button(tr("Slett …")).clicked() {
                             self.trace_dialogs.remove = Some((device, trace));
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     });
                 }
@@ -200,7 +200,7 @@ impl Studio {
                 None,
             );
             let has_channels = !self.instances[index].runtime.scope.channels.is_empty();
-            egui::Window::new(tr("Add Trace")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
+            egui::Window::new(tr("Add Trace")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
                 ui.label(tr("Navn"));
                 let field = ui.add(crate::theme::field(&mut create.name));
                 if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -254,7 +254,7 @@ impl Studio {
             );
             egui::Window::new(tr("Gi nytt navn"))
                 .pivot(egui::Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -298,7 +298,7 @@ impl Studio {
             let mut keep = true;
             egui::Window::new(tr("Slett trace"))
                 .pivot(egui::Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)

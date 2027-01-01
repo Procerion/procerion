@@ -404,7 +404,7 @@ impl egui::Widget for IconButton<'_> {
         }
         let label = self.label.to_owned();
         let selected = self.selected;
-        response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, ui.is_enabled(), selected, &label));
+        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), selected, &label));
         response
     }
 }
@@ -431,7 +431,7 @@ pub fn menu_row(ui: &mut egui::Ui, glyph: Glyph, label: &str) -> egui::Response 
         paint(ui.painter(), square, glyph, if ui.is_enabled() { crate::theme::accent() } else { crate::theme::muted() });
         ui.painter().galley(egui::pos2(square.right() + 10., rect.center().y - galley.size().y / 2.), galley, visuals.text_color());
     }
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
     response
 }
 
@@ -439,9 +439,9 @@ pub fn menu_row(ui: &mut egui::Ui, glyph: Glyph, label: &str) -> egui::Response 
 /// others do).
 pub fn menu<R>(ui: &mut egui::Ui, glyph: Glyph, label: &str, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> egui::Response {
     let font = egui::TextStyle::Button.resolve(ui.style());
-    let space = ui.fonts(|f| f.glyph_width(&font, ' ')).max(1.);
+    let space = ui.fonts_mut(|f| f.glyph_width(&font, ' ')).max(1.);
     let room = " ".repeat(((GLYPH + GAP - 2.) / space).round().max(1.) as usize);
-    let response = egui::menu::menu_custom_button(ui, egui::Button::new(format!("{room}{label}")), add_contents).response;
+    let response = procerion_ui::menu::from_button(ui, egui::Button::new(format!("{room}{label}")), add_contents).response;
     let pad = ui.spacing().button_padding;
     let rect = Rect::from_min_size(egui::pos2(response.rect.left() + pad.x, response.rect.center().y - GLYPH / 2.), egui::vec2(GLYPH, GLYPH));
     let color = ui.style().interact(&response).text_color();
@@ -453,7 +453,7 @@ pub fn menu<R>(ui: &mut egui::Ui, glyph: Glyph, label: &str, add_contents: impl 
 pub fn icon_menu<R>(ui: &mut egui::Ui, glyph: Glyph, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> egui::Response {
     let pad = ui.spacing().button_padding;
     let size = egui::vec2(pad.x * 2. + GLYPH, (pad.y * 2. + GLYPH).max(ui.spacing().interact_size.y));
-    let response = egui::menu::menu_custom_button(ui, egui::Button::new("").min_size(size), add_contents).response;
+    let response = procerion_ui::menu::from_button(ui, egui::Button::new("").min_size(size), add_contents).response;
     let rect = Rect::from_center_size(response.rect.center(), egui::vec2(GLYPH, GLYPH));
     let color = ui.style().interact(&response).text_color();
     paint(ui.painter(), rect, glyph, color);
@@ -469,7 +469,7 @@ mod tests {
     fn every_glyph_draws_inside_its_square() {
         let ctx = egui::Context::default();
         let mut widths = Vec::new();
-        let output = ctx.run(Default::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let rect = Rect::from_min_size(egui::pos2(10., 10.), egui::vec2(14., 14.));
                 for glyph in Glyph::ALL {

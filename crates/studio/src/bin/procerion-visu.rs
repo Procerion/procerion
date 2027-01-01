@@ -569,40 +569,40 @@ impl SignalSource for Player {
 }
 
 impl eframe::App for Player {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        self.frame(ctx);
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.frame(ui);
     }
 }
 
 impl Player {
-    fn frame(&mut self, ctx: &egui::Context) {
+    fn frame(&mut self, ui: &mut egui::Ui) {
         if let Some(path) = &self.signal_path {
-            if let Some(result) = self.refresh.update(path, ctx) {
+            if let Some(result) = self.refresh.update(path, ui) {
                 self.apply_signals(result);
             }
         }
         self.poll_gateway();
-        self.note_activity(ctx);
+        self.note_activity(ui);
         // Esc closes a dialog first, and leaves the full screen when none is open.
         let dialog = self.gateway_dialog || self.login.is_some() || self.entry.is_some() || self.confirm.is_some();
-        if !dialog && fullscreen(ctx) && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
+        if !dialog && fullscreen(ui) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            ui.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
         }
-        self.confirm_ui(ctx);
-        self.entry_ui(ctx);
-        self.login_ui(ctx);
+        self.confirm_ui(ui);
+        self.entry_ui(ui);
+        self.login_ui(ui);
         // Values arrive only when they change; sample on a clock so a Trend keeps moving.
         if self.live() {
             if let Some(signals) = &self.signals {
                 self.history.sample(signals, std::time::Instant::now());
             }
-            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+            ui.request_repaint_after(std::time::Duration::from_millis(250));
         }
-        self.gateway_ui(ctx);
-        self.toolbar_ui(ctx);
-        self.status_ui(ctx);
+        self.gateway_ui(ui);
+        self.toolbar_ui(ui);
+        self.status_ui(ui);
         let page = egui::Frame::new().fill(ui::editor()).inner_margin(8.);
-        egui::CentralPanel::default().frame(page).show(ctx, |ui| {
+        egui::CentralPanel::default().frame(page).show(ui, |ui| {
             let Some((_, design)) = &self.screen else {
                 self.empty_ui(ui);
                 return;
@@ -646,7 +646,7 @@ impl Player {
                 );
                 let response = ui.interact(
                     rect,
-                    ui.id().with(("visu-player-widget", index)),
+                    ui.scope_id().with(("visu-player-widget", index)),
                     egui::Sense::click_and_drag(),
                 );
                 button_help(widget, rect, scale, &response);
@@ -731,7 +731,7 @@ impl Player {
             }
             if let Some(needed) = locked {
                 let rect = plc_studio::visu_native::paint_locked_page(&painter, board, needed, colors);
-                let response = ui.interact(rect, ui.id().with("visu-locked-page"), egui::Sense::click());
+                let response = ui.interact(rect, ui.scope_id().with("visu-locked-page"), egui::Sense::click());
                 if response.clicked() && self.gateway.is_some() {
                     self.ask_login(String::new());
                 }
@@ -868,11 +868,11 @@ impl Player {
     }
 
     /// The commands at the top: what is open to the left, the operator to the right.
-    fn toolbar_ui(&mut self, ctx: &egui::Context) {
+    fn toolbar_ui(&mut self, ui: &mut egui::Ui) {
         let bar = egui::Frame::new().fill(ui::panel()).inner_margin(egui::Margin::symmetric(10, 5));
-        egui::TopBottomPanel::top("visu-player-toolbar").frame(bar).show(ctx, |ui| {
+        egui::Panel::top("visu-player-toolbar").frame(bar).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.menu_button(tr("Open"), |ui| self.open_menu(ui));
+                procerion_ui::menu::button(ui, tr("Open"), |ui| self.open_menu(ui));
                 if self.gateway.is_some() {
                     if ui.button(tr("Disconnect")).clicked() {
                         self.use_sample_data();
@@ -881,9 +881,9 @@ impl Player {
                     self.ask_gateway();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let full = fullscreen(ctx);
+                    let full = fullscreen(ui);
                     if ui.button(if full { tr("Exit fullscreen") } else { tr("Fullscreen") }).clicked() {
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
+                        ui.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
                     }
                     if self.gateway.is_some() && self.has_login() {
                         self.session_ui(ui);
@@ -923,11 +923,11 @@ impl Player {
 
     fn open_menu(&mut self, ui: &mut egui::Ui) {
         if ui.button(tr("Open design …")).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             self.pick_design();
         }
         if ui.button(tr("Open signal snapshot …")).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             self.pick_signals();
         }
         let Some(path) = self.signal_path.clone() else { return };
@@ -937,11 +937,11 @@ impl Player {
             ui.ctx().request_repaint();
         }
         if ui.button(tr("Reload snapshot")).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             self.open_signals(path);
         }
         if ui.button(tr("Use sample data")).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             self.use_sample_data();
         }
     }
@@ -966,9 +966,9 @@ impl Player {
     }
 
     /// Where the values come from and whether the program runs, and what the last command did.
-    fn status_ui(&self, ctx: &egui::Context) {
+    fn status_ui(&self, ui: &mut egui::Ui) {
         let bar = egui::Frame::new().fill(ui::panel()).inner_margin(egui::Margin::symmetric(10, 2));
-        egui::TopBottomPanel::bottom("visu-player-status").frame(bar).show(ctx, |ui| {
+        egui::Panel::bottom("visu-player-status").frame(bar).show(ui, |ui| {
             let mut color = ui::muted();
             let source = if self.gateway.is_some() {
                 let program = match self.life.state(std::time::Instant::now()) {
@@ -1359,7 +1359,7 @@ mod tests {
         let mut player = Player::default();
         let mut frame = |events: Vec<egui::Event>| {
             let screen_rect = Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(900., 600.)));
-            let output = ctx.run(egui::RawInput { screen_rect, events, ..Default::default() }, |ctx| player.frame(ctx));
+            let output = procerion_ui::preview::run(&ctx, egui::RawInput { screen_rect, events, ..Default::default() }, |ctx| player.frame(ctx));
             // The one in the toolbar comes first, or last, by the order of the panels.
             let button = output.shapes.iter().filter_map(|clipped| match &clipped.shape {
                 egui::Shape::Text(text) if text.galley.text() == "Connect to gateway …" => Some(text.pos + text.galley.size() / 2.),

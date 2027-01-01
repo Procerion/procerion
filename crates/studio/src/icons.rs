@@ -333,7 +333,7 @@ pub fn tool_toggle(ui: &mut egui::Ui, enabled: bool, on: bool, kind: &str, tip: 
 /// Where the toolbar glyph named `tip` was drawn last, for tests that click it.
 #[cfg(test)]
 pub fn tool_position(ctx: &egui::Context, tip: &str) -> Option<Pos2> {
-    ctx.data(|data| data.get_temp::<Rect>(egui::Id::new(("tool", tip.to_owned())))).map(|rect| rect.center())
+    ctx.data(|data| data.get_temp::<Rect>(egui::Id::unique(("tool", tip.to_owned())))).map(|rect| rect.center())
 }
 
 fn glyph_button(ui: &mut egui::Ui, enabled: bool, selected: bool, kind: &str, tip: &str) -> egui::Response {
@@ -362,9 +362,9 @@ fn glyph_button(ui: &mut egui::Ui, enabled: bool, selected: bool, kind: &str, ti
             ui.visuals().widgets.noninteractive.fg_stroke.color.gamma_multiply(0.45)
         };
         paint_glyph(ui.painter(), r.rect.shrink(6.), kind, color);
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, tip));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
         #[cfg(test)]
-        ui.data_mut(|data| data.insert_temp(egui::Id::new(("tool", tip.to_owned())), r.rect));
+        ui.data_mut(|data| data.insert_temp(egui::Id::unique(("tool", tip.to_owned())), r.rect));
         r
     }
     .on_hover_text(crate::i18n::tr(tip))
@@ -719,7 +719,7 @@ pub fn command(ui: &mut egui::Ui, enabled: bool, kind: &str, label: &str) -> egu
         let pad = ui.spacing().button_padding;
         let size = egui::vec2(galley.size().x + 19. + 2. * pad.x, galley.size().y + 2. * pad.y);
         let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
         let visuals = *ui.style().interact(&response);
         ui.painter().rect(rect, visuals.corner_radius, visuals.weak_bg_fill, visuals.bg_stroke, egui::StrokeKind::Inside);
         let color = if crate::theme::light() { crate::theme::accent() } else { Color32::from_rgb(105, 211, 153) };

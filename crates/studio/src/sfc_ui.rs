@@ -211,7 +211,7 @@ pub fn show(ui: &mut egui::Ui, chart: &mut Chart, declarations: &str, editable: 
     let mut edit = None;
     // The keys, while no text field has them and no menu is open.
     let mut back = leave;
-    if !ui.ctx().wants_keyboard_input() && !ui.memory(|m| m.any_popup_open()) {
+    if !ui.ctx().egui_wants_keyboard_input() && !egui::Popup::is_any_open(ui.ctx()) {
         match keyboard(ui, current, &mut selection, editable, &taken, inside) {
             Some(Jump::Open(step)) => open = Some(step),
             Some(Jump::Back) => back = true,
@@ -551,7 +551,7 @@ fn canvas(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, o
     for step in &chart.steps {
         let box_rect = Rect::from_center_size(Pos2::new(x, y + STEP.y / 2.), STEP);
         let selected = *selection == Some(Selection::Step(step.id));
-        let response = ui.interact(box_rect, ui.id().with(("sfc-step", step.id)), Sense::click());
+        let response = ui.interact(box_rect, ui.scope_id().with(("sfc-step", step.id)), Sense::click());
         if response.clicked() {
             *selection = Some(Selection::Step(step.id));
         }
@@ -559,7 +559,7 @@ fn canvas(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, o
             *open = Some(step.id);
         }
         paint_step(ui, &painter, box_rect, step, selected);
-        response.context_menu(|ui| crate::watch_requests::menu(ui, &watched_names(step), None));
+        procerion_ui::menu::context(&response, |ui| crate::watch_requests::menu(ui, &watched_names(step), None));
         response.on_hover_text(if step.comment.is_empty() { step.name.clone() } else { step.comment.clone() });
         // Actions to the right, joined to the step.
         for (k, action) in step.actions.iter().enumerate() {
@@ -585,8 +585,8 @@ fn canvas(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, o
             let bar = Rect::from_center_size(Pos2::new(x, y + 6.), BAR);
             let selected = *selection == Some(Selection::Transition(transition.id));
             let hit = Rect::from_min_max(Pos2::new(x - 30., y - 4.), Pos2::new(rect.right() - 8., y + 34.));
-            let response = ui.interact(hit, ui.id().with(("sfc-transition", step.id, transition.id)), Sense::click());
-            response.context_menu(|ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(&transition.condition), None));
+            let response = ui.interact(hit, ui.scope_id().with(("sfc-transition", step.id, transition.id)), Sense::click());
+            procerion_ui::menu::context(&response, |ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(&transition.condition), None));
             if response.clicked() {
                 *selection = Some(Selection::Transition(transition.id));
             }
@@ -940,8 +940,8 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
         let condition = transition.condition.trim();
         let galley = painter.layout_no_wrap(condition.to_string(), font.clone(), text);
         let hit = Rect::from_min_max(Pos2::new(bar_x - 24., bar_y - 9.), Pos2::new(bar_x + 30. + galley.size().x, bar_y + 9.));
-        let bar = ui.interact(hit, ui.id().with(("sfc-bar", transition.id)), Sense::click());
-        bar.context_menu(|ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(condition), None));
+        let bar = ui.interact(hit, ui.scope_id().with(("sfc-bar", transition.id)), Sense::click());
+        procerion_ui::menu::context(&bar, |ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(condition), None));
         if bar.clicked() {
             *selection = Some(Selection::Transition(transition.id));
         }
@@ -958,7 +958,7 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
     for step in &chart.steps {
         let Some(&box_rect) = boxes.get(&step.id) else { continue };
         let selected = *selection == Some(Selection::Step(step.id));
-        let response = ui.interact(box_rect, ui.id().with(("sfc-diagram-step", step.id)), Sense::click_and_drag());
+        let response = ui.interact(box_rect, ui.scope_id().with(("sfc-diagram-step", step.id)), Sense::click_and_drag());
         if response.clicked() {
             *selection = Some(Selection::Step(step.id));
         }
@@ -966,7 +966,7 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
             *open = Some(step.id);
         }
         // Dragging the step moves it, on a grid.
-        let drag_id = ui.id().with("sfc-drag");
+        let drag_id = ui.scope_id().with("sfc-drag");
         if response.drag_started() {
             *selection = Some(Selection::Step(step.id));
             ui.ctx().data_mut(|d| d.insert_temp::<Drag>(drag_id, (step.id, step.offset.unwrap_or([0, 0]), Vec2::ZERO)));
@@ -985,8 +985,8 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
         paint_step(ui, &painter, box_rect, step, selected);
         // The handle at the bottom right: drag it to another step for a transition there.
         let handle = Rect::from_center_size(box_rect.right_bottom() + egui::vec2(-10., 0.), egui::vec2(14., 14.));
-        let connect_id = ui.id().with("sfc-connect");
-        let grip = ui.interact(handle, ui.id().with(("sfc-handle", step.id)), Sense::drag());
+        let connect_id = ui.scope_id().with("sfc-connect");
+        let grip = ui.interact(handle, ui.scope_id().with(("sfc-handle", step.id)), Sense::drag());
         if grip.drag_started() {
             ui.ctx().data_mut(|d| d.insert_temp::<u32>(connect_id, step.id));
         }
@@ -1007,7 +1007,7 @@ fn diagram(ui: &mut egui::Ui, chart: &Chart, selection: &mut Option<Selection>, 
             }
         }
         grip.on_hover_text(crate::i18n::tr("Drag to a step to add a transition to it"));
-        response.context_menu(|ui| crate::watch_requests::menu(ui, &watched_names(step), None));
+        procerion_ui::menu::context(&response, |ui| crate::watch_requests::menu(ui, &watched_names(step), None));
         response.on_hover_text(if step.comment.is_empty() { step.name.clone() } else { step.comment.clone() });
         paint_actions(&painter, step, box_rect, muted, text, &small);
         if chart.outgoing(step.id).next().is_none() {
@@ -1048,7 +1048,7 @@ fn help_button(ui: &mut egui::Ui, open: &mut bool) {
     let label = crate::i18n::tr("How the chart works");
     let color = if *open { crate::theme::accent() } else { crate::theme::muted() };
     let button = ui.add(egui::Button::new(egui::RichText::new("?").strong().color(color)).corner_radius(10.).min_size(egui::vec2(20., 20.)));
-    button.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     if button.on_hover_text(label).clicked() {
         *open = !*open;
     }
@@ -1163,7 +1163,7 @@ fn edit_properties(ui: &mut egui::Ui, chart: &mut Chart, selection: &mut Option<
                     match &mut action.target {
                         Target::Variable(variable) => {
                             ui.horizontal(|ui| {
-                                ui.add(crate::theme::field(variable).hint_text(crate::theme::hint("Lamp")).desired_width(180.));
+                                ui.add(crate::theme::field(variable).hint_text(crate::theme::hint("Lamp")).desired_width(192.));
                                 egui::ComboBox::from_id_salt(("sfc-variable", id, k))
                                     .selected_text(crate::i18n::tr("BOOL variables"))
                                     .width(110.)
@@ -1246,7 +1246,7 @@ mod tests {
 
     fn rendered_with(chart: &mut Chart, select: Option<Selection>, view: View, prepare: impl Fn(&egui::Context)) -> String {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("sfc-test");
+        let id = egui::Id::unique("sfc-test");
         ctx.data_mut(|d| d.insert_temp(id.with(("sfc-selection", Vec::<u32>::new())), select));
         ctx.data_mut(|d| d.insert_temp(id.with("sfc-view"), view));
         prepare(&ctx);
@@ -1262,7 +1262,7 @@ mod tests {
             }
         }
         for _ in 0..2 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(&ctx, 
                 egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| show(ui, chart, "VAR\n    Lamp : BOOL;\nEND_VAR", true, id));
@@ -1332,8 +1332,8 @@ mod tests {
             }
         }
         let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1400., 900.))), events, ..Default::default() };
-        let output = ctx.run(input, |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| show(ui, chart, "VAR\n    Lamp : BOOL;\nEND_VAR", true, egui::Id::new("sfc-test")));
+        let output = procerion_ui::preview::run(ctx, input, |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| show(ui, chart, "VAR\n    Lamp : BOOL;\nEND_VAR", true, egui::Id::unique("sfc-test")));
         });
         let mut texts = Vec::new();
         output.shapes.iter().for_each(|s| collect(&s.shape, &mut texts));
@@ -1388,7 +1388,7 @@ mod tests {
     }
 
     fn selected(ctx: &egui::Context, path: Vec<u32>) -> Option<Selection> {
-        ctx.data_mut(|d| d.get_temp::<Option<Selection>>(egui::Id::new("sfc-test").with(("sfc-selection", path)))).flatten()
+        ctx.data_mut(|d| d.get_temp::<Option<Selection>>(egui::Id::unique("sfc-test").with(("sfc-selection", path)))).flatten()
     }
 
     #[test]
@@ -1430,7 +1430,7 @@ mod tests {
         assert_eq!(selected(&ctx, vec![]), None);
         // Alt+↓ on a transition lowers its priority among those from the same step.
         chart.transitions.push(crate::sfc::Transition { id: 9, from: vec![1], to: vec![1], condition: "Reset".into(), comment: String::new() });
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("sfc-test").with(("sfc-selection", Vec::<u32>::new())), Some(Selection::Transition(1))));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("sfc-test").with(("sfc-selection", Vec::<u32>::new())), Some(Selection::Transition(1))));
         press(&mut chart, Key::ArrowRight, Modifiers::NONE);
         assert_eq!(selected(&ctx, vec![]), Some(Selection::Transition(9)), "→ goes to the next branch");
         press(&mut chart, Key::ArrowLeft, Modifiers::NONE);
@@ -1446,14 +1446,14 @@ mod tests {
         assert!(text.contains(crate::i18n::tr("Open macro step")), "{text}");
         assert!(text.contains("Work") && !text.contains("Heat"), "the top shows the macro step, not its inside:\n{text}");
         let text = rendered_with(&mut chart, None, View::Diagram, |ctx| {
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("sfc-test").with("sfc-path"), vec![2_u32]));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::unique("sfc-test").with("sfc-path"), vec![2_u32]));
         });
         for expected in [crate::i18n::tr("Chart"), "Work", "Fill", "Heat", "Done", "Heat.T >= T#10ms"] {
             assert!(text.contains(expected), "missing {expected:?} inside the macro step:\n{text}");
         }
         // A path to a macro step that is gone falls back to the chart.
         let text = rendered_with(&mut chart, None, View::Diagram, |ctx| {
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("sfc-test").with("sfc-path"), vec![9_u32]));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::unique("sfc-test").with("sfc-path"), vec![9_u32]));
         });
         assert!(text.contains("Init") && !text.contains("Heat"), "{text}");
     }
@@ -1569,7 +1569,7 @@ mod svg_preview {
         let path = std::env::var("PROCERION_SFC_SVG").unwrap();
         let mut chart = sample_chart();
         let ctx = egui::Context::default();
-        let id = egui::Id::new("sfc-svg");
+        let id = egui::Id::unique("sfc-svg");
         ctx.data_mut(|d| d.insert_temp(id.with(("sfc-selection", Vec::<u32>::new())), Some(Selection::Step(2))));
         crate::online_values::set_for_test(&ctx, &[("MIX_X", "BOOL", "TRUE"), ("MIX_T", "TIME", "T#2s100ms")]);
         let svg = crate::ui_preview::render(&ctx, egui::vec2(1400., 900.), |ctx| {

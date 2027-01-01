@@ -6,7 +6,7 @@ struct Selection {
     reveal: Option<String>,
 }
 fn id() -> egui::Id {
-    egui::Id::new("procerion-message-selection")
+    egui::Id::unique("procerion-message-selection")
 }
 fn destination(keys: &[String], selected: Option<&str>, backward: bool) -> Option<usize> {
     if keys.is_empty() {
@@ -161,7 +161,7 @@ mod tests {
         studio.objects.extend([ladder, fbd]);
         studio.active = Tab::Object(0);
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

@@ -127,14 +127,14 @@ impl Studio {
                     if response.clicked() {
                         self.open(Tab::Visu(index));
                     }
-                    response.context_menu(|ui| {
+                    procerion_ui::menu::context(&response, |ui| {
                         if ui.button(tr("Gi nytt navn …")).clicked() {
                             self.visu_dialogs.rename = Some((index, name.clone()));
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui.button(tr("Instanser …")).clicked() {
                             self.visu_dialogs.instances = Some(index);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui
                             .add_enabled(
@@ -148,12 +148,12 @@ impl Studio {
                                 canvas: Canvas::default(),
                                 copy_of: Some(index),
                             });
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         ui.separator();
                         if ui.button(tr("Slett …")).clicked() {
                             self.visu_dialogs.remove = Some(index);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     });
                 }
@@ -278,7 +278,7 @@ impl Studio {
             let mut confirmed = false;
             egui::Window::new(tr("Slett visualisering"))
                 .pivot(egui::Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut keep)
@@ -417,7 +417,7 @@ impl Studio {
         let mut remove = None;
         let mut export = None;
         egui::Window::new(format!("{} – {}", tr("Instanser"), visualization.name))
-            .id(egui::Id::new("visu-instances"))
+            .id(egui::Id::unique("visu-instances"))
             .open(&mut open)
             .collapsible(false)
             .resizable(true)
@@ -431,7 +431,7 @@ impl Studio {
                     ui.add(
                         crate::theme::field(draft)
                             .hint_text(crate::theme::hint("zone"))
-                            .desired_width(120.)
+                            .desired_width(132.)
                             .char_limit(32),
                     );
                     let name = draft.trim().to_owned();
@@ -470,7 +470,7 @@ impl Studio {
                                 changed |= ui
                                     .add(
                                         crate::theme::field(&mut instance.name)
-                                            .desired_width(140.)
+                                            .desired_width(152.)
                                             .char_limit(MAX_NAME_CHARS),
                                     )
                                     .changed();
@@ -481,7 +481,7 @@ impl Studio {
                                     let bad = !value.is_empty() && !visu_template::valid_value(&value);
                                     let response = ui.add(
                                         crate::theme::field(&mut value)
-                                            .desired_width(110.)
+                                            .desired_width(122.)
                                             .char_limit(64)
                                             .text_color_opt(
                                                 bad.then(crate::theme::error),

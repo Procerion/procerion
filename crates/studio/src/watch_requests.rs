@@ -21,10 +21,10 @@ struct Request {
 const MEMBERS: usize = 64;
 
 fn owner_id() -> egui::Id {
-    egui::Id::new("watch-request-owner")
+    egui::Id::unique("watch-request-owner")
 }
 fn queue_id() -> egui::Id {
-    egui::Id::new("watch-requests")
+    egui::Id::unique("watch-requests")
 }
 
 /// The document drawn from now on: its names belong to it.
@@ -52,7 +52,7 @@ pub fn menu(ui: &mut egui::Ui, names: &[String], owner: Option<&str>) {
                 chosen = Some(vec![name.clone()]);
             }
         } else {
-            ui.menu_button(label, |ui| {
+            procerion_ui::menu::button(ui, label, |ui| {
                 for name in names {
                     if ui.button(name).clicked() {
                         chosen = Some(vec![name.clone()]);
@@ -66,7 +66,7 @@ pub fn menu(ui: &mut egui::Ui, names: &[String], owner: Option<&str>) {
         }
         if let Some(names) = chosen {
             ask(ui.ctx(), names, owner.map(str::to_owned), to);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
 }

@@ -232,8 +232,8 @@ fn canvas(
         .data_mut(|d| d.get_temp::<std::collections::BTreeSet<String>>(id.with("pick-allowed")))
         .unwrap_or_default();
     ui.ctx().data_mut(|d| {
-        d.insert_temp(child.id().with("pick-allowed"), allowed);
-        d.remove::<String>(child.id().with("picked-element"));
+        d.insert_temp(child.scope_id().with("pick-allowed"), allowed);
+        d.remove::<String>(child.scope_id().with("picked-element"));
     });
     match version {
         Some(Diagram::Fbd(_, n)) => super::fbd(&mut child, n, other, after, scene.size, &selected),
@@ -245,7 +245,7 @@ fn canvas(
     }
     if let Some(picked) = ui
         .ctx()
-        .data_mut(|d| d.get_temp::<String>(child.id().with("picked-element")))
+        .data_mut(|d| d.get_temp::<String>(child.scope_id().with("picked-element")))
     {
         ui.ctx()
             .data_mut(|d| d.insert_temp(id.with("picked-element"), picked));
@@ -328,7 +328,7 @@ pub(super) fn show(ui: &mut egui::Ui, change: &Change, state_id: egui::Id) {
                 d.insert_temp(pane_id.with("pick-allowed"), allowed.clone());
                 d.remove::<String>(pane_id.with("picked-element"));
             });
-            let result=egui::Frame::new().fill(crate::theme::editor()).stroke(egui::Stroke::new(1_f32,crate::theme::border())).inner_margin(4.).show(ui,|ui|egui::ScrollArea::both().drag_to_scroll(true).id_salt(pane_id).max_height(260.).min_scrolled_height(260.).auto_shrink([false,false]).scroll_offset(desired).show(ui,|ui|{
+            let result=egui::Frame::new().fill(crate::theme::editor()).stroke(egui::Stroke::new(1_f32,crate::theme::border())).inner_margin(4.).show(ui,|ui|egui::ScrollArea::both().scroll_source(egui::scroll_area::ScrollSource { drag: if true { egui::scroll_area::DragScroll::Always } else { egui::scroll_area::DragScroll::Never }, ..Default::default() }).id_salt(pane_id).max_height(260.).min_scrolled_height(260.).auto_shrink([false,false]).scroll_offset(desired).show(ui,|ui|{
                 canvas(ui,version.as_ref(),other.as_ref(),side==1,scene,view.zoom,pane_id);
             })).inner;
             if let Some(picked)=ui.ctx().data_mut(|d| d.get_temp::<String>(pane_id.with("picked-element"))) {
@@ -337,7 +337,7 @@ pub(super) fn show(ui: &mut egui::Ui, change: &Change, state_id: egui::Id) {
                     ui.ctx().request_repaint();
                 }
             }
-            actual[side]=result.state.offset;rectangles[side]=result.inner_rect;
+            actual[side]=result.state.clamped_offset();rectangles[side]=result.inner_rect;
             if let Some(version)=version {
                 ui.push_id((id,side),|ui|{ui.collapsing(crate::i18n::tr("Nøyaktige lagrede innstillinger"),|ui|{
                     let full=super::text(version);
@@ -442,8 +442,8 @@ mod tests {
             );
             for side in [0, 1] {
                 let ctx = egui::Context::default();
-                let scope = egui::Id::new("scaled-click-test");
-                let target_id = egui::Id::new(("diagram-pick-test", key.as_str()));
+                let scope = egui::Id::unique("scaled-click-test");
+                let target_id = egui::Id::unique(("diagram-pick-test", key.as_str()));
                 let selection_id = scope.with(("property-element", &c.label));
                 ctx.data_mut(|d| {
                     d.insert_temp(
@@ -460,7 +460,8 @@ mod tests {
                 let mut frame = |events| {
                     time += 0.1;
                     ctx.data_mut(|d| d.remove::<Vec<Rect>>(target_id));
-                    let _ = ctx.run(
+                    let _ = procerion_ui::preview::run(
+                        &ctx,
                         egui::RawInput {
                             screen_rect: Some(Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -611,7 +612,7 @@ mod tests {
         let original_before = super::super::text(c.before.as_ref().unwrap());
         let original_after = super::super::text(c.after.as_ref().unwrap());
         let ctx = egui::Context::default();
-        let scope = egui::Id::new("viewport-input-test");
+        let scope = egui::Id::unique("viewport-input-test");
         let id = scope.with("shared-viewport");
         ctx.data_mut(|d| {
             d.insert_temp(
@@ -627,7 +628,8 @@ mod tests {
         let mut time = 0.;
         let mut frame = |events| {
             time += 0.1;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -653,6 +655,8 @@ mod tests {
                 egui::Event::PointerMoved(rectangles[side].center()),
                 egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
+                    phase: egui::TouchPhase::Move,
+                    source: egui::MouseWheelSource::Unknown,
                     delta: Vec2::new(-100., -80.),
                     modifiers: egui::Modifiers::default(),
                 },

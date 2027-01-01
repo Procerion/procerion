@@ -442,22 +442,22 @@ fn field_row(ui: &mut egui::Ui, field: &FieldChange, row: usize) -> bool {
         let response = ui
             .interact(
                 cell,
-                ui.id().with(("setup-field-value", row, column)),
+                ui.scope_id().with(("setup-field-value", row, column)),
                 egui::Sense::click(),
             )
             .on_hover_text(value.unwrap_or("Absent in this version"));
         inspect |= response.double_clicked();
-        response.context_menu(|ui| {
+        procerion_ui::menu::context(&response, |ui| {
             if ui.button(crate::i18n::tr("Inspect field…")).clicked() {
                 inspect = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui
                 .add_enabled(value.is_some(), egui::Button::new(crate::i18n::tr("Copy full value")))
                 .clicked()
             {
                 super::copy_comparison(ui.ctx(), value.unwrap().to_owned(), "Value copied");
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
         x = cell.right();
@@ -491,7 +491,7 @@ fn inspect_field(
     id: egui::Id,
 ) -> bool {
     let mut open = true;
-    let bounds = ctx.available_rect().shrink(12.);
+    let bounds = crate::page::work_area(ctx).shrink(12.);
     let maximum = (bounds.size() - egui::vec2(20., 45.)).max(egui::vec2(160., 120.));
     let size = egui::vec2(780., 460.).min(maximum);
     egui::Window::new(crate::i18n::tr("Setup field comparison"))
@@ -811,7 +811,7 @@ mod tests {
     #[test]
     fn inspector_uses_current_search_before_selecting_and_rendering_values() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("field-search-sync-test");
+        let id = egui::Id::unique("field-search-sync-test");
         let fields = vec![
             FieldChange {
                 field: "first".into(),
@@ -827,7 +827,7 @@ mod tests {
         let mut selected = 0;
         for (search, expected) in [("ÆGIR", 1), ("missing", 1), ("first", 0)] {
             let mut query = search.to_owned();
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 assert!(inspect_field(
                     ctx,
                     &fields,
@@ -855,7 +855,7 @@ mod tests {
     #[test]
     fn field_inspector_keeps_long_values_read_only_and_stays_on_short_screens() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("setup-field-inspector-test");
+        let id = egui::Id::unique("setup-field-inspector-test");
         let original = "Ægir\nLong sensor path ".repeat(500);
         let field = FieldChange {
             field: "coupler/slot/channel".repeat(50),
@@ -864,7 +864,7 @@ mod tests {
         };
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 500.));
         for _ in 0..4 {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(screen),
                     ..Default::default()

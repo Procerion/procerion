@@ -31,7 +31,7 @@ fn branch_menu(ui: &mut egui::Ui, index: usize, count: usize) -> Option<BranchCo
     ] {
         if ui.add_enabled(enabled, egui::Button::new(label)).clicked() {
             action = Some(command);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     action
@@ -630,7 +630,7 @@ fn contact_drag_scroll(viewport: egui::Rect, pointer: Pos2, dt: f32) -> Vec2 {
         * dt.clamp(0., 0.05)
 }
 fn branch_clipboard_id() -> egui::Id {
-    egui::Id::new("procerion-ladder-branch-clipboard")
+    egui::Id::unique("procerion-ladder-branch-clipboard")
 }
 fn branch_clipboard_menu(
     ui: &mut egui::Ui,
@@ -644,7 +644,7 @@ fn branch_clipboard_menu(
         .clicked()
     {
         *clipboard = source.cloned();
-        ui.close_menu();
+        procerion_ui::menu::close(ui);
     }
     let paste = ui
         .add_enabled(
@@ -653,7 +653,7 @@ fn branch_clipboard_menu(
         )
         .clicked();
     if paste {
-        ui.close_menu();
+        procerion_ui::menu::close(ui);
     }
     if let Some(branch) = clipboard {
         ui.weak(crate::i18n::format("Branch clipboard: {} contacts", &[&branch.len().to_string()]));
@@ -662,10 +662,10 @@ fn branch_clipboard_menu(
     paste
 }
 fn contact_clipboard_id() -> egui::Id {
-    egui::Id::new("procerion-ladder-contact-clipboard")
+    egui::Id::unique("procerion-ladder-contact-clipboard")
 }
 fn network_clipboard_id() -> egui::Id {
-    egui::Id::new("procerion-ladder-network-clipboard")
+    egui::Id::unique("procerion-ladder-network-clipboard")
 }
 /// Cached local binding checks; this does not replace compiler diagnostics.
 #[derive(Clone, Default, Debug, PartialEq, Eq)]
@@ -1060,21 +1060,21 @@ impl LadderEditor for Document {
                 selection.2,
             );
             ui.add_enabled_ui(!bindings.is_empty(),|ui| {
-                ui.menu_button(crate::i18n::tr("Find variable usages"),|ui| {
+                procerion_ui::menu::button(ui, crate::i18n::tr("Find variable usages"),|ui| {
                     for variable in &bindings {
                         if ui.button(crate::i18n::format("{} (exact)", &[&variable.to_string()])).clicked() {
                             ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-search"),SearchState {open:true,focus:true,query:variable.clone(),filter:SearchFilter {exact_binding:true,..Default::default()},..Default::default()}));
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                 }).response.on_hover_text(crate::i18n::tr("Find exact bindings in this Ladder object, including contacts, coils, counters and timers."));
             });
             ui.add_enabled_ui(editable && !bindings.is_empty(), |ui| {
-                ui.menu_button(crate::i18n::tr("Rebind variable"),|ui| {
+                procerion_ui::menu::button(ui, crate::i18n::tr("Rebind variable"),|ui| {
                     for variable in &bindings {
                         if ui.button(crate::i18n::format("Replace {}…", &[&variable.to_string()])).clicked() {
                             ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-rebind"),RebindState {open:true,source:variable.clone(),include_disabled:true,..Default::default()}));
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                 }).response.on_hover_text(crate::i18n::tr("Replace exact bindings throughout this Ladder object, with a preview and type checks."));
@@ -1365,7 +1365,7 @@ impl LadderEditor for Document {
         name: &str,
         history: &mut History,
     ) {
-        let id = ui.id();
+        let id = ui.scope_id();
         self.show_with_id(ui, editable, declarations, name, history, id);
         self.show_properties(ui, editable, declarations, history, id);
     }
@@ -1400,8 +1400,8 @@ impl LadderEditor for Document {
         let mut copy_contact = false;
         let mut cut_contact = false;
         let mut paste_contact = false;
-        if !ui.ctx().wants_keyboard_input()
-            && !ui.memory(|memory| memory.any_popup_open())
+        if !ui.ctx().egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(ui.ctx())
             && ui.memory(|memory| memory.is_above_modal_layer(ui.layer_id()))
         {
             ui.input_mut(|input| {
@@ -1427,8 +1427,8 @@ impl LadderEditor for Document {
         }
         let mut shortcut_contact = None;
         if editable
-            && !ui.ctx().wants_keyboard_input()
-            && !ui.memory(|memory| memory.any_popup_open())
+            && !ui.ctx().egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(ui.ctx())
         {
             let (undo, redo) = ui.input_mut(|input| {
                 let redo = input.consume_key(
@@ -1483,8 +1483,8 @@ impl LadderEditor for Document {
                 inspector_part,
                 InspectorPart::Contact | InspectorPart::Network
             )
-            && !ui.ctx().wants_keyboard_input()
-            && !ui.memory(|memory| memory.any_popup_open())
+            && !ui.ctx().egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(ui.ctx())
             && ui.memory(|memory| memory.is_above_modal_layer(ui.layer_id()))
             && !egui::DragAndDrop::has_any_payload(ui.ctx())
             && !ui.input(|input| input.pointer.any_down())
@@ -1601,8 +1601,8 @@ impl LadderEditor for Document {
         let mut move_rung = None;
         let mut insert_rung = None;
         let mut drop_rung = None;
-        let mut find_requested = !ui.ctx().wants_keyboard_input()
-            && !ui.memory(|memory| memory.any_popup_open())
+        let mut find_requested = !ui.ctx().egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(ui.ctx())
             && ui.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::F));
         let st_dialog_id = editor_id.with("ladder-st-dialog");
         let mut st_open = ui
@@ -1850,7 +1850,7 @@ impl LadderEditor for Document {
                                 let drag=drag.on_hover_cursor(egui::CursorIcon::Grab);
                                 if drag.drag_started() { drag.dnd_set_drag_payload(NetworkDrag {scope:editor_id,source:index,snapshot:drag_snapshot.clone()}); }
                             }
-                            if report.networks.get(index).is_some_and(Option::is_some) && ui.small_button(egui::RichText::new("!").color(crate::theme::error())).on_hover_text(crate::i18n::tr("Binding issue — open Messages for details and source navigation")).clicked() {ui.ctx().data_mut(|data|data.insert_temp(egui::Id::new("show-ladder-messages"),true));}
+                            if report.networks.get(index).is_some_and(Option::is_some) && ui.small_button(egui::RichText::new("!").color(crate::theme::error())).on_hover_text(crate::i18n::tr("Binding issue — open Messages for details and source navigation")).clicked() {ui.ctx().data_mut(|data|data.insert_temp(egui::Id::unique("show-ladder-messages"),true));}
                             let collapsed=folds.collapsed.contains(&index);
                             if ui.add(crate::icons::ToolButton::new(if collapsed {"disclosure-right"}else{"disclosure-down"},if collapsed {crate::i18n::tr("Expand network")}else{crate::i18n::tr("Collapse network")})).clicked() {
                                 folds.toggle(index);
@@ -1859,10 +1859,10 @@ impl LadderEditor for Document {
                             ui.add_enabled_ui(editable, |ui| {
                                 ui.checkbox(&mut rung.enabled, "").on_hover_text(crate::i18n::tr("Enable network for build"));
                                 let network_response=ui.selectable_label(selection.0 == index,crate::i18n::format("Network {}", &[&(index + 1).to_string()])).on_hover_text(crate::i18n::tr("Select network. Right-click to insert a network before or after it."));
-                                network_response.context_menu(|ui| {
+                                procerion_ui::menu::context(&network_response, |ui| {
                                     ui.add_enabled_ui(can_duplicate,|ui| {
-                                        if ui.button(crate::i18n::tr("Insert network before")).clicked() {insert_rung=Some(index);ui.close_menu();}
-                                        if ui.button(crate::i18n::tr("Insert network after")).clicked() {insert_rung=Some(index+1);ui.close_menu();}
+                                        if ui.button(crate::i18n::tr("Insert network before")).clicked() {insert_rung=Some(index);procerion_ui::menu::close(ui);}
+                                        if ui.button(crate::i18n::tr("Insert network after")).clicked() {insert_rung=Some(index+1);procerion_ui::menu::close(ui);}
                                     });
                                 });
                                 if network_response.clicked()
@@ -1974,21 +1974,21 @@ impl LadderEditor for Document {
                             let selected=selection.0==index&&selection.1==branch_index;
                             painter.rect_filled(marker,2.,if selected{crate::theme::accent()}else{crate::theme::panel()});
                             painter.text(marker.center(),egui::Align2::CENTER_CENTER,format!("B{}",branch_index+1),egui::FontId::proportional(10.),if selected{crate::theme::on_accent()}else{crate::theme::text()});
-                            let response=ui.interact(marker.expand(2.),ui.id().with((index,branch_index,"branch")),Sense::click()).on_hover_text(crate::i18n::tr("Select branch to show contact insertion points. Right-click to duplicate, reorder or remove it."));
+                            let response=ui.interact(marker.expand(2.),ui.scope_id().with((index,branch_index,"branch")),Sense::click()).on_hover_text(crate::i18n::tr("Select branch to show contact insertion points. Right-click to duplicate, reorder or remove it."));
                             if response.clicked()||response.secondary_clicked() {
                                 selection=(index,branch_index,None);
                                 ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Network));
                                 ui.ctx().data_mut(|data|data.insert_temp(properties_id,true));
                             }
-                            response.context_menu(|ui| {
+                            procerion_ui::menu::context(&response, |ui| {
                                 if branch_clipboard_menu(ui,editable,Some(branch),&mut branch_clipboard,branch_count<16) {paste_branch_target=Some((index,branch_index));}
                                 ui.separator();
                                 ui.add_enabled_ui(editable,|ui| {
                                 if let Some(command)=branch_menu(ui,branch_index,branch_count) { branch_action=Some((index,branch_index,command)); }
-                                if ui.add_enabled(contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact at end"))).clicked() {paste_contact_target=Some(((index,branch_index,None),false));ui.close_menu();}
+                                if ui.add_enabled(contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact at end"))).clicked() {paste_contact_target=Some(((index,branch_index,None),false));procerion_ui::menu::close(ui);}
                             }); });
                             let add_rect=egui::Rect::from_min_size(Pos2::new(left+2.,y+5.),Vec2::new(25.,22.));
-                            if let Some(contact)=branch_contact_button(ui,add_rect,ui.id().with((index,branch_index,"append-contact")),editable&&branch.len()<32,crate::i18n::tr("Append to this branch")) {
+                            if let Some(contact)=branch_contact_button(ui,add_rect,ui.scope_id().with((index,branch_index,"append-contact")),editable&&branch.len()<32,crate::i18n::tr("Append to this branch")) {
                                 insert_branch_contact=Some((index,branch_index,None,contact));
                             }
                             if branch.is_empty() { painter.text(Pos2::new(left+85.,y-15.),egui::Align2::CENTER_BOTTOM,crate::i18n::tr("Direct connection (TRUE)"),egui::FontId::proportional(12.),crate::theme::info()); }
@@ -1997,7 +1997,7 @@ impl LadderEditor for Document {
                             for (contact_index, contact) in branch.iter().enumerate().filter(|(_, contact)| !contact.parallel.is_empty()) {
                                 let last_index = (contact_index + contact.bridges).min(branch.len() - 1);
                                 let area = egui::Rect::from_min_max(Pos2::new(left + 85. + contact_index as f32 * 145. - 72., y + 31.), Pos2::new(left + 85. + last_index as f32 * 145. + 72., y + 22. + group_rows(branch, contact_index) as f32 * NEST_ROW));
-                                let response = ui.interact(area, ui.id().with((index, branch_index, contact_index, "nested")), Sense::click()).on_hover_text(crate::i18n::format("In parallel: {}. Click to edit in Properties.", &[&contact.parallel_text()]));
+                                let response = ui.interact(area, ui.scope_id().with((index, branch_index, contact_index, "nested")), Sense::click()).on_hover_text(crate::i18n::format("In parallel: {}. Click to edit in Properties.", &[&contact.parallel_text()]));
                                 if response.clicked() {
                                     selection = (index, branch_index, Some(contact_index));
                                     ui.ctx().data_mut(|data| { data.insert_temp(editor_id.with("ladder-part"), InspectorPart::Contact); data.insert_temp(properties_id, true); });
@@ -2051,7 +2051,7 @@ impl LadderEditor for Document {
                                     egui::FontId::proportional(13.),
                                     crate::theme::text(),
                                 );
-                                let response=ui.interact(hit,ui.id().with((index,branch_index,contact_index)),if editable {Sense::click_and_drag()} else {Sense::click()}).on_hover_text(crate::i18n::tr("Drag to move within or between branches; hold Ctrl to copy. Click to select; arrow keys navigate; Enter opens variables; Insert adds a contact. Ctrl+D duplicates; Alt+Left/Right moves; Delete removes. Double-click to set up its variable. Right-click for contact actions."));
+                                let response=ui.interact(hit,ui.scope_id().with((index,branch_index,contact_index)),if editable {Sense::click_and_drag()} else {Sense::click()}).on_hover_text(crate::i18n::tr("Drag to move within or between branches; hold Ctrl to copy. Click to select; arrow keys navigate; Enter opens variables; Insert adds a contact. Ctrl+D duplicates; Alt+Left/Right moves; Delete removes. Double-click to set up its variable. Right-click for contact actions."));
                                 if editable && response.drag_started() {
                                     response.dnd_set_drag_payload(ContactDrag {scope:editor_id,source:(index,branch_index,Some(contact_index)),snapshot:drag_snapshot.clone()});
                                 }
@@ -2062,32 +2062,32 @@ impl LadderEditor for Document {
                                     if let Some(focus)=ui.memory(|memory| memory.focused()) { ui.memory_mut(|memory| memory.surrender_focus(focus)); }
                                 }
                                 if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,crate::i18n::format("Branch {} · Contact {}", &[&(branch_index+1).to_string(), &(contact_index+1).to_string()]));}
-                                response.context_menu(|ui| {
-                                    if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,crate::i18n::format("Branch {} · Contact {}", &[&(branch_index+1).to_string(), &(contact_index+1).to_string()]));ui.close_menu();}
+                                procerion_ui::menu::context(&response, |ui| {
+                                    if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,crate::i18n::format("Branch {} · Contact {}", &[&(branch_index+1).to_string(), &(contact_index+1).to_string()]));procerion_ui::menu::close(ui);}
                                     ui.label(&contact.variable);
                                     crate::watch_requests::menu(ui,&crate::watch_requests::names_in(&contact.variable),None);
                                     ui.separator();
-                                    if ui.button(crate::i18n::tr("Copy contact · Ctrl+C")).clicked() {contact_clipboard=Some(contact.clone());ui.close_menu();}
-                                    if ui.add_enabled(editable,egui::Button::new(crate::i18n::tr("Cut contact · Ctrl+X"))).on_hover_text(crate::i18n::tr("Removing the last contact leaves a direct TRUE branch. Declarations stay in the source program.")).clicked() {cut_contact_target=Some((index,branch_index,Some(contact_index)));ui.close_menu();}
-                                    if ui.add_enabled(editable&&contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact after"))).clicked() {paste_contact_target=Some(((index,branch_index,Some(contact_index)),false));ui.close_menu();}
-                                    if ui.add_enabled(editable&&contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact before"))).clicked() {paste_contact_target=Some(((index,branch_index,Some(contact_index)),true));ui.close_menu();}
+                                    if ui.button(crate::i18n::tr("Copy contact · Ctrl+C")).clicked() {contact_clipboard=Some(contact.clone());procerion_ui::menu::close(ui);}
+                                    if ui.add_enabled(editable,egui::Button::new(crate::i18n::tr("Cut contact · Ctrl+X"))).on_hover_text(crate::i18n::tr("Removing the last contact leaves a direct TRUE branch. Declarations stay in the source program.")).clicked() {cut_contact_target=Some((index,branch_index,Some(contact_index)));procerion_ui::menu::close(ui);}
+                                    if ui.add_enabled(editable&&contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact after"))).clicked() {paste_contact_target=Some(((index,branch_index,Some(contact_index)),false));procerion_ui::menu::close(ui);}
+                                    if ui.add_enabled(editable&&contact_clipboard.is_some()&&branch.len()<32,egui::Button::new(crate::i18n::tr("Paste contact before"))).clicked() {paste_contact_target=Some(((index,branch_index,Some(contact_index)),true));procerion_ui::menu::close(ui);}
                                     ui.add_enabled_ui(editable,|ui| {
                                         for (label,closed) in [(crate::i18n::tr("Normally open (NO)"),false),(crate::i18n::tr("Normally closed (NC)"),true)] {
-                                            if ui.selectable_label(contact.edge==Edge::Level && contact.normally_closed==closed,label).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::SetClosed(closed))); ui.close_menu(); }
+                                            if ui.selectable_label(contact.edge==Edge::Level && contact.normally_closed==closed,label).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::SetClosed(closed))); procerion_ui::menu::close(ui); }
                                         }
                                         for (label,edge) in [(crate::i18n::tr("Rising edge (P)"),Edge::Rising),(crate::i18n::tr("Falling edge (N)"),Edge::Falling),(crate::i18n::tr("Falling edge (N*, initial pulse)"),Edge::FallingInitialPulse)] {
-                                            if ui.selectable_label(contact.edge==edge,label).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::SetEdge(edge))); ui.close_menu(); }
+                                            if ui.selectable_label(contact.edge==edge,label).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::SetEdge(edge))); procerion_ui::menu::close(ui); }
                                         }
                                         ui.separator();
                                         for (label,before,closed) in [(crate::i18n::tr("Insert NO before"),true,false),(crate::i18n::tr("Insert NC before"),true,true),(crate::i18n::tr("Insert NO after"),false,false),(crate::i18n::tr("Insert NC after"),false,true)] {
-                                            if ui.add_enabled(branch.len()<32,egui::Button::new(label)).on_hover_text(crate::i18n::tr("New contact initially references the same variable.")).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Insert { before,closed })); ui.close_menu(); }
+                                            if ui.add_enabled(branch.len()<32,egui::Button::new(label)).on_hover_text(crate::i18n::tr("New contact initially references the same variable.")).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Insert { before,closed })); procerion_ui::menu::close(ui); }
                                         }
-                                        if ui.add_enabled(branch.len()<32,egui::Button::new(crate::i18n::tr("Duplicate contact · Ctrl+D"))).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Duplicate)); ui.close_menu(); }
+                                        if ui.add_enabled(branch.len()<32,egui::Button::new(crate::i18n::tr("Duplicate contact · Ctrl+D"))).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Duplicate)); procerion_ui::menu::close(ui); }
                                         ui.separator();
                                         for (label,delta,enabled) in [(crate::i18n::tr("Move left"),-1,contact_index>0),(crate::i18n::tr("Move right"),1,contact_index+1<branch.len())] {
-                                            if ui.add_enabled(enabled,egui::Button::new(label)).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Move(delta))); ui.close_menu(); }
+                                            if ui.add_enabled(enabled,egui::Button::new(label)).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Move(delta))); procerion_ui::menu::close(ui); }
                                         }
-                                        if ui.button(crate::i18n::tr("Delete contact")).on_hover_text(crate::i18n::tr("Removing the last contact leaves a direct (TRUE) branch.")).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Delete)); ui.close_menu(); }
+                                        if ui.button(crate::i18n::tr("Delete contact")).on_hover_text(crate::i18n::tr("Removing the last contact leaves a direct (TRUE) branch.")).clicked() { contact_action=Some((index,branch_index,contact_index,ContactCommand::Delete)); procerion_ui::menu::close(ui); }
                                     });
                                 });
                             }
@@ -2137,7 +2137,7 @@ impl LadderEditor for Document {
                                     let center=Pos2::new(left+85.+(position as f32-0.5)*145.,y);
                                     let add_rect=egui::Rect::from_center_size(center,Vec2::new(25.,22.));
                                     let title=crate::i18n::format("Insert before contact {}",&[&(position+1).to_string()]);
-                                    if let Some(contact)=branch_contact_button(ui,add_rect,ui.id().with((index,branch_index,position,"insert-contact")),editable&&branch.len()<32,&title) {
+                                    if let Some(contact)=branch_contact_button(ui,add_rect,ui.scope_id().with((index,branch_index,position,"insert-contact")),editable&&branch.len()<32,&title) {
                                         insert_branch_contact=Some((index,branch_index,Some(position),contact));
                                     }
                                 }
@@ -2158,7 +2158,7 @@ impl LadderEditor for Document {
                                 clipped.text(center+Vec2::new(-47.,offset),egui::Align2::LEFT_CENTER,format!("{label}: {value}"),egui::FontId::proportional(11.),color);
                             }
                             if scroll_to==Some(index)&&inspector_part==InspectorPart::Comparison {ui.scroll_to_rect(box_rect,Some(egui::Align::Center));}
-                            let response=ui.interact(box_rect,ui.id().with((index,"comparison")),Sense::click()).on_hover_text(crate::i18n::tr("Click for properties. Double-click to set up comparison operands."));
+                            let response=ui.interact(box_rect,ui.scope_id().with((index,"comparison")),Sense::click()).on_hover_text(crate::i18n::tr("Click for properties. Double-click to set up comparison operands."));
                             if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Comparison IN1".into());}
                             if response.clicked() {
                                 selection=(index,0,None);ui.ctx().data_mut(|data| {data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Comparison);data.insert_temp(properties_id,true);});
@@ -2186,7 +2186,7 @@ impl LadderEditor for Document {
                             }
                             painter.text(Pos2::new(box_rect.left()-4.,center.y-3.),egui::Align2::RIGHT_BOTTOM,if counter.kind!=CounterKind::Ctd{"CU"}else{"CD"},egui::FontId::proportional(10.),crate::theme::text());
                             painter.text(Pos2::new(box_rect.right()+4.,center.y-3.),egui::Align2::LEFT_BOTTOM,counter.output(),egui::FontId::proportional(10.),crate::theme::text());
-                            let response=ui.interact(box_rect,ui.id().with((index,"counter")),Sense::click()).on_hover_text(crate::i18n::tr("Click for counter properties. Double-click to set up the CV variable.")).on_hover_text(format!("CD: {} | LD: {}",counter.down,counter.load));
+                            let response=ui.interact(box_rect,ui.scope_id().with((index,"counter")),Sense::click()).on_hover_text(crate::i18n::tr("Click for counter properties. Double-click to set up the CV variable.")).on_hover_text(format!("CD: {} | LD: {}",counter.down,counter.load));
                             if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"CV".into());}
                             if response.clicked(){selection=(index,0,None);ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Counter));ui.ctx().data_mut(|data|data.insert_temp(properties_id,true));if let Some(focus)=ui.memory(|memory|memory.focused()){ui.memory_mut(|memory|memory.surrender_focus(focus));}}
                         }
@@ -2222,7 +2222,7 @@ impl LadderEditor for Document {
                             painter.text(Pos2::new(box_rect.left()-4.,y0-3.),egui::Align2::RIGHT_BOTTOM,block.power_in_label(),egui::FontId::proportional(10.),crate::theme::text());
                             painter.text(Pos2::new(box_rect.right()+4.,y0-3.),egui::Align2::LEFT_BOTTOM,block.power_out_label(),egui::FontId::proportional(10.),crate::theme::text());
                             let hover=if missing {crate::i18n::format("The function block {} is not in the project.",&[block.type_name.trim()])} else if !problems.is_empty() {problems.join("\n")} else {crate::i18n::tr("Click for the function block's properties.").to_owned()};
-                            let response=ui.interact(box_rect,ui.id().with((index,position,"block")),Sense::click()).on_hover_text(hover);
+                            let response=ui.interact(box_rect,ui.scope_id().with((index,position,"block")),Sense::click()).on_hover_text(hover);
                             if response.clicked() { selection=(index,0,None); ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Block)); ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-box"),position)); ui.ctx().data_mut(|data|data.insert_temp(properties_id,true)); if let Some(focus)=ui.memory(|memory|memory.focused()) { ui.memory_mut(|memory|memory.surrender_focus(focus)); } }
                         }
                         if let Some(timer)=&rung.timer {
@@ -2239,7 +2239,7 @@ impl LadderEditor for Document {
                                 let label_rect=egui::Rect::from_min_size(box_rect.left_bottom()+Vec2::new(0.,4.),Vec2::new(110.,18.));
                                 painter.with_clip_rect(label_rect).text(label_rect.left_top(),egui::Align2::LEFT_TOP,format!("ET: {}",timer.elapsed),egui::FontId::proportional(10.),crate::theme::info());
                             }
-                            let response=ui.interact(box_rect,ui.id().with((index,"timer")),Sense::click()).on_hover_text(crate::i18n::tr("Click for timer properties. Double-click to set up the ET variable."));
+                            let response=ui.interact(box_rect,ui.scope_id().with((index,"timer")),Sense::click()).on_hover_text(crate::i18n::tr("Click for timer properties. Double-click to set up the ET variable."));
                             if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"ET".into());}
                             if response.clicked() { selection=(index,0,None); ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Timer)); ui.ctx().data_mut(|data|data.insert_temp(properties_id,true)); if let Some(focus)=ui.memory(|memory|memory.focused()) { ui.memory_mut(|memory|memory.surrender_focus(focus)); } }
                         }
@@ -2301,8 +2301,8 @@ impl LadderEditor for Document {
                             painter.text(Pos2::new(x, y), egui::Align2::CENTER_CENTER, parallel.coil.mark(), egui::FontId::proportional(15.), crate::theme::text());
                             painter.text(Pos2::new(x, y - 24.), egui::Align2::CENTER_BOTTOM, &parallel.output, egui::FontId::proportional(13.), crate::theme::text());
                             if let Some(value) = crate::online_values::value(ui.ctx(), &parallel.output) { crate::online_values::badge(ui, Pos2::new(x - 35., y + 20.), &format!("ld-coil-{index}-{number}"), &value); }
-                            let response = ui.interact(egui::Rect::from_center_size(Pos2::new(x, y), Vec2::new(100., 65.)), ui.id().with((index, number, "parallel-coil")), Sense::click()).on_hover_text(crate::i18n::tr("Parallel coil. Click to select the coils of this network."));
-                            response.context_menu(|ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(&parallel.output), None));
+                            let response = ui.interact(egui::Rect::from_center_size(Pos2::new(x, y), Vec2::new(100., 65.)), ui.scope_id().with((index, number, "parallel-coil")), Sense::click()).on_hover_text(crate::i18n::tr("Parallel coil. Click to select the coils of this network."));
+                            procerion_ui::menu::context(&response, |ui| crate::watch_requests::menu(ui, &crate::watch_requests::names_in(&parallel.output), None));
                             if response.clicked() {
                                 selection=(index,0,None);
                                 ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Coil));
@@ -2314,7 +2314,7 @@ impl LadderEditor for Document {
                             painter.rect_stroke(egui::Rect::from_center_size(Pos2::new(x,y0),Vec2::new(100.,65.)),3.,Stroke::new(1.5_f32,crate::theme::error()),egui::StrokeKind::Inside);
                         }
                         if scroll_to==Some(index) && inspector_part==InspectorPart::Coil {ui.scroll_to_rect(egui::Rect::from_center_size(Pos2::new(x,y0),Vec2::new(100.,65.)),Some(egui::Align::Center));}
-                        let response=ui.interact(egui::Rect::from_center_size(Pos2::new(x,y0),Vec2::new(100.,65.)),ui.id().with((index,"coil")),Sense::click()).on_hover_text(crate::i18n::tr("Click to select. Double-click to set up the coil variable. Right-click to change coil type."));
+                        let response=ui.interact(egui::Rect::from_center_size(Pos2::new(x,y0),Vec2::new(100.,65.)),ui.scope_id().with((index,"coil")),Sense::click()).on_hover_text(crate::i18n::tr("Click to select. Double-click to set up the coil variable. Right-click to change coil type."));
                         if response.clicked() || response.secondary_clicked() {
                             selection=(index,0,None);
                             ui.ctx().data_mut(|data|data.insert_temp(editor_id.with("ladder-part"),InspectorPart::Coil));
@@ -2322,14 +2322,14 @@ impl LadderEditor for Document {
                             if let Some(focus)=ui.memory(|memory| memory.focused()) { ui.memory_mut(|memory| memory.surrender_focus(focus)); }
                         }
                         if response.double_clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());}
-                        response.context_menu(|ui| {
-                            if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());ui.close_menu();}
+                        procerion_ui::menu::context(&response, |ui| {
+                            if ui.button(crate::i18n::tr("Variables / declaration…")).clicked() {crate::ladder_variables::request_field(ui.ctx(),editor_id,index,"Coil variable".into());procerion_ui::menu::close(ui);}
                             ui.label(&rung.output);
                             crate::watch_requests::menu(ui,&crate::watch_requests::names_in(&rung.output),None);
                             ui.separator();
                             ui.add_enabled_ui(editable,|ui| {
                             for coil in Coil::ALL {
-                                if ui.selectable_label(rung.coil==coil,crate::i18n::tr(coil.label())).clicked() { coil_action=Some((index,coil)); ui.close_menu(); }
+                                if ui.selectable_label(rung.coil==coil,crate::i18n::tr(coil.label())).clicked() { coil_action=Some((index,coil)); procerion_ui::menu::close(ui); }
                             }
                         }); });
                     })
@@ -2406,7 +2406,7 @@ impl LadderEditor for Document {
                     egui::Order::Tooltip,
                     editor_id.with("network-insert-preview"),
                 ));
-                let screen = ui.ctx().screen_rect();
+                let screen = ui.ctx().content_rect();
                 let position = Pos2::new(
                     (pointer.x + 16.)
                         .min(screen.right() - 285.)
@@ -2471,7 +2471,7 @@ impl LadderEditor for Document {
                     egui::Order::Tooltip,
                     editor_id.with("stage-drag-preview"),
                 ));
-                let screen = ui.ctx().screen_rect();
+                let screen = ui.ctx().content_rect();
                 let position = Pos2::new(
                     (pointer.x + 16.)
                         .min(screen.right() - 285.)
@@ -2552,7 +2552,7 @@ impl LadderEditor for Document {
                     egui::Order::Tooltip,
                     editor_id.with("contact-drag-preview"),
                 ));
-                let screen = ui.ctx().screen_rect();
+                let screen = ui.ctx().content_rect();
                 let position = Pos2::new(
                     (pointer.x + 16.)
                         .min(screen.right() - 285.)
@@ -2805,10 +2805,10 @@ impl LadderEditor for Document {
             Ok(source) => {
                 if st_open {
                     let response=egui::Modal::new(st_dialog_id).show(ui.ctx(),|ui| {
-                        ui.set_width(680_f32.min((ui.ctx().screen_rect().width()-60.).max(200.)));
+                        ui.set_width(680_f32.min((ui.ctx().content_rect().width()-60.).max(200.)));
                         ui.heading(crate::i18n::format("Generated Structured Text · {}", &[name]));
                         ui.weak(crate::i18n::tr("Read-only output generated from this Ladder diagram and its declarations."));
-                        egui::ScrollArea::both().max_height((ui.ctx().screen_rect().height()*0.6).max(120.)).show(ui,|ui| {ui.monospace(&source);});
+                        egui::ScrollArea::both().max_height((ui.ctx().content_rect().height()*0.6).max(120.)).show(ui,|ui| {ui.monospace(&source);});
                         if ui.button(crate::i18n::tr("Copy ST")).clicked() {ui.ctx().copy_text(source.clone());}
                         if ui.button(crate::i18n::tr("Close")).clicked() {st_open=false;}
                     });
@@ -3335,17 +3335,17 @@ impl LadderInternals for Document {
         let mut open = true;
         let mut applied = false;
         let mut chosen = None;
-        egui::Window::new(crate::i18n::tr("Rebind Ladder variable")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(id).open(&mut open).default_width(540.).resizable(true).show(ui.ctx(),|ui| {
+        egui::Window::new(crate::i18n::tr("Rebind Ladder variable")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().content_rect().center()).id(id).open(&mut open).default_width(540.).resizable(true).show(ui.ctx(),|ui| {
             ui.label(crate::i18n::tr("Replace exact variable bindings in this Ladder object. Declarations and ST code are unchanged."));
             ui.label(crate::i18n::tr("Source variable"));ui.add(crate::theme::field(&mut state.source));
             ui.label(crate::i18n::tr("Destination variable"));ui.add(crate::theme::field(&mut state.destination));
-            ui.menu_button(crate::i18n::tr("Choose declared variable"),|ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Choose declared variable"),|ui| {
                 let variables=members(declarations).unwrap_or_default();
                 let query=state.destination.to_lowercase();
                 egui::ScrollArea::vertical().max_height(200.).show(ui,|ui| {
                     for (name,datatype) in variables {
                         if !query.is_empty() && !name.to_lowercase().contains(&query) {continue;}
-                        if ui.button(format!("{name} : {datatype}")).clicked() {state.destination=name;ui.close_menu();}
+                        if ui.button(format!("{name} : {datatype}")).clicked() {state.destination=name;procerion_ui::menu::close(ui);}
                     }
                 });
             });
@@ -3572,7 +3572,7 @@ impl LadderInternals for Document {
                         ui.add(
                             crate::theme::field(&mut query)
                                 .hint_text(crate::theme::hint(crate::i18n::tr("Search networks…")))
-                                .desired_width(260.),
+                                .desired_width(272.),
                         );
                         let matches = self.network_matches(&query);
                         if matches.is_empty() {
@@ -3595,7 +3595,7 @@ impl LadderInternals for Document {
                                         .clicked()
                                     {
                                         target = Some(index);
-                                        ui.close_menu();
+                                        procerion_ui::menu::close(ui);
                                     }
                                 }
                             });
@@ -4125,7 +4125,7 @@ fn branch_contact_button(
     button_ui.spacing_mut().button_padding = Vec2::new(4., 2.);
     let mut contact = None;
     button_ui.add_enabled_ui(editable, |ui| {
-        ui.menu_button("+", |ui| {
+        procerion_ui::menu::button(ui, "+", |ui| {
             ui.strong(title);
             for (label, closed, edge) in [
                 (crate::i18n::tr("Add NO contact"), false, Edge::Level),
@@ -4139,7 +4139,7 @@ fn branch_contact_button(
                         normally_closed: closed,
                         edge,
                     });
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
         })
@@ -4446,7 +4446,7 @@ fn binding_field_with_focus(
 ) -> Option<egui::Id> {
     let error = ui.ctx().data_mut(|data| {
         let cache = data
-            .get_temp_mut_or_default::<DeclarationCache>(ui.id().with("ladder-declaration-fields"));
+            .get_temp_mut_or_default::<DeclarationCache>(ui.scope_id().with("ladder-declaration-fields"));
         cache.refresh(declarations);
         cache
             .variables
@@ -4547,7 +4547,7 @@ fn variable_picker_typed(
                     .selectable_value(variable, (*value).into(), crate::i18n::tr(label))
                     .clicked()
                 {
-                    ui.memory_mut(|memory| memory.close_popup());
+                    egui::Popup::close_all(ui.ctx());
                     open = false;
                 }
             }
@@ -4589,12 +4589,12 @@ fn variable_picker_typed(
             if let Some(chosen) = chosen.filter(|_| !escape) {
                 *variable = chosen;
                 ui.memory_mut(|memory| memory.surrender_focus(query_id));
-                ui.memory_mut(|memory| memory.close_popup());
+                egui::Popup::close_all(ui.ctx());
                 open = false;
             }
             if escape {
                 ui.memory_mut(|memory| memory.surrender_focus(query_id));
-                ui.memory_mut(|memory| memory.close_popup());
+                egui::Popup::close_all(ui.ctx());
                 open = false;
             }
         });
@@ -4907,12 +4907,12 @@ END_VAR";
         crate::ladder_blocks::set_for_test(vec![crate::ladder_blocks::parse("FB_Add", ADD_BLOCK)]);
         let ctx = egui::Context::default();
         crate::online_values::set_for_test(&ctx, &[("ProcerionLdState_N1_Block.Lamp", "BOOL", "TRUE"), ("CountA", "DINT", "17"), ("Sum2", "DINT", "300")]);
-        let id = egui::Id::new("ladder-block-online");
+        let id = egui::Id::unique("ladder-block-online");
         let mut history = History::default();
         let mut shapes = Vec::new();
         for _ in 0..2 {
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, Vec2::new(1200., 800.))), ..Default::default() };
-            shapes = ctx.run(input, |ctx| {
+            shapes = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| doc.show_with_id(ui, false, BLOCK_DECLARATIONS, "Blocks", &mut history, id));
             }).shapes;
         }
@@ -4939,7 +4939,7 @@ END_VAR";
         doc.rungs.push(chain_rung());
         doc.raise_schema();
         let ctx = egui::Context::default();
-        let id = egui::Id::new("ladder-block-preview");
+        let id = egui::Id::unique("ladder-block-preview");
         ctx.data_mut(|data| {
             data.insert_temp(id.with("ladder-selection"), (3usize, 0usize, None::<usize>));
             data.insert_temp(id.with("ladder-part"), InspectorPart::Block);
@@ -4948,7 +4948,7 @@ END_VAR";
         crate::online_values::set_for_test(&ctx, &[("ProcerionLdState_N1_Block.Lamp", "BOOL", "TRUE"), ("CountA", "DINT", "17"), ("Sum", "DINT", "0"), ("Sum2", "DINT", "300"), ("Gate", "BOOL", "TRUE"), ("Sum3", "DINT", "100"), ("Sum4", "DINT", "200")]);
         let mut history = History::default();
         let svg = crate::ui_preview::render(&ctx, Vec2::new(1400., 960.), |ctx| {
-            egui::SidePanel::right("properties").exact_width(360.).show(ctx, |ui| {
+            egui::Panel::right("properties").exact_size(360.).show(ctx, |ui| {
                 doc.show_properties(ui, true, CHAIN_DECLARATIONS, &mut history, id);
             });
             egui::CentralPanel::default().show(ctx, |ui| {
@@ -5358,8 +5358,8 @@ END_VAR";
             (true, false, 128, false, false),
         ] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("network-insert-drag");
-            let palette_id = if foreign { egui::Id::new("other") } else { id };
+            let id = egui::Id::unique("network-insert-drag");
+            let palette_id = if foreign { egui::Id::unique("other") } else { id };
             let mut doc = Document {
                 rungs: (0..count)
                     .map(|index| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
@@ -5376,7 +5376,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -5386,8 +5386,8 @@ END_VAR";
                         ..Default::default()
                     },
                     |ctx| {
-                        egui::SidePanel::right("network-insert-palette")
-                            .exact_width(320.)
+                        egui::Panel::right("network-insert-palette")
+                            .exact_size(320.)
                             .show(ctx, |ui| show_palette(ui, palette_id, editable));
                         egui::CentralPanel::default().show(ctx, |ui| {
                             doc.show_with_id(
@@ -5481,8 +5481,8 @@ END_VAR";
             ("INT comparison", true, true),
         ] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("other-stage-drop");
-            let palette_id = if foreign { egui::Id::new("other") } else { id };
+            let id = egui::Id::unique("other-stage-drop");
+            let palette_id = if foreign { egui::Id::unique("other") } else { id };
             let mut doc = Document::default();
             doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 name: "Target network".into(),
@@ -5512,7 +5512,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -5522,8 +5522,8 @@ END_VAR";
                         ..Default::default()
                     },
                     |ctx| {
-                        egui::SidePanel::right("other-stage-palette")
-                            .exact_width(320.)
+                        egui::Panel::right("other-stage-palette")
+                            .exact_size(320.)
                             .show(ctx, |ui| show_palette(ui, palette_id, editable));
                         egui::CentralPanel::default().show(ctx, |ui| {
                             doc.show_with_id(
@@ -5675,8 +5675,8 @@ END_VAR";
             ("CTU", true, true),
         ] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("stage-drop");
-            let palette_id = if foreign { egui::Id::new("other") } else { id };
+            let id = egui::Id::unique("stage-drop");
+            let palette_id = if foreign { egui::Id::unique("other") } else { id };
             let mut doc = Document::default();
             doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 name: "Target network".into(),
@@ -5685,7 +5685,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -5695,8 +5695,8 @@ END_VAR";
                         ..Default::default()
                     },
                     |ctx| {
-                        egui::SidePanel::right("stage-palette")
-                            .exact_width(320.)
+                        egui::Panel::right("stage-palette")
+                            .exact_size(320.)
                             .show(ctx, |ui| show_palette(ui, palette_id, editable));
                         egui::CentralPanel::default().show(ctx, |ui| {
                             doc.show_with_id(
@@ -5773,14 +5773,14 @@ END_VAR";
             (false, true, 1, true),
         ] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("palette-drop");
-            let palette_id = if foreign { egui::Id::new("other") } else { id };
+            let id = egui::Id::unique("palette-drop");
+            let palette_id = if foreign { egui::Id::unique("other") } else { id };
             let mut doc = Document::default();
             doc.rungs[0].branches[0] = vec![contact("Enable"); len].into();
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -5790,8 +5790,8 @@ END_VAR";
                         ..Default::default()
                     },
                     |ctx| {
-                        egui::SidePanel::right("palette-test")
-                            .exact_width(320.)
+                        egui::Panel::right("palette-test")
+                            .exact_size(320.)
                             .show(ctx, |ui| show_palette(ui, palette_id, editable));
                         egui::CentralPanel::default().show(ctx, |ui| {
                             doc.show_with_id(
@@ -5866,7 +5866,7 @@ END_VAR";
             (egui::Key::Insert, true, 32),
         ] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("keyboard-setup");
+            let id = egui::Id::unique("keyboard-setup");
             let mut doc = Document::default();
             doc.rungs[0].branches[0] = vec![contact("Enable"); len].into();
             let original = doc.clone();
@@ -5879,7 +5879,7 @@ END_VAR";
                 data.insert_temp(id.with("ladder-part"), InspectorPart::Contact);
             });
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6003,7 +6003,7 @@ END_VAR";
     fn keyboard_navigation_reveals_target_without_modifying_diagram_or_history() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("contact-navigation");
+            let id = egui::Id::unique("contact-navigation");
             let mut doc = Document::default();
             doc.rungs[0].branches[0].push(contact("Second"));
             doc.rungs.push(Rung::default());
@@ -6018,7 +6018,7 @@ END_VAR";
                 data.insert_temp(id.with("ladder-network-folds"), folds);
             });
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6123,14 +6123,14 @@ END_VAR";
     fn a_branch_is_pasted_from_the_ribbon_only_in_an_editable_view() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("branch-paste-ui");
+            let id = egui::Id::unique("branch-paste-ui");
             let mut doc = Document::default();
             let original = doc.clone();
             let mut history = History::default();
             let copied: Branch = vec![contact("Shared"), contact("Other")].into();
             ctx.data_mut(|data| data.insert_temp(branch_clipboard_id(), copied.clone()));
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6191,7 +6191,7 @@ END_VAR";
     fn cut_shortcut_and_native_cut_respect_readonly_and_support_cross_editor_paste() {
         for (native, editable) in [(true, true), (false, true), (true, false), (false, false)] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("cut-source");
+            let id = egui::Id::unique("cut-source");
             let mut doc = Document::default();
             doc.rungs[0].branches[0] = vec![Contact { bridges: 0, parallel: Vec::new(),
                 variable: "Shared".into(),
@@ -6202,7 +6202,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, id, editable, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6254,7 +6254,7 @@ END_VAR";
                 );
                 let mut dest = Document::default();
                 let mut dest_history = History::default();
-                let dest_id = egui::Id::new("cut-destination");
+                let dest_id = egui::Id::unique("cut-destination");
                 let initial = dest.clone();
                 let _ = render(&mut dest, &mut dest_history, dest_id, true, vec![]);
                 let _ = render(
@@ -6287,8 +6287,8 @@ END_VAR";
     fn contact_clipboard_copies_readonly_and_pastes_across_editors_with_one_undo() {
         for native in [true, false] {
             let ctx = egui::Context::default();
-            let src_id = egui::Id::new("contact-source");
-            let dest_id = egui::Id::new("contact-destination");
+            let src_id = egui::Id::unique("contact-source");
+            let dest_id = egui::Id::unique("contact-destination");
             let mut source = Document::default();
             source.rungs[0].branches[0][0] = Contact { bridges: 0, parallel: Vec::new(),
                 variable: "Shared".into(),
@@ -6315,7 +6315,7 @@ END_VAR";
                 );
             });
             let render = |doc: &mut Document, history: &mut History, id, editable, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6401,8 +6401,8 @@ END_VAR";
     #[test]
     fn contact_clipboard_shortcuts_leave_focused_text_edit_alone() {
         let ctx = egui::Context::default();
-        let editor = egui::Id::new("clipboard-text-guard");
-        let text_id = egui::Id::new("editing-name");
+        let editor = egui::Id::unique("clipboard-text-guard");
+        let text_id = egui::Id::unique("editing-name");
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
@@ -6410,7 +6410,7 @@ END_VAR";
         let copied = contact("ClipboardSignal");
         ctx.data_mut(|data| data.insert_temp(contact_clipboard_id(), copied.clone()));
         let render = |doc: &mut Document, history: &mut History, text: &mut String, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         Pos2::ZERO,
@@ -6528,14 +6528,14 @@ END_VAR";
     fn wire_insertion_keeps_existing_contact_order_and_respects_readonly() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let editor = egui::Id::new("wire-insertion-ui");
+            let editor = egui::Id::unique("wire-insertion-ui");
             let mut doc = Document::default();
             doc.rungs[0].branches[0] =
                 vec![contact("First"), contact("Second"), contact("Third")].into();
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6664,13 +6664,13 @@ END_VAR";
             ("Add falling-edge contact", false, Edge::Falling),
         ] {
             let ctx = egui::Context::default();
-            let editor = egui::Id::new("append-branch-ui");
+            let editor = egui::Id::unique("append-branch-ui");
             let mut doc = Document::default();
             doc.rungs[0].branches.push(Vec::<Contact>::new().into());
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6759,7 +6759,7 @@ END_VAR";
     fn branch_insert_menu_is_disabled_for_readonly_and_full_branches() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let editor = egui::Id::new("append-branch-limit");
+            let editor = egui::Id::unique("append-branch-limit");
             let mut doc = Document::default();
             if editable {
                 doc.rungs[0].branches[0] = vec![contact("Enable"); 32].into();
@@ -6767,7 +6767,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -6833,7 +6833,7 @@ END_VAR";
                 (">=", 22., "Comparison IN1"),
             ] {
                 let ctx = egui::Context::default();
-                let editor = egui::Id::new("canvas-variable-route");
+                let editor = egui::Id::unique("canvas-variable-route");
                 let mut doc = Document::default();
                 doc.rungs[0]
                     .branches
@@ -6863,7 +6863,7 @@ END_VAR";
                 let mut now = 0.;
                 let mut render = |doc: &mut Document, history: &mut History, events| {
                     now += 0.04;
-                    ctx.run(
+                    procerion_ui::preview::run(&ctx, 
                         egui::RawInput {
                             time: Some(now),
                             screen_rect: Some(egui::Rect::from_min_size(
@@ -6942,13 +6942,13 @@ END_VAR";
     fn visible_branch_button_adds_only_to_target_network_and_undoes_once() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("inline-branch-test");
+            let id = egui::Id::unique("inline-branch-test");
             let mut doc = Document::default();
             doc.rungs.push(Rung::default());
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -7012,12 +7012,12 @@ END_VAR";
     #[test]
     fn network_variables_button_requests_its_context_without_editing_diagram() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("inline-variables-test");
+        let id = egui::Id::unique("inline-variables-test");
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         Pos2::ZERO,
@@ -7081,12 +7081,12 @@ END_VAR";
                 PaletteAction::Network,
             ] {
                 let ctx = egui::Context::default();
-                let id = egui::Id::new("palette-history");
+                let id = egui::Id::unique("palette-history");
                 let mut doc = Document::default();
                 let original = doc.clone();
                 let mut history = History::default();
                 ctx.data_mut(|data| data.insert_temp(id.with("ladder-palette-action"), action));
-                let _ = ctx.run(egui::RawInput::default(), |ctx| {
+                let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         doc.show_with_id(
                             ui,
@@ -7152,12 +7152,12 @@ END_VAR";
     #[test]
     fn full_width_footer_adds_network_and_undo_restores_document() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("footer-test");
+        let id = egui::Id::unique("footer-test");
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         Pos2::ZERO,
@@ -7209,11 +7209,11 @@ END_VAR";
     #[test]
     fn generated_st_appears_only_when_dialog_is_requested() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("st-modal-test");
+        let id = egui::Id::unique("st-modal-test");
         let mut doc = Document::default();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         Pos2::ZERO,
@@ -7325,7 +7325,7 @@ END_VAR";
     fn comparison_error_focus_edits_only_in2_and_does_not_bypass_read_only() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("comparison-input-focus-test");
+            let id = egui::Id::unique("comparison-input-focus-test");
             let mut doc = Document::default();
             doc.rungs[0].comparison = Some(Comparison {
                 operator: CompareOp::Ge,
@@ -7340,7 +7340,7 @@ END_VAR";
             });
             BindingTarget::ComparisonRight.request_focus(&ctx, id, 0);
             let render = |doc: &mut Document, history: &mut History, input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         doc.show_properties(
                             ui,
@@ -7483,13 +7483,13 @@ END_VAR";
     #[test]
     fn comparison_properties_enable_block_and_type_check_without_changing_declarations() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("compare-properties-test");
+        let id = egui::Id::unique("compare-properties-test");
         ctx.data_mut(|data| data.insert_temp(id.with("ladder-part"), InspectorPart::Comparison));
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_properties(
                         ui,
@@ -7555,8 +7555,8 @@ END_VAR";
     #[test]
     fn rebind_preview_link_reveals_exact_contact_without_applying_changes() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("rebind-preview-link-test");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("rebind-preview-link-test");
         let mut doc = Document::default();
         doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             branches: vec![vec![contact("Enable"), contact("Needle")].into()],
@@ -7580,7 +7580,7 @@ END_VAR";
             );
         });
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_with_id(
                         ui,
@@ -7764,8 +7764,8 @@ END_VAR";
     fn rebind_apply_updates_real_diagram_in_one_undo_step_and_honors_read_only() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            ctx.style_mut(|style| style.animation_time = 0.);
-            let id = egui::Id::new("rebind-apply-test");
+            ctx.global_style_mut(|style| style.animation_time = 0.);
+            let id = egui::Id::unique("rebind-apply-test");
             let mut doc = Document::default();
             let original = doc.clone();
             let mut history = History::default();
@@ -7781,7 +7781,7 @@ END_VAR";
                 )
             });
             let render = |doc: &mut Document, history: &mut History, input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         doc.show_with_id(
                             ui,
@@ -7892,11 +7892,11 @@ END_VAR";
             (BindingMode::OptionalTime, "TIME"),
         ] {
             let ctx = egui::Context::default();
-            ctx.style_mut(|style| style.animation_time = 0.);
+            ctx.global_style_mut(|style| style.animation_time = 0.);
             let declarations = format!("VAR Alpha,Beta : {datatype}; Wrong : STRING; END_VAR");
             let mut variable = "Original".to_owned();
             let render = |variable: &mut String, input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         binding_field(ui, "Binding", variable, &declarations, mode);
                     });
@@ -8017,8 +8017,8 @@ END_VAR";
     #[test]
     fn the_ribbon_adds_a_network_before_the_selected_opens_properties_and_undoes_once() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("insert-menu-test");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("insert-menu-test");
         let mut doc = Document::default();
         doc.rungs[0].name = "Original".into();
         let original = doc.clone();
@@ -8028,7 +8028,7 @@ END_VAR";
         folds.set_all(true);
         ctx.data_mut(|data| data.insert_temp(id.with("ladder-network-folds"), folds));
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_with_id(
                         ui,
@@ -8082,7 +8082,7 @@ END_VAR";
 
     #[test]
     fn network_drop_inserts_without_swapping_and_rejects_stale_or_foreign_drags() {
-        let scope = egui::Id::new("drop-test");
+        let scope = egui::Id::unique("drop-test");
         let mut doc = Document {
             rungs: (0..4)
                 .map(|i| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
@@ -8115,7 +8115,7 @@ END_VAR";
             snapshot: doc.clone(),
         };
         assert_eq!(
-            doc.drop_network(&drag, egui::Id::new("other"), 0, true),
+            doc.drop_network(&drag, egui::Id::unique("other"), 0, true),
             None
         );
         assert_eq!(doc.drop_network(&drag, scope, 99, true), None);
@@ -8200,7 +8200,7 @@ END_VAR";
     fn hovering_contact_over_closed_network_opens_only_editable_matching_editor() {
         for (editable, foreign) in [(true, false), (false, false), (true, true)] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("hover-expand-test");
+            let id = egui::Id::unique("hover-expand-test");
             let mut doc = Document::default();
             let original = doc.clone();
             let mut history = History::default();
@@ -8209,7 +8209,7 @@ END_VAR";
             folds.set_all(true);
             ctx.data_mut(|data| data.insert_temp(id.with("ladder-network-folds"), folds));
             let render = |doc: &mut Document, history: &mut History, time, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         time: Some(time),
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -8257,7 +8257,7 @@ END_VAR";
             egui::DragAndDrop::set_payload(
                 &ctx,
                 ContactDrag {
-                    scope: if foreign { egui::Id::new("other") } else { id },
+                    scope: if foreign { egui::Id::unique("other") } else { id },
                     source: (0, 0, Some(0)),
                     snapshot: doc.clone(),
                 },
@@ -8320,7 +8320,7 @@ END_VAR";
         let mut offset = Vec2::ZERO;
         let mut viewport = egui::Rect::NOTHING;
         for frame in 0..8 {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, Vec2::new(500., 400.))),
                     ..Default::default()
@@ -8337,7 +8337,7 @@ END_VAR";
                             }
                             ui.allocate_space(Vec2::new(1500., 2000.));
                         });
-                        offset = output.state.offset;
+                        offset = output.state.clamped_offset();
                     });
                 },
             );
@@ -8352,7 +8352,7 @@ END_VAR";
 
     #[test]
     fn drag_copy_preserves_source_type_and_binding_and_enforces_capacity() {
-        let scope = egui::Id::new("copy");
+        let scope = egui::Id::unique("copy");
         let mut doc = Document::default();
         doc.rungs[0].branches[0][0].edge = Edge::Falling;
         doc.rungs[0].branches[0][0].normally_closed = true;
@@ -8363,7 +8363,7 @@ END_VAR";
             snapshot: doc.clone(),
         };
         assert_eq!(
-            doc.copy_drag_contact(&drag, egui::Id::new("other"), (0, 0), 1),
+            doc.copy_drag_contact(&drag, egui::Id::unique("other"), (0, 0), 1),
             None
         );
         assert_eq!(doc.copy_drag_contact(&drag, scope, (0, 0), 99), None);
@@ -8402,7 +8402,7 @@ END_VAR";
 
     #[test]
     fn contact_drag_reorders_transfers_and_rejects_stale_or_foreign_drops() {
-        let scope = egui::Id::new("contacts");
+        let scope = egui::Id::unique("contacts");
         let mut doc = Document::default();
         doc.rungs[0].branches[0] = vec![
             Contact { bridges: 0, parallel: Vec::new(),
@@ -8426,7 +8426,7 @@ END_VAR";
         };
         assert_eq!(doc.drop_contact(&drag, scope, (0, 0), 1), None);
         assert_eq!(
-            doc.drop_contact(&drag, egui::Id::new("foreign"), (0, 1), 0),
+            doc.drop_contact(&drag, egui::Id::unique("foreign"), (0, 1), 0),
             None
         );
         assert_eq!(doc.drop_contact(&drag, scope, (0, 1), 1), None);
@@ -8477,7 +8477,7 @@ END_VAR";
     fn canvas_contact_drag_moves_between_branches_with_one_undo() {
         for (editable, copy) in [(true, false), (true, true), (false, false), (false, true)] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("contact-drag-test");
+            let id = egui::Id::unique("contact-drag-test");
             let mut doc = Document::default();
             doc.rungs[0].branches = vec![
                 vec![Contact { bridges: 0, parallel: Vec::new(),
@@ -8501,14 +8501,13 @@ END_VAR";
                 ..Default::default()
             };
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
                             Vec2::new(1600., 1200.),
                         )),
-                        events,
-                        modifiers,
+                        events: procerion_ui::preview::held(modifiers, events),
                         ..Default::default()
                     },
                     |ctx| {
@@ -8582,7 +8581,7 @@ END_VAR";
     fn dragging_ladder_handle_reorders_collapsed_networks_and_undoes_once() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("ladder-handle-test");
+            let id = egui::Id::unique("ladder-handle-test");
             let mut doc = Document {
                 rungs: (0..3)
                     .map(|i| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
@@ -8599,7 +8598,7 @@ END_VAR";
             folds.set_all(true);
             ctx.data_mut(|data| data.insert_temp(id.with("ladder-network-folds"), folds));
             let render = |doc: &mut Document, history: &mut History, input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         doc.show_with_id(
                             ui,
@@ -8769,7 +8768,7 @@ END_VAR";
     #[test]
     fn next_network_reveals_folded_read_only_target_without_changing_document() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("network-navigation-test");
+        let id = egui::Id::unique("network-navigation-test");
         let mut doc = Document::default();
         doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Second".into(),
@@ -8782,7 +8781,7 @@ END_VAR";
         folds.set_all(true);
         ctx.data_mut(|data| data.insert_temp(id.with("ladder-network-folds"), folds));
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_with_id(
                         ui,
@@ -8850,7 +8849,7 @@ END_VAR";
     #[test]
     fn next_binding_issue_opens_exact_folded_contact_without_changing_document() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("binding-navigation-test");
+        let id = egui::Id::unique("binding-navigation-test");
         let mut doc = Document::default();
         doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
             name: "Second".into(),
@@ -8864,7 +8863,7 @@ END_VAR";
         folds.set_all(true);
         ctx.data_mut(|data| data.insert_temp(id.with("ladder-network-folds"), folds));
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_with_id(
                         ui,
@@ -9216,8 +9215,8 @@ END_VAR";
     fn network_comment_editor_groups_typing_and_respects_read_only() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            ctx.style_mut(|style| style.animation_time = 0.);
-            let id = egui::Id::new("network-comment-editor");
+            ctx.global_style_mut(|style| style.animation_time = 0.);
+            let id = egui::Id::unique("network-comment-editor");
             let mut doc = Document {
                 schema_version: 6,
                 ..Default::default()
@@ -9225,7 +9224,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         doc.show_properties(
                             ui,
@@ -9468,8 +9467,8 @@ END_VAR";
     #[test]
     fn find_usages_menu_opens_exact_search_even_when_fields_are_read_only() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("find-usages-inspector");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("find-usages-inspector");
         ctx.data_mut(|data| {
             data.insert_temp(id.with("ladder-part"), InspectorPart::Contact);
             data.insert_temp(id.with("ladder-selection"), (0usize, 0usize, Some(0usize)));
@@ -9478,7 +9477,7 @@ END_VAR";
         let original = doc.clone();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_properties(ui, false, "VAR Enable,Lamp : BOOL; END_VAR", history, id)
                 });
@@ -9598,8 +9597,8 @@ END_VAR";
     #[test]
     fn search_type_picker_browses_timer_and_enter_opens_it() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("search-filter-ui");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("search-filter-ui");
         ctx.data_mut(|data| {
             data.insert_temp(
                 id.with("ladder-search"),
@@ -9618,7 +9617,7 @@ END_VAR";
         });
         let mut chosen = None;
         let mut render = |input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     if let Some(hit) = doc.search_window(ui, id, false) {
                         chosen = Some(hit);
@@ -9716,8 +9715,8 @@ END_VAR";
     #[test]
     fn search_arrow_keys_and_enter_open_selected_result_not_the_first() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("search-arrow-test");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("search-arrow-test");
         ctx.data_mut(|data| {
             data.insert_temp(
                 id.with("ladder-search"),
@@ -9739,7 +9738,7 @@ END_VAR";
             Some(egui::Key::ArrowUp),
             Some(egui::Key::Enter),
         ] {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     events: key
                         .map(|key| {
@@ -9776,8 +9775,8 @@ END_VAR";
     fn search_keyboard_enter_opens_first_result_and_escape_closes() {
         for key in [egui::Key::Enter, egui::Key::Escape] {
             let ctx = egui::Context::default();
-            ctx.style_mut(|style| style.animation_time = 0.);
-            let id = egui::Id::new("search-keyboard");
+            ctx.global_style_mut(|style| style.animation_time = 0.);
+            let id = egui::Id::unique("search-keyboard");
             ctx.data_mut(|data| {
                 data.insert_temp(
                     id.with("ladder-search"),
@@ -9792,7 +9791,7 @@ END_VAR";
             let doc = Document::default();
             let mut chosen = None;
             for phase in 0..3 {
-                let _ = ctx.run(
+                let _ = procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         events: if phase == 2 {
                             vec![egui::Event::Key {
@@ -9834,8 +9833,8 @@ END_VAR";
     #[test]
     fn search_result_opens_exact_element_in_read_only_editor_without_history() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("search-editor");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("search-editor");
         ctx.data_mut(|data| {
             data.insert_temp(
                 id.with("ladder-search"),
@@ -9860,7 +9859,7 @@ END_VAR";
         let original = doc.clone();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_with_id(
                         ui,
@@ -10228,16 +10227,16 @@ END_VAR";
     #[test]
     fn diagnostic_reveal_opens_properties_without_editing_document() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
+        ctx.global_style_mut(|style| style.animation_time = 0.);
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
         for reveal in [false, true, false] {
-            let output = ctx.run(Default::default(), |ctx| {
+            let output = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     if reveal {
                         ui.ctx().data_mut(|data| {
-                            data.insert_temp(ui.id().with("ladder-scroll"), 0usize)
+                            data.insert_temp(ui.scope_id().with("ladder-scroll"), 0usize)
                         });
                     }
                     doc.show(
@@ -10264,12 +10263,12 @@ END_VAR";
     fn clicking_contact_or_coil_reveals_properties_without_dirtying_document() {
         for label in ["Enable", "Lamp"] {
             let ctx = egui::Context::default();
-            ctx.style_mut(|style| style.animation_time = 0.);
+            ctx.global_style_mut(|style| style.animation_time = 0.);
             let mut doc = Document::default();
             let original = doc.clone();
             let mut history = History::default();
             let mut draw = |input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         doc.show(
                             ui,
@@ -10412,8 +10411,8 @@ END_VAR";
     #[test]
     fn counter_constant_picker_edits_and_undoes_the_real_binding() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("constant-picker-test");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("constant-picker-test");
         ctx.data_mut(|data| data.insert_temp(id.with("ladder-part"), InspectorPart::Counter));
         let mut doc = Document::default();
         doc.rungs[0].counter = Some(Counter {
@@ -10439,7 +10438,7 @@ END_VAR";
             }
         }
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     doc.show_properties(ui, true, "VAR Enable,Lamp : BOOL; END_VAR", history, id)
                 });
@@ -10492,7 +10491,7 @@ END_VAR";
     #[test]
     fn narrow_counter_inspector_does_not_expand_itself_on_each_frame() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
+        ctx.global_style_mut(|style| style.animation_time = 0.);
         let mut doc = Document::default();
         doc.rungs[0].counter = Some(Counter {
             kind: CounterKind::Ctud,
@@ -10505,9 +10504,9 @@ END_VAR";
         });
         let mut history = History::default();
         for _ in 0..20 {
-            let _=ctx.run(egui::RawInput {screen_rect:Some(egui::Rect::from_min_size(Pos2::ZERO,Vec2::new(1200.,900.))),..Default::default()},|ctx| {
-                let response=egui::SidePanel::right("narrow-inspector").default_width(340.).min_width(280.).show(ctx,|ui| {
-                    doc.show_properties(ui,true,"VAR Enable,Lamp,CounterReset,CountDown,CounterLoad : BOOL; CountValue : INT; END_VAR",&mut history,egui::Id::new("narrow-ladder"));
+            let _=procerion_ui::preview::run(&ctx, egui::RawInput {screen_rect:Some(egui::Rect::from_min_size(Pos2::ZERO,Vec2::new(1200.,900.))),..Default::default()},|ctx| {
+                let response=egui::Panel::right("narrow-inspector").default_size(340.).min_size(280.).show(ctx,|ui| {
+                    doc.show_properties(ui,true,"VAR Enable,Lamp,CounterReset,CountDown,CounterLoad : BOOL; CountValue : INT; END_VAR",&mut history,egui::Id::unique("narrow-ladder"));
                 });
                 assert!(response.response.rect.width()<=350.,"inspector expanded to {}",response.response.rect.width());
             });
@@ -10516,15 +10515,15 @@ END_VAR";
     #[test]
     fn inspector_uses_shared_selection_across_separate_panels_and_supports_undo() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let id = egui::Id::new("split-panel-editor");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let id = egui::Id::unique("split-panel-editor");
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
         let render = |doc: &mut Document, history: &mut History, input| {
-            ctx.run(input, |ctx| {
-                egui::SidePanel::right("test-inspector")
-                    .exact_width(340.)
+            procerion_ui::preview::run(&ctx, input, |ctx| {
+                egui::Panel::right("test-inspector")
+                    .exact_size(340.)
                     .show(ctx, |ui| {
                         doc.show_properties(
                             ui,
@@ -10648,9 +10647,9 @@ END_VAR";
     #[test]
     fn inspector_context_is_isolated_by_object_and_read_only() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let first = egui::Id::new("first-ladder");
-        let second = egui::Id::new("second-ladder");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let first = egui::Id::unique("first-ladder");
+        let second = egui::Id::unique("second-ladder");
         ctx.data_mut(|data| {
             data.insert_temp(
                 first.with("ladder-selection"),
@@ -10661,7 +10660,7 @@ END_VAR";
         let mut doc = Document::default();
         let original = doc.clone();
         let mut history = History::default();
-        let output = ctx.run(Default::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 doc.show_properties(
                     ui,
@@ -10716,7 +10715,7 @@ END_VAR";
     #[test]
     fn all_missing_bindings_are_listed_and_marked_until_each_is_fixed() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("all-bindings");
+        let id = egui::Id::unique("all-bindings");
         let mut doc = Document::default();
         doc.rungs[0].output.clear();
         doc.rungs[0].branches[0][0].variable.clear();
@@ -10770,7 +10769,7 @@ END_VAR";
         }
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("network-background");
+            let id = egui::Id::unique("network-background");
             let mut doc = Document::default();
             doc.rungs.push(Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
                 name: "Second network".into(),
@@ -10781,7 +10780,7 @@ END_VAR";
             let original = doc.clone();
             let mut history = History::default();
             let render = |doc: &mut Document, history: &mut History, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             Pos2::ZERO,
@@ -10869,7 +10868,7 @@ END_VAR";
     fn local_message_navigation_selects_contact_coil_and_refuses_fixed_issue() {
         for contact_error in [true, false] {
             let ctx = egui::Context::default();
-            let id = egui::Id::new("message-target");
+            let id = egui::Id::unique("message-target");
             let mut doc = Document::default();
             doc.rungs[0]
                 .branches
@@ -11156,9 +11155,7 @@ END_VAR";
             let mut field = String::new();
             let mut selected_id = egui::Id::NULL;
             for phase in 0..2 {
-                let input = egui::RawInput {
-                    modifiers,
-                    events: if phase == 1 {
+                let events = if phase == 1 {
                         vec![egui::Event::Key {
                             key,
                             physical_key: None,
@@ -11168,12 +11165,14 @@ END_VAR";
                         }]
                     } else {
                         vec![]
-                    },
+                    };
+                let input = egui::RawInput {
+                    events: procerion_ui::preview::held(modifiers, events),
                     ..Default::default()
                 };
-                let _ = ctx.run(input, |ctx| {
+                let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
-                        selected_id = ui.id().with("ladder-selection");
+                        selected_id = ui.scope_id().with("ladder-selection");
                         if phase == 0 {
                             ui.ctx().data_mut(|data| {
                                 data.insert_temp(selected_id, (0usize, 0usize, Some(1usize)))
@@ -11186,7 +11185,7 @@ END_VAR";
                             }
                         }
                         if popup {
-                            ui.memory_mut(|memory| memory.open_popup(egui::Id::new("test-popup")));
+                            egui::Popup::open_id(ui.ctx(), egui::Id::unique("test-popup"));
                         }
                         doc.show(
                             ui,
@@ -11239,13 +11238,13 @@ END_VAR";
                 ..Default::default()
             };
             if popup {
-                ctx.memory_mut(|memory| memory.open_popup(egui::Id::new("other-popup")));
+                egui::Popup::open_id(&ctx, egui::Id::unique("other-popup"));
             }
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     ui.ctx().data_mut(|data| {
                         data.insert_temp(
-                            ui.id().with("ladder-selection"),
+                            ui.scope_id().with("ladder-selection"),
                             (0usize, 0usize, Some(0usize)),
                         )
                     });
@@ -11377,7 +11376,7 @@ END_VAR";
         let mut history = History::default();
         let mut doc = Document::default();
         let original = doc.clone();
-        let focus = Some(egui::Id::new("name"));
+        let focus = Some(egui::Id::unique("name"));
         let before = doc.clone();
         doc.rungs[0].name = "N".into();
         history.observe(before, &doc, focus);
@@ -11424,7 +11423,7 @@ END_VAR";
         let ctx = egui::Context::default();
         let mut doc = Document::default();
         let before = doc.clone();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 doc.show(
                     ui,

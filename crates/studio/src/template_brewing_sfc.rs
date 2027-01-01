@@ -740,7 +740,7 @@ mod tests {
         ] {
             let ctx = egui::Context::default();
             crate::theme::set_for_test(&ctx, crate::theme::Theme::Dark);
-            let id = egui::Id::new("brewday-preview");
+            let id = egui::Id::unique("brewday-preview");
             ctx.data_mut(|d| d.insert_temp(id.with("sfc-path"), path.clone()));
             let mut chart = object.sfc.clone();
             let svg = crate::ui_preview::render(&ctx, egui::vec2(1500., 1100.), |ctx| {

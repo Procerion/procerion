@@ -349,7 +349,7 @@ pub fn offer_menu(ui: &mut egui::Ui, kind: &str) -> Option<String> {
     for offer in offers {
         if ui.button(&offer.label).clicked() {
             chosen = Some(offer.id.clone());
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     chosen
@@ -964,15 +964,15 @@ impl Studio {
             if response.double_clicked() || response.clicked() {
                 self.open_extension(device, &id);
             }
-            response.context_menu(|ui| {
+            procerion_ui::menu::context(&response, |ui| {
                 if ui.button(tr("Open the setup…")).clicked() {
                     self.open_extension(device, &id);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui.button(tr("Slett …")).clicked() {
                     self.extension_tools.remove = Some((device, id.clone()));
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             });
         }
@@ -1042,7 +1042,7 @@ impl Studio {
             return;
         };
         let (mut keep, mut decided) = (true, false);
-        egui::Window::new(tr("Remove the extension")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+        egui::Window::new(tr("Remove the extension")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut keep)

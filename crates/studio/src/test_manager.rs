@@ -860,7 +860,7 @@ impl Studio {
             })
             .collect();
         egui::Window::new(tr("Testbehandler"))
-            .id(egui::Id::new("test-manager"))
+            .id(egui::Id::unique("test-manager"))
             .open(&mut open)
             .default_size([980.0, 560.0])
             .resizable(true)
@@ -927,7 +927,7 @@ impl Studio {
                         let mut remove = false;
                         egui::Grid::new("test-head").num_columns(4).show(ui, |ui| {
                             ui.label(tr("Navn"));
-                            ui.add(crate::theme::field(&mut case.name).desired_width(200.0));
+                            ui.add(crate::theme::field(&mut case.name).desired_width(212.0));
                             ui.label("POU");
                             egui::ComboBox::from_id_salt("test-pou").selected_text(&case.pou).show_ui(ui, |ui| {
                                 for (name, _) in &testable {
@@ -941,7 +941,7 @@ impl Studio {
                             ui.label(tr("Syklus"));
                             ui.add(egui::DragValue::new(&mut case.cycle_ms).range(1..=60_000).suffix(" ms"));
                             ui.label(tr("Beskrivelse"));
-                            ui.add(crate::theme::field(&mut case.description).desired_width(260.0));
+                            ui.add(crate::theme::field(&mut case.description).desired_width(272.0));
                             ui.end_row();
                         });
                         let interface = interfaces.get(&case.pou.to_ascii_lowercase());
@@ -954,7 +954,7 @@ impl Studio {
                                 case.rows.push(TestRow { at_ms: at, values: BTreeMap::new() });
                             }
                             if let Some(interface) = interface {
-                                ui.menu_button(tr("Kolonner"), |ui| {
+                                procerion_ui::menu::button(ui, tr("Kolonner"), |ui| {
                                     for pin in &interface.pins {
                                         let mut shown = case.columns.iter().any(|c| c.eq_ignore_ascii_case(&pin.name));
                                         let direction = match pin.direction {
@@ -1042,7 +1042,7 @@ impl Studio {
                                         let cell = values.values.entry(key.clone()).or_default();
                                         let result = results.get(&(row, pin.name.to_ascii_lowercase()));
                                         ui.horizontal(|ui| {
-                                            let mut edit = crate::theme::field(cell).desired_width(90.0);
+                                            let mut edit = crate::theme::field(cell).desired_width(102.0);
                                             if let Some(result) = result {
                                                 let color = if result.ok { egui::Color32::from_rgb(60, 160, 80) } else { crate::theme::error() };
                                                 edit = edit.text_color(color);

@@ -514,7 +514,7 @@ fn history_ui(ui: &mut egui::Ui, runtime: &mut crate::runtime::RuntimePanel, dev
     let erase_supported = runtime.alarm_erase_supported();
     let busy = runtime.busy();
     let history = &mut runtime.alarm_history;
-    let confirm_id = egui::Id::new("alarm-history-erase");
+    let confirm_id = egui::Id::unique("alarm-history-erase");
     ui.horizontal_wrapped(|ui| {
         if ui.button(tr("Read again")).clicked() {
             history.ask_now();
@@ -522,7 +522,7 @@ fn history_ui(ui: &mut egui::Ui, runtime: &mut crate::runtime::RuntimePanel, dev
         ui.add(
             crate::theme::field(&mut history.filter)
                 .hint_text(crate::theme::hint(tr("Filter")))
-                .desired_width(160.),
+                .desired_width(172.),
         );
         let complete = history.complete();
         if ui
@@ -797,16 +797,16 @@ impl Studio {
             self.select_device(Some(id));
             self.open(Tab::Alarms);
         }
-        response.context_menu(|ui| {
+        procerion_ui::menu::context(&response, |ui| {
             if ui.button(tr("Åpne")).clicked() {
                 self.select_device(Some(id));
                 self.open(Tab::Alarms);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             if ui.button(tr("Slett …")).clicked() {
                 self.alarm_view.remove = Some(id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
     }
@@ -819,7 +819,7 @@ impl Studio {
         let (mut keep, mut decided) = (true, false);
         egui::Window::new(tr("Delete the alarm configuration"))
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.screen_rect().center())
+            .default_pos(ctx.content_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut keep)
@@ -989,7 +989,7 @@ impl Studio {
             } else {
                 format!("{} ({})", tr("Languages and texts"), settings.languages.join(", "))
             };
-            ui.menu_button(languages, |ui| {
+            procerion_ui::menu::button(ui, languages, |ui| {
             ui.label(tr("Languages"))
                 .on_hover_text(tr("The message is shown when an HMI has no message in its own language. Add languages to write the message in them as well."));
             let mut gone = None;
@@ -1005,19 +1005,19 @@ impl Studio {
             if let Some(code) = gone {
                 settings.remove_language(&code);
             }
-            ui.menu_button(tr("+ Language"), |ui| {
+            procerion_ui::menu::button(ui, tr("+ Language"), |ui| {
                 for (code, name) in procerion_i18n::CODES.iter().zip(procerion_i18n::NAMES) {
                     let present = settings.languages.iter().any(|c| c.eq_ignore_ascii_case(code));
                     if ui.add_enabled(!present, egui::Button::new(format!("{name} ({code})"))).clicked() {
                         settings.add_language(code);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.add(
                         crate::theme::field(&mut view.language)
-                            .desired_width(70.)
+                            .desired_width(82.)
                             .hint_text(crate::theme::hint("sv, pt-BR")),
                     );
                     if ui
@@ -1026,7 +1026,7 @@ impl Studio {
                         && settings.add_language(&view.language)
                     {
                         view.language.clear();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 });
             });
@@ -1036,7 +1036,7 @@ impl Studio {
                 .on_hover_text(tr("The messages in every language as CSV, for translation"))
                 .clicked()
             {
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("CSV", &["csv"])
                     .set_file_name(format!("{device_name}-alarms.csv"))
@@ -1053,7 +1053,7 @@ impl Studio {
                 .on_hover_text(tr("Takes the messages of a translated CSV: alarms by name, a column per language"))
                 .clicked()
             {
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("CSV", &["csv", "txt"])
                     .pick_file()
@@ -1115,7 +1115,7 @@ impl Studio {
                     ui.label(format("Variable for {}", &[&settings.alarms[row].name]));
                     ui.add(
                         crate::theme::field(&mut view.filter)
-                            .desired_width(200.)
+                            .desired_width(212.)
                             .hint_text(crate::theme::hint(tr("Path or type"))),
                     );
                     if ui.button("×").on_hover_text(tr("Lukk")).clicked() {
@@ -1251,7 +1251,7 @@ impl Studio {
                             }
                             ui.add(
                                 crate::theme::field(&mut alarm.message)
-                                    .desired_width(180.)
+                                    .desired_width(192.)
                                     .hint_text(crate::theme::hint(tr("Text for the operator")))
                                     .id_salt(("alarm-message", row)),
                             );
@@ -1266,7 +1266,7 @@ impl Studio {
                                 if ui
                                     .add(
                                         crate::theme::field(&mut text)
-                                            .desired_width(160.)
+                                            .desired_width(172.)
                                             .hint_text(crate::theme::hint(hint))
                                             .id_salt(("alarm-message-in", row, code.as_str())),
                                     )
@@ -1306,9 +1306,9 @@ impl Studio {
                                     crate::theme::field(&mut alarm.variable)
                                         .desired_width(
                                             if alarm.condition == Condition::Expression {
-                                                220.
+                                                232.
                                             } else {
-                                                150.
+                                                162.
                                             },
                                         )
                                         .font(egui::TextStyle::Monospace)
@@ -1327,13 +1327,13 @@ impl Studio {
                             ui.add_enabled(
                                 limits,
                                 crate::theme::field(&mut alarm.limit)
-                                    .desired_width(70.)
+                                    .desired_width(82.)
                                     .id_salt(("alarm-limit", row)),
                             );
                             ui.add_enabled(
                                 limits,
                                 crate::theme::field(&mut alarm.hysteresis)
-                                    .desired_width(60.)
+                                    .desired_width(72.)
                                     .id_salt(("alarm-hysteresis", row)),
                             );
                             let mut delay = if alarm.delay_ms == 0 {
@@ -1343,7 +1343,7 @@ impl Studio {
                             };
                             let response = ui.add(
                                 crate::theme::field(&mut delay)
-                                    .desired_width(70.)
+                                    .desired_width(82.)
                                     .hint_text(crate::theme::hint("0s"))
                                     .id_salt(("alarm-delay", row)),
                             );
@@ -1377,7 +1377,7 @@ impl Studio {
                         return;
                     };
                     let name = crate::theme::field(&mut settings.alarms[at].name)
-                        .desired_width(140.)
+                        .desired_width(152.)
                         .id_salt(("alarm-name", at));
                     ui.add(if wrong_rows[at] {
                         name.text_color(crate::theme::error())
@@ -1666,7 +1666,7 @@ mod tests {
         studio.instances[0].runtime.alarms = Some(settings.clone());
         // The editor draws without a connection.
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.alarms_ui(ui));
         });
         assert_eq!(studio.instances[0].runtime.alarms.as_ref(), Some(&settings));

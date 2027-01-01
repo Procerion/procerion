@@ -273,7 +273,7 @@ fn target_picker(
                 .clicked()
             {
                 channel.target = None;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             for target in candidates.iter().filter(|target| {
                 channel.accepts(target)
@@ -290,7 +290,7 @@ fn target_picker(
                     .clicked()
                 {
                     channel.target = Some(target.clone());
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                     break;
                 }
             }
@@ -325,7 +325,7 @@ pub fn show(
         // Lines between the channels, not a box in a box.
         ui.separator();
         ui.scope(|ui| {
-            let details_id=ui.id().with(("io-channel-details",channel.id));
+            let details_id=ui.scope_id().with(("io-channel-details",channel.id));
             let mut details_open=ui.ctx().data_mut(|data|data.get_persisted::<bool>(details_id).unwrap_or(false));
             ui.push_id(("quick-mapping", channel.id), |ui| {
                 ui.horizontal_wrapped(|ui| {

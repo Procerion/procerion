@@ -88,7 +88,7 @@ impl Review {
     }
 }
 fn id() -> egui::Id {
-    egui::Id::new("remove-runtime-dint-block")
+    egui::Id::unique("remove-runtime-dint-block")
 }
 pub(super) fn queue(ctx: &egui::Context, owner: u64, request: EditRequest) {
     ctx.data_mut(|data| data.insert_temp(id(), Review { owner, request }));
@@ -225,14 +225,14 @@ mod tests {
         assert!(review.candidate(42, &current, "source").unwrap().is_none());
         let ctx = egui::Context::default();
         queue(&ctx, 42, request);
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, 42, &mut current, "source");
             });
         });
         assert_eq!(current, Some(config));
         assert!(ctx.data_mut(|data| data.get_temp::<Review>(id())).is_some());
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, 43, &mut current, "source");
             });

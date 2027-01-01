@@ -71,7 +71,7 @@ pub(super) fn show(ui: &mut egui::Ui, entries: &[Entry], selected: &mut String, 
             crate::theme::field(&mut query)
                 .hint_text(crate::theme::hint(crate::i18n::tr("Search changed elements…")))
                 .char_limit(256)
-                .desired_width(260.),
+                .desired_width(272.),
         );
         if ui
             .add_enabled(
@@ -185,7 +185,7 @@ pub(super) fn show(ui: &mut egui::Ui, entries: &[Entry], selected: &mut String, 
     });
     ui.ctx().data_mut(|d| {
         d.insert_temp(reveal_id, (selected.clone(), query, status));
-        d.insert_temp(id.with("element-offset"), output.state.offset.y);
+        d.insert_temp(id.with("element-offset"), output.state.clamped_offset().y);
         d.insert_temp(id.with("element-height"), output.inner_rect.height());
     });
     if !selected.is_empty() && !filtered.iter().any(|e| e.key == *selected) {
@@ -227,9 +227,9 @@ mod tests {
             })
             .collect();
         let ctx = egui::Context::default();
-        let id = egui::Id::new("element-reveal-test");
+        let id = egui::Id::unique("element-reveal-test");
         let frame = |selected: &mut String| {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -291,11 +291,11 @@ mod tests {
             })
             .collect();
         let ctx = egui::Context::default();
-        let id = egui::Id::new("element-browser-test");
+        let id = egui::Id::unique("element-browser-test");
         let mut selected = "blocks[#1999]".to_owned();
         for query in ["missing", "Pressure", "#1999"] {
             ctx.data_mut(|d| d.insert_temp(id.with("element-query"), query.to_owned()));
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

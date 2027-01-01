@@ -101,7 +101,7 @@ pub fn light() -> bool {
 /// Uses `palette` from now on, for the functions here and for egui's own widgets.
 pub fn set(ctx: &egui::Context, palette: Palette) {
     CURRENT.set(palette);
-    ctx.set_style(style());
+    ctx.set_global_style(style());
 }
 
 /// The look of a tool's window: the system's font, and the colours of the Studio that started
@@ -141,7 +141,7 @@ pub fn follow(ctx: &egui::Context) {
         egui::Theme::Dark => Palette::DARK,
     };
     // The two modes have a style each in egui: the first frame in one gives it ours.
-    let id = egui::Id::new(("procerion-ui-look", palette.light));
+    let id = egui::Id::unique(("procerion-ui-look", palette.light));
     if CURRENT.get() != palette || ctx.data(|d| d.get_temp::<bool>(id)).is_none() {
         ctx.data_mut(|d| d.insert_temp(id, true));
         set(ctx, palette);
@@ -242,6 +242,11 @@ pub fn style() -> egui::Style {
     style.spacing.item_spacing = egui::vec2(6.0, 5.0);
     style.spacing.button_padding = egui::vec2(9.0, 4.0);
     style.spacing.interact_size.y = 23.0;
+    // A menu with long lines or fields grows to this.
+    style.spacing.default_area_size.x = 400.0;
+    // egui shades the edges of what scrolls, also over code and diagrams; the wide tables have
+    // their own shade, towards the side with more.
+    style.spacing.scroll.fade.strength = 0.0;
     style.spacing.indent = 16.0;
     for (kind, size) in [
         (TextStyle::Body, 14.0),
@@ -253,6 +258,10 @@ pub fn style() -> egui::Style {
             .text_styles
             .insert(kind, FontId::new(size, FontFamily::Proportional));
     }
+    style.text_styles.insert(
+        TextStyle::Monospace,
+        FontId::new(12.0, FontFamily::Monospace),
+    );
     style
 }
 
@@ -280,10 +289,10 @@ mod tests {
         FOLLOWS.set(true);
         for theme in [egui::Theme::Light, egui::Theme::Dark, egui::Theme::Light] {
             ctx.set_theme(theme);
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = crate::preview::run(&ctx, Default::default(), |ctx| {
                 follow(ctx);
                 assert_eq!(light(), theme == egui::Theme::Light);
-                assert_eq!(ctx.style().visuals.panel_fill, panel());
+                assert_eq!(ctx.global_style().visuals.panel_fill, panel());
             });
         }
     }

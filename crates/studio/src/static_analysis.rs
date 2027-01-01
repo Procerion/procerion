@@ -1295,7 +1295,7 @@ impl Studio {
         let mut off = self.analysis_off();
         let before = off.clone();
         egui::Window::new(tr("Statisk analyse"))
-            .id(egui::Id::new("static-analysis"))
+            .id(egui::Id::unique("static-analysis"))
             .open(&mut open)
             .default_size([820.0, 480.0])
             .resizable(true)
@@ -1308,7 +1308,7 @@ impl Studio {
                     let warnings = view.findings.iter().filter(|f| f.severity == Severity::Warning).count();
                     let notes = view.findings.len() - warnings;
                     ui.label(format("{} advarsler · {} merknader", &[&warnings.to_string(), &notes.to_string()]));
-                    ui.add(crate::theme::field(&mut view.filter).hint_text(crate::theme::hint(tr("Filtrer …"))).desired_width(180.0));
+                    ui.add(crate::theme::field(&mut view.filter).hint_text(crate::theme::hint(tr("Filtrer …"))).desired_width(192.0));
                 });
                 egui::CollapsingHeader::new(tr("Regler")).id_salt("static-analysis-rules").show(ui, |ui| {
                     for rule in Rule::ALL {

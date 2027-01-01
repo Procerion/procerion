@@ -371,7 +371,7 @@ impl Studio {
         if ui.button(crate::i18n::tr("Recovery copies…")).clicked() {
             self.recovery.browser = true;
             self.recovery.scan(ui.ctx());
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Open recovery snapshot…")).clicked() {
             if self.runtime.busy() || self.instances.iter().any(|d| d.runtime.busy()) {
@@ -380,7 +380,7 @@ impl Studio {
                 .set_directory(directory()).add_filter("Procerion recovery snapshot", &["procerion"]).pick_file() {
                 self.pending_open = Some(path);
             }
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if let Some(path) = &self.recovery.saved {
             crate::theme::note(ui, crate::i18n::tr("Last recovery copy saved")).on_hover_text(path.display().to_string());

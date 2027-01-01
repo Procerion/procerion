@@ -126,14 +126,14 @@ pub fn show(ui: &mut egui::Ui, artifact: Option<&Artifact>, stale: bool) {
                 ui.label(crate::i18n::tr("Bygget beholder ingen variabler."));
                 return;
             }
-            let id = egui::Id::new("retained-variables-search");
+            let id = egui::Id::unique("retained-variables-search");
             let mut search: String = ui.data(|d| d.get_temp(id)).unwrap_or_default();
             let shown = ui
                 .horizontal(|ui| {
                     ui.add(
                         crate::theme::field(&mut search)
                             .hint_text(crate::theme::hint(crate::i18n::tr("Søk")))
-                            .desired_width(220.),
+                            .desired_width(232.),
                     );
                     let shown = matching(&rows, &search);
                     if ui
@@ -254,7 +254,7 @@ mod tests {
         let kept = artifact(Some(vec!["MAININSTANCE.PUMP.HOURS"]));
         let unknown = artifact(None);
         for _ in 0..2 {
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     show(ui, Some(&kept), true);
                     show(ui, Some(&unknown), false);

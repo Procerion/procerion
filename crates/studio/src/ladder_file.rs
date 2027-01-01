@@ -75,7 +75,7 @@ pub(crate) struct ImportRequest {
     pub editor: egui::Id,
 }
 fn request_id() -> egui::Id {
-    egui::Id::new("ladder-file-import-request")
+    egui::Id::unique("ladder-file-import-request")
 }
 pub(crate) fn take_request(ctx: &egui::Context) -> Option<ImportRequest> {
     ctx.data_mut(|data| {
@@ -171,15 +171,14 @@ pub(crate) fn menu(
                     .map_err(|e| e.to_string())
                     .and_then(ProgramFile::read)
                 {
-                    Ok(program) => ui.ctx().data_mut(|data| {
-                        data.insert_temp(
-                            preview_id,
-                            Preview {
-                                program,
-                                error: None,
-                            },
-                        )
-                    }),
+                    Ok(program) => {
+                        let preview = Preview {
+                            program,
+                            error: None,
+                        };
+                        ui.ctx()
+                            .data_mut(|data| data.insert_temp(preview_id, preview));
+                    }
                     Err(error) => {
                         status = Some(crate::i18n::format(
                             "Import failed: {}",
@@ -190,14 +189,14 @@ pub(crate) fn menu(
             }
         }
         ui.add_enabled_ui(editable,|ui| {
-            ui.menu_button(crate::i18n::tr("Ladder examples"),|ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Ladder examples"),|ui| {
                 for (label,text) in EXAMPLES {
                     if ui.button(*label).clicked() {
                         match ProgramFile::read(text.as_bytes()) {
-                            Ok(program)=>ui.ctx().data_mut(|data|data.insert_temp(preview_id,Preview {program,error:None})),
+                            Ok(program)=>{ui.ctx().data_mut(|data|data.insert_temp(preview_id,Preview {program,error:None}));}
                             Err(error)=>status=Some(error),
                         }
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             }).response.on_hover_text(crate::i18n::tr("Preview a local example and import it as a new program. No runtime connection is made."));
@@ -222,7 +221,7 @@ pub(crate) fn show(ui: &mut egui::Ui, editor: egui::Id, owner: Option<u64>, edit
     };
     let mut open = true;
     let mut cancel = false;
-    egui::Window::new(crate::i18n::tr("Import Ladder program")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(preview_id).open(&mut open).default_width(520.).show(ui.ctx(),|ui| {
+    egui::Window::new(crate::i18n::tr("Import Ladder program")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().content_rect().center()).id(preview_id).open(&mut open).default_width(520.).show(ui.ctx(),|ui| {
         ui.label(crate::i18n::tr("Creates a new Ladder program. Existing objects are kept."));
         ui.label(crate::i18n::tr("New program name"));if ui.add(crate::theme::field(&mut preview.program.name)).changed() {preview.error=None;}
         ui.label(crate::i18n::format("{} network(s); {} declaration bytes", &[&(preview.program.diagram.rungs.len()).to_string(), &(preview.program.declarations.len()).to_string()]));
@@ -302,13 +301,13 @@ mod tests {
     #[test]
     fn example_menu_opens_preview_without_creating_an_import_request() {
         let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.);
-        let editor = egui::Id::new("example-menu-test");
+        ctx.global_style_mut(|style| style.animation_time = 0.);
+        let editor = egui::Id::unique("example-menu-test");
         let program = sample();
         let render = |input| {
-            ctx.run(input, |ctx| {
+            procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
-                    ui.menu_button("File / examples", |ui| {
+                    procerion_ui::menu::button(ui, "File / examples", |ui| {
                         menu(
                             ui,
                             editor,
@@ -374,8 +373,8 @@ mod tests {
     fn import_preview_waits_for_confirmation_and_honors_read_only() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            ctx.style_mut(|style| style.animation_time = 0.);
-            let editor = egui::Id::new("file-preview-test");
+            ctx.global_style_mut(|style| style.animation_time = 0.);
+            let editor = egui::Id::unique("file-preview-test");
             let program = sample();
             ctx.data_mut(|data| {
                 data.insert_temp(
@@ -387,7 +386,7 @@ mod tests {
                 )
             });
             let render = |input| {
-                ctx.run(input, |ctx| {
+                procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         show(ui, editor, Some(42), editable);
                     });

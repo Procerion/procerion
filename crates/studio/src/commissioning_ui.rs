@@ -117,7 +117,7 @@ fn typed_field(ui: &mut egui::Ui, typed: &mut String, unit: &str) -> bool {
         ui.horizontal(|ui| {
             let field = ui.add(
                 theme::field(typed)
-                    .desired_width(130.)
+                    .desired_width(142.)
                     .char_limit(20)
                     .hint_text(theme::hint(tr("Type it here"))),
             );
@@ -197,7 +197,7 @@ fn figure(ui: &mut egui::Ui, name: &str, value: Option<String>, color: Color32) 
 /// A space of its own for a picture of the panels.
 fn picture(ui: &mut egui::Ui, id: &str, height: f32, panel: &Panel) {
     let size = egui::vec2(ui.available_width(), height);
-    let id = ui.id().with(id);
+    let id = ui.scope_id().with(id);
     ui.allocate_ui_with_layout(size, egui::Layout::top_down(egui::Align::Min), |ui| {
         ui.set_min_size(size);
         crate::scope_panels::show(ui, id, panel, None);
@@ -481,7 +481,7 @@ impl Scope {
                 |ui| {
                     egui::Grid::new("sensor-setup").num_columns(2).spacing([12., 6.]).show(ui, |ui| {
                         ui.label(tr("Name"));
-                        ui.add(theme::field(&mut sensor.name).desired_width(300.).char_limit(80));
+                        ui.add(theme::field(&mut sensor.name).desired_width(312.).char_limit(80));
                         ui.end_row();
                         ui.label(tr("The plant's sensor"));
                         let chosen = sensor.channel.clone();
@@ -495,7 +495,7 @@ impl Scope {
                             sensor.unit = unit.unwrap_or(std::mem::take(&mut sensor.unit));
                         }
                         ui.label(tr("Unit"));
-                        ui.add(theme::field(&mut sensor.unit).desired_width(70.).char_limit(12));
+                        ui.add(theme::field(&mut sensor.unit).desired_width(82.).char_limit(12));
                         ui.end_row();
                         ui.label(tr("Tolerance"));
                         ui.horizontal(|ui| {
@@ -647,7 +647,7 @@ impl Scope {
                 |ui| {
                     egui::Grid::new("system-setup").num_columns(2).spacing([12., 6.]).show(ui, |ui| {
                         ui.label(tr("Name"));
-                        ui.add(theme::field(&mut system.name).desired_width(300.).char_limit(80));
+                        ui.add(theme::field(&mut system.name).desired_width(312.).char_limit(80));
                         ui.end_row();
                         ui.label(tr("Method"));
                         ui.horizontal_wrapped(|ui| {
@@ -1155,13 +1155,13 @@ fn valves_card(
                         let v = system.verdict(&system.outlets[n]);
                         let outlet = &mut system.outlets[n];
                         ui.radio_value(chosen, n, "").on_hover_text(tr("Measure this valve"));
-                        ui.add(theme::field(&mut outlet.name).desired_width(80.).char_limit(40));
-                        ui.add(theme::field(&mut outlet.room).desired_width(110.).char_limit(60));
+                        ui.add(theme::field(&mut outlet.name).desired_width(92.).char_limit(40));
+                        ui.add(theme::field(&mut outlet.room).desired_width(122.).char_limit(60));
                         ui.add(drag(&mut outlet.design).range(0.0..=1e7));
                         if pressure {
                             ui.add(drag(&mut outlet.k).range(0.0..=1e5).speed(0.1)).on_hover_text(tr("For the valve's opening now. Readings already taken keep the k-factor they had."));
                         }
-                        ui.add(theme::field(&mut outlet.position).desired_width(70.).char_limit(30)).on_hover_text(tr("How the valve stands, such as its opening in mm or its scale"));
+                        ui.add(theme::field(&mut outlet.position).desired_width(82.).char_limit(30)).on_hover_text(tr("How the valve stands, such as its opening in mm or its scale"));
                         let show = |r: &Reading| {
                             let how = match (r.pressure, r.k) {
                                 (Some(p), Some(k)) => format!("\n{p:.1} Pa, k = {k}"),
@@ -1453,7 +1453,7 @@ pub(crate) mod tests {
             events,
             ..Default::default()
         };
-        ctx.run(input, |ctx| {
+        procerion_ui::preview::run(ctx, input, |ctx| {
             egui::CentralPanel::default()
                 .show(ctx, |ui| scope.show(ui, &["Fast".into()], true, false));
         })

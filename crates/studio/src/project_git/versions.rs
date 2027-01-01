@@ -180,10 +180,10 @@ impl Panel {
                     ui.label(crate::i18n::tr("Who saves the versions? The name and email are stored with each version on this PC."));
                     egui::Grid::new("versions-author").num_columns(2).show(ui, |ui| {
                         ui.label(crate::i18n::tr("Name"));
-                        ui.add(crate::theme::field(&mut self.author_name).desired_width(260.0));
+                        ui.add(crate::theme::field(&mut self.author_name).desired_width(272.0));
                         ui.end_row();
                         ui.label(crate::i18n::tr("Email"));
-                        ui.add(crate::theme::field(&mut self.author_email).desired_width(260.0));
+                        ui.add(crate::theme::field(&mut self.author_email).desired_width(272.0));
                         ui.end_row();
                     });
                     ui.horizontal(|ui| {

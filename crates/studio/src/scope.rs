@@ -828,20 +828,20 @@ fn channel_menu(ui: &mut egui::Ui, index: usize, channel: &mut Channel, value: O
     for (func, label) in OVER_TIME {
         if ui.button(crate::i18n::tr(label)).clicked() {
             *over_time = Some((index, func));
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
     // 0.999.160: the distortion in blocks of 10 periods.
     if channel.kind != "BOOL" && ui.button(crate::i18n::tr("THD over time")).clicked() {
         *over_time = Some((index, "thd"));
-        ui.close_menu();
+        procerion_ui::menu::close(ui);
     }
     // 0.999.165: flicker from a voltage.
     if channel.kind != "BOOL" {
         for (func, label) in [("pinst", "Flicker over time (Pinst)"), ("pst", "Flicker severity (Pst, 10 min)")] {
             if ui.button(crate::i18n::tr(label)).clicked() {
                 *over_time = Some((index, func));
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         }
     }
@@ -878,11 +878,11 @@ fn channel_menu(ui: &mut egui::Ui, index: usize, channel: &mut Channel, value: O
     // This one as the voltage, the other as the current.
     if channel.kind != "BOOL" && analog.len() > 1 {
         ui.separator();
-        ui.menu_button(crate::i18n::tr("Power with current"), |ui| {
+        procerion_ui::menu::button(ui, crate::i18n::tr("Power with current"), |ui| {
             for (other, path) in analog.iter().filter(|(other, _)| *other != index) {
                 if ui.button(path).on_hover_text(crate::i18n::tr("Active power and power factor, this channel as the voltage")).clicked() {
                     *power = Some((index, *other));
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
         });
@@ -911,7 +911,7 @@ fn scale_menu(ui: &mut egui::Ui, scale: &mut Option<crate::scope_filter::Scale>)
         }
         ui.label(tr("Unit"));
         let mut unit = scale.unit.clone();
-        if ui.add(crate::theme::field(&mut unit).desired_width(70.).hint_text(crate::theme::hint("ppm"))).changed() {
+        if ui.add(crate::theme::field(&mut unit).desired_width(82.).hint_text(crate::theme::hint("ppm"))).changed() {
             scale.unit = crate::scope_filter::Scale::clean_unit(&unit);
         }
         ui.end_row();
@@ -1504,7 +1504,7 @@ fn phases_table(phases: &[crate::scope_math::Harmonics]) -> String {
 }
 
 /// A choice of analog channel by path, or none.
-fn channel_choice(ui: &mut egui::Ui, salt: impl std::hash::Hash, label: &str, choice: &mut Option<String>, analog: &[String]) {
+fn channel_choice(ui: &mut egui::Ui, salt: impl egui::AsIdSalt, label: &str, choice: &mut Option<String>, analog: &[String]) {
     ui.label(label);
     // A long name keeps its end, so the choices fit the side panel.
     let selected = choice.as_deref().map_or("—".to_owned(), |path| {
@@ -1520,7 +1520,7 @@ fn channel_choice(ui: &mut egui::Ui, salt: impl std::hash::Hash, label: &str, ch
 }
 
 /// One phase's harmonics: the fundamental and those above half a percent of it.
-fn harmonic_grid(ui: &mut egui::Ui, salt: impl std::hash::Hash, h: &crate::scope_math::Harmonics) {
+fn harmonic_grid(ui: &mut egui::Ui, salt: impl egui::AsIdSalt, h: &crate::scope_math::Harmonics) {
     let (u1, i1) = h.list.first().map_or((0., 0.), |f| (f.u, f.i));
     let (p1, q1) = h.list.first().map_or((0., 0.), |f| (f.p.abs(), f.q.abs()));
     // Four digits; under a thousandth of the fundamental's: 0.
@@ -1672,7 +1672,7 @@ impl Scope {
             .collect();
         let hint = crate::i18n::format("Add a channel: search all {} …", &[&items.len().to_string()]);
         let width = (ui.available_width() - 20.).max(80.);
-        let pick = crate::variable_picker::field(ui, ui.id().with(("scope-picker", self.id())), width, &hint, &items, &self.program, 0);
+        let pick = crate::variable_picker::field(ui, ui.scope_id().with(("scope-picker", self.id())), width, &hint, &items, &self.program, 0);
         ui.add_space(4.);
         let Some(pick) = pick else { return };
         if !pick.chosen {
@@ -2626,12 +2626,12 @@ impl Scope {
             .on_hover_text(crate::i18n::tr("Keeps the channels, the task, the trigger and the view in the project, under the PLC"))
             .clicked()
         {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             self.trace_draft = Some(crate::scope_trace::free_name(crate::i18n::tr("Trace"), &self.traces));
         }
         ui.separator();
         if ui.add_enabled(has, egui::Button::new(crate::i18n::tr("Save recording…"))).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Procerion scope"), &["pscope"]).set_file_name("scope.pscope").save_file() {
                 self.message = match serde_json::to_string(&self.file()).map_err(|e| e.to_string()).and_then(|text| crate::project_backup::write(&path, &text)) {
                     Ok(()) => crate::i18n::tr("Recording saved.").into(),
@@ -2640,7 +2640,7 @@ impl Scope {
             }
         }
         if ui.add_enabled(!self.recording(), egui::Button::new(crate::i18n::tr("Open recording…"))).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Recordings"), &["pscope", "json", "cfg", "CFG", "cff", "CFF", "csv", "CSV", "txt"]).pick_file() {
                 let is = |ends: [&str; 2]| path.extension().is_some_and(|e| ends.iter().any(|end| e.eq_ignore_ascii_case(end)));
                 let result = if is(["cfg", "cff"]) {
@@ -2660,7 +2660,7 @@ impl Scope {
             }
         }
         if ui.add_enabled(has, egui::Button::new(crate::i18n::tr("Export CSV…"))).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             if let Some(path) = rfd::FileDialog::new().add_filter("CSV", &["csv"]).set_file_name("scope.csv").save_file() {
                 self.message = match crate::project_backup::write(&path, &self.csv()) {
                     Ok(()) => crate::i18n::tr("Recording saved.").into(),
@@ -2674,12 +2674,12 @@ impl Scope {
             .on_hover_text(crate::i18n::tr("What is shown now is drawn faintly under the channels of the same name, to compare with"))
             .clicked()
         {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             let name = crate::i18n::tr("Recording at").to_string() + " " + &crate::project_report::utc_date(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()));
             self.take_reference(name);
         }
         if ui.button(crate::i18n::tr("Open reference…")).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Procerion scope"), &["pscope", "json"]).pick_file() {
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 if let Err(error) = std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|text| self.reference_from_text(name, &text)) {
@@ -2688,7 +2688,7 @@ impl Scope {
             }
         }
         if ui.add_enabled(self.reference.is_some(), egui::Button::new(crate::i18n::tr("Remove the reference"))).clicked() {
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
             self.reference = None;
         }
         ui.separator();
@@ -3293,7 +3293,7 @@ impl Scope {
             if let Some(mut name) = self.trace_draft.take() {
                 ui.separator();
                 ui.label(tr("New trace"));
-                let field = ui.add(crate::theme::field(&mut name).desired_width(160.));
+                let field = ui.add(crate::theme::field(&mut name).desired_width(172.));
                 let valid = crate::scope_trace::check_name(&name, &self.traces, None);
                 let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 let create = ui.add_enabled(valid.is_ok(), egui::Button::new(tr("Create"))).on_disabled_hover_text(valid.err().unwrap_or_default()).clicked();
@@ -3433,7 +3433,7 @@ impl Scope {
                     if ui.small_button("▶").on_hover_text(crate::i18n::tr("The event after the middle of the plot")).clicked() {
                         jump = self.neighbour_event(true);
                     }
-                    ui.add(crate::theme::field(&mut self.event_filter).hint_text(crate::theme::hint(crate::i18n::tr("Search the events"))).desired_width(150.));
+                    ui.add(crate::theme::field(&mut self.event_filter).hint_text(crate::theme::hint(crate::i18n::tr("Search the events"))).desired_width(162.));
                 });
                 // The kinds there are, each shown or left out with a click (0.999.145).
                 let kinds = self.event_kinds();
@@ -3552,7 +3552,7 @@ impl Scope {
         let at = time_text(self.origin.map_or(0., |o| (edit.time_ns as f64 - o as f64) / 1e9), 1.);
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.label(egui::RichText::new(crate::i18n::format("Note at {}", &[&at])).strong());
-            let field = ui.add(crate::theme::field(&mut edit.text).char_limit(plc_runtime_client::scope::MAX_NOTE_CHARS).hint_text(crate::theme::hint(crate::i18n::tr("What happened here"))).desired_width(240.));
+            let field = ui.add(crate::theme::field(&mut edit.text).char_limit(plc_runtime_client::scope::MAX_NOTE_CHARS).hint_text(crate::theme::hint(crate::i18n::tr("What happened here"))).desired_width(252.));
             if !field.has_focus() && edit.text.is_empty() {
                 field.request_focus();
             }
@@ -3646,7 +3646,7 @@ impl Scope {
                         egui::TextEdit::multiline(&mut math.expr)
                             .code_editor()
                             .desired_rows(2)
-                            .desired_width(300.)
+                            .desired_width(312.)
                             .hint_text(crate::theme::hint("(MAIN.A - MAIN.B) * 2")),
                     );
                     ui.end_row();
@@ -3776,7 +3776,7 @@ impl Scope {
                                     .on_hover_text(format!("{}
         {}
         {}", channel.path, channel.kind, crate::i18n::tr("Right click or the settings button: scale, smoothing, limits and analysis over time")));
-                                name.context_menu(|ui| channel_menu(ui, index, channel, value, &analog, &mut choice));
+                                procerion_ui::menu::context(&name, |ui| channel_menu(ui, index, channel, value, &analog, &mut choice));
                             let what = if channel.math.is_some() {
                                 crate::i18n::format("{} · math channel", &[&channel.kind])
                             } else if let Some(shown) = channel.transform_text() {
@@ -4399,7 +4399,7 @@ impl Scope {
             let mut width = 1.2_f32;
             if setting_up {
                 let band = Rect::from_min_max(egui::pos2(plot.left(), shown_y - 5.), egui::pos2(plot.right(), shown_y + 5.));
-                let handle = ui.interact(band, ui.id().with(("scope-trigger-level", self.id)), Sense::drag());
+                let handle = ui.interact(band, ui.scope_id().with(("scope-trigger-level", self.id)), Sense::drag());
                 if handle.hovered() || handle.dragged() {
                     ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeVertical);
                     width = 2.2;
@@ -4437,7 +4437,7 @@ impl Scope {
         // The mouse: wheel zooms around the pointer, shift+wheel pans, a drag pans (or moves a
         // cursor), a double click fits, a click places a cursor.
         if let Some(pointer) = response.hover_pos() {
-            let (scroll, zoom) = ui.input(|i| (i.raw_scroll_delta, i.zoom_delta()));
+            let (scroll, zoom) = ui.input(|i| (crate::theme::wheel(i), i.zoom_delta()));
             let t = t_of(pointer.x);
             let factor = if zoom != 1. { 1. / zoom as f64 } else if scroll.y != 0. && !ui.input(|i| i.modifiers.shift) { (-scroll.y as f64 * 0.0025).exp() } else { 1. };
             if factor != 1. {
@@ -4516,29 +4516,29 @@ impl Scope {
                 self.menu_at = Some((t_of(p.x), near));
             }
         }
-        response.context_menu(|ui| {
+        procerion_ui::menu::context(&response, |ui| {
             let Some((t, near)) = self.menu_at else {
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
                 return;
             };
             if ui.add_enabled(!self.times.is_empty(), egui::Button::new(crate::i18n::tr("Add a note here…"))).clicked() {
                 self.new_note(t);
                 self.show_events = true;
                 self.hidden_kinds.remove(EVENT_NOTE);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if let Some(index) = near {
                 if ui.button(crate::i18n::tr("Change the note…")).clicked() {
                     if let Some(event) = self.events.get(index) {
                         self.note_editor = Some(NoteEdit { index: Some(index), time_ns: event.time_ns, text: event.text.clone() });
                     }
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui.button(crate::i18n::tr("Remove the note")).clicked() {
                     if let Some(time_ns) = self.events.get(index).map(|e| e.time_ns) {
                         self.set_note(Some(index), time_ns, "");
                     }
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
         });
@@ -5099,7 +5099,7 @@ Y {}", number_text(vx), number_text(vy)));
             response.clone().on_hover_text_at_pointer(lines.join("
 "));
             // The wheel zooms around the pointer, a drag pans, a double click fits.
-            let scroll = ui.input(|i| i.raw_scroll_delta.y);
+            let scroll = ui.input(|i| crate::theme::wheel(i).y);
             if scroll != 0. {
                 let new_span = (span * (-scroll as f64 * 0.0025).exp()).clamp(df * 4., top.max(df * 4.));
                 let left = (f - (f - start) * new_span / span).max(0.);
@@ -5211,7 +5211,7 @@ Y {}", number_text(vx), number_text(vy)));
                         pixels[r * width + x] = heat((level - (view.top - self.spectrogram_range)) / self.spectrogram_range);
                     }
                 }
-                let image = egui::ColorImage { size: [width, height], pixels };
+                let image = egui::ColorImage::new([width, height], pixels);
                 view.texture = Some(ctx.load_texture(format!("scope-spectrogram-{}", self.id), image, egui::TextureOptions::LINEAR));
                 view.data = Some(data);
             }
@@ -5293,7 +5293,7 @@ Y {}", number_text(vx), number_text(vy)));
                 lines.push(format!("{} dB · {}", significant(20. * a.max(1e-12).log10()), significant(a)));
             }
             response.clone().on_hover_text_at_pointer(lines.join("\n"));
-            let (scroll, shift) = ui.input(|i| (i.raw_scroll_delta.y + i.raw_scroll_delta.x, i.modifiers.shift));
+            let (scroll, shift) = ui.input(|i| ({ let turned = crate::theme::wheel(i); turned.x + turned.y }, i.modifiers.shift));
             if scroll != 0. && shift {
                 let at = (area.bottom() - pointer.y) as f64 / area.height() as f64;
                 self.zoom_frequencies(axis, at, (-scroll as f64 * 0.0025).exp(), df, top_f);
@@ -5306,7 +5306,7 @@ Y {}", number_text(vx), number_text(vy)));
         }
         // The wheel over the frequency axis zooms the frequencies.
         if let Some(pointer) = response.hover_pos().filter(|p| p.x < area.left() && area.y_range().contains(p.y)) {
-            let scroll = ui.input(|i| i.raw_scroll_delta.y);
+            let scroll = ui.input(|i| crate::theme::wheel(i).y);
             if scroll != 0. {
                 let at = (area.bottom() - pointer.y) as f64 / area.height() as f64;
                 self.zoom_frequencies(axis, at, (-scroll as f64 * 0.0025).exp(), df, top_f);
@@ -5343,14 +5343,14 @@ Y {}", number_text(vx), number_text(vy)));
                 .with_title(format!("Procerion · Scope · {label}"))
                 .with_inner_size([1200., 720.])
                 .with_min_inner_size([700., 420.]),
-            |ctx, class| {
-                if ctx.input(|i| i.viewport().close_requested()) {
+            |ui, class| {
+                if ui.input(|i| i.viewport().close_requested()) {
                     open = false;
                 }
-                if class == egui::ViewportClass::Embedded {
-                    egui::Window::new(crate::i18n::tr("Skop")).open(&mut open).show(ctx, |ui| self.show(ui, tasks, connected, true));
+                if class == egui::ViewportClass::EmbeddedWindow {
+                    self.show(ui, tasks, connected, true);
                 } else {
-                    egui::CentralPanel::default().show(ctx, |ui| self.show(ui, tasks, connected, true));
+                    egui::CentralPanel::default().show(ui, |ui| self.show(ui, tasks, connected, true));
                 }
             },
         );
@@ -5894,7 +5894,7 @@ mod tests {
         let origin = std::cell::Cell::new(egui::Pos2::ZERO);
         let frame = |scope: &mut Scope, events: Vec<egui::Event>| {
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 500.))), events, ..Default::default() };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     origin.set(ui.cursor().min);
                     scope.plot_time(ui, size);
@@ -6300,7 +6300,7 @@ mod tests {
         for _ in 0..2 {
             rects.clear();
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::pos2(0., 0.), egui::vec2(300., 200.))), ..Default::default() };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         for (n, width) in widths.iter_mut().enumerate() {
@@ -6476,7 +6476,7 @@ mod tests {
         scope.update_spectrogram(&ctx, 400, 200);
         let view = scope.spectrogram.as_ref().unwrap();
         assert!(view.key.log && view.axis.low == 40. && view.axis.high == 80.);
-        assert!(view.texture.as_ref().is_some_and(|t| t.size() == [view.data.as_ref().unwrap().columns.len(), 200]), "one pixel row per row on screen");
+        assert!(view.texture.as_ref().is_some_and(|t| t.resolution() == [view.data.as_ref().unwrap().columns.len(), 200]), "one pixel row per row on screen");
         scope.spectrogram_band = None;
         scope.spectrogram_log = false;
         // 0.999.154: between the cursors only, from A to B.
@@ -6794,7 +6794,7 @@ mod tests {
         let mut texts = String::new();
         for _ in 0..4 {
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1400., 800.))), ..Default::default() };
-            let output = ctx.run(input, |ctx| {
+            let output = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| scope.show(ui, &["Fast".into()], true, false));
             });
             texts.clear();

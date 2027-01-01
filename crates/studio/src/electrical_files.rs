@@ -473,7 +473,7 @@ impl Studio {
         let mut other = false;
         let mut follow = None;
         let follows = file.as_deref().is_some_and(|f| self.engineering.follows(f));
-        response.context_menu(|ui| {
+        procerion_ui::menu::context(&response, |ui| {
             let mut yes = follows;
             if ui
                 .add_enabled(file.is_some(), egui::Checkbox::new(&mut yes, tr("Take in changes when the design is saved")))
@@ -484,11 +484,11 @@ impl Studio {
             }
             if ui.button(tr("Import electrical design…")).clicked() {
                 import = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if ui.button(tr("Choose another file…")).clicked() {
                 other = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             let folder = file
                 .as_deref()
@@ -501,7 +501,7 @@ impl Studio {
                 if let Some(Err(error)) = folder.map(crate::user_templates::reveal) {
                     self.project_message = error;
                 }
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
         if let (Some(yes), Some(file)) = (follow, &file) {

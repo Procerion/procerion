@@ -294,7 +294,7 @@ pub fn show(ui: &mut eframe::egui::Ui, config: &mut Option<Config>) {
             )
             .on_hover_text(crate::i18n::tr("This runtime setup includes all Modbus peers on this PLC, including external data services."));
             crate::theme::note(ui, value.summary());
-            ui.menu_button(crate::i18n::tr("Details"), |ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Details"), |ui| {
                 ui.monospace(&value.json);
             });
             remove = crate::page::danger(
@@ -470,7 +470,7 @@ impl Config {
         let mut remove_request = None;
         let mut probe_request = None;
         let declarations = crate::runtime_io_source::lookup(ui.ctx(), source);
-        let search_id = ui.id().with("runtime-overview-search");
+        let search_id = ui.scope_id().with("runtime-overview-search");
         let mut query = ui
             .ctx()
             .data_mut(|data| data.get_temp::<String>(search_id).unwrap_or_default());
@@ -478,7 +478,7 @@ impl Config {
             ui.add(
                 crate::theme::field(&mut query)
                     .hint_text(crate::theme::hint(crate::i18n::tr("Search peers, variables, PLC or Modbus addresses…")))
-                    .desired_width(420.),
+                    .desired_width(432.),
             );
             if !query.is_empty() && ui.button(crate::i18n::tr("Clear")).clicked() {
                 query.clear();
@@ -534,16 +534,16 @@ impl Config {
                         if response.clicked() {details::select(ui,self,source,&row.plc,false);}
                         let response=response.on_hover_text(format!("{}\n{}\n{} · {} · {}\n{} · {}\n{}",row.peer,row.endpoint,row.variable,row.plc,row.datatype,row.remote,row.interval,if declaration.is_some() {crate::i18n::tr("Double-click or right-click to open the ST declaration.")} else {crate::i18n::tr("No unique declaration with the matching datatype. Resolve missing, wrong-type or duplicate AT declarations first.")}));
                         let mut reveal=response.double_clicked() && declaration.is_some();
-                        response.context_menu(|ui| {
+                        procerion_ui::menu::context(&response, |ui| {
                             if row.datatype=="DINT" {
-                                if ui.button(crate::i18n::tr("Read DINT block…")).clicked() {probe_request=Some(datasource::EditRequest {config:self.clone(),source:std::sync::Arc::from(source),address:row.plc.clone()});ui.close_menu();}
-                                if ui.button(crate::i18n::tr("Remove DINT block…")).clicked() {remove_request=Some(datasource::EditRequest {config:self.clone(),source:std::sync::Arc::from(source),address:row.plc.clone()});ui.close_menu();}
-                                if ui.button(crate::i18n::tr("Edit data source…")).clicked() {edit_request=Some(datasource::EditRequest {config:self.clone(),source:std::sync::Arc::from(source),address:row.plc.clone()});ui.close_menu();}
-                                if ui.button(crate::i18n::tr("Declare this DINT…")).clicked() {declare_request=self.declaration_request(source,&row.plc,false);ui.close_menu();}
-                                if ui.button(crate::i18n::tr("Declare DINT block…")).clicked() {declare_request=self.declaration_request(source,&row.plc,true);ui.close_menu();}
+                                if ui.button(crate::i18n::tr("Read DINT block…")).clicked() {probe_request=Some(datasource::EditRequest {config:self.clone(),source:std::sync::Arc::from(source),address:row.plc.clone()});procerion_ui::menu::close(ui);}
+                                if ui.button(crate::i18n::tr("Remove DINT block…")).clicked() {remove_request=Some(datasource::EditRequest {config:self.clone(),source:std::sync::Arc::from(source),address:row.plc.clone()});procerion_ui::menu::close(ui);}
+                                if ui.button(crate::i18n::tr("Edit data source…")).clicked() {edit_request=Some(datasource::EditRequest {config:self.clone(),source:std::sync::Arc::from(source),address:row.plc.clone()});procerion_ui::menu::close(ui);}
+                                if ui.button(crate::i18n::tr("Declare this DINT…")).clicked() {declare_request=self.declaration_request(source,&row.plc,false);procerion_ui::menu::close(ui);}
+                                if ui.button(crate::i18n::tr("Declare DINT block…")).clicked() {declare_request=self.declaration_request(source,&row.plc,true);procerion_ui::menu::close(ui);}
                             }
-                            if ui.button(crate::i18n::tr("Connection details…")).clicked() {details::select(ui,self,source,&row.plc,true);ui.close_menu();}
-                            if ui.add_enabled(declaration.is_some(),egui::Button::new(crate::i18n::tr("Go to ST declaration"))).clicked() {reveal=true;ui.close_menu();}
+                            if ui.button(crate::i18n::tr("Connection details…")).clicked() {details::select(ui,self,source,&row.plc,true);procerion_ui::menu::close(ui);}
+                            if ui.add_enabled(declaration.is_some(),egui::Button::new(crate::i18n::tr("Go to ST declaration"))).clicked() {reveal=true;procerion_ui::menu::close(ui);}
                         });
                         if reveal {if let Some(diagnostic)=declaration {request=Some(crate::runtime_io_source::Request {source:declarations.source.clone(),diagnostic:diagnostic.clone()});}}
                     }
@@ -565,9 +565,9 @@ impl Config {
                     let single=selected.as_deref().and_then(|address|self.declaration_request(source,address,false));
                     let block=selected.as_deref().and_then(|address|self.declaration_request(source,address,true));
                     ui.add_enabled_ui(single.is_some(),|ui| {
-                        ui.menu_button(crate::i18n::tr("Declarations…"),|ui| {
-                            if ui.button(crate::i18n::tr("Declare this DINT…")).clicked() {declare_request=single;ui.close_menu();}
-                            if ui.button(crate::i18n::tr("Declare DINT block…")).clicked() {declare_request=block;ui.close_menu();}
+                        procerion_ui::menu::button(ui, crate::i18n::tr("Declarations…"),|ui| {
+                            if ui.button(crate::i18n::tr("Declare this DINT…")).clicked() {declare_request=single;procerion_ui::menu::close(ui);}
+                            if ui.button(crate::i18n::tr("Declare DINT block…")).clicked() {declare_request=block;procerion_ui::menu::close(ui);}
                         });
                     });
                     if ui.add_enabled(editable.is_some(),egui::Button::new(crate::i18n::tr("Remove DINT block…"))).on_hover_text(crate::i18n::tr("Review removal of the selected FC03 point. Other points and ST declarations are preserved.")).clicked() {
@@ -670,7 +670,7 @@ pub(crate) mod tests {
         };
         assert!(bad.overview(source).is_err());
         let ctx = eframe::egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             eframe::egui::CentralPanel::default().show(ctx, |ui| {
                 assert!(cfg.show_overview(ui, source).is_none());
             });
@@ -964,8 +964,8 @@ impl Config {
                                 if response.clicked() && row.channels.len()==1 {selected=Some(ConnectionAction::Module(row.channels[0].0));}
                                 let declaration=declarations.get(&row.plc);
                                 let mut reveal=response.double_clicked() && declaration.is_some();
-                                response.context_menu(|ui| {
-                                    if ui.add_enabled(declaration.is_some(),eframe::egui::Button::new(crate::i18n::tr("Go to ST declaration"))).on_disabled_hover_text(crate::i18n::tr("Requires one unique AT declaration of the matching BOOL, INT or DINT type in the current device source.")).clicked() {reveal=true;ui.close_menu();}
+                                procerion_ui::menu::context(&response, |ui| {
+                                    if ui.add_enabled(declaration.is_some(),eframe::egui::Button::new(crate::i18n::tr("Go to ST declaration"))).on_disabled_hover_text(crate::i18n::tr("Requires one unique AT declaration of the matching BOOL, INT or DINT type in the current device source.")).clicked() {reveal=true;procerion_ui::menu::close(ui);}
                                 });
                                 if reveal {if let Some(diagnostic)=declaration {selected=Some(ConnectionAction::Source(crate::runtime_io_source::Request {source:declarations.source.clone(),diagnostic:diagnostic.clone()}));}}
                             }

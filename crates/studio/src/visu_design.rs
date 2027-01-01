@@ -2559,7 +2559,7 @@ mod tests {
         // Drawn with and without the clock, in both directions.
         let ctx = egui::Context::default();
         let colors = crate::visu_native::Colors::from(&egui::Visuals::dark());
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             let painter = ctx.layer_painter(egui::LayerId::background());
             let rect = egui::Rect::from_min_size(egui::pos2(10., 10.), egui::vec2(100., 160.));
             for value in ["30", "-30", "0", "—"] {
@@ -2733,7 +2733,7 @@ mod tests {
         // Drawn, with and without flow.
         let ctx = egui::Context::default();
         let colors = crate::visu_native::Colors::from(&egui::Visuals::dark());
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             let painter = ctx.layer_painter(egui::LayerId::background());
             for widget in &shown.widgets {
                 let rect = egui::Rect::from_min_size(egui::pos2(0., 0.), egui::vec2(widget.width as f32, widget.height as f32));
@@ -2763,7 +2763,7 @@ mod tests {
         assert_eq!(back, design, "{text}");
         let ctx = egui::Context::default();
         let colors = crate::visu_native::Colors::from(&egui::Visuals::dark());
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             let painter = ctx.layer_painter(egui::LayerId::background());
             for widget in &design.widgets {
                 let rect = egui::Rect::from_min_size(egui::pos2(0., 0.), egui::vec2(widget.width as f32, widget.height as f32));

@@ -54,7 +54,7 @@ mod tests {
         assert!(text.contains("%ID110\tDINT\tRead FC03 · 20–21 · low word first\t200 ms"));
         let ctx = egui::Context::default();
         for _ in 0..3 {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| config.show_recipe_preview(ui));
             });
         }

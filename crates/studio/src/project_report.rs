@@ -1183,7 +1183,7 @@ fn row(html: &mut String, label: &str, value: &str) {
 }
 impl Studio {
     pub(super) fn project_report_menu(&mut self, ui: &mut egui::Ui) {
-        ui.menu_button(crate::i18n::tr("Export report…"), |ui| self.project_report_items(ui));
+        procerion_ui::menu::button(ui, crate::i18n::tr("Export report…"), |ui| self.project_report_items(ui));
     }
     /// The report formats, also in the ribbon's Reports menu.
     pub(super) fn project_report_items(&mut self, ui: &mut egui::Ui) {
@@ -1191,7 +1191,7 @@ impl Studio {
         ui.weak(crate::i18n::tr("CSV: one row per configured channel, semicolon-separated UTF-8. JSON preserves exact field text."));
         for (label, extension, include_source) in [("HTML report…", "html", false), ("JSON snapshot…", "json", false), ("Markdown inventory…", "md", false), ("I/O addresses CSV…", "csv", false), ("I/O mapping CSV…", "csv", false), ("PDF report…", "pdf", false), ("PDF with source and diagrams…", "pdf", true), ("HTML with source and diagrams…", "html", true), ("JSON with source and diagrams…", "json", true)] {
             if ui.add_enabled(extension != "pdf" || !self.report_pdf.busy(), egui::Button::new(crate::i18n::tr(label))).clicked() {
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
                 let format = match (extension, include_source) {
                     ("html" | "pdf", false) => "html",
                     ("html" | "pdf", true) => "html-source",
@@ -1280,7 +1280,7 @@ mod tests {
             let context = egui::Context::default();
             let mut message = String::new();
             while exporter.busy() || message.is_empty() {
-                let _ = context.run(Default::default(), |ctx| {
+                let _ = procerion_ui::preview::run(&context, Default::default(), |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| exporter.show_status(ui));
                 });
                 if !exporter.busy() {

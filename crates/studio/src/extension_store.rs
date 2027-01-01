@@ -272,7 +272,7 @@ fn tile(painter: &Painter, rect: Rect, item: &Item) {
 fn cut(ui: &egui::Ui, text: &str, size: f32, color: Color32, width: f32, rows: usize) -> Arc<egui::Galley> {
     let mut job = egui::text::LayoutJob::simple(text.to_owned(), FontId::proportional(size), color, width);
     job.wrap.max_rows = rows;
-    ui.fonts(|f| f.layout_job(job))
+    ui.fonts_mut(|f| f.layout_job(job))
 }
 
 enum Done {
@@ -438,15 +438,15 @@ impl Store {
         self.messages(ui, installed);
         ui.add_space(6.);
         if ui.available_width() >= 760. {
-            let scope = ui.id();
-            egui::SidePanel::left(scope.with("extension-navigation"))
-                .exact_width(214.)
+            let scope = ui.scope_id();
+            egui::Panel::left(scope.with("extension-navigation"))
+                .exact_size(214.)
                 .resizable(false)
                 .frame(egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 10, top: 2, bottom: 0 }))
-                .show_inside(ui, |ui| self.navigation(ui));
+                .show(ui, |ui| self.navigation(ui));
             egui::CentralPanel::default()
                 .frame(egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 0, top: 2, bottom: 0 }))
-                .show_inside(ui, |ui| self.content(ui, installed, &mut wanted));
+                .show(ui, |ui| self.content(ui, installed, &mut wanted));
         } else {
             self.filter_choice(ui);
             self.content(ui, installed, &mut wanted);
@@ -467,7 +467,7 @@ impl Store {
                 let search = ui.add(
                     theme::field(&mut self.search)
                         .hint_text(theme::hint(tr("Search extensions…")))
-                        .desired_width(220.),
+                        .desired_width(232.),
                 );
                 if search.changed() {
                     self.shown = None;
@@ -478,15 +478,15 @@ impl Store {
                     *installed = crate::packages::discover();
                     self.refresh(ui.ctx());
                 }
-                ui.menu_button(tr("From a file"), |ui| {
+                procerion_ui::menu::button(ui, tr("From a file"), |ui| {
                     if ui.button(tr("Install a package (.zip)…")).clicked() {
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                         if let Some(path) = rfd::FileDialog::new().add_filter(tr("Extension package"), &["zip"]).pick_file() {
                             self.preview_file(path, ui.ctx());
                         }
                     }
                     if ui.button(tr("Install from a folder (package.toml)…")).clicked() {
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                         if let Some(path) = rfd::FileDialog::new().add_filter("package.toml", &["toml"]).pick_file() {
                             self.preview_file(path, ui.ctx());
                         }
@@ -498,7 +498,7 @@ impl Store {
                             .on_hover_text(format("Packages you install go here: {}", &[&folder.display().to_string()]))
                             .clicked()
                         {
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                             if let Err(error) = crate::user_templates::reveal(&folder) {
                                 self.message = Some((false, error));
                             }
@@ -633,7 +633,7 @@ impl Store {
 
     fn card(&mut self, ui: &mut egui::Ui, item: &Item, size: egui::Vec2) {
         let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &item.name));
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &item.name));
         let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
         let active = response.hovered() || response.has_focus();
         let edge = if active { theme::accent() } else { theme::border() };
@@ -1013,7 +1013,7 @@ mod tests {
 
     fn frame(store: &mut Store, ctx: &egui::Context, installed: &mut RuntimeCatalog, events: Vec<egui::Event>) -> Vec<(String, egui::Pos2)> {
         let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1100., 760.))), events, ..Default::default() };
-        let output = ctx.run(input, |ctx| {
+        let output = procerion_ui::preview::run(ctx, input, |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| store.show(ui, installed));
         });
         output

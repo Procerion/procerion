@@ -55,15 +55,15 @@ pub fn more(ui: &mut egui::Ui, hidden: &[(crate::icons::Icon, String)]) -> Optio
         ui.spacing_mut().button_padding.x = 8.;
         // Room for the arrow, which is drawn: the font has no such small one.
         let label = format!("{}     ", hidden.len());
-        let response = egui::menu::menu_custom_button(
+        let response = procerion_ui::menu::from_button(
             ui,
             egui::Button::new(label)
                 .frame(false)
                 .min_size(egui::vec2(MORE - 4., crate::theme::TAB)),
             |ui| {
-                ui.set_min_width(220.);
+                ui.set_width(240.);
                 egui::ScrollArea::vertical()
-                    .max_height(ui.ctx().screen_rect().height() * 0.7)
+                    .max_height(ui.ctx().content_rect().height() * 0.7)
                     .show(ui, |ui| {
                         for (index, (icon, title)) in hidden.iter().enumerate() {
                             let response = ui.add(
@@ -78,7 +78,7 @@ pub fn more(ui: &mut egui::Ui, hidden: &[(crate::icons::Icon, String)]) -> Optio
                             crate::icons::paint(ui, picture, *icon);
                             if response.clicked() {
                                 chosen = Some(index);
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         }
                     });
@@ -182,19 +182,19 @@ pub fn show(ui: &mut egui::Ui, icon: crate::icons::Icon, title: &str, active: bo
     }
     let mut split = None;
     let mut close_from_menu = false;
-    response.context_menu(|ui| {
+    procerion_ui::menu::context(&response, |ui| {
         if ui.button(crate::i18n::tr("Open beside")).clicked() {
             split = Some(false);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         if ui.button(crate::i18n::tr("Open below")).clicked() {
             split = Some(true);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         ui.separator();
         if ui.button(crate::i18n::tr("Lukk")).clicked() {
             close_from_menu = true;
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     });
     if response.dragged() {
@@ -263,7 +263,7 @@ mod tests {
             };
             let mut action = Action::default();
             let mut rect = egui::Rect::NOTHING;
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     let before = ui.cursor().min;
                     action = show(ui, crate::icons::Icon::St, "Main (PRG)", false);

@@ -85,13 +85,13 @@ impl LogView {
         let tr = crate::i18n::tr;
         let mut open = true;
         egui::Window::new(crate::i18n::format("Logg · {}", &[&name]))
-            .id(egui::Id::new("service-log-window"))
+            .id(egui::Id::unique("service-log-window"))
             .open(&mut open)
             .default_size([760.0, 420.0])
             .resizable(true)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.add(crate::theme::field(&mut self.filter).hint_text(crate::theme::hint(tr("Søk i loggen …"))).desired_width(240.0));
+                    ui.add(crate::theme::field(&mut self.filter).hint_text(crate::theme::hint(tr("Søk i loggen …"))).desired_width(252.0));
                     ui.checkbox(&mut self.follow, tr("Følg nyeste linje"));
                     if ui.button(tr("Kopier")).on_hover_text(tr("Kopierer linjene som vises, med tid.")).clicked() {
                         ui.ctx().copy_text(self.text());

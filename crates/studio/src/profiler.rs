@@ -223,7 +223,7 @@ impl crate::Studio {
         }
         let mut open = true;
         egui::Window::new(tr("Profiler"))
-            .id(egui::Id::new("profiler-window"))
+            .id(egui::Id::unique("profiler-window"))
             .open(&mut open)
             .default_size([820.0, 480.0])
             .resizable(true)
@@ -493,7 +493,9 @@ mod tests {
         // The window draws without a connection and says what to do.
         studio.profiler.open = true;
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| studio.profiler_window(ctx));
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
+            studio.profiler_window(ctx)
+        });
         assert!(studio.profiler.open);
         let text = studio.project_text().unwrap();
         assert!(text.contains("profile = true"), "{text}");

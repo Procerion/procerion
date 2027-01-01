@@ -368,7 +368,6 @@ impl Model {
         }
         let Some(cursor) = output
             .cursor_range
-            .map(|range| range.as_ccursor_range())
             .filter(|range| range.primary.index == range.secondary.index)
         else {
             return;
@@ -376,7 +375,7 @@ impl Model {
         let painter = ui
             .painter()
             .with_clip_rect(ui.clip_rect().intersect(output.text_clip_rect));
-        for range in self.occurrences(source, cursor.primary.index) {
+        for range in self.occurrences(source, cursor.primary.index.0) {
             let color = if self.access_at(source, range.start) == Some(Access::Write) {
                 crate::theme::accent()
             } else {
@@ -384,11 +383,11 @@ impl Model {
             };
             let start = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(range.start))
+                .pos_from_cursor(egui::text::CCursor::new(range.start))
                 .translate(output.galley_pos.to_vec2());
             let end = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(range.end))
+                .pos_from_cursor(egui::text::CCursor::new(range.end))
                 .translate(output.galley_pos.to_vec2());
             let rect = egui::Rect::from_min_max(start.min, egui::pos2(end.left(), start.bottom()));
             if painter.clip_rect().intersects(rect) {
@@ -418,19 +417,19 @@ impl Model {
         let cursor = output
             .galley
             .cursor_from_pos(pointer - output.galley_pos)
-            .ccursor
-            .index;
+            .index
+            .0;
         let item = self
             .items
             .iter()
             .find(|item| item.range.start <= cursor && cursor <= item.range.end)?;
         let start = output
             .galley
-            .pos_from_ccursor(egui::text::CCursor::new(item.range.start))
+            .pos_from_cursor(egui::text::CCursor::new(item.range.start))
             .translate(output.galley_pos.to_vec2());
         let end = output
             .galley
-            .pos_from_ccursor(egui::text::CCursor::new(item.range.end))
+            .pos_from_cursor(egui::text::CCursor::new(item.range.end))
             .translate(output.galley_pos.to_vec2());
         let rect = egui::Rect::from_min_max(start.min, egui::pos2(end.left(), start.bottom()));
         if !rect.contains(pointer) {
@@ -577,17 +576,17 @@ mod tests {
         assert_eq!(model.next_occurrence(source, write, false), Some(read));
         let ctx = egui::Context::default();
         let mut text = source.to_owned();
-        let output = ctx.run(egui::RawInput::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let id = ui.make_persistent_id("write-occurrence-test");
                 ui.memory_mut(|memory| memory.request_focus(id));
-                let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+                let mut state = egui::text_edit::TextEditState::load(ui, id).unwrap_or_default();
                 state
                     .cursor
                     .set_char_range(Some(egui::text::CCursorRange::one(
                         egui::text::CCursor::new(write + 2),
                     )));
-                state.store(ctx, id);
+                state.store(ui, id);
                 let output = egui::TextEdit::multiline(&mut text)
                     .id(id)
                     .code_editor()
@@ -657,17 +656,17 @@ mod tests {
         assert_eq!(model.occurrences(&format!("{source} "), at).count(), 0);
         let ctx = egui::Context::default();
         let mut text = source.to_owned();
-        let output = ctx.run(egui::RawInput::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let id = ui.make_persistent_id("occurrence-test");
                 ui.memory_mut(|memory| memory.request_focus(id));
-                let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+                let mut state = egui::text_edit::TextEditState::load(ui, id).unwrap_or_default();
                 state
                     .cursor
                     .set_char_range(Some(egui::text::CCursorRange::one(
                         egui::text::CCursor::new(at + 2),
                     )));
-                state.store(ctx, id);
+                state.store(ui, id);
                 let output = egui::TextEdit::multiline(&mut text)
                     .id(id)
                     .code_editor()
@@ -715,14 +714,13 @@ mod tests {
         let render = |text: &str, events, modifiers| {
             let mut request = None;
             let mut position = egui::Pos2::ZERO;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
                         egui::vec2(900., 600.),
                     )),
-                    events,
-                    modifiers,
+                    events: procerion_ui::preview::held(modifiers, events),
                     ..Default::default()
                 },
                 |ctx| {
@@ -735,7 +733,7 @@ mod tests {
                             .show(ui);
                         position = output
                             .galley
-                            .pos_from_ccursor(egui::text::CCursor::new(cursor + 1))
+                            .pos_from_cursor(egui::text::CCursor::new(cursor + 1))
                             .translate(output.galley_pos.to_vec2())
                             .center();
                         request = model.show(ui, &output, &text, id);

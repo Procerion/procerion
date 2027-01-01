@@ -1528,7 +1528,7 @@ mod tests {
     fn every_kind_paints_without_panicking_at_minimum_and_default_size() {
         let ctx = egui::Context::default();
         let colors = Colors::from(&egui::Visuals::dark());
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             let painter = ctx.layer_painter(egui::LayerId::background());
             for kind in Kind::ALL {
                 for (width, height) in [kind.minimum_size(), kind.default_size()] {

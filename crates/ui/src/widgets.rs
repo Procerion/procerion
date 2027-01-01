@@ -98,11 +98,11 @@ pub fn dialog(
     width: f32,
     contents: impl FnOnce(&mut egui::Ui),
 ) -> bool {
-    let frame = egui::Frame::popup(&ctx.style()).inner_margin(16.);
-    egui::Modal::new(egui::Id::new(("dialog", title)))
+    let frame = egui::Frame::popup(&ctx.global_style()).inner_margin(16.);
+    egui::Modal::new(egui::Id::unique(("dialog", title)))
         .frame(frame)
         .show(ctx, |ui| {
-            ui.set_width(width.min(ctx.screen_rect().width() - 60.));
+            ui.set_width(width.min(ctx.content_rect().width() - 60.));
             ui.label(RichText::new(title).size(16.).strong());
             ui.add_space(4.);
             contents(ui);
@@ -123,7 +123,7 @@ pub fn card_with<R>(
     contents: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
     // The page may keep more room between its cards than there is inside them.
-    let spacing = ui.ctx().style().spacing.item_spacing;
+    let spacing = ui.ctx().global_style().spacing.item_spacing;
     egui::Frame::new()
         .fill(panel())
         .stroke(Stroke::new(1_f32, border()))
@@ -188,7 +188,7 @@ pub fn header<R>(
     [about, help]: [&str; 2],
     commands: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
-    let id = egui::Id::new(("page-help", title));
+    let id = egui::Id::unique(("page-help", title));
     let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
     ui.add_space(2.);
     let inner = ui
@@ -211,9 +211,7 @@ pub fn header<R>(
                         .min_size(vec2(20., 20.))
                         .small(),
                 );
-                button.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::WidgetType::Button, true, about)
-                });
+                button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, about));
                 if button.on_hover_text(help).clicked() {
                     open = !open;
                 }

@@ -268,7 +268,7 @@ impl BusDevices {
             &[&crate::io_topology::bus_name(&self.protocol)],
         );
         egui::Window::new(title)
-            .id(egui::Id::new(("bus-devices", self.device, &self.protocol)))
+            .id(egui::Id::unique(("bus-devices", self.device, &self.protocol)))
             .open(&mut open)
             .default_width(720.)
             .resizable(true)
@@ -280,7 +280,7 @@ impl BusDevices {
                 let busy = self.waiting.is_some() || runtime.busy();
                 ui.horizontal(|ui| {
                     ui.label(tr("Nettverkskort på PLS-en"));
-                    ui.add(crate::theme::field(&mut self.interface).desired_width(90.))
+                    ui.add(crate::theme::field(&mut self.interface).desired_width(102.))
                         .on_hover_text(tr("På WAGO PFC200 er X1 og X2 i broen br0."));
                     if ui.add_enabled(!busy && !self.interface.trim().is_empty(), egui::Button::new(tr("Skann"))).clicked() {
                         self.scan(runtime);
@@ -348,13 +348,13 @@ impl BusDevices {
                 egui::Grid::new("bus-devices-setting").num_columns(3).spacing([10., 6.]).show(ui, |ui| {
                     ui.label(tr("Stasjonsnavn"));
                     ui.horizontal(|ui| {
-                        ui.add(crate::theme::field(&mut self.name).desired_width(220.).hint_text(crate::theme::hint("ahu-1")));
+                        ui.add(crate::theme::field(&mut self.name).desired_width(232.).hint_text(crate::theme::hint("ahu-1")));
                         if !self.stations.is_empty() {
-                            ui.menu_button(tr("Fra prosjektet"), |ui| {
+                            procerion_ui::menu::button(ui, tr("Fra prosjektet"), |ui| {
                                 for (station, coupler) in &self.stations {
                                     if ui.button(format!("{station} · {coupler}")).clicked() {
                                         self.name = station.clone();
-                                        ui.close_menu();
+                                        procerion_ui::menu::close(ui);
                                     }
                                 }
                             })
@@ -375,11 +375,11 @@ impl BusDevices {
                     ui.end_row();
                     ui.label(tr("IP-adresse"));
                     ui.horizontal(|ui| {
-                        ui.add(crate::theme::field(&mut self.ip).desired_width(110.).hint_text(crate::theme::hint("192.168.10.61")));
+                        ui.add(crate::theme::field(&mut self.ip).desired_width(122.).hint_text(crate::theme::hint("192.168.10.61")));
                         ui.label(tr("maske"));
-                        ui.add(crate::theme::field(&mut self.mask).desired_width(110.));
+                        ui.add(crate::theme::field(&mut self.mask).desired_width(122.));
                         ui.label(tr("gateway"));
-                        ui.add(crate::theme::field(&mut self.gateway).desired_width(110.).hint_text(crate::theme::hint(tr("ingen"))));
+                        ui.add(crate::theme::field(&mut self.gateway).desired_width(122.).hint_text(crate::theme::hint(tr("ingen"))));
                     });
                     let taken = address_taken_by(&self.devices, &mac, &self.ip).map(|d| text(d, "mac").to_owned());
                     ui.horizontal(|ui| {

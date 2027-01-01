@@ -996,7 +996,7 @@ struct Search {
 }
 
 fn fold_key() -> Id {
-    Id::new("ribbon-folded")
+    Id::unique("ribbon-folded")
 }
 
 /// Folded to the row of tabs: the user's choice, kept between sessions.
@@ -1421,7 +1421,7 @@ impl Studio {
                         .clicked()
                     {
                         self.active = tab;
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             }
@@ -1435,7 +1435,7 @@ impl Studio {
                         device_tools::buttons(ui, device, self.project_path.as_deref())
                     {
                         self.tool_message = Some(outcome);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             }
@@ -1493,35 +1493,35 @@ impl Studio {
     }
 
     /// The tabs' row, and under it the chosen tab's commands.
-    pub(super) fn ribbon_ui(&mut self, ctx: &egui::Context) {
-        self.follow_diagram(ctx);
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F1)) {
-            set_folded(ctx, !folded(ctx));
+    pub(super) fn ribbon_ui(&mut self, ui: &mut Ui) {
+        self.follow_diagram(ui);
+        if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F1)) {
+            set_folded(ui, !folded(ui));
             self.ribbon.peek = false;
         }
-        let row = egui::TopBottomPanel::top("ribbon-tabs")
-            .exact_height(TABS)
+        let row = egui::Panel::top("ribbon-tabs")
+            .exact_size(TABS)
             .frame(
                 egui::Frame::new()
                     .fill(theme::header())
                     .inner_margin(egui::Margin::symmetric(8, 2)),
             )
-            .show(ctx, |ui| self.ribbon_tabs(ui))
+            .show(ui, |ui| self.ribbon_tabs(ui))
             .response
             .rect;
         let frame = egui::Frame::new()
             .fill(theme::toolbar())
             .inner_margin(egui::Margin::symmetric(8, 3));
-        if !folded(ctx) {
-            egui::TopBottomPanel::top("ribbon-body")
-                .exact_height(BODY + 6.0)
+        if !folded(ui) {
+            egui::Panel::top("ribbon-body")
+                .exact_size(BODY + 6.0)
                 .frame(frame)
-                .show(ctx, |ui| self.ribbon_body(ui));
+                .show(ui, |ui| self.ribbon_body(ui));
         } else if self.ribbon.peek {
-            let area = egui::Area::new(Id::new("ribbon-peek"))
+            let area = egui::Area::new(Id::unique("ribbon-peek"))
                 .order(egui::Order::Foreground)
                 .fixed_pos(row.left_bottom())
-                .show(ctx, |ui| {
+                .show(ui, |ui| {
                     frame
                         .shadow(ui.style().visuals.popup_shadow)
                         .show(ui, |ui| {
@@ -1531,7 +1531,7 @@ impl Studio {
                         });
                 });
             // A click in the work area puts it away; its menus lie over it in the same order.
-            let outside = ctx
+            let outside = ui
                 .input(|i| {
                     i.pointer
                         .primary_pressed()
@@ -1541,11 +1541,11 @@ impl Studio {
                 .is_some_and(|at| {
                     !area.response.rect.contains(at)
                         && !row.contains(at)
-                        && ctx
+                        && ui
                             .layer_id_at(at)
                             .is_none_or(|layer| layer.order < egui::Order::Foreground)
                 });
-            if outside || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            if outside || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                 self.ribbon.peek = false;
             }
         }
@@ -1554,7 +1554,7 @@ impl Studio {
     fn ribbon_tabs(&mut self, ui: &mut Ui) {
         let folded = folded(ui.ctx());
         let mut run = None;
-        egui::menu::bar(ui, |ui| {
+        egui::containers::menu::MenuBar::new().ui(ui, |ui| {
             let wide = ui.available_width() >= 1180.0;
             if wide {
                 crate::branding::head(ui, 22.);
@@ -1564,7 +1564,7 @@ impl Studio {
             let file = egui::Button::new(egui::RichText::new(tr("Fil")).size(13.5))
                 .frame(false)
                 .min_size(Vec2::new(0.0, TABS - 4.0));
-            egui::menu::menu_custom_button(ui, file, |ui| self.file_menu(ui));
+            procerion_ui::menu::from_button(ui, file, |ui| self.file_menu(ui));
             for tab in RibbonTab::shown(self.ribbon.context) {
                 let shown = self.ribbon.tab == tab && (!folded || self.ribbon.peek);
                 let response = ribbon_tab(ui, shown, tab.of_document(), tab.label());
@@ -1644,7 +1644,7 @@ impl Studio {
     ) {
         let label = self.command_label(command);
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Button, state.enabled, label)
+            egui::WidgetInfo::labeled(egui::Role::Button, state.enabled, label)
         });
         let mut painter = ui.painter().clone();
         if !state.enabled {
@@ -1749,13 +1749,13 @@ impl Studio {
                     for slot in slots {
                         let rect = slot.rect.translate(Vec2::new(x, area.top()));
                         let state = self.command_state(slot.command);
-                        let id = ui.id().with((index, slot.command));
+                        let id = ui.scope_id().with((index, slot.command));
                         if slot.command.is_menu() && state.enabled {
                             let mut child =
                                 ui.new_child(egui::UiBuilder::new().id_salt(id).max_rect(rect));
                             let button = egui::Button::new("").frame(false).min_size(rect.size());
                             let response =
-                                egui::menu::menu_custom_button(&mut child, button, |ui| {
+                                procerion_ui::menu::from_button(&mut child, button, |ui| {
                                     self.command_menu(slot.command, ui)
                                 })
                                 .response;
@@ -1831,7 +1831,7 @@ impl Studio {
             )
         });
         let mut run = None;
-        let modal = egui::Modal::new(Id::new("command-search")).show(ctx, |ui| {
+        let modal = egui::Modal::new(Id::unique("command-search")).show(ctx, |ui| {
             ui.set_width(520.0);
             let field = ui.add(
                 crate::theme::field(&mut search.text)
@@ -1952,7 +1952,7 @@ fn ribbon_tab(ui: &mut Ui, selected: bool, accent: bool, label: &str) -> egui::R
     let width = text_width(ui, label, 13.5) + 18.0;
     let (rect, response) = ui.allocate_exact_size(Vec2::new(width, TABS - 4.0), Sense::click());
     response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label)
+        egui::WidgetInfo::selected(egui::Role::Button, true, selected, label)
     });
     if selected {
         ui.painter().rect_filled(rect, 3.0, theme::toolbar());
@@ -2009,11 +2009,10 @@ mod tests {
             .unwrap_or_default();
         let input = egui::RawInput {
             screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, size)),
-            events,
-            modifiers,
+            events: procerion_ui::preview::held(modifiers, events),
             ..Default::default()
         };
-        ctx.run(input, |ctx| {
+        procerion_ui::preview::run(ctx, input, |ctx| {
             studio.ribbon_ui(ctx);
             egui::CentralPanel::default().show(ctx, |_| {});
             studio.command_search_window(ctx);
@@ -2023,6 +2022,8 @@ mod tests {
     fn texts(output: &egui::FullOutput) -> Vec<(String, Rect)> {
         fn walk(shape: &egui::Shape, out: &mut Vec<(String, Rect)>) {
             match shape {
+                // An empty text has no place.
+                egui::Shape::Text(t) if t.galley.text().is_empty() => {}
                 egui::Shape::Text(t) => {
                     out.push((t.galley.text().to_owned(), t.visual_bounding_rect()))
                 }
@@ -2166,7 +2167,7 @@ mod tests {
             events,
             ..Default::default()
         };
-        ctx.run(input, |ctx| {
+        procerion_ui::preview::run(ctx, input, |ctx| {
             studio.ribbon_ui(ctx);
             studio.dock(ctx, None);
         })
@@ -2447,7 +2448,7 @@ mod tests {
             }
             studio = self::studio();
         }
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 for group in RibbonTab::ALL.iter().flat_map(|tab| tab.groups()) {
                     for level in [Level::Full, Level::Small] {

@@ -133,7 +133,7 @@ impl DevicePicker {
         let mut result = None;
         let mut close = false;
         egui::Window::new(crate::i18n::tr("Legg til enhet"))
-            .id(egui::Id::new("add-device-dialog")).open(&mut open)
+            .id(egui::Id::unique("add-device-dialog")).open(&mut open)
             .collapsible(false).default_width(960.0).min_width(650.0)
             .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
             .show(ctx, |ui| {
@@ -144,7 +144,7 @@ impl DevicePicker {
                 ui.horizontal(|ui| { icons::icon(ui,Icon::Plus); ui.label(crate::i18n::format("Legg til under {}", &[project])); });
                 ui.separator();
                 ui.horizontal(|ui| {
-                    ui.add(crate::theme::field(&mut self.search).hint_text(crate::theme::hint(crate::i18n::tr("Søk etter modell, navn eller leverandør …"))).desired_width(380.0));
+                    ui.add(crate::theme::field(&mut self.search).hint_text(crate::theme::hint(crate::i18n::tr("Søk etter modell, navn eller leverandør …"))).desired_width(392.0));
                     ui.label(crate::i18n::tr("Leverandør"));
                     let vendors: std::collections::BTreeSet<_> = models.iter().map(|m| m.model.vendor.as_str()).collect();
                     egui::ComboBox::from_id_salt("model-vendor").selected_text(if self.vendor.is_empty() { crate::i18n::tr("Alle leverandører") } else { &self.vendor }).show_ui(ui, |ui| {
@@ -208,7 +208,7 @@ impl DevicePicker {
             let mut clicked = false;
             cell(ui, MODEL_CELL, |ui| {
                 clicked = ui
-                    .add(egui::SelectableLabel::new(
+                    .add(egui::Button::selectable(
                         self.selected.as_deref() == Some(&model.key()),
                         model.model.name_in(crate::i18n::code()),
                     ))

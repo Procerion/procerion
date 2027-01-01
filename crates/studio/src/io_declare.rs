@@ -350,7 +350,7 @@ impl Studio {
         open: bool,
         request: Option<crate::runtime_io::DintDeclarationRequest>,
     ) -> Option<Plan> {
-        let id = egui::Id::new(("io-located-dints", self.active_device));
+        let id = egui::Id::unique(("io-located-dints", self.active_device));
         if let Some(request) = request.as_ref() {
             if self.current_runtime().runtime_io.as_ref() != Some(&request.config)
                 || !self
@@ -563,14 +563,14 @@ mod tests {
                         modifiers: egui::Modifiers::NONE,
                     });
                 }
-                let _ = ctx.run(input, |ctx| {
+                let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
                         assert!(studio
                             .io_dint_declaration_dialog(ui, toolbar && frame == 0, request.take())
                             .is_none());
                     });
                 });
-                let id = egui::Id::new(("io-located-dints", None::<u64>));
+                let id = egui::Id::unique(("io-located-dints", None::<u64>));
                 assert_eq!(
                     ctx.data_mut(|data| data.get_temp::<DintDraft>(id))
                         .is_some(),
@@ -601,14 +601,14 @@ mod tests {
         };
         let ctx = egui::Context::default();
         let mut request = Some(request);
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 assert!(studio
                     .io_dint_declaration_dialog(ui, false, request.take())
                     .is_none());
             });
         });
-        let id = egui::Id::new(("io-located-dints", None::<u64>));
+        let id = egui::Id::unique(("io-located-dints", None::<u64>));
         let draft = ctx.data_mut(|data| data.get_temp::<DintDraft>(id)).unwrap();
         assert_eq!((draft.first, draft.count), (104, 1));
         assert!(draft.matches(&studio));
@@ -625,7 +625,7 @@ mod tests {
             first: 104,
             count: 1,
         });
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 assert!(studio
                     .io_dint_declaration_dialog(ui, false, request.take())
@@ -824,7 +824,7 @@ mod tests {
         }));
         assert_eq!(studio.active, Tab::Main);
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 studio
                     .editor
@@ -840,7 +840,7 @@ mod tests {
             after,
             selection
         }));
-        let _ = ctx.run(
+        let _ = procerion_ui::preview::run(&ctx, 
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -886,7 +886,7 @@ mod tests {
         }));
         assert_eq!(studio.active, Tab::Main);
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 studio
                     .editor
@@ -902,7 +902,7 @@ mod tests {
             after,
             selection
         }));
-        let _ = ctx.run(
+        let _ = procerion_ui::preview::run(&ctx, 
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -961,7 +961,7 @@ mod tests {
         }));
         assert_eq!(studio.active, Tab::Object(0));
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let object = &mut studio.objects[0];
                 object

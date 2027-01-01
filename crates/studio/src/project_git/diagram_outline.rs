@@ -242,7 +242,7 @@ pub(super) fn show(
         }
     });
     ui.ctx().data_mut(|d| {
-        d.insert_temp(state_id.with("tree-offset"), output.state.offset.y);
+        d.insert_temp(state_id.with("tree-offset"), output.state.clamped_offset().y);
         d.insert_temp(state_id.with("tree-height"), output.inner_rect.height());
         d.insert_temp(key, closed);
         d.insert_temp(signature_id, signature.to_owned());
@@ -317,7 +317,7 @@ mod tests {
         let b = change(Some(2), "PLC B", "Second", 0);
         let list = vec![(0, &a), (1, &b)];
         let ctx = egui::Context::default();
-        let id = egui::Id::new("outline-test");
+        let id = egui::Id::unique("outline-test");
         ctx.data_mut(|d| d.insert_temp(id.with("closed-groups"), group_keys(&list)));
         reveal(&ctx, id, &b.location);
         let closed = ctx.data_mut(|d| {
@@ -348,7 +348,7 @@ mod tests {
             .collect();
         let list: Vec<_> = changes.iter().enumerate().collect();
         let ctx = egui::Context::default();
-        let id = egui::Id::new("scroll-to-network");
+        let id = egui::Id::unique("scroll-to-network");
         let mut selected = 199;
         ctx.data_mut(|d| {
             d.insert_temp(id.with("closed-groups"), group_keys(&list));
@@ -356,7 +356,7 @@ mod tests {
         });
         reveal(&ctx, id, &changes[199].location);
         let draw = |selected: &mut usize, list: &[(usize, &Change)], signature: &str| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -395,9 +395,9 @@ mod tests {
     fn initial_selection_keeps_project_and_pou_headers_in_view() {
         let change = change(Some(1), "PLC A", "Control", 0);
         let ctx = egui::Context::default();
-        let id = egui::Id::new("initial-tree-offset");
+        let id = egui::Id::unique("initial-tree-offset");
         let mut selected = 0;
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, &[(0, &change)], &mut selected, id, "all")
             });

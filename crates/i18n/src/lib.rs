@@ -281,7 +281,7 @@ pub fn menu(ui: &mut egui::Ui) {
                 set_index(i);
                 let _ = save_language_file();
                 ui.ctx().request_repaint();
-                ui.close_menu();
+                ui.close();
             }
         }
     });

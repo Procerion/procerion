@@ -236,7 +236,7 @@ impl Preview {
         let reveal = std::mem::take(&mut self.reveal);
         let mut clicked = None;
         let response = egui::Modal::new(id.with("spacing-preview")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 60.).clamp(220., 850.));
+            ui.set_width((ctx.content_rect().width() - 60.).clamp(220., 850.));
             ui.heading(match self.kind { Kind::AssignmentSpacing => crate::i18n::tr("Preview Assignment Spacing"), Kind::Reindent => "Preview Reindentation", Kind::Replacement(_) => "Preview Replace All" });
             ui.weak(if self.selection_only { crate::i18n::tr("Scope: complete selected lines") } else { "Scope: entire document" });
             if let Kind::Replacement(count)=self.kind {ui.weak(crate::i18n::format("{} proposed replacements before line selection. Included lines apply all their proposed replacements.", &[&count.to_string()]));}
@@ -255,7 +255,7 @@ impl Preview {
                 });
                 if self.total > 200 { ui.weak(crate::i18n::format("Showing changes {}–{} of {}. Navigation loads further changes.", &[&(self.page * 200 + 1).to_string(), &((self.page * 200 + self.rows.len()).min(self.total)).to_string(), &self.total.to_string()])); }
                 ui.weak(crate::i18n::tr("↑ / ↓ navigate · Space includes/excludes · Enter opens source"));
-                egui::ScrollArea::both().max_height((ctx.screen_rect().height() * 0.55).min(480.)).show(ui, |ui| {
+                egui::ScrollArea::both().max_height((ctx.content_rect().height() * 0.55).min(480.)).show(ui, |ui| {
                     for (offset, (line, before, after)) in self.rows.iter().enumerate() {
                         let index = self.page * 200 + offset;
                         let group = ui.vertical(|ui| {

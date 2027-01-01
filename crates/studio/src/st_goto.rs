@@ -75,6 +75,8 @@ impl GoTo {
                     egui::text::CCursor::new(self.line.chars().count()),
                 )));
             state.store(ui.ctx(), id);
+            // egui lets go of a selection in a field without the keyboard.
+            ui.memory_mut(|m| m.request_focus(id));
         }
         let focused = ui.memory(|m| m.has_focus(id));
         let mut go =
@@ -89,7 +91,7 @@ impl GoTo {
             let response = ui.add(
                 crate::theme::field(&mut self.line)
                     .id(id)
-                    .desired_width(125.)
+                    .desired_width(137.)
                     .hint_text(crate::theme::hint(crate::i18n::tr("linje:kolonne")))
                     .char_limit(32),
             );
@@ -126,17 +128,21 @@ mod tests {
         let ctx = egui::Context::default();
         let mut goto = GoTo::default();
         goto.open();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 assert!(goto.show(ui, "abc\nxy", 5).is_none());
                 let id = ui.make_persistent_id("st-goto-line");
-                let selection = egui::text_edit::TextEditState::load(ctx, id)
+                let selection = egui::text_edit::TextEditState::load(ui, id)
                     .unwrap()
                     .cursor
                     .char_range()
                     .unwrap();
                 assert_eq!(
-                    selection.primary.index.abs_diff(selection.secondary.index),
+                    selection
+                        .primary
+                        .index
+                        .0
+                        .abs_diff(selection.secondary.index.0),
                     3
                 );
             });

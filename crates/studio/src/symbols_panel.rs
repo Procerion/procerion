@@ -76,7 +76,7 @@ impl Symbols {
                                     item.signature
                                 ))
                                 .on_disabled_hover_text(&item.signature);
-                            response.context_menu(|ui| {
+                            procerion_ui::menu::context(&response, |ui| {
                                 if ui
                                     .add_enabled(
                                         !stale
@@ -92,7 +92,7 @@ impl Symbols {
                                     .clicked()
                                 {
                                     self.reference_request = Some(item.clone());
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                                 if item.kind == "variable" {
                                     let global = item.scope.eq_ignore_ascii_case("GLOBAL");

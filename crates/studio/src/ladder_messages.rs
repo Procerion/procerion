@@ -180,7 +180,7 @@ mod tests {
         let id = studio.objects[0].ladder_editor_id();
         assert_eq!(studio.ladder_messages(&ctx).len(), 2);
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -190,8 +190,8 @@ mod tests {
                     ..Default::default()
                 },
                 |ctx| {
-                    egui::TopBottomPanel::bottom("both-issues")
-                        .exact_height(250.)
+                    egui::Panel::bottom("both-issues")
+                        .exact_size(250.)
                         .show(ctx, |ui| studio.messages(ui));
                     egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
                 },
@@ -249,7 +249,7 @@ mod tests {
             let message = studio.ladder_messages(&ctx)[0].issue.message.clone();
             let mut output = None;
             for _ in 0..2 {
-                output = Some(ctx.run(
+                output = Some(procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -258,8 +258,8 @@ mod tests {
                         ..Default::default()
                     },
                     |ctx| {
-                        egui::TopBottomPanel::bottom("messages-regression")
-                            .exact_height(160.)
+                        egui::Panel::bottom("messages-regression")
+                            .exact_size(160.)
                             .show(ctx, |ui| studio.messages(ui));
                         egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
                     },
@@ -296,7 +296,7 @@ mod tests {
         let original = studio.objects[0].ladder.clone();
         let id = studio.objects[0].ladder_editor_id();
         let render = |studio: &mut Studio, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -306,8 +306,8 @@ mod tests {
                     ..Default::default()
                 },
                 |ctx| {
-                    egui::TopBottomPanel::bottom("message-panel-test")
-                        .exact_height(160.)
+                    egui::Panel::bottom("message-panel-test")
+                        .exact_size(160.)
                         .show(ctx, |ui| studio.messages(ui));
                     egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
                 },

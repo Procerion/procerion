@@ -912,8 +912,8 @@ mod tests {
             let mut did = None;
             for events in [vec![], vec![egui::Event::PointerMoved(at)], vec![button(true)], vec![button(false)]] {
                 let input = egui::RawInput { screen_rect: Some(screen), events, ..Default::default() };
-                let _ = ctx.run(input, |ctx| {
-                    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx, |ui| did = show(ui, ui.id().with("x"), panel, None).or(did.take()));
+                let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
+                    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx, |ui| did = show(ui, ui.scope_id().with("x"), panel, None).or(did.take()));
                 });
             }
             did

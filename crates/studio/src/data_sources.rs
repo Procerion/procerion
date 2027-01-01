@@ -962,16 +962,16 @@ impl Studio {
             self.select_device(Some(id));
             self.open(Tab::DataSources);
         }
-        response.context_menu(|ui| {
+        procerion_ui::menu::context(&response, |ui| {
             if ui.button(tr("Åpne")).clicked() {
                 self.select_device(Some(id));
                 self.open(Tab::DataSources);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             if ui.button(tr("Slett …")).clicked() {
                 self.data_view.remove = Some(id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
     }
@@ -982,7 +982,7 @@ impl Studio {
             return;
         };
         let (mut keep, mut decided) = (true, false);
-        egui::Window::new(tr("Delete the data sources")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+        egui::Window::new(tr("Delete the data sources")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut keep)
@@ -1235,7 +1235,7 @@ fn zone_choice(ui: &mut egui::Ui, zone: &mut String, own: &mut bool) {
         ui.add(
             crate::theme::field(zone)
                 .hint_text(crate::theme::hint("CET-1CEST,M3.5.0,M10.5.0/3"))
-                .desired_width(220.0),
+                .desired_width(232.0),
         );
         if let Err(error) = url_template::parse_zone(zone) {
             ui.colored_label(crate::theme::error(), error);
@@ -1279,7 +1279,7 @@ fn web_page(
             view.selected = settings.sources.len() - 1;
         }
         if settings.sources.len() < client::MAX_SOURCES {
-            ui.menu_button(tr("From an example…"), |ui| {
+            procerion_ui::menu::button(ui, tr("From an example…"), |ui| {
                 ui.set_max_width(460.0);
                 ui.weak(tr("Makes the whole source, adds the library whose block takes the series, and declares and calls the blocks in the program above."));
                 for example in crate::data_examples::EXAMPLES {
@@ -1289,7 +1289,7 @@ fn web_page(
                         .clicked()
                     {
                         view.example = Some(example.key);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });
@@ -1300,7 +1300,7 @@ fn web_page(
         egui::Grid::new("data-source").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Name"));
             ui.horizontal(|ui| {
-                ui.add(crate::theme::field(&mut source.name).desired_width(200.0));
+                ui.add(crate::theme::field(&mut source.name).desired_width(212.0));
                 if ui.button(tr("Fjern …")).on_hover_text(tr("Remove this source")).clicked() {
                     remove_source = true;
                 }
@@ -1342,7 +1342,7 @@ fn web_page(
                         ui.add(
                             crate::theme::field(&mut source.join)
                                 .hint_text(crate::theme::hint(tr("empty: the whole answer")))
-                                .desired_width(160.0),
+                                .desired_width(172.0),
                         );
                         ui.weak(tr("A later day the server does not have yet (HTTP 404) is left out; the length variable says how many elements came."));
                     });
@@ -1390,7 +1390,7 @@ fn web_page(
                     ui.add(
                         crate::theme::field(&mut header.name)
                             .hint_text(crate::theme::hint("Authorization"))
-                            .desired_width(140.0),
+                            .desired_width(152.0),
                     );
                     let mut secret = header.secret.is_some();
                     egui::ComboBox::from_id_salt(("data-header-kind", i))
@@ -1412,18 +1412,18 @@ fn web_page(
                         header.prefix.clear();
                     }
                     if let Some(value) = header.value.as_mut() {
-                        ui.add(crate::theme::field(value).desired_width(220.0));
+                        ui.add(crate::theme::field(value).desired_width(232.0));
                         ui.label("");
                     } else if let Some(name) = header.secret.as_mut() {
                         ui.add(
                             crate::theme::field(name)
                                 .hint_text(crate::theme::hint(tr("secret's name")))
-                                .desired_width(220.0),
+                                .desired_width(232.0),
                         );
                         ui.add(
                             crate::theme::field(&mut header.prefix)
                                 .hint_text(crate::theme::hint(tr("prefix, e.g. «Bearer »")))
-                                .desired_width(120.0),
+                                .desired_width(132.0),
                         );
                     }
                     if ui.small_button("×").on_hover_text(tr("Remove")).clicked() {
@@ -1473,7 +1473,7 @@ fn web_page(
             ui.horizontal(|ui| {
                 ui.label(format("Value of {}", &[name]));
                 let typed = view.test_values.entry(name.trim().to_owned()).or_default();
-                ui.add(crate::theme::field(typed).desired_width(240.0));
+                ui.add(crate::theme::field(typed).desired_width(252.0));
             });
         }
         let secret_names: Vec<String> = secret_names
@@ -1496,7 +1496,7 @@ fn web_page(
                 ui.add(
                     crate::theme::field(typed)
                         .password(true)
-                        .desired_width(240.0),
+                        .desired_width(252.0),
                 );
             });
         }
@@ -1618,7 +1618,7 @@ fn mqtt_page(
         egui::Grid::new("data-broker").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Name"));
             ui.horizontal(|ui| {
-                ui.add(crate::theme::field(&mut broker.name).desired_width(200.0));
+                ui.add(crate::theme::field(&mut broker.name).desired_width(212.0));
                 if ui.button(tr("Fjern …")).on_hover_text(tr("Remove this broker")).clicked() {
                     remove_broker = true;
                 }
@@ -1629,13 +1629,13 @@ fn mqtt_page(
             ui.end_row();
             ui.label(tr("User name"));
             ui.horizontal(|ui| {
-                ui.add(crate::theme::field(&mut broker.username).desired_width(160.0));
+                ui.add(crate::theme::field(&mut broker.username).desired_width(172.0));
                 ui.label(tr("Password from the secret"));
-                ui.add(crate::theme::field(&mut broker.password_secret).hint_text(crate::theme::hint(tr("secret's name"))).desired_width(160.0));
+                ui.add(crate::theme::field(&mut broker.password_secret).hint_text(crate::theme::hint(tr("secret's name"))).desired_width(172.0));
             });
             ui.end_row();
             ui.label(tr("Client id"));
-            ui.add(crate::theme::field(&mut broker.client_id).hint_text(crate::theme::hint(tr("empty: the PLC makes one"))).desired_width(200.0));
+            ui.add(crate::theme::field(&mut broker.client_id).hint_text(crate::theme::hint(tr("empty: the PLC makes one"))).desired_width(212.0));
             ui.end_row();
             ui.label(tr("Keepalive"));
             ui.horizontal(|ui| {
@@ -1667,7 +1667,7 @@ fn mqtt_page(
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(tr("Topic"));
-                    ui.add(crate::theme::field(&mut topic.filter).desired_width(240.0));
+                    ui.add(crate::theme::field(&mut topic.filter).desired_width(252.0));
                     egui::ComboBox::from_id_salt(("broker-qos", t))
                         .selected_text(format!("QoS {}", topic.qos))
                         .width(70.0)
@@ -1676,7 +1676,7 @@ fn mqtt_page(
                             ui.selectable_value(&mut topic.qos, 1, "QoS 1");
                         });
                     ui.label(tr("Age into"));
-                    ui.add(crate::theme::field(&mut topic.age).hint_text(crate::theme::hint("DINT")).desired_width(120.0))
+                    ui.add(crate::theme::field(&mut topic.age).hint_text(crate::theme::hint("DINT")).desired_width(132.0))
                         .on_hover_text(tr("Optional: a DINT that gets the seconds since this topic's last message."));
                     if ui.small_button("×").on_hover_text(tr("Remove the topic")).clicked() {
                         remove_topic = Some(t);
@@ -1699,7 +1699,7 @@ fn mqtt_page(
         }
         ui.horizontal(|ui| {
             ui.label(tr("Status topic"));
-            ui.add(crate::theme::field(&mut broker.status_topic).hint_text(crate::theme::hint("plc/status")).desired_width(200.0))
+            ui.add(crate::theme::field(&mut broker.status_topic).hint_text(crate::theme::hint("plc/status")).desired_width(212.0))
                 .on_hover_text(tr("Optional: the PLC keeps «online» here while connected, and the broker puts «offline» here when the connection is lost (retained)."));
         });
         publish_grid(ui, &mut broker.publish, variables, &mut view.filter);
@@ -1831,9 +1831,9 @@ fn plc_page(
     }
     ui.horizontal(|ui| {
         ui.label(tr("Name"));
-        ui.add(crate::theme::field(&mut view.secret_name).desired_width(140.0));
+        ui.add(crate::theme::field(&mut view.secret_name).desired_width(152.0));
         ui.label(tr("Value"));
-        ui.add(crate::theme::field(&mut view.secret_value).password(true).desired_width(240.0));
+        ui.add(crate::theme::field(&mut view.secret_value).password(true).desired_width(252.0));
         let ready = supported == Some(true)
             && connected
             && client::valid_name(view.secret_name.trim())
@@ -1863,8 +1863,8 @@ fn variable_picker(
     kind: &mut String,
 ) {
     let tr = crate::i18n::tr;
-    ui.add(crate::theme::field(path).desired_width(160.0));
-    ui.menu_button("…", |ui| {
+    ui.add(crate::theme::field(path).desired_width(172.0));
+    procerion_ui::menu::button(ui, "…", |ui| {
         if variables.is_empty() {
             ui.label(tr("Build first to choose among the program's variables."));
             return;
@@ -1882,7 +1882,7 @@ fn variable_picker(
                     if ui.button(format!("{name} : {of}")).clicked() {
                         *path = name.clone();
                         *kind = of.clone();
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });
@@ -1921,7 +1921,7 @@ fn publish_grid(
                     ui.add(
                         crate::theme::field(&mut item.topic)
                             .hint_text(crate::theme::hint("plc/pump"))
-                            .desired_width(160.0),
+                            .desired_width(172.0),
                     );
                     ui.horizontal(|ui| {
                         variable_picker(ui, variables, filter, &mut item.path, &mut item.kind);
@@ -2013,7 +2013,7 @@ fn values_grid(
                 ui.add(
                     crate::theme::field(&mut value.pointer)
                         .hint_text(crate::theme::hint("/price"))
-                        .desired_width(150.0),
+                        .desired_width(162.0),
                 );
                 ui.horizontal(|ui| {
                     variable_picker(ui, variables, filter, &mut value.path, &mut value.kind);
@@ -2039,12 +2039,12 @@ fn values_grid(
                     ui.add(
                         crate::theme::field(&mut value.field)
                             .hint_text(crate::theme::hint("/price"))
-                            .desired_width(90.0),
+                            .desired_width(102.0),
                     );
                     ui.add(
                         crate::theme::field(&mut value.length)
                             .hint_text(crate::theme::hint("DINT"))
-                            .desired_width(110.0),
+                            .desired_width(122.0),
                     );
                 } else {
                     value.first = 0;
@@ -2198,8 +2198,8 @@ fn series_menu(
     variables: &[(String, String)],
 ) {
     let tr = crate::i18n::tr;
-    let key = egui::Id::new((id, "price-series"));
-    ui.menu_button(tr("Add series…"), |ui| {
+    let key = egui::Id::unique((id, "price-series"));
+    procerion_ui::menu::button(ui, tr("Add series…"), |ui| {
         let mut form: SeriesForm = ui.data(|d| d.get_temp(key)).unwrap_or_default();
         ui.set_max_width(440.0);
         ui.horizontal(|ui| {
@@ -2217,14 +2217,14 @@ fn series_menu(
                 .show(ui, |ui| {
                     ui.label(tr("Instance"));
                     ui.horizontal(|ui| {
-                        ui.add(crate::theme::field(&mut form.instance).desired_width(160.0));
+                        ui.add(crate::theme::field(&mut form.instance).desired_width(172.0));
                         let found = time_series_instances(variables);
                         if !found.is_empty() {
-                            ui.menu_button("…", |ui| {
+                            procerion_ui::menu::button(ui, "…", |ui| {
                                 for name in found {
                                     if ui.button(&name).clicked() {
                                         form.instance = name;
-                                        ui.close_menu();
+                                        procerion_ui::menu::close(ui);
                                     }
                                 }
                             });
@@ -2237,12 +2237,12 @@ fn series_menu(
                     ui.weak(tr("Field in each element"));
                     ui.end_row();
                     ui.label(tr("Times"));
-                    ui.add(crate::theme::field(&mut form.times).hint_text(crate::theme::hint(tr("empty: the whole answer"))).desired_width(160.0));
-                    ui.add(crate::theme::field(&mut form.time_field).hint_text(crate::theme::hint("/time")).desired_width(120.0));
+                    ui.add(crate::theme::field(&mut form.times).hint_text(crate::theme::hint(tr("empty: the whole answer"))).desired_width(172.0));
+                    ui.add(crate::theme::field(&mut form.time_field).hint_text(crate::theme::hint("/time")).desired_width(132.0));
                     ui.end_row();
                     ui.label(tr("Values"));
-                    ui.add(crate::theme::field(&mut form.values).hint_text(crate::theme::hint(tr("empty: the whole answer"))).desired_width(160.0));
-                    ui.add(crate::theme::field(&mut form.value_field).hint_text(crate::theme::hint("/value")).desired_width(120.0));
+                    ui.add(crate::theme::field(&mut form.values).hint_text(crate::theme::hint(tr("empty: the whole answer"))).desired_width(172.0));
+                    ui.add(crate::theme::field(&mut form.value_field).hint_text(crate::theme::hint("/value")).desired_width(132.0));
                     ui.end_row();
                 });
             ui.weak(tr("One array of objects: the same array twice, with a field each. Two parallel arrays: fields empty."));
@@ -2255,7 +2255,7 @@ fn series_menu(
                     &form.values,
                     &form.value_field,
                 ));
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.data_mut(|d| d.insert_temp(key, form));
             return;
@@ -2267,14 +2267,14 @@ fn series_menu(
             .show(ui, |ui| {
                 ui.label(tr("Instance"));
                 ui.horizontal(|ui| {
-                    ui.add(crate::theme::field(&mut form.instance).desired_width(160.0));
+                    ui.add(crate::theme::field(&mut form.instance).desired_width(172.0));
                     let found = series_instances(variables);
                     if !found.is_empty() {
-                        ui.menu_button("…", |ui| {
+                        procerion_ui::menu::button(ui, "…", |ui| {
                             for name in found {
                                 if ui.button(&name).clicked() {
                                     form.instance = name;
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                             }
                         });
@@ -2285,17 +2285,17 @@ fn series_menu(
                 ui.add(
                     crate::theme::field(&mut form.array)
                         .hint_text(crate::theme::hint(tr("empty: the whole answer")))
-                        .desired_width(160.0),
+                        .desired_width(172.0),
                 );
                 ui.end_row();
                 ui.label(tr("Start field"));
-                ui.add(crate::theme::field(&mut form.start).desired_width(160.0));
+                ui.add(crate::theme::field(&mut form.start).desired_width(172.0));
                 ui.end_row();
                 ui.label(tr("End field"));
-                ui.add(crate::theme::field(&mut form.end).desired_width(160.0));
+                ui.add(crate::theme::field(&mut form.end).desired_width(172.0));
                 ui.end_row();
                 ui.label(tr("Price field"));
-                ui.add(crate::theme::field(&mut form.price).desired_width(160.0));
+                ui.add(crate::theme::field(&mut form.price).desired_width(172.0));
                 ui.end_row();
             });
         let ready = !form.instance.trim().is_empty()
@@ -2310,7 +2310,7 @@ fn series_menu(
                 &form.end,
                 &form.price,
             ));
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
         ui.data_mut(|d| d.insert_temp(key, form));
     });

@@ -59,7 +59,7 @@ fn line(ui: &egui::Ui, text: &str, pos: egui::Pos2, width: f32, size: f32, color
     job.wrap.max_rows = 1;
     job.wrap.break_anywhere = true;
     job.wrap.overflow_character = Some('…');
-    let galley = ui.fonts(|fonts| fonts.layout_job(job));
+    let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
     ui.painter().galley(pos, galley, color);
 }
 
@@ -69,7 +69,7 @@ fn project_row(ui: &mut egui::Ui, path: &Path, index: usize) -> bool {
         egui::Sense::click(),
     );
     let name = path.file_stem().unwrap_or_default().to_string_lossy();
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &name));
     let hot = response.hovered() || response.has_focus();
     let p = ui.painter();
     if index > 0 {

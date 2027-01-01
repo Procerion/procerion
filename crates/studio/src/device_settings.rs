@@ -351,19 +351,19 @@ impl Studio {
                 if response.clicked() {
                     self.open(tab);
                 }
-                response.context_menu(|ui| {
+                procerion_ui::menu::context(&response, |ui| {
                     if ui.button(tr("Åpne")).clicked() {
                         self.open(tab);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     if ui.button(tr("Gi nytt navn …")).clicked() {
                         self.settings_pages.rename = Some((id, name.clone()));
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                     ui.separator();
                     if ui.button(tr("Slett …")).clicked() {
                         self.settings_pages.remove = Some(id);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 });
             }
@@ -377,7 +377,7 @@ impl Studio {
                             {
                                 let ctx = ui.ctx().clone();
                                 self.choose_settings_file(tool, file, &ctx);
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         }
                     }
@@ -562,7 +562,7 @@ impl Studio {
             ui.add(
                 theme::field(&mut page.search)
                     .hint_text(theme::hint(tr("Search all settings")))
-                    .desired_width(220.),
+                    .desired_width(232.),
             );
             let changed = settings.all().filter(|(_, s)| s.is_changed()).count();
             for (only, label) in [
@@ -709,7 +709,7 @@ impl Studio {
                                             if unused.contains(path) {
                                                 text = text.color(theme::muted());
                                             }
-                                            let label = egui::SelectableLabel::new(
+                                            let label = egui::Button::selectable(
                                                 page.selected == *path,
                                                 text,
                                             );
@@ -1029,7 +1029,7 @@ pub(crate) mod tests {
         let played = Played::new(&mut studio, "org.example.relay/relay");
         let ctx = egui::Context::default();
         let frame = |studio: &mut Studio| {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| studio.device_settings_ui(ui, 1));
             });
         };
@@ -1106,7 +1106,9 @@ pub(crate) mod tests {
                 }),
             );
             let ctx = egui::Context::default();
-            let _ = ctx.run(Default::default(), |ctx| studio.engineering_window(ctx));
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
+                studio.engineering_window(ctx)
+            });
         };
         propose(1, "GROUP1/50P1P", "900");
         propose(1, "GROUP9/50P1P", "9");

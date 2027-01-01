@@ -284,16 +284,16 @@ impl Studio {
             self.select_device(Some(id));
             self.open(Tab::Symbols);
         }
-        response.context_menu(|ui| {
+        procerion_ui::menu::context(&response, |ui| {
             if ui.button(tr("Åpne")).clicked() {
                 self.select_device(Some(id));
                 self.open(Tab::Symbols);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             if ui.button(tr("Slett …")).clicked() {
                 self.symbol_remove = Some(id);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
         });
     }
@@ -304,7 +304,7 @@ impl Studio {
         let Some(id) = self.symbol_remove else { return };
         let mut keep = true;
         let mut decided = false;
-        egui::Window::new(tr("Delete the symbol configuration")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
+        egui::Window::new(tr("Delete the symbol configuration")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).collapsible(false).resizable(false).open(&mut keep).show(ctx, |ui| {
             ui.label(tr("Without a symbol configuration the HMI gateway on the PLC reaches every variable again, from the next upload."));
             crate::page::dialog_buttons(ui, |ui| {
                 if crate::page::danger(ui, true, tr("Slett")).clicked() {
@@ -460,7 +460,7 @@ impl Studio {
             ui.label(tr("Filter"));
             ui.add(
                 crate::theme::field(&mut view.filter)
-                    .desired_width(200.)
+                    .desired_width(212.)
                     .hint_text(crate::theme::hint(tr("Path or type"))),
             );
             ui.checkbox(&mut view.only_listed, tr("Only listed"));
@@ -473,7 +473,7 @@ impl Studio {
         ui.horizontal_wrapped(|ui| {
             ui.add(
                 crate::theme::field(&mut view.new_path)
-                    .desired_width(340.)
+                    .desired_width(352.)
                     .hint_text(crate::theme::hint(tr("A path, for example MAININSTANCE.PUMP"))),
             );
             let problem = path_problem(&view.new_path);

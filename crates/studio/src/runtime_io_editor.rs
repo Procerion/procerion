@@ -306,7 +306,7 @@ fn channels(coupler: &crate::io_topology::Coupler, fc: u8) -> Vec<(u32, String)>
 }
 fn picker<T: Clone + PartialEq>(
     ui: &mut egui::Ui,
-    id: impl std::hash::Hash,
+    id: impl egui::AsIdSalt,
     value: &mut T,
     items: &[(T, String)],
     fallback: String,
@@ -344,7 +344,9 @@ pub(super) fn show(
     let id = ui.make_persistent_id(("runtime-connection-editor", coupler.id));
     if open {
         match Editor::new(config, coupler, source) {
-            Ok(editor) => ui.data_mut(|data| data.insert_temp(id, editor)),
+            Ok(editor) => {
+                ui.data_mut(|data| data.insert_temp(id, editor));
+            }
             Err(_) => return,
         }
     }
@@ -901,7 +903,7 @@ mod tests {
             }
         }
         for frame in 0..3 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -1031,7 +1033,7 @@ mod tests {
             }
         }
         for frame in 0..3 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

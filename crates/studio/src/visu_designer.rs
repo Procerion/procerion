@@ -392,7 +392,7 @@ impl History {
 
 /// The designer of the visualization `id`, for the ribbon.
 pub(crate) fn tools_id(id: &str) -> egui::Id {
-    egui::Id::new(("visu-designer", id))
+    egui::Id::unique(("visu-designer", id))
 }
 
 impl Designer {
@@ -413,7 +413,7 @@ impl Designer {
         }
         let mut before = design.clone();
         let mut dragging = false;
-        let tools_id = self.tools_id.unwrap_or_else(|| egui::Id::new("visu-designer"));
+        let tools_id = self.tools_id.unwrap_or_else(|| egui::Id::unique("visu-designer"));
         let mut tools = Tools::begin(ui.ctx(), tools_id);
         let (mut changed, restored) = self.toolbar(ui, design, &mut tools);
         changed |= reverted;
@@ -504,7 +504,7 @@ impl Designer {
                     .id_salt("visu-canvas-scroll")
                     .max_width(canvas_room)
                     .max_height(canvas_view_height)
-                    .drag_to_scroll(false)
+                    .scroll_source(egui::scroll_area::ScrollSource { drag: egui::scroll_area::DragScroll::Never, ..Default::default() })
                     .show(ui, |ui| {
                         let (board_changed, board_dragging) =
                             self.canvas_board(ui, design, scale, ruler, colors, panels.clone());
@@ -694,7 +694,7 @@ impl Designer {
         if self.login_window {
             let mut open = true;
             egui::Window::new(crate::i18n::tr("Operator login"))
-                .id(egui::Id::new("visu-login-window"))
+                .id(egui::Id::unique("visu-login-window"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -753,7 +753,7 @@ impl Designer {
             // Chosen outside `show`, so it is one undo step of its own.
             self.history.finish_drag(&before);
             self.history.record(before);
-            ui.close_menu();
+            procerion_ui::menu::close(ui);
         }
     }
 
@@ -962,10 +962,10 @@ impl Designer {
                             if can_add && response.clicked() {
                                 add = Some(preset.clone());
                             }
-                            response.context_menu(|ui| {
+                            procerion_ui::menu::context(&response, |ui| {
                                 if ui.button(crate::i18n::tr("Remove from palette")).clicked() {
                                     remove = Some(index);
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                             });
                         });
@@ -1093,18 +1093,18 @@ impl Designer {
                             make_button(ui)
                         };
                         if component_row {
-                            response.context_menu(|ui| {
+                            procerion_ui::menu::context(&response, |ui| {
                                 if can_hide {
                                     let label = if widget.hidden { crate::i18n::tr("Show component") } else { "Hide component" };
                                     if ui.button(label).clicked() {
                                         toggle_visibility = Some(index);
-                                        ui.close_menu();
+                                        procerion_ui::menu::close(ui);
                                     }
                                 }
                                 let label = if locked { crate::i18n::tr("Unlock position and size") } else { crate::i18n::tr("Lock position and size") };
                                 if ui.button(label).clicked() {
                                     toggle_lock = Some(index);
-                                    ui.close_menu();
+                                    procerion_ui::menu::close(ui);
                                 }
                             });
                         }
@@ -1300,7 +1300,7 @@ impl Designer {
                 vec2(widget.width as f32, widget.height as f32) * scale,
             )
         };
-        let canvas_focus = egui::Id::new(CANVAS_FOCUS);
+        let canvas_focus = egui::Id::unique(CANVAS_FOCUS);
         if !self.preview {
             let background = ui.interact(board, canvas_focus, egui::Sense::click());
             // Escape can release egui focus before this frame's widgets are rendered.
@@ -1469,7 +1469,7 @@ impl Designer {
             if !self.preview {
                 let response = ui.interact(
                     rect,
-                    ui.id().with(("visu-widget", index)),
+                    ui.scope_id().with(("visu-widget", index)),
                     egui::Sense::click_and_drag(),
                 );
                 if response.secondary_clicked() {
@@ -1480,19 +1480,19 @@ impl Designer {
                 }
                 if let Some((owner, action)) = self.context_button {
                     if owner == index && action < widget.preset.actions.len() {
-                        response.context_menu(|ui| {
-                            ui.menu_button(crate::i18n::tr("Action"), |ui| {
-                                ui.menu_button(crate::i18n::tr("Show Panel"), |ui| {
+                        procerion_ui::menu::context(&response, |ui| {
+                            procerion_ui::menu::button(ui, crate::i18n::tr("Action"), |ui| {
+                                procerion_ui::menu::button(ui, crate::i18n::tr("Show Panel"), |ui| {
                                     for panel in &panels {
                                         if ui.button(panel).clicked() {
                                             menu_action =
                                                 Some((index, action, Some(panel.clone())));
-                                            ui.close_menu();
+                                            procerion_ui::menu::close(ui);
                                         }
                                     }
                                     if ui.button(crate::i18n::tr("New…")).clicked() {
                                         menu_action = Some((index, action, None));
-                                        ui.close_menu();
+                                        procerion_ui::menu::close(ui);
                                     }
                                 });
                             });
@@ -1515,7 +1515,7 @@ impl Designer {
                         let response = ui
                             .interact(
                                 resize_handle,
-                                ui.id().with(("visu-button-resize", index, button)),
+                                ui.scope_id().with(("visu-button-resize", index, button)),
                                 egui::Sense::drag(),
                             )
                             .on_hover_cursor(egui::CursorIcon::ResizeNwSe);
@@ -1525,7 +1525,7 @@ impl Designer {
                     && self.selected_rail_button(index, widget).is_none()).then(|| {
                     ui.interact(
                         handle(rect),
-                        ui.id().with(("visu-resize", index)),
+                        ui.scope_id().with(("visu-resize", index)),
                         egui::Sense::drag(),
                     )
                     .on_hover_cursor(egui::CursorIcon::ResizeNwSe)
@@ -1664,7 +1664,7 @@ impl Designer {
             if self.preview {
                 let response = ui.interact(
                     rect,
-                    ui.id().with(("visu-preview-widget", index)),
+                    ui.scope_id().with(("visu-preview-widget", index)),
                     egui::Sense::click_and_drag(),
                 );
                 button_help(widget, rect, scale, &response);
@@ -1745,7 +1745,7 @@ impl Designer {
                     let center = rect.min + vec2(x as f32, y as f32) * scale;
                     let response = ui.interact(
                         Rect::from_center_size(center, vec2(14., 14.)),
-                        ui.id().with(("visu-pipe-point", index, point_index)),
+                        ui.scope_id().with(("visu-pipe-point", index, point_index)),
                         egui::Sense::drag(),
                     );
                     if response.dragged() {
@@ -1881,7 +1881,7 @@ impl Designer {
         }
         if let Some(needed) = locked {
             let rect = plc_studio::visu_native::paint_locked_page(&ui.painter_at(board), board, needed, colors);
-            if ui.interact(rect, ui.id().with("visu-preview-locked"), egui::Sense::click()).clicked() {
+            if ui.interact(rect, ui.scope_id().with("visu-preview-locked"), egui::Sense::click()).clicked() {
                 self.write_status = Some((crate::i18n::tr("Choose a role under Preview as to see this page.").into(), true));
             }
         }
@@ -2136,7 +2136,7 @@ impl Designer {
                     let field = ui.add(
                         crate::theme::field(&mut text)
                             .password(input.password)
-                            .desired_width(160.),
+                            .desired_width(172.),
                     );
                     field.request_focus();
                     if input.keypad {
@@ -2343,7 +2343,7 @@ impl Designer {
         }
         if command.is_none()
             && selected_index.is_some()
-            && ui.memory(|memory| memory.has_focus(egui::Id::new(CANVAS_FOCUS)))
+            && ui.memory(|memory| memory.has_focus(egui::Id::unique(CANVAS_FOCUS)))
             && ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Delete))
         {
             command = Some(CanvasCommand::Remove);
@@ -2752,7 +2752,7 @@ impl Designer {
         let mut open = !ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
         let mut picked = None;
         egui::Window::new(crate::i18n::tr("PLC variables"))
-            .id(egui::Id::new("visu-symbol-browser"))
+            .id(egui::Id::unique("visu-symbol-browser"))
             .open(&mut open)
             .collapsible(false)
             .resizable(true)
@@ -3966,11 +3966,11 @@ impl Designer {
                         ui.push_id(("visu-input-option", index), |ui| {
                             ui.horizontal(|ui| {
                                 changed |= ui
-                                    .add(crate::theme::field(&mut option.label).char_limit(32).desired_width(110.).hint_text(crate::theme::hint("Auto")))
+                                    .add(crate::theme::field(&mut option.label).char_limit(32).desired_width(122.).hint_text(crate::theme::hint("Auto")))
                                     .changed();
                                 ui.label("=");
                                 changed |= ui
-                                    .add(crate::theme::field(&mut option.value).char_limit(32).desired_width(60.).hint_text(crate::theme::hint("0")))
+                                    .add(crate::theme::field(&mut option.value).char_limit(32).desired_width(72.).hint_text(crate::theme::hint("0")))
                                     .changed();
                                 if tool_button(ui, "x", crate::i18n::tr("Remove"), true, false).clicked() {
                                     remove = Some(index);
@@ -4163,11 +4163,11 @@ impl Designer {
                             ui.push_id(("parameter-choice", choice), |ui| {
                                 ui.horizontal(|ui| {
                                     changed |= ui
-                                        .add(crate::theme::field(&mut option.label).char_limit(32).desired_width(110.).hint_text(crate::theme::hint("Auto")))
+                                        .add(crate::theme::field(&mut option.label).char_limit(32).desired_width(122.).hint_text(crate::theme::hint("Auto")))
                                         .changed();
                                     ui.label("=");
                                     changed |= ui
-                                        .add(crate::theme::field(&mut option.value).char_limit(32).desired_width(60.).hint_text(crate::theme::hint("0")))
+                                        .add(crate::theme::field(&mut option.value).char_limit(32).desired_width(72.).hint_text(crate::theme::hint("0")))
                                         .changed();
                                     if tool_button(ui, "x", crate::i18n::tr("Remove"), true, false).clicked() {
                                         remove_choice = Some(choice);
@@ -4298,7 +4298,7 @@ fn tool_button(
     ui.add_enabled_ui(enabled, |ui| {
         let (rect, response) = ui.allocate_exact_size(vec2(28., 26.), egui::Sense::click());
         response.widget_info(|| {
-            egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, selected, label)
+            egui::WidgetInfo::selected(egui::Role::Button, enabled, selected, label)
         });
         let fill = if selected {
             theme::selection()
@@ -4341,7 +4341,7 @@ fn icon_text_button(ui: &mut egui::Ui, icon: &str, text: &str, selected: bool) -
     let (rect, response) =
         ui.allocate_exact_size(vec2(text_width + 40., 26.), egui::Sense::click());
     response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::Button, true, selected, text)
+        egui::WidgetInfo::selected(egui::Role::Button, true, selected, text)
     });
     let visuals = ui.visuals();
     let (fill, stroke, color) = if selected {
@@ -4378,7 +4378,7 @@ fn tab_strip<T: PartialEq + Copy>(ui: &mut egui::Ui, value: &mut T, tabs: &[(T, 
             let selected = *value == tab;
             let (rect, response) = ui.allocate_exact_size(vec2(tab_width, 28.), egui::Sense::click());
             response.widget_info(|| {
-                egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label)
+                egui::WidgetInfo::selected(egui::Role::Button, true, selected, label)
             });
             let fill = if selected {
                 theme::selection()
@@ -4428,7 +4428,7 @@ fn search_field(ui: &mut egui::Ui, value: &mut String, hint: &str) -> bool {
             crate::theme::field(value)
                 .hint_text(crate::theme::hint(hint))
                 .char_limit(80)
-                .horizontal_align(egui::Align::Min)
+                .align(egui::Align2::LEFT_CENTER)
                 .margin(egui::Margin { left: 6, right: 4, top: 3, bottom: 3 }),
         );
         let mut changed = response.changed();
@@ -4567,7 +4567,7 @@ fn section_header(ui: &mut egui::Ui, id: &str, title: &str, force_open: bool) ->
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), 26.), egui::Sense::click());
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::CollapsingHeader, true, title)
+        egui::WidgetInfo::labeled(egui::Role::DisclosureTriangle, true, title)
     });
     if response.clicked() && !force_open {
         state.toggle(ui);
@@ -4689,7 +4689,7 @@ fn login_settings(ui: &mut egui::Ui, login: &mut Option<LoginPolicy>, panels: &[
 }
 
 /// The role one write needs: the visualization's (none) or its own.
-fn role_choice(ui: &mut egui::Ui, id: impl std::hash::Hash, role: &mut Option<Role>) -> bool {
+fn role_choice(ui: &mut egui::Ui, id: impl egui::AsIdSalt, role: &mut Option<Role>) -> bool {
     let mut changed = false;
     let shown = |role: Option<Role>| match role {
         None => crate::i18n::tr("As the visualization"),
@@ -4795,7 +4795,7 @@ fn palette_tile(
     enabled: bool,
 ) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     let hovered = enabled && response.hovered();
     let painter = ui.painter();
     painter.rect_filled(
@@ -4856,11 +4856,11 @@ fn icon_picker(ui: &mut egui::Ui, icon: &mut Option<String>, filter: &mut String
             ui.add(
                 crate::theme::field(filter)
                     .hint_text(crate::theme::hint(crate::i18n::tr("Search icons…")))
-                    .desired_width(160.),
+                    .desired_width(172.),
             );
             if ui.selectable_label(icon.is_none(), crate::i18n::tr("None")).clicked() {
                 changed |= icon.take().is_some();
-                ui.memory_mut(|memory| memory.close_popup());
+                egui::Popup::close_all(ui.ctx());
             }
             let results: Vec<_> = plc_studio::visu_lucide::search(filter).collect();
             let current = icon.as_deref().map(plc_studio::visu_lucide::canonical_name);
@@ -4887,7 +4887,7 @@ fn icon_picker(ui: &mut egui::Ui, icon: &mut Option<String>, filter: &mut String
             if let Some(name) = selected {
                 *icon = Some(name.to_owned());
                 changed = true;
-                ui.memory_mut(|memory| memory.close_popup());
+                egui::Popup::close_all(ui.ctx());
             }
             if results.is_empty() {
                 ui.weak(crate::i18n::tr("No matching icons"));
@@ -5417,7 +5417,7 @@ mod tests {
                 screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1600., 900.))),
                 ..Default::default()
             };
-            let output = ctx.run(input, |ctx| {
+            let output = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     let ruler = vec2(0., 0.);
                     designer.canvas_board(ui, &mut design, 1., ruler, Colors::HMI, Vec::new());
@@ -5435,7 +5435,7 @@ mod tests {
     #[test]
     fn the_ribbon_duplicates_and_removes_the_selected_component() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("designer-tools");
+        let id = egui::Id::unique("designer-tools");
         let mut designer = Designer {
             selected: Some(0),
             ..Default::default()
@@ -5445,7 +5445,7 @@ mod tests {
             .widgets
             .push(Widget::new(Preset::builtin(Kind::Text), 0, design.canvas));
         let mut frame = |events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(600., 300.))),
                     events,
@@ -5453,9 +5453,9 @@ mod tests {
                 },
                 |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| {
-                        let mut tools = Tools::begin(ctx, id);
+                        let mut tools = Tools::begin(ui, id);
                         designer.canvas_commands(ui, &mut design, &mut tools);
-                        tools.end(ctx, id);
+                        tools.end(ui, id);
                     });
                 },
             )
@@ -5509,7 +5509,7 @@ mod tests {
         };
         let ctx = egui::Context::default();
         let mut frame = |designer: &mut Designer, events: Vec<egui::Event>| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1400., 900.))),
                     events,
@@ -5568,7 +5568,7 @@ mod tests {
                 screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(600., 650.))),
                 ..Default::default()
             };
-            let output = ctx.run(input, |ctx| {
+            let output = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     designer.inspector(ui, &mut design);
                 });
@@ -5636,11 +5636,10 @@ mod tests {
         preset.title = "Keyboard test component".into();
         design.widgets.push(Widget::new(preset, 0, design.canvas));
         let frame = |designer: &mut Designer, design: &mut Design, events, modifiers| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1200., 650.))),
-                    events,
-                    modifiers,
+                    events: procerion_ui::preview::held(modifiers, events),
                     ..Default::default()
                 },
                 |ctx| {
@@ -5868,9 +5867,9 @@ mod tests {
             .push(Widget::new(Preset::builtin(Kind::Button), 0, design.canvas));
         let mut visible = false;
         for _ in 0..3 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
-                    screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1200., 650.))),
+                    screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1200., 670.))),
                     ..Default::default()
                 },
                 |ctx| {
@@ -5915,7 +5914,7 @@ mod tests {
         design.widgets.push(rail);
         let original = design.clone();
         let frame = |designer: &mut Designer, design: &mut Design, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1200., 650.))),
                     events,

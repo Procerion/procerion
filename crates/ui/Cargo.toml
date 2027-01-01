@@ -17,7 +17,12 @@ default = []
 preview = []
 
 [dependencies]
-egui = { version = "=0.31.1", default-features = false }
+egui = { version = "=0.38.1", default-features = false }
+
+# The window frame on Wayland: eframe takes these features only with its default features, which also
+# take the wgpu renderer.
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "=0.30.13", default-features = false, features = ["wayland", "wayland-dlopen", "wayland-csd-adwaita"] }
 
 [dev-dependencies]
-egui = { version = "=0.31.1", features = ["default_fonts"] }
+egui = { version = "=0.38.1", features = ["default_fonts"] }

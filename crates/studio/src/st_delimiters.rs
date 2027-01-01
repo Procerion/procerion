@@ -163,12 +163,11 @@ impl Delimiters {
         }
         let Some(cursor) = output
             .cursor_range
-            .map(|range| range.as_ccursor_range())
             .filter(|range| range.primary.index == range.secondary.index)
         else {
             return;
         };
-        let Some((first, second)) = self.matching_ranges(source, cursor.primary.index) else {
+        let Some((first, second)) = self.matching_ranges(source, cursor.primary.index.0) else {
             return;
         };
         let painter = ui
@@ -178,11 +177,11 @@ impl Delimiters {
         for range in [first, second] {
             let start = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(range.start))
+                .pos_from_cursor(egui::text::CCursor::new(range.start))
                 .translate(output.galley_pos.to_vec2());
             let end = output
                 .galley
-                .pos_from_ccursor(egui::text::CCursor::new(range.end))
+                .pos_from_cursor(egui::text::CCursor::new(range.end))
                 .translate(output.galley_pos.to_vec2());
             let rect = egui::Rect::from_min_max(start.min, egui::pos2(end.left(), start.bottom()));
             if painter.clip_rect().intersects(rect) {

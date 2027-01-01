@@ -49,7 +49,7 @@ pub fn navigation_button(
 ) -> egui::Response {
     ui.add_enabled_ui(enabled, |ui| {
         let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::click());
-        response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, selected, text));
+        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, selected, text));
         if selected {
             ui.painter().rect_filled(rect, 4, crate::theme::selection());
             let bar = egui::Rect::from_min_size(rect.min, egui::vec2(3.0, rect.height()));
@@ -71,13 +71,28 @@ pub fn navigation_button(
         let mut job = egui::text::LayoutJob::simple(text.to_owned(), egui::FontId::proportional(14.0), crate::theme::text(), room);
         job.wrap.max_rows = 1;
         job.wrap.break_anywhere = true;
-        let galley = ui.fonts(|fonts| fonts.layout_job(job));
+        let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
         let cut = galley.elided;
         ui.painter().galley(egui::pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, crate::theme::text());
         let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
         if cut { response.on_hover_text(text) } else { response }
     })
     .inner
+}
+
+fn work_area_id() -> egui::Id {
+    egui::Id::unique("studio-work-area")
+}
+
+/// Notes the room between the ribbon and the status bar, for windows that stay within it.
+pub fn set_work_area(ctx: &egui::Context, area: egui::Rect) {
+    ctx.data_mut(|data| data.insert_temp(work_area_id(), area));
+}
+
+/// The room between the ribbon and the status bar.
+pub fn work_area(ctx: &egui::Context) -> egui::Rect {
+    ctx.data(|data| data.get_temp(work_area_id()))
+        .unwrap_or_else(|| ctx.content_rect())
 }
 
 #[cfg(test)]
@@ -96,7 +111,7 @@ mod tests {
                 events,
                 ..Default::default()
             };
-            let output = ctx.run(input, |ctx| {
+            let output = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     header(ui, Icon::Alarm, "Alarms", "PLC_A", "What it is for", |_| ());
                     pressed = empty(ui, Icon::Alarm, "Nothing here", "Why", Some("Add it"));

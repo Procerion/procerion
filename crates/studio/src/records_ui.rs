@@ -290,7 +290,7 @@ impl Scope {
         }
         let shown = records.shown_events();
         ui.horizontal(|ui| {
-            ui.add(theme::field(&mut records.filter).hint_text(theme::hint(tr("Search the events"))).desired_width(200.));
+            ui.add(theme::field(&mut records.filter).hint_text(theme::hint(tr("Search the events"))).desired_width(212.));
             theme::note(ui, format("{} of {} events", &[&shown.len().to_string(), &records.events.len().to_string()]));
             if ui.button(tr("Export CSV…")).clicked() {
                 if let Some(path) = rfd::FileDialog::new().add_filter("CSV", &["csv"]).set_file_name("events.csv").save_file() {

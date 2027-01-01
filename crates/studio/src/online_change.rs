@@ -84,7 +84,7 @@ fn list(ui: &mut egui::Ui, title: &str, rows: &[String]) {
 /// Draws the question; gives the answer when one of the buttons is pressed.
 pub fn window(ctx: &egui::Context, pending: &Pending) -> Option<Choice> {
     let mut choice = None;
-    let modal = egui::Modal::new(egui::Id::new("online-change")).show(ctx, |ui| {
+    let modal = egui::Modal::new(egui::Id::unique("online-change")).show(ctx, |ui| {
         ui.set_max_width(520.0);
         ui.heading(crate::i18n::tr("Last opp til et program som kjører"));
         ui.label(crate::i18n::tr(

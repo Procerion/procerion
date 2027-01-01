@@ -137,7 +137,8 @@ mod tests {
             })
             .into_iter()
             .collect();
-        let _ = ctx.run(
+        let _ = procerion_ui::preview::run(
+            ctx,
             egui::RawInput {
                 events,
                 screen_rect: Some(egui::Rect::from_min_size(

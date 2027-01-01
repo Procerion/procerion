@@ -64,12 +64,12 @@ struct Diff {
     patch: String,
     lines: Vec<(String, bool)>,
 }
-fn comparison_id(ctx: &egui::Context, key: impl std::hash::Hash) -> egui::Id {
-    comparison_scope(ctx, egui::Id::new(key))
+fn comparison_id(ctx: &egui::Context, key: impl egui::AsIdSalt) -> egui::Id {
+    comparison_scope(ctx, egui::Id::unique(key))
 }
 fn comparison_scope(ctx: &egui::Context, id: egui::Id) -> egui::Id {
     let generation = ctx.data(|data| {
-        data.get_temp::<u64>(egui::Id::new("git-comparison-generation"))
+        data.get_temp::<u64>(egui::Id::unique("git-comparison-generation"))
             .unwrap_or(0)
     });
     if generation == 0 {
@@ -548,11 +548,11 @@ impl Panel {
         self.highlighted = None;
         ctx.data_mut(|data| {
             data.insert_temp(
-                egui::Id::new("project-git-diff-view"),
+                egui::Id::unique("project-git-diff-view"),
                 incoming_compare::project_file(&file),
             );
-            data.insert_temp(egui::Id::new("project-git-diagram-view"), 0_u8);
-            data.insert_temp(egui::Id::new("project-git-setup-view"), false);
+            data.insert_temp(egui::Id::unique("project-git-diagram-view"), 0_u8);
+            data.insert_temp(egui::Id::unique("project-git-setup-view"), false);
         });
         let Some(path) = self.path.clone() else {
             return;
@@ -660,11 +660,11 @@ impl Panel {
                     ui.weak(crate::i18n::tr("Captured project versions. Refresh Git status after saving or changing the repository."));
                     ui.weak(crate::i18n::tr("Long lines are shortened only in this view; Copy diff preserves the full patch."));
                 });
-                let view_id = egui::Id::new("project-git-diff-view");
+                let view_id = egui::Id::unique("project-git-diff-view");
                 let mut source_view = ui
                     .ctx()
                     .data_mut(|data| data.get_temp::<bool>(view_id).unwrap_or(true));
-                let diagram_id = egui::Id::new("project-git-diagram-view");
+                let diagram_id = egui::Id::unique("project-git-diagram-view");
                 let mut diagram_view = ui
                     .ctx()
                     .data_mut(|d| d.get_temp::<u8>(diagram_id).unwrap_or(0));
@@ -680,7 +680,7 @@ impl Panel {
                         };
                     }
                 }
-                let setup_id = egui::Id::new("project-git-setup-view");
+                let setup_id = egui::Id::unique("project-git-setup-view");
                 let mut setup_view = ui
                     .ctx()
                     .data_mut(|data| data.get_temp::<bool>(setup_id).unwrap_or(false));
@@ -998,18 +998,18 @@ impl Panel {
             if let Some(Ok(diff)) = &self.diff {
                 let view = preferred_comparison_view(diff);
                 ctx.data_mut(|data| {
-                    let generation = egui::Id::new("git-comparison-generation");
+                    let generation = egui::Id::unique("git-comparison-generation");
                     let next = data
                         .get_temp::<u64>(generation)
                         .unwrap_or(0)
                         .saturating_add(1);
                     data.insert_temp(generation, next);
-                    data.insert_temp(egui::Id::new("project-git-diff-view"), view == 0);
+                    data.insert_temp(egui::Id::unique("project-git-diff-view"), view == 0);
                     data.insert_temp(
-                        egui::Id::new("project-git-diagram-view"),
+                        egui::Id::unique("project-git-diagram-view"),
                         if matches!(view, 1 | 2 | 5) { view } else { 0u8 },
                     );
-                    data.insert_temp(egui::Id::new("project-git-setup-view"), view == 3);
+                    data.insert_temp(egui::Id::unique("project-git-setup-view"), view == 3);
                 });
             }
         }
@@ -1032,7 +1032,7 @@ impl Panel {
             || self.update_review.is_busy()
             || self.local_branches.is_busy();
         let mut versions_intent = None;
-        egui::Window::new(crate::i18n::tr("Versions")).id(egui::Id::new("project-git-status")).open(&mut opened)
+        egui::Window::new(crate::i18n::tr("Versions")).id(egui::Id::unique("project-git-status")).open(&mut opened)
             .default_width(780.).default_height(720.).show(ctx,|ui| {
                 ui.style_mut().wrap_mode=Some(egui::TextWrapMode::Wrap);
                 ui.horizontal_wrapped(|ui| {
@@ -1079,7 +1079,7 @@ impl Panel {
                     #[cfg(debug_assertions)]
                     {
                         let preview=std::env::args().any(|a|a=="--preview-git-branches"||a=="--preview-git-create-branch");
-                        let key=egui::Id::new("git-branch-preview-opened");
+                        let key=egui::Id::unique("git-branch-preview-opened");
                         if preview&&!ctx.data(|d|d.get_temp::<bool>(key).unwrap_or(false)) {
                             ctx.data_mut(|d|d.insert_temp(key,true));
                             self.local_branches.open_branch(ctx,self.path.as_deref().unwrap(),info,"energy-control");
@@ -1173,10 +1173,10 @@ impl Panel {
                                                 if self.server_page==ServerPage::Sync {
                                                     if ui.add_enabled(!busy,egui::Button::new(crate::i18n::tr("Receive history (Fetch)…"))).on_hover_text(crate::i18n::tr("Download branch history to review it. The project is updated only after a separate review and confirmation.")).clicked(){self.remote_fetch=Some((info.clone(),name.clone()));self.remote_edit=None;self.remote_remove=None;}
                                                     if ui.add_enabled(!busy&&info.head.is_some(),egui::Button::new(crate::i18n::tr("Share commits (Push)…"))).clicked(){self.remote_push=Some((info.clone(),name.clone(),tracking::default_target(info,name),true));self.remote_push_check=None;self.remote_fetch=None;self.remote_edit=None;self.remote_remove=None;}
-                                                    ui.add_enabled_ui(!busy,|ui|{ui.menu_button(crate::i18n::tr("More…"),|ui|{
-                                                        if ui.button(crate::i18n::tr("Test connection")).clicked(){request_action=Some(Action::RemoteProbe(info.clone(),name.clone()));ui.close_menu();}
-                                                        if ui.add_enabled(info.head.is_some(),egui::Button::new(crate::i18n::tr("Check before sharing…"))).clicked(){self.remote_push_check=Some((info.clone(),name.clone(),tracking::default_target(info,name)));ui.close_menu();}
-                                                        if ui.button(crate::i18n::tr("Connection settings…")).clicked(){self.server_page=ServerPage::Setup;ui.close_menu();}
+                                                    ui.add_enabled_ui(!busy,|ui|{procerion_ui::menu::button(ui, crate::i18n::tr("More…"),|ui|{
+                                                        if ui.button(crate::i18n::tr("Test connection")).clicked(){request_action=Some(Action::RemoteProbe(info.clone(),name.clone()));procerion_ui::menu::close(ui);}
+                                                        if ui.add_enabled(info.head.is_some(),egui::Button::new(crate::i18n::tr("Check before sharing…"))).clicked(){self.remote_push_check=Some((info.clone(),name.clone(),tracking::default_target(info,name)));procerion_ui::menu::close(ui);}
+                                                        if ui.button(crate::i18n::tr("Connection settings…")).clicked(){self.server_page=ServerPage::Setup;procerion_ui::menu::close(ui);}
                                                     });});
                                                 }else{
                                                     if ui.add_enabled(!busy,egui::Button::new(crate::i18n::tr("Test connection"))).clicked(){request_action=Some(Action::RemoteProbe(info.clone(),name.clone()));}
@@ -1401,10 +1401,10 @@ impl Panel {
             && request_action.is_none()
         {
             let mut comparison_open = self.comparison_open;
-            let bounds = ctx.available_rect().shrink(12.);
+            let bounds = crate::page::work_area(ctx).shrink(12.);
             let maximum = (bounds.size() - egui::vec2(20., 45.)).max(egui::vec2(160., 120.));
             egui::Window::new(crate::i18n::tr("Project comparison"))
-                .id(egui::Id::new("project-git-comparison-window"))
+                .id(egui::Id::unique("project-git-comparison-window"))
                 .open(&mut comparison_open)
                 .resizable(true)
                 .default_pos(bounds.min)
@@ -3283,12 +3283,12 @@ mod tests {
                 },
             )
         });
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, show_copy_feedback);
         });
         assert!(ctx.data(|data| data.get_temp::<CopyNotice>(id)).is_none());
         copy_comparison(&ctx, "second".into(), "Diff copied");
-        ctx.data_mut(|data| data.insert_temp(egui::Id::new("git-comparison-generation"), 1u64));
+        ctx.data_mut(|data| data.insert_temp(egui::Id::unique("git-comparison-generation"), 1u64));
         assert!(ctx
             .data(|data| data.get_temp::<CopyNotice>(id.with(1u64)))
             .is_none());
@@ -3297,8 +3297,8 @@ mod tests {
     fn comparison_searches_and_selections_are_isolated_but_survive_repaints() {
         let ctx = egui::Context::default();
         let key = "project-git-source-search";
-        assert_eq!(comparison_id(&ctx, key), egui::Id::new(key));
-        let generation = egui::Id::new("git-comparison-generation");
+        assert_eq!(comparison_id(&ctx, key), egui::Id::unique(key));
+        let generation = egui::Id::unique("git-comparison-generation");
         ctx.data_mut(|data| data.insert_temp(generation, 1u64));
         let first = comparison_id(&ctx, key);
         ctx.data_mut(|data| data.insert_temp(first, "previous-only source".to_owned()));
@@ -3396,7 +3396,7 @@ mod tests {
             ..Default::default()
         };
         let ctx = egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             let _ = panel.show(ctx, None, false);
         });
         assert!(panel.comparison_open);
@@ -3409,7 +3409,7 @@ mod tests {
     fn repository_window_does_not_grow_between_frames_with_remote_cards() {
         let ctx = egui::Context::default();
         crate::theme::apply(&ctx);
-        ctx.style_mut(|style| {
+        ctx.global_style_mut(|style| {
             style.spacing.button_padding.x = 18.;
             for font in style.text_styles.values_mut() {
                 font.size *= 1.25;
@@ -3463,7 +3463,7 @@ mod tests {
                     modifiers: egui::Modifiers::NONE,
                 });
             }
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(screen),
                     events,
@@ -3474,7 +3474,7 @@ mod tests {
                     panel.show(ctx, Some(&path), false);
                 },
             );
-            let rect = egui::AreaState::load(&ctx, egui::Id::new("project-git-status"))
+            let rect = egui::AreaState::load(&ctx, egui::Id::unique("project-git-status"))
                 .unwrap()
                 .rect();
             widths.push(rect.width());
@@ -3494,7 +3494,7 @@ mod tests {
     #[test]
     fn comparison_stays_inside_a_short_screen_with_long_diff() {
         let ctx = egui::Context::default();
-        ctx.data_mut(|data| data.insert_temp(egui::Id::new("project-git-diff-view"), false));
+        ctx.data_mut(|data| data.insert_temp(egui::Id::unique("project-git-diff-view"), false));
         let mut panel = Panel {
             opened: true,
             comparison_open: true,
@@ -3519,11 +3519,11 @@ mod tests {
                 screen_rect: Some(screen),
                 ..Default::default()
             };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 let _ = panel.show(ctx, None, false);
             });
         }
-        let rect = egui::AreaState::load(&ctx, egui::Id::new("project-git-comparison-window"))
+        let rect = egui::AreaState::load(&ctx, egui::Id::unique("project-git-comparison-window"))
             .unwrap()
             .rect();
         assert!(
@@ -3541,7 +3541,7 @@ mod tests {
             ..Default::default()
         };
         let ctx = egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             let _ = panel.show(ctx, Some(Path::new("new.procerion")), true);
         });
         assert!(panel.result.is_none());

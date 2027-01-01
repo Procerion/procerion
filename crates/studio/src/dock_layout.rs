@@ -202,8 +202,8 @@ pub fn show(state: &mut DockState<Pane>, pane: Pane, width: f32) {
         Pane::Messages => Some(Pane::Watch),
         _ => None,
     };
-    if let Some((surface, node, _)) = partner.and_then(|p| state.find_tab(&p)) {
-        state.set_focused_node_and_surface((surface, node));
+    if let Some(path) = partner.and_then(|p| state.find_tab(&p)) {
+        state.set_focused_node_and_surface(path.node_path());
         state.push_to_focused_leaf(pane);
         return;
     }
@@ -238,16 +238,16 @@ pub fn hide(state: &mut DockState<Pane>, pane: Pane) {
 
 /// Brings `pane` to the front of its tab group.
 pub fn focus(state: &mut DockState<Pane>, pane: Pane) {
-    if let Some((surface, node, tab)) = state.find_tab(&pane) {
-        state.set_active_tab((surface, node, tab));
+    if let Some(path) = state.find_tab(&pane) {
+        let _ = state.set_active_tab(path);
     }
 }
 
 /// Brings `pane` to the front and makes its group the focused one.
 pub fn focus_leaf(state: &mut DockState<Pane>, pane: Pane) {
-    if let Some((surface, node, tab)) = state.find_tab(&pane) {
-        state.set_active_tab((surface, node, tab));
-        state.set_focused_node_and_surface((surface, node));
+    if let Some(path) = state.find_tab(&pane) {
+        let _ = state.set_active_tab(path);
+        state.set_focused_node_and_surface(path.node_path());
     }
 }
 
@@ -255,7 +255,7 @@ pub fn focus_leaf(state: &mut DockState<Pane>, pane: Pane) {
 pub fn alone(state: &DockState<Pane>, pane: Pane) -> bool {
     state
         .find_tab(&pane)
-        .is_some_and(|(surface, node, _)| state[surface][node].tabs_count() == 1)
+        .is_some_and(|path| state[path.node_path()].tabs_count() == 1)
 }
 
 /// Opens document `tab` in a pane of its own to the right of (or below) the documents.
@@ -287,9 +287,8 @@ pub fn documents_beside(state: &DockState<Pane>) -> Vec<crate::Tab> {
 
 /// The pane in front of the focused group.
 pub fn focused(state: &DockState<Pane>) -> Option<Pane> {
-    let (surface, node) = state.focused_leaf()?;
-    match &state[surface][node] {
-        egui_dock::Node::Leaf { tabs, active, .. } => tabs.get(active.0).copied(),
+    match &state[state.focused_leaf()?] {
+        egui_dock::Node::Leaf(leaf) => leaf.tabs.get(leaf.active.0).copied(),
         _ => None,
     }
 }
@@ -307,7 +306,7 @@ fn carry(
         at.0 < tree.len()
             && match &tree[at] {
                 egui_dock::Node::Empty => false,
-                egui_dock::Node::Leaf { tabs, .. } => tabs.iter().any(|p| !hidden.contains(p)),
+                egui_dock::Node::Leaf(leaf) => leaf.tabs.iter().any(|p| !hidden.contains(p)),
                 _ => visible(tree, at.left(), hidden) || visible(tree, at.right(), hidden),
             }
     }
@@ -323,7 +322,7 @@ fn carry(
     }
     use egui_dock::Node::{Horizontal, Leaf, Vertical};
     match (&mut real[at], &now[here]) {
-        (Leaf { tabs, active, .. }, Leaf { tabs: shown, active: front, .. }) => {
+        (Leaf(egui_dock::LeafNode { tabs, active, .. }), Leaf(egui_dock::LeafNode { tabs: shown, active: front, .. })) => {
             if !tabs.iter().filter(|p| !hidden.contains(p)).eq(shown.iter()) {
                 return false;
             }
@@ -336,8 +335,7 @@ fn carry(
             }
             return true;
         }
-        (Horizontal { fraction, .. }, Horizontal { fraction: new, .. })
-        | (Vertical { fraction, .. }, Vertical { fraction: new, .. }) => *fraction = *new,
+        (Horizontal(split), Horizontal(new)) | (Vertical(split), Vertical(new)) => split.fraction = new.fraction,
         _ => return false,
     }
     carry(real, at.left(), now, here.left(), hidden) && carry(real, at.right(), now, here.right(), hidden)
@@ -392,7 +390,7 @@ fn capture_tree(tree: &egui_dock::Tree<Pane>, index: NodeIndex) -> Option<Shape>
     };
     match &tree[index] {
         egui_dock::Node::Empty => None,
-        egui_dock::Node::Leaf { tabs, active, .. } => {
+        egui_dock::Node::Leaf(egui_dock::LeafNode { tabs, active, .. }) => {
             // Documents opened beside the others are not saved, except I/O and the device view.
             let front = tabs.get(active.0).and_then(|p| p.saved());
             let panes: Vec<Pane> = tabs.iter().filter_map(|p| p.saved()).collect();
@@ -402,8 +400,8 @@ fn capture_tree(tree: &egui_dock::Tree<Pane>, index: NodeIndex) -> Option<Shape>
             let active = front.and_then(|f| panes.iter().position(|p| *p == f)).unwrap_or(0);
             Some(Shape::Tabs { panes, active })
         }
-        egui_dock::Node::Horizontal { fraction, .. } => split(true, *fraction),
-        egui_dock::Node::Vertical { fraction, .. } => split(false, *fraction),
+        egui_dock::Node::Horizontal(node) => split(true, node.fraction),
+        egui_dock::Node::Vertical(node) => split(false, node.fraction),
     }
 }
 
@@ -438,7 +436,7 @@ fn build(tree: &mut egui_dock::Tree<Pane>, index: NodeIndex, shape: &Shape) {
     match shape {
         Shape::Tabs { panes, active } => {
             if !panes.is_empty() {
-                tree.set_active_tab(index, egui_dock::TabIndex((*active).min(panes.len() - 1)));
+                let _ = tree.set_active_tab(index, egui_dock::TabIndex((*active).min(panes.len() - 1)));
             }
         }
         Shape::Split { horizontal, fraction, first, second } => {
@@ -554,7 +552,7 @@ impl Layouts {
                     .iter_surfaces()
                     .flat_map(|surface| surface.iter_nodes())
                     .filter_map(|node| match node {
-                        egui_dock::Node::Leaf { tabs, active, .. } => tabs.get(active.0).copied(),
+                        egui_dock::Node::Leaf(leaf) => leaf.tabs.get(leaf.active.0).copied(),
                         _ => None,
                     })
                     .collect();
@@ -591,7 +589,7 @@ impl Layouts {
         let windows = |state: &DockState<Pane>| {
             let mut panes: Vec<Pane> = state
                 .iter_all_tabs()
-                .filter(|((surface, _), pane)| !surface.is_main() && !self.hidden.contains(pane))
+                .filter(|(path, pane)| !path.surface.is_main() && !self.hidden.contains(pane))
                 .map(|(_, pane)| *pane)
                 .collect();
             panes.sort_by_key(|pane| format!("{pane:?}"));
@@ -731,7 +729,7 @@ mod tests {
         // Watch comes back as a tab beside the messages.
         hide(&mut state, Pane::Watch);
         show(&mut state, Pane::Watch, 1440.);
-        assert_eq!(state.find_tab(&Pane::Watch).map(|(s, n, _)| (s, n)), state.find_tab(&Pane::Messages).map(|(s, n, _)| (s, n)));
+        assert_eq!(state.find_tab(&Pane::Watch).map(|path| path.node_path()), state.find_tab(&Pane::Messages).map(|path| path.node_path()));
         hide(&mut state, Pane::Documents);
         assert!(contains(&state, Pane::Documents), "the documents always stay");
         focus(&mut state, Pane::Messages);
@@ -790,16 +788,16 @@ mod tests {
         layouts.set_hidden(vec![Pane::Inspector]);
         focus(&mut layouts.current, Pane::Watch);
         for node in layouts.current.main_surface_mut().iter_mut() {
-            if let egui_dock::Node::Vertical { fraction, .. } = node {
-                *fraction = 0.4;
+            if let egui_dock::Node::Vertical(split) = node {
+                split.fraction = 0.4;
             }
         }
         layouts.set_hidden(Vec::new());
         assert!(contains(&layouts.current, Pane::Inspector));
         let text = serde_json::to_string(&capture(&layouts.current)).unwrap();
         assert!(text.contains("0.4") && !serde_json::to_string(&before).unwrap().contains("0.4"), "{text}");
-        let (surface, node, tab) = layouts.current.find_tab(&Pane::Watch).unwrap();
-        assert!(matches!(&layouts.current[surface][node], egui_dock::Node::Leaf { active, .. } if *active == tab));
+        let path = layouts.current.find_tab(&Pane::Watch).unwrap();
+        assert!(matches!(&layouts.current[path.node_path()], egui_dock::Node::Leaf(leaf) if leaf.active == path.tab));
         // A pane closed while another is hidden stays closed, and the other comes back where it was.
         layouts.set_hidden(vec![Pane::Inspector]);
         hide(&mut layouts.current, Pane::Project);
@@ -889,8 +887,8 @@ mod tests {
         hide(&mut state, Pane::Messages);
         hide(&mut state, Pane::Watch);
         hide(&mut state, Pane::Project);
-        let (surface, node, _) = state.find_tab(&Pane::Inspector).unwrap();
-        state[surface].set_focused_node(node);
+        let path = state.find_tab(&Pane::Inspector).unwrap();
+        state[path.surface].set_focused_node(path.node);
         state.push_to_focused_leaf(Pane::Messages);
         focus(&mut state, Pane::Messages);
         state.add_window(vec![Pane::Project]);
@@ -899,8 +897,8 @@ mod tests {
         let text = serde_json::to_string(&saved).unwrap();
         let back = restore(&serde_json::from_str(&text).unwrap()).unwrap();
         assert_eq!(capture(&back), saved, "{text}");
-        let (surface, node, tab) = back.find_tab(&Pane::Messages).unwrap();
-        assert_eq!(surface, egui_dock::SurfaceIndex::main());
-        assert!(matches!(&back[surface][node], egui_dock::Node::Leaf { active, tabs, .. } if *active == tab && tabs.len() == 2));
+        let path = back.find_tab(&Pane::Messages).unwrap();
+        assert_eq!(path.surface, egui_dock::SurfaceIndex::main());
+        assert!(matches!(&back[path.node_path()], egui_dock::Node::Leaf(leaf) if leaf.active == path.tab && leaf.tabs.len() == 2));
     }
 }

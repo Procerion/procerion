@@ -1574,8 +1574,8 @@ impl Studio {
             .push(format!("the user applied your proposal for {label}"));
     }
 
-    pub(super) fn assistant_ui(&mut self, ctx: &egui::Context) {
-        self.assistant_poll(ctx);
+    pub(super) fn assistant_ui(&mut self, ui: &mut egui::Ui) {
+        self.assistant_poll(ui);
         let project = self.project_path.clone();
         self.assistant.sync_project(project.as_deref());
         if !self.assistant.settings_loaded {
@@ -1589,23 +1589,23 @@ impl Studio {
         // Looked at when it matters, and not in every frame of a large project.
         let open = self.assistant.proposals.iter().rposition(|p| p.draft && p.state == ProposalState::Open);
         let behind = open.is_some_and(|at| {
-            let id = egui::Id::new("assistant-draft-behind");
-            let time = ctx.input(|i| i.time);
-            match ctx.data(|d| d.get_temp::<(usize, f64, bool)>(id)) {
+            let id = egui::Id::unique("assistant-draft-behind");
+            let time = ui.input(|i| i.time);
+            match ui.data(|d| d.get_temp::<(usize, f64, bool)>(id)) {
                 Some((was, looked, behind)) if was == at && time - looked < 1.0 => behind,
                 _ => {
                     let behind = self.draft_is_behind(&self.assistant.proposals[at]);
-                    ctx.data_mut(|d| d.insert_temp(id, (at, time, behind)));
+                    ui.data_mut(|d| d.insert_temp(id, (at, time, behind)));
                     behind
                 }
             }
         });
-        let width = ctx.screen_rect().width();
-        egui::SidePanel::right("assistant")
+        let width = ui.content_rect().width();
+        egui::Panel::right("assistant")
             .resizable(true)
-            .default_width((width * 0.3).clamp(320.0, 440.0))
-            .min_width(300.0)
-            .show(ctx, |ui| {
+            .default_size((width * 0.3).clamp(320.0, 440.0))
+            .min_size(300.0)
+            .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.strong(crate::i18n::tr("Assistent"));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1757,7 +1757,7 @@ impl Studio {
                         || enter)
                         && !self.assistant.input.trim().is_empty()
                     {
-                        self.assistant.send(ctx);
+                        self.assistant.send(ui);
                         response.request_focus();
                     }
                     ui.weak(self.assistant.model_label());
@@ -1807,7 +1807,7 @@ impl Studio {
         if assistant.service == Service::Ollama {
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Adresse"));
-                ui.add(crate::theme::field(&mut assistant.ollama_url).desired_width(200.0));
+                ui.add(crate::theme::field(&mut assistant.ollama_url).desired_width(212.0));
                 if ui.small_button(crate::i18n::tr("Hent modeller")).clicked() {
                     assistant.ollama_models = None;
                     assistant.list_ollama_models(ui.ctx());
@@ -1852,7 +1852,7 @@ impl Studio {
                                     } else {
                                         ui.add_enabled(
                                             false,
-                                            egui::SelectableLabel::new(false, crate::i18n::format("{} (uten verktøy)", &[name])),
+                                            egui::Button::selectable(false, crate::i18n::format("{} (uten verktøy)", &[name])),
                                         );
                                     }
                                 }
@@ -1924,7 +1924,7 @@ impl Studio {
                     ui.add(
                         crate::theme::field(&mut assistant.key_input)
                             .password(true)
-                            .desired_width(220.0),
+                            .desired_width(232.0),
                     );
                     if ui
                         .add_enabled(!assistant.key_input.trim().is_empty(), egui::Button::new(crate::i18n::tr("Lagre i nøkkelringen")))
@@ -2152,7 +2152,7 @@ mod tests {
         assert!(studio.assistant.proposals[0].state == ProposalState::Applied);
         assert_eq!(studio.assistant.notes.len(), 1);
         // The editor applies the pending edit (one undo step) the next time it is shown.
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 studio.editor.show(ui, &mut studio.source, studio.dialect);
             });

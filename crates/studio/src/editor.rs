@@ -669,7 +669,7 @@ impl StEditor {
         }
         let mut selection = egui::text_edit::TextEditState::load(ui.ctx(), id)
             .and_then(|state| state.cursor.char_range())
-            .map(|r| r.primary.index.min(r.secondary.index)..r.primary.index.max(r.secondary.index))
+            .map(chars)
             .unwrap_or(0..0);
         let context_action = ui
             .is_enabled()
@@ -978,12 +978,12 @@ impl StEditor {
         ui.horizontal_wrapped(|ui| {
             crate::theme::flat(ui);
             ui.spacing_mut().item_spacing.x = 2.0;
-            ui.menu_button(crate::i18n::tr("Rediger ST"), |ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Rediger ST"), |ui| {
                 if ui.button(crate::i18n::tr("Command Palette…")).on_hover_text("Ctrl/Cmd+Shift+P").clicked() {
                     self.command_origin = Some((source.clone(), selection.clone()));
                     self.command_palette.begin();
                     self.open = false;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui
@@ -992,7 +992,7 @@ impl StEditor {
                     .clicked()
                 {
                     open_line = Some(false);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .button(crate::i18n::tr("Open Line Above"))
@@ -1000,7 +1000,7 @@ impl StEditor {
                     .clicked()
                 {
                     open_line = Some(true);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui
@@ -1013,7 +1013,7 @@ impl StEditor {
                     .clicked()
                 {
                     selection_direction = Some(false);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(
@@ -1023,7 +1023,7 @@ impl StEditor {
                     .clicked()
                 {
                     selection_direction = Some(true);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui
@@ -1037,7 +1037,7 @@ impl StEditor {
                     .clicked()
                 {
                     delimiter_jump = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 ui.checkbox(&mut self.auto_pair_brackets, crate::i18n::tr("Auto-close brackets"));
@@ -1050,7 +1050,7 @@ impl StEditor {
                     .clicked()
                 {
                     info_requested = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .button(crate::i18n::tr("Finn lokale referanser"))
@@ -1058,7 +1058,7 @@ impl StEditor {
                     .clicked()
                 {
                     references = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 let can_navigate_occurrences = self.semantic_hover.as_ref().is_some_and(|model| {
                     model
@@ -1073,7 +1073,7 @@ impl StEditor {
                     .clicked()
                 {
                     occurrence_direction = Some(false);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(
@@ -1083,7 +1083,7 @@ impl StEditor {
                     .clicked()
                 {
                     occurrence_direction = Some(true);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .button(crate::i18n::tr("Gå til deklarasjon"))
@@ -1091,7 +1091,7 @@ impl StEditor {
                     .clicked()
                 {
                     definition = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(
@@ -1102,7 +1102,7 @@ impl StEditor {
                     .clicked()
                 {
                     go_back = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(
@@ -1113,7 +1113,7 @@ impl StEditor {
                     .clicked()
                 {
                     go_forward = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(
@@ -1123,7 +1123,7 @@ impl StEditor {
                     .clicked()
                 {
                     self.navigation_history.clear();
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui
@@ -1132,7 +1132,7 @@ impl StEditor {
                     .clicked()
                 {
                     self.rename_request = Some(selection.end);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .button(crate::i18n::tr("Flytt linjer opp"))
@@ -1140,7 +1140,7 @@ impl StEditor {
                     .clicked()
                 {
                     move_down = Some(false);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .button(crate::i18n::tr("Flytt linjer ned"))
@@ -1148,7 +1148,7 @@ impl StEditor {
                     .clicked()
                 {
                     move_down = Some(true);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui
@@ -1163,16 +1163,16 @@ impl StEditor {
                     .clicked()
                 {
                     duplicate = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui.button(crate::i18n::tr("Øk innrykk")).clicked() {
                     indentation = Some(false);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui.button(crate::i18n::tr("Reduser innrykk")).clicked() {
                     indentation = Some(true);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .button(crate::i18n::tr("Beregn ST-innrykk"))
@@ -1180,7 +1180,7 @@ impl StEditor {
                     .clicked()
                 {
                     reindent = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(
@@ -1194,7 +1194,7 @@ impl StEditor {
                     .clicked()
                 {
                     reindent_selection = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui
@@ -1208,18 +1208,18 @@ impl StEditor {
                     .clicked()
                 {
                     comment = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 if ui.button(crate::i18n::tr("Gå til linje …")).clicked() {
                     self.goto.open();
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             });
-            ui.menu_button(crate::i18n::tr("Snippets"), |ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Snippets"), |ui| {
                 ui.set_width(300.);
                 let can_surround = crate::st_snippets::surround_if(source, selection.clone(), dialect).is_some();
-                ui.menu_button(crate::i18n::tr("Surround selection with…"), |ui| {
+                procerion_ui::menu::button(ui, crate::i18n::tr("Surround selection with…"), |ui| {
                     for (name, kind) in [("IF … THEN", crate::st_snippets::Surround::If), ("IF … THEN … ELSE", crate::st_snippets::Surround::IfElse), ("WHILE … DO", crate::st_snippets::Surround::While), ("FOR … DO", crate::st_snippets::Surround::For), ("REPEAT … UNTIL", crate::st_snippets::Surround::Repeat)] {
                         let mut button = egui::Button::new(name);
                         if matches!(kind, crate::st_snippets::Surround::If) {
@@ -1231,7 +1231,7 @@ impl StEditor {
                             .clicked() {
                             surround_selection = true;
                             surround_kind = kind;
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                 });
@@ -1262,7 +1262,7 @@ impl StEditor {
                         .clicked()
                     {
                         snippet_body = Some(body);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
                 if count == 0 {
@@ -1409,7 +1409,7 @@ impl StEditor {
             }
         }
         if self.pending_import.is_some() {
-            egui::Window::new(crate::i18n::tr("Erstatt editorinnhold?")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center()).id(id.with("import-confirm")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
+            egui::Window::new(crate::i18n::tr("Erstatt editorinnhold?")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().content_rect().center()).id(id.with("import-confirm")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
                 ui.label(crate::i18n::tr("ST-filen erstatter dette editorfeltet. Endringen kan angres. Prosjektet må lagres separat."));
                 crate::page::dialog_buttons(ui, |ui| {
                     if crate::page::primary(ui, true, crate::i18n::tr("Erstatt innhold")).clicked() { imported = self.pending_import.take(); }
@@ -1461,9 +1461,7 @@ impl StEditor {
             let range = state
                 .cursor
                 .char_range()
-                .map(|r| {
-                    r.primary.index.min(r.secondary.index)..r.primary.index.max(r.secondary.index)
-                })
+                .map(chars)
                 .unwrap_or(0..0);
             crate::st_comments::toggle(source, range).map(|(text, range)| {
                 self.replace_source(ui.ctx(), id, source, text);
@@ -1719,6 +1717,8 @@ impl StEditor {
                     egui::text::CCursor::new(range.end),
                 )));
             state.store(ui.ctx(), id);
+            // egui lets go of a selection in a field without the keyboard.
+            ui.memory_mut(|m| m.request_focus(id));
         }
         let focused = ui.memory(|m| m.has_focus(id));
         let mut accepted = None;
@@ -1868,9 +1868,9 @@ impl StEditor {
                 let mut state =
                     egui::text_edit::TextEditState::load(ui.ctx(), id).unwrap_or_default();
                 if let Some(current) = state.cursor.char_range() {
-                    let cursor = crate::st_navigation::home(source, current.primary.index);
+                    let cursor = crate::st_navigation::home(source, current.primary.index.0);
                     let anchor = if extend {
-                        current.secondary.index
+                        current.secondary.index.0
                     } else {
                         cursor
                     };
@@ -1905,7 +1905,8 @@ impl StEditor {
         let mut pointer_definition = None;
         let dark = ui.visuals().dark_mode;
         let cache = &mut self.cached;
-        let mut layouter = |ui: &egui::Ui, text: &str, _wrap_width: f32| {
+        let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, _wrap_width: f32| {
+            let text = text.as_str();
             if cache.as_ref().is_none_or(|(old, profile, theme, _)| {
                 old != text || *profile != dialect || *theme != dark
             }) {
@@ -1916,7 +1917,7 @@ impl StEditor {
                     highlight(text, dialect, dark),
                 ));
             }
-            ui.fonts(|fonts| fonts.layout_job(cache.as_ref().unwrap().3.clone()))
+            ui.fonts_mut(|fonts| fonts.layout_job(cache.as_ref().unwrap().3.clone()))
         };
         let mut output = egui::ScrollArea::both()
             .id_salt("st-scroll")
@@ -1949,7 +1950,7 @@ impl StEditor {
                             .id(id)
                             .code_editor()
                             .lock_focus(true)
-                            .frame(false)
+                            .frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(4, 2)))
                             .font(FontId::monospace(14.0))
                             .desired_width(f32::INFINITY)
                             .desired_rows(34)
@@ -1980,7 +1981,7 @@ impl StEditor {
                 if let Some(range) = found.as_ref().or(home_range.as_ref()) {
                     let caret = result
                         .galley
-                        .pos_from_ccursor(egui::text::CCursor::new(range.start))
+                        .pos_from_cursor(egui::text::CCursor::new(range.start))
                         .translate(result.galley_pos.to_vec2());
                     ui.scroll_to_rect(caret, Some(egui::Align::Center));
                 }
@@ -1989,23 +1990,20 @@ impl StEditor {
             .inner;
         self.search_selection = output
             .cursor_range
-            .map(|r| {
-                let r = r.as_ccursor_range();
-                r.primary.index.min(r.secondary.index)..r.primary.index.max(r.secondary.index)
-            })
+            .map(chars)
             .unwrap_or(0..0);
         if let Some(cursor) = pointer_definition {
             self.definition_request = Some(cursor);
             self.open = false;
         }
-        if let Some(range) = output.cursor_range.map(|r| r.as_ccursor_range()) {
+        if let Some(range) = output.cursor_range {
             if output.response.changed() || completion_trigger {
                 self.manual = false;
             }
             if explicit {
                 self.manual = true;
             }
-            let fresh = self.project_completion(source, range.primary.index, dialect);
+            let fresh = self.project_completion(source, range.primary.index.0, dialect);
             if fresh.replace != self.completion.replace || fresh.hints != self.completion.hints {
                 self.selected = 0;
             }
@@ -2026,7 +2024,7 @@ impl StEditor {
             if self.open && output.response.has_focus() && !self.completion.hints.is_empty() {
                 let caret = output
                     .galley
-                    .pos_from_ccursor(range.primary)
+                    .pos_from_cursor(range.primary)
                     .translate(output.galley_pos.to_vec2());
                 if output.text_clip_rect.intersects(caret) {
                     let anchor = caret.left_bottom() + egui::vec2(0.0, 5.0);
@@ -2079,14 +2077,14 @@ impl StEditor {
         // Help for the keyword, data type or standard block under the mouse pointer.
         self.hovered_help = None;
         if let Some(pointer) = output.response.hover_pos() {
-            let cursor = output.galley.cursor_from_pos(pointer - output.galley_pos).ccursor.index;
+            let cursor = output.galley.cursor_from_pos(pointer - output.galley_pos).index.0;
             let word = crate::help_view::word_at(source, cursor);
             if let Some(page) = word
                 .as_deref()
                 .and_then(|word| procerion_help::find(word, crate::i18n::code()))
             {
                 self.hovered_help = word;
-                output.response.clone().on_hover_ui_at_pointer(|ui| {
+                output.response.response.clone().on_hover_ui_at_pointer(|ui| {
                     ui.set_max_width(420.0);
                     ui.strong(&page.title);
                     ui.label(&page.summary);
@@ -2098,18 +2096,18 @@ impl StEditor {
         if !self.open && output.response.has_focus() {
             if let (Some(calls), Some(range)) = (
                 &self.semantic_calls,
-                output.cursor_range.map(|range| range.as_ccursor_range()),
+                output.cursor_range,
             ) {
                 if self.calls_current(source) {
                     if let Some(help) = crate::signature_help::at(
                         source,
-                        range.primary.index,
+                        range.primary.index.0,
                         dialect,
                         &calls.functions,
                     ) {
                         let caret = output
                             .galley
-                            .pos_from_ccursor(range.primary)
+                            .pos_from_cursor(range.primary)
                             .translate(output.galley_pos.to_vec2());
                         if output.text_clip_rect.intersects(caret) {
                             egui::Area::new(id.with("signature-help"))
@@ -2208,8 +2206,8 @@ impl StEditor {
                 let cursor = output
                     .galley
                     .cursor_from_pos(pointer - output.galley_pos)
-                    .ccursor
-                    .index;
+                    .index
+                    .0;
                 if context_selection.is_empty()
                     || cursor < context_selection.start
                     || cursor > context_selection.end
@@ -2239,7 +2237,7 @@ impl StEditor {
         )
         .into_iter()
         .collect();
-        output.response.context_menu(|ui| {
+        procerion_ui::menu::context(&output.response, |ui| {
             if !watched.is_empty() {
                 crate::watch_requests::menu(ui, &watched, None);
                 ui.separator();
@@ -2282,7 +2280,7 @@ impl StEditor {
                     .clicked()
                 {
                     chosen_context = Some(action);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
             }
             if ui
@@ -2294,13 +2292,13 @@ impl StEditor {
                 .clicked()
             {
                 chosen_context = Some(ContextAction::Rename);
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             ui.separator();
             let can_surround =
                 crate::st_snippets::surround_if(source, context_selection.clone(), dialect)
                     .is_some();
-            ui.menu_button(crate::i18n::tr("Surround selection with…"), |ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("Surround selection with…"), |ui| {
                 for (name, kind) in [
                     ("IF … THEN", crate::st_snippets::Surround::If),
                     ("IF … THEN … ELSE", crate::st_snippets::Surround::IfElse),
@@ -2316,13 +2314,13 @@ impl StEditor {
                         .clicked()
                     {
                         chosen_context = Some(ContextAction::Surround(kind));
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 }
             });
             if offer_name.is_some() && ui.button(crate::i18n::tr("Kryssreferanse …")).clicked() {
                 chosen_cross = true;
-                ui.close_menu();
+                procerion_ui::menu::close(ui);
             }
             if offer_name.is_some() {
                 chosen_offer = crate::extension_setup::offer_menu(ui, "");
@@ -2485,20 +2483,19 @@ impl StEditor {
         let range = egui::text_edit::TextEditState::load(ui.ctx(), id)
             .and_then(|state| state.cursor.char_range());
         if let Some(selected) = range.as_ref() {
-            let selected = selected.primary.index.min(selected.secondary.index)
-                ..selected.primary.index.max(selected.secondary.index);
+            let selected = chars(*selected);
             self.snippet_session.sync(source, &selected);
         }
         let occurrence_cursor = range
             .as_ref()
             .filter(|range| range.primary.index == range.secondary.index)
-            .map(|range| range.primary.index);
+            .map(|range| range.primary.index.0);
         let occurrence = occurrence_cursor.and_then(|cursor| self.semantic_hover.as_ref()?.occurrence_summary(source, cursor))
             .map(|summary| (format!("{} · {}/{}", summary.name, summary.current, summary.total), summary.current,
                 format!("{} · {} analyzed occurrences in this source. Amber: assignment target. Blue: declaration or use. F6 / Shift+F6 navigate occurrences.", summary.datatype, summary.total)));
         let (line, column, selected) = range
             .map(|range| {
-                crate::st_position::position(source, range.primary.index, range.secondary.index)
+                crate::st_position::position(source, range.primary.index.0, range.secondary.index.0)
             })
             .unwrap_or((1, 1, 0));
         ui.horizontal(|ui| {
@@ -2518,8 +2515,8 @@ impl StEditor {
             }
             if let Some((label, _current, tooltip)) = occurrence {
                 let mut chosen = None;
-                ui.menu_button(label, |ui| {
-                    ui.set_width((ui.ctx().screen_rect().width() - 80.).clamp(240., 700.));
+                procerion_ui::menu::button(ui, label, |ui| {
+                    ui.set_width((ui.ctx().content_rect().width() - 80.).clamp(240., 700.));
                     ui.weak(crate::i18n::tr("Analyzed occurrences in this source"));
                     ui.checkbox(&mut self.occurrence_writes_only, crate::i18n::tr("Writes only"));
                     if let (Some(model), Some(cursor)) = (&self.semantic_hover, occurrence_cursor) {
@@ -2560,7 +2557,7 @@ impl StEditor {
                                         .clicked()
                                     {
                                         chosen = Some(row.start);
-                                        ui.close_menu();
+                                        procerion_ui::menu::close(ui);
                                     }
                                 }
                             });
@@ -2677,6 +2674,12 @@ fn symbol_name(source: &str, cursor: usize, dialect: Dialect) -> Option<String> 
         .map(|token| source[token.bytes].to_owned())
         .filter(|name| name.chars().count() <= 256)
 }
+/// The selected characters as positions in the text, whichever way they were selected.
+pub fn chars(range: egui::text::CCursorRange) -> std::ops::Range<usize> {
+    let sorted = range.as_sorted_char_range();
+    sorted.start.0..sorted.end.0
+}
+
 pub(crate) fn highlight(source: &str, dialect: Dialect, dark: bool) -> egui::text::LayoutJob {
     let mut job = egui::text::LayoutJob::default();
     job.wrap.max_width = f32::INFINITY;
@@ -4270,7 +4273,7 @@ mod tests {
         let mut source = original.to_owned();
         let mut editor = StEditor::default();
         let frame = |editor: &mut StEditor, source: &mut String, events| {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -4691,7 +4694,7 @@ mod tests {
         let mut source = original.to_owned();
         let mut editor = StEditor::default();
         let mut inserted = false;
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let id = ui.make_persistent_id("st-source");
                 let body = st_language::SNIPPETS
@@ -4700,7 +4703,7 @@ mod tests {
                     .unwrap()
                     .1;
                 inserted = editor
-                    .insert_snippet(ctx, id, &mut source, 6..6, body, Dialect::Portable)
+                    .insert_snippet(ui, id, &mut source, 6..6, body, Dialect::Portable)
                     .is_some();
                 editor.show(ui, &mut source, Dialect::Portable);
             });
@@ -6882,16 +6885,16 @@ mod tests {
         frame(&ctx, &mut editor, &mut source, vec![]);
         editor.reveal(12..12);
         frame(&ctx, &mut editor, &mut source, vec![]);
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let selection =
-                    egui::text_edit::TextEditState::load(ctx, ui.make_persistent_id("st-source"))
+                    egui::text_edit::TextEditState::load(ui, ui.make_persistent_id("st-source"))
                         .unwrap()
                         .cursor
                         .char_range()
                         .unwrap();
-                assert_eq!(selection.primary.index, 12);
-                assert_eq!(selection.secondary.index, 12);
+                assert_eq!(selection.primary.index.0, 12);
+                assert_eq!(selection.secondary.index.0, 12);
             });
         });
         assert_eq!(source, "VAR_GLOBAL\n Motor :\nEND_VAR");
@@ -6970,17 +6973,16 @@ mod tests {
         );
         assert!(editor.navigation_history.can_back());
         let mut selection = None;
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let id = ui.make_persistent_id("st-source");
-                selection = egui::text_edit::TextEditState::load(ctx, id)
+                selection = egui::text_edit::TextEditState::load(ui, id)
                     .and_then(|state| state.cursor.char_range());
             });
         });
         let selection = selection.unwrap();
         assert_eq!(
-            selection.primary.index.max(selection.secondary.index)
-                - selection.primary.index.min(selection.secondary.index),
+            chars(selection).len(),
             4
         );
         frame(
@@ -7009,10 +7011,10 @@ mod tests {
         let mut source = original.clone();
         frame(&ctx, &mut editor, &mut source, vec![]);
         let replacement = "PROGRAM Imported\n(* æøå *)\nEND_PROGRAM\n".to_string();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let id = ui.make_persistent_id("st-source");
-                editor.replace_source(ctx, id, &mut source, replacement.clone());
+                editor.replace_source(ui, id, &mut source, replacement.clone());
                 editor.show(ui, &mut source, Dialect::Portable);
             });
         });
@@ -7040,7 +7042,7 @@ mod tests {
             events,
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| {
+        let _ = procerion_ui::preview::run(ctx, input, |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 let id = ui.make_persistent_id("st-source");
                 if !editor.outline.open
@@ -7207,7 +7209,7 @@ mod tests {
         let comment = job
             .sections
             .iter()
-            .find(|s| &text[s.byte_range.clone()] == "(* ø *)")
+            .find(|s| &text[s.byte_range.start.0..s.byte_range.end.0] == "(* ø *)")
             .unwrap();
         assert_ne!(comment.format.color, job.sections[0].format.color);
     }
@@ -7219,7 +7221,7 @@ mod tests {
         let original = source.clone();
         let render = |editor: &mut StEditor, source: &mut String, events| {
             let mut id = egui::Id::NULL;
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -7283,9 +7285,8 @@ mod tests {
             .unwrap()
             .cursor
             .char_range()
-            .unwrap()
-            .sorted();
-        assert_eq!(selection[0].index..selection[1].index, target);
+            .unwrap();
+        assert_eq!(chars(selection), target);
         assert_eq!(source, original);
         source = "VAR_GLOBAL\n    Motor : BOOL;\nEND_VAR".into();
         render(&mut editor, &mut source, vec![]);

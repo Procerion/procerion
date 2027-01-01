@@ -65,7 +65,7 @@ pub(super) fn show(
         crate::theme::field(query)
             .hint_text(crate::theme::hint(crate::i18n::tr("Search fetched branches…")))
             .char_limit(256)
-            .desired_width(300.),
+            .desired_width(312.),
     );
     let words: Vec<_> = query.split_whitespace().map(str::to_lowercase).collect();
     let filtered: Vec<_> = branches

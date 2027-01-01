@@ -434,10 +434,10 @@ pub struct Marks {
 }
 
 fn marks_id() -> egui::Id {
-    egui::Id::new("debug-marks")
+    egui::Id::unique("debug-marks")
 }
 fn toggle_id() -> egui::Id {
-    egui::Id::new("debug-toggle")
+    egui::Id::unique("debug-toggle")
 }
 
 /// The char offset of the start of each line.
@@ -474,7 +474,7 @@ pub fn paint_st(
         let start = *starts.get(line.checked_sub(1)?)?;
         let rect = output
             .galley
-            .pos_from_ccursor(egui::text::CCursor::new(start))
+            .pos_from_cursor(egui::text::CCursor::new(start))
             .translate(output.galley_pos.to_vec2());
         Some(rect)
     };
@@ -535,7 +535,7 @@ pub fn paint_st(
         && ui.input(|i| i.key_pressed(egui::Key::F9))
     {
         if let Some(cursor) = output.cursor_range {
-            let index = cursor.primary.ccursor.index;
+            let index = cursor.primary.index.0;
             toggled = Some(starts.partition_point(|start| *start <= index));
         }
     }
@@ -906,7 +906,7 @@ impl crate::Studio {
             .collect();
         let graphics = self.debug_graphics();
         egui::Window::new(tr("Feilsøker"))
-            .id(egui::Id::new("debugger-window"))
+            .id(egui::Id::unique("debugger-window"))
             .open(&mut open)
             .default_size([520.0, 460.0])
             .resizable(true)
@@ -1038,9 +1038,9 @@ impl crate::Studio {
                             ui.add_space(22.);
                             ui.label(tr("Når"));
                             ui.add(crate::theme::field(&mut when.condition)
-                                .id(egui::Id::new(("debugger-condition", spot.clone())))
+                                .id(egui::Id::unique(("debugger-condition", spot.clone())))
                                 .hint_text(crate::theme::hint(tr("alltid")))
-                                .desired_width(200.))
+                                .desired_width(212.))
                                 .on_hover_text(tr("Et uttrykk som må være sant for at programmet skal stoppe, f.eks. Teller > 10 AND NOT Ferdig. Navn uten sti er variablene til objektets instans."));
                             ui.label(tr("hver"));
                             ui.add(egui::DragValue::new(&mut when.hits).range(0..=plc_runtime_client::debug::MAX_HITS))
@@ -1200,7 +1200,7 @@ X := 1;
         // A click in the gutter (as paint_st leaves it) sets the breakpoint in the next frame.
         let ctx = egui::Context::default();
         ctx.data_mut(|data| data.insert_temp(toggle_id(), (studio.source.clone(), 5usize)));
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.debug_marks_ui(ui));
         });
         assert!(studio
@@ -1214,7 +1214,9 @@ X := 1;
         assert_eq!(marks.breakpoints, [5]);
         // The window draws without a connection and says what to do.
         studio.current_runtime_mut().debug.open = true;
-        let _ = ctx.run(egui::RawInput::default(), |ctx| studio.debugger_frame(ctx));
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
+            studio.debugger_frame(ctx)
+        });
         assert!(studio.current_runtime().debug.open);
 
         let text = studio.project_text().unwrap();

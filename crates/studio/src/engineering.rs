@@ -1177,15 +1177,15 @@ impl Studio {
                     self.start_engineering(&tool.key, &ctx);
                 }
             }
-            response.context_menu(|ui| {
+            procerion_ui::menu::context(&response, |ui| {
                 if running && ui.button(tr("Stopp")).clicked() {
                     self.stop_engineering(&tool.key);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if !running && ui.button(tr("Start")).clicked() {
                     let ctx = ui.ctx().clone();
                     self.start_engineering(&tool.key, &ctx);
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 let mut trusted = self.engineering.trusted().contains(&tool.key);
                 if ui
@@ -1211,13 +1211,13 @@ impl Studio {
         let mut waiting = std::mem::take(&mut self.engineering.waiting);
         let mut decision = None;
         let mut undo = false;
-        let size = ctx.screen_rect().size();
+        let size = ctx.content_rect().size();
         egui::Window::new(tr("Proposed changes"))
             .open(&mut open)
             .default_width(680.0_f32.min(size.x - 60.))
             .max_height(size.y - 120.)
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.screen_rect().center())
+            .default_pos(ctx.content_rect().center())
             .show(ctx, |ui| {
                 if let Some(taken) = &self.engineering.taken {
                     ui.horizontal_wrapped(|ui| {

@@ -990,7 +990,7 @@ impl super::Studio {
         let mut open = true;
         let mut apply = false;
         let mut cancel = false;
-        eframe::egui::Window::new(crate::i18n::tr("Import PLCopen XML — preview")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center()).id(eframe::egui::Id::new("plcopen-import")).open(&mut open).collapsible(false).default_width(620.).show(ctx,|ui|{
+        eframe::egui::Window::new(crate::i18n::tr("Import PLCopen XML — preview")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).id(eframe::egui::Id::unique("plcopen-import")).open(&mut open).collapsible(false).default_width(620.).show(ctx,|ui|{
             ui.add(eframe::egui::Label::new(&pending.path).wrap());
             ui.label(crate::i18n::format("Destination: {}", &[&target.to_string()]));
             if let Some(review)=&pending.review {

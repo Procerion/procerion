@@ -71,8 +71,8 @@ const FADE_SECONDS: f64 = 0.4;
 
 /// A picture cropped to fill `rect`.
 fn paint_texture(ui: &egui::Ui, texture: &egui::TextureHandle, rect: egui::Rect, tint: Color32, corners: egui::CornerRadius) {
-    let scale = (rect.width() / texture.size_vec2().x).max(rect.height() / texture.size_vec2().y);
-    let visible = rect.size() / (texture.size_vec2() * scale);
+    let scale = (rect.width() / texture.resolution_vec2().x).max(rect.height() / texture.resolution_vec2().y);
+    let visible = rect.size() / (texture.resolution_vec2() * scale);
     let uv = egui::Rect::from_center_size(egui::pos2(0.5, 0.5), visible);
     egui::Image::from_texture(egui::load::SizedTexture::from_handle(texture))
         .uv(uv)
@@ -161,8 +161,8 @@ impl StartScreen {
         if let Ok(image) = image {
             let rect = ui.max_rect();
             let scale =
-                (rect.width() / image.size_vec2().x).max(rect.height() / image.size_vec2().y);
-            let visible = rect.size() / (image.size_vec2() * scale);
+                (rect.width() / image.resolution_vec2().x).max(rect.height() / image.resolution_vec2().y);
+            let visible = rect.size() / (image.resolution_vec2() * scale);
             // Cover the menu without stretching; keep the pipework at the left/bottom.
             let uv = egui::Rect::from_min_max(
                 egui::pos2(0.0, 1.0 - visible.y),
@@ -394,12 +394,12 @@ impl StartScreen {
     ) -> Action {
         self.ensure_loading(ctx);
         let mut action = Action::None;
-        let screen = ctx.screen_rect().size();
+        let screen = ctx.content_rect().size();
         let size = egui::vec2(
             (screen.x - 64.0).min(1240.0).max((screen.x - 16.0).min(640.0)),
             (screen.y - 64.0).min(860.0).max((screen.y - 16.0).min(480.0)),
         );
-        egui::Modal::new(egui::Id::new("start-templates"))
+        egui::Modal::new(egui::Id::unique("start-templates"))
             .frame(
                 egui::Frame::new()
                     .fill(theme::editor())
@@ -438,14 +438,14 @@ impl StartScreen {
         action: &mut Action,
     ) {
         let ctx = ui.ctx().clone();
-        egui::TopBottomPanel::top("start-head")
+        egui::Panel::top("start-head")
             .frame(
                 egui::Frame::new()
                     .fill(theme::header())
                     .corner_radius(egui::CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 })
                     .inner_margin(egui::Margin::symmetric(16, 10)),
             )
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     crate::branding::head(ui, 26.0);
                     ui.label(RichText::new("Logic Studio").color(theme::muted()));
@@ -475,20 +475,20 @@ impl StartScreen {
                             ui.add(
                                 crate::theme::field(&mut self.search)
                                     .hint_text(crate::theme::hint(crate::i18n::tr("Search templates")))
-                                    .desired_width(240.0),
+                                    .desired_width(252.0),
                             );
                         }
                     });
                 });
             });
-        egui::TopBottomPanel::bottom("start-foot")
+        egui::Panel::bottom("start-foot")
             .frame(
                 egui::Frame::new()
                     .fill(theme::header())
                     .corner_radius(egui::CornerRadius { nw: 0, ne: 0, sw: 12, se: 12 })
                     .inner_margin(egui::Margin::symmetric(16, 5)),
             )
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     crate::theme::note(ui, concat!("Procerion Logic Studio · v", env!("CARGO_PKG_VERSION")));
                     if !project_message.is_empty() {
@@ -498,11 +498,11 @@ impl StartScreen {
                     }
                 });
             });
-        egui::SidePanel::left("start-navigation")
-            .exact_width(224.0)
+        egui::Panel::left("start-navigation")
+            .exact_size(224.0)
             .resizable(false)
             .frame(egui::Frame::NONE)
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 self.navigation_background(ui);
                 egui::ScrollArea::vertical().id_salt("start-navigation-scroll").show(ui, |ui| {
                     egui::Frame::new()
@@ -511,11 +511,11 @@ impl StartScreen {
                 });
             });
         if width >= RECENT_FROM {
-            egui::SidePanel::right("start-recent")
-                .exact_width(270.0)
+            egui::Panel::right("start-recent")
+                .exact_size(270.0)
                 .resizable(false)
                 .frame(egui::Frame::new().fill(theme::panel()).inner_margin(egui::Margin::symmetric(12, 0)))
-                .show_inside(ui, |ui| {
+                .show(ui, |ui| {
                     if let Some(request) = crate::start_recent::show(ui) {
                         *action = match request {
                             crate::start_recent::Request::Open => Action::Open,
@@ -526,7 +526,7 @@ impl StartScreen {
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::editor()).inner_margin(18))
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 egui::ScrollArea::vertical()
                     .id_salt("start-content")
                     .auto_shrink([false; 2])
@@ -866,7 +866,7 @@ impl StartScreen {
             for (forward, x) in [(false, rect.left() + 24.0), (true, rect.right() - 24.0)] {
                 let arrow = egui::Rect::from_center_size(egui::pos2(x, y), egui::vec2(34.0, 34.0));
                 let response = ui
-                    .interact(arrow, ui.id().with(("start-slide", forward)), egui::Sense::click())
+                    .interact(arrow, ui.scope_id().with(("start-slide", forward)), egui::Sense::click())
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
                     .on_hover_text(crate::i18n::tr(if forward { "Next" } else { "Previous" }));
                 let painter = ui.painter();
@@ -900,7 +900,7 @@ impl StartScreen {
                 let response = ui
                     .interact(
                         egui::Rect::from_center_size(center, egui::vec2(16.0, 16.0)),
-                        ui.id().with(("start-dot", dot)),
+                        ui.scope_id().with(("start-dot", dot)),
                         egui::Sense::click(),
                     )
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -1153,7 +1153,7 @@ impl StartScreen {
         if let Some((path, seen)) = self.install.clone() {
             let mut open = true;
             let mut decided = None;
-            let shown = egui::Modal::new(egui::Id::new("start-install-template")).show(ctx, |ui| {
+            let shown = egui::Modal::new(egui::Id::unique("start-install-template")).show(ctx, |ui| {
                     ui.heading(crate::i18n::tr("Install template"));
                     ui.set_max_width(460.0);
                     ui.colored_label(theme::accent(), RichText::new(&seen.name).size(19.0).strong());
@@ -1218,7 +1218,7 @@ impl StartScreen {
             };
             let mut open = true;
             let mut decided = None;
-            let shown = egui::Modal::new(egui::Id::new("start-delete-template")).show(ctx, |ui| {
+            let shown = egui::Modal::new(egui::Id::unique("start-delete-template")).show(ctx, |ui| {
                     ui.heading(crate::i18n::tr("Delete template"));
                     ui.set_max_width(460.0);
                     ui.label(crate::i18n::format("Delete the template {} and its folder? Projects made from it are not changed.", &[&template.manifest.name]));
@@ -1288,12 +1288,12 @@ impl StartScreen {
                         ui.add(egui::Label::new(RichText::new(template.manifest.description_in(language)).small()).wrap());
                     });
                     let rect = card.response.rect;
-                    let response = ui.interact(rect, ui.id().with(("template-card", section, index)), egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                    let response = ui.interact(rect, ui.scope_id().with(("template-card", section, index)), egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
                     Self::card_hover(ui, &response, false);
                     let star = egui::Rect::from_center_size(egui::pos2(rect.right() - 26.0, rect.top() + 26.0), egui::vec2(28.0, 28.0));
                     let favorite = favorites.contains(&template.manifest.id);
                     let star_response = ui
-                        .interact(star, ui.id().with(("template-star", section, index)), egui::Sense::click())
+                        .interact(star, ui.scope_id().with(("template-star", section, index)), egui::Sense::click())
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
                         .on_hover_text(crate::i18n::tr(if favorite { "Remove from favorites" } else { "Add to favorites" }));
                     if favorite || response.hovered() || star_response.hovered() {
@@ -1501,7 +1501,7 @@ mod tests {
             );
             for step in [None, Some(0), Some(1), Some(2)] {
                 start.step = step;
-                let _ = ctx.run(
+                let _ = procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -1552,7 +1552,7 @@ mod tests {
             },
         ));
         for _ in 0..2 {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0))),
                     ..Default::default()
@@ -1642,7 +1642,7 @@ mod tests {
         template.root = root.canonicalize().unwrap();
         let ctx = egui::Context::default();
         let mut start = StartScreen::default();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 start.picture(ui, &template, Some("cover.png"), egui::vec2(100.0, 50.0));
                 start.picture(ui, &template, Some("missing.png"), egui::vec2(100.0, 50.0));

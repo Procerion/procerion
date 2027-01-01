@@ -631,7 +631,7 @@ impl Studio {
         let mut refresh = false;
         let mut chosen = None;
         egui::Window::new(tr("Kryssreferanse"))
-            .id(egui::Id::new("cross-reference"))
+            .id(egui::Id::unique("cross-reference"))
             .open(&mut open)
             .default_size([760.0, 460.0])
             .resizable(true)
@@ -639,7 +639,7 @@ impl Studio {
                 let view = &mut self.cross_reference;
                 ui.horizontal(|ui| {
                     ui.label(tr("Variabel"));
-                    let response = ui.add(crate::theme::field(&mut view.name).desired_width(220.0));
+                    let response = ui.add(crate::theme::field(&mut view.name).desired_width(232.0));
                     if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         refresh = true;
                     }
@@ -683,7 +683,7 @@ impl Studio {
                     ui.add(
                         crate::theme::field(&mut view.filter)
                             .hint_text(crate::theme::hint(tr("Filtrer …")))
-                            .desired_width(160.0),
+                            .desired_width(172.0),
                     );
                 });
                 ui.separator();

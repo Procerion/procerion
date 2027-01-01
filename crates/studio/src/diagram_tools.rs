@@ -442,10 +442,10 @@ mod tests {
     #[test]
     fn a_tool_is_done_once_only_when_offered_and_not_by_a_document_shown_later() {
         let ctx = Context::default();
-        let editor = Id::new("editor");
+        let editor = Id::unique("editor");
         let draw = |enabled: bool| {
             let mut done = false;
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 let mut tools = Tools::begin(ctx, editor);
                 done |= tools.offer(Tool::Cut, enabled);
                 tools.end(ctx, editor);
@@ -463,7 +463,7 @@ mod tests {
         // The document was closed before it took the question.
         ask(&ctx, editor, Tool::Cut);
         for _ in 0..FRESH + 2 {
-            let _ = ctx.run(Default::default(), |_| {});
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |_| {});
         }
         assert!(offered(&ctx, editor).is_empty());
         assert!(!draw(true));

@@ -300,7 +300,7 @@ fn existing_picker(
     editable: bool,
     literals: bool,
 ) {
-    let picker_id = ui.id().with("variable-search");
+    let picker_id = ui.scope_id().with("variable-search");
     let query_id = picker_id.with("query");
     let nav_id = picker_id.with("navigation");
     let mut query = ui
@@ -339,7 +339,7 @@ fn existing_picker(
                 crate::theme::field(&mut query)
                     .id(query_id)
                     .hint_text(crate::theme::hint(crate::i18n::tr("Search variables…")))
-                    .desired_width(230.),
+                    .desired_width(242.),
             );
             if !navigation.was_open {
                 input.request_focus();
@@ -390,10 +390,8 @@ fn existing_picker(
                 open = false;
             }
             if !open {
-                ui.memory_mut(|memory| {
-                    memory.surrender_focus(query_id);
-                    memory.close_popup();
-                });
+                ui.memory_mut(|memory| memory.surrender_focus(query_id));
+                egui::Popup::close_all(ui.ctx());
             }
         });
     navigation.was_open = open;
@@ -436,10 +434,10 @@ fn binding_row(
     let RowOptions { literals, focus } = options.into();
     let row=ui.push_id(label,|ui| {
         ui.label(label);
-        let undo_id=ui.id().with("last-declaration");
+        let undo_id=ui.scope_id().with("last-declaration");
         let variables=crate::bindings::variables(declarations);
         ui.horizontal(|ui| {
-            let input=ui.add_enabled(editable,crate::theme::field(value).desired_width(220.).hint_text(crate::theme::hint(crate::i18n::tr("Choose or enter a variable…"))));
+            let input=ui.add_enabled(editable,crate::theme::field(value).desired_width(232.).hint_text(crate::theme::hint(crate::i18n::tr("Choose or enter a variable…"))));
             if focus && editable {input.request_focus();}
             existing_picker(ui,value,declarations,datatype,editable,literals);
             let literal=literals && constant(value.trim(),datatype);
@@ -463,7 +461,7 @@ fn binding_row(
                 }
             }
         });
-        let undo_id=ui.id().with("last-declaration");
+        let undo_id=ui.scope_id().with("last-declaration");
         if let Some(undo)=ui.ctx().data_mut(|data|data.get_temp::<DeclarationUndo>(undo_id)) {
             if ui.add_enabled(editable&&*declarations==undo.after,egui::Button::new(crate::i18n::tr("Undo declaration")).small()).on_hover_text(crate::i18n::tr("Remove the last declaration created by this row, if the declaration text is unchanged.")).clicked() {
                 *declarations=undo.before;ui.ctx().data_mut(|data|data.remove::<DeclarationUndo>(undo_id));
@@ -492,7 +490,7 @@ pub(crate) fn show(
     };
     let mut close = false;
     let response=egui::Modal::new(id).show(ui.ctx(),|ui| {
-        ui.set_width(710_f32.min((ui.ctx().screen_rect().width()-60.).max(200.)));
+        ui.set_width(710_f32.min((ui.ctx().content_rect().width()-60.).max(200.)));
         ui.heading(crate::i18n::format("Variables · Network {} · {}", &[&(index+1).to_string(), &rung.name.to_string()]));
         ui.weak(crate::i18n::tr("Choose an existing variable, or enter a name and click Declare. Local variables belong to the whole program."));
         if !editable {ui.colored_label(crate::theme::warning(),crate::i18n::tr("Read-only target profile"));}
@@ -521,7 +519,7 @@ pub(crate) fn show(
         }
         let visible=visible.unwrap_or_default();
         ui.ctx().data_mut(|data| {data.insert_temp(filter_id,only_pending);data.insert_temp(visible_id,visible.clone());});
-        egui::ScrollArea::vertical().max_height(ui.ctx().screen_rect().height()*0.53).show(ui,|ui| {
+        egui::ScrollArea::vertical().max_height(ui.ctx().content_rect().height()*0.53).show(ui,|ui| {
             let mut group="";let mut count=0;
             for field in fields {
                 if only_pending && !visible.contains(&field.label) {continue;}
@@ -607,7 +605,7 @@ mod tests {
     fn requested_field_reveals_correct_network_and_focuses_only_in_editable_mode() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let editor = egui::Id::new("focus-route");
+            let editor = egui::Id::unique("focus-route");
             let mut doc = Document::default();
             doc.rungs.push(Rung::default());
             let original = doc.clone();
@@ -622,7 +620,7 @@ mod tests {
             });
             request_field(&ctx, editor, 1, "Coil variable".into());
             let render = |doc: &mut Document, declarations: &mut String, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -741,13 +739,13 @@ mod tests {
     #[test]
     fn pending_filter_keeps_resolved_rows_until_explicit_refresh_without_editing() {
         let ctx = egui::Context::default();
-        let editor = egui::Id::new("pending-filter-ui");
+        let editor = egui::Id::unique("pending-filter-ui");
         let mut doc = Document::default();
         let original = doc.clone();
         let mut declarations = "VAR Enable:BOOL; END_VAR".to_owned();
         ctx.data_mut(|data| data.insert_temp(editor.with("ladder-network-variables"), 0usize));
         let render = |doc: &mut Document, declarations: &mut String, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -816,7 +814,7 @@ mod tests {
                 let mut value = "Original".to_owned();
                 let declarations = format!("VAR Alpha,Beta,Gamma:{datatype}; END_VAR");
                 let render = |value: &mut String, events| {
-                    ctx.run(
+                    procerion_ui::preview::run(&ctx, 
                         egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -863,14 +861,14 @@ mod tests {
     #[test]
     fn escape_closes_picker_before_variables_dialog_and_preserves_source() {
         let ctx = egui::Context::default();
-        let editor = egui::Id::new("escape-levels");
+        let editor = egui::Id::unique("escape-levels");
         let mut doc = Document::default();
         let original = doc.clone();
         let mut declarations = "VAR Enable,Lamp:BOOL; END_VAR".to_owned();
         let source = declarations.clone();
         ctx.data_mut(|data| data.insert_temp(editor.with("ladder-network-variables"), 0usize));
         let render = |doc: &mut Document, declarations: &mut String, events| {
-            ctx.run(
+            procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -915,7 +913,7 @@ mod tests {
         assert!(ctx
             .data_mut(|data| data.get_temp::<usize>(editor.with("ladder-network-variables")))
             .is_some());
-        assert!(!ctx.memory(|memory| memory.any_popup_open()));
+        assert!(!egui::Popup::is_any_open(&ctx));
         let _ = render(&mut doc, &mut declarations, vec![]);
         let _ = render(
             &mut doc,
@@ -932,7 +930,7 @@ mod tests {
     fn batch_button_and_undo_use_real_dialog_and_respect_readonly() {
         for editable in [true, false] {
             let ctx = egui::Context::default();
-            let editor = egui::Id::new("batch-ui");
+            let editor = egui::Id::unique("batch-ui");
             let mut document = Document::default();
             document.rungs[0].branches[0][0].variable = "NewInput".into();
             document.rungs[0].output = "NewOutput".into();
@@ -940,7 +938,7 @@ mod tests {
             let mut declarations = String::new();
             ctx.data_mut(|data| data.insert_temp(editor.with("ladder-network-variables"), 0usize));
             let render = |document: &mut Document, declarations: &mut String, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -1052,7 +1050,7 @@ mod tests {
             let mut declarations = source.to_owned();
             let mut value = "Fresh".to_owned();
             let render = |declarations: &mut String, value: &mut String, events| {
-                ctx.run(
+                procerion_ui::preview::run(&ctx, 
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,

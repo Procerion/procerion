@@ -21,7 +21,7 @@ pub struct Data {
     pub max_age: Duration,
 }
 fn id() -> egui::Id {
-    egui::Id::new("current-online-values")
+    egui::Id::unique("current-online-values")
 }
 /// Online values for a test: (name relative to the instance, type, value).
 #[cfg(test)]
@@ -78,7 +78,7 @@ pub fn badge(ui: &egui::Ui, position: egui::Pos2, key: &str, value: &Value) {
     );
     ui.interact(
         rect,
-        ui.id().with(("online-value", key)),
+        ui.scope_id().with(("online-value", key)),
         egui::Sense::hover(),
     )
     .on_hover_text(crate::i18n::format("{} : {}\n{}\nRead-only Watch sample", &[&value.path.to_string(), &value.kind.to_string(), &value.raw.to_string()]));
@@ -197,7 +197,7 @@ pub fn paint_st(ui: &egui::Ui, output: &egui::text_edit::TextEditOutput, source:
         let cursor = egui::text::CCursor::new(source[..end].chars().count());
         let rect = output
             .galley
-            .pos_from_ccursor(cursor)
+            .pos_from_cursor(cursor)
             .translate(output.galley_pos.to_vec2());
         badge(
             ui,

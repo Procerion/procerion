@@ -60,7 +60,7 @@ pub fn search(items: &[Item], query: &str) -> Vec<usize> {
 /// One hit: a tick when it is chosen, the name with its last part clear, and the type.
 fn row(ui: &mut egui::Ui, item: &Item, marked: bool) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ROW), egui::Sense::click_and_drag());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, item.chosen, item.path));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, item.chosen, item.path));
     if !ui.is_rect_visible(rect) {
         return response;
     }
@@ -89,7 +89,7 @@ fn row(ui: &mut egui::Ui, item: &Item, marked: bool) -> egui::Response {
     job.append(&item.path[..item.path.len() - name.len()], 0., format(crate::theme::muted()));
     job.append(name, 0., format(crate::theme::text()));
     let clip = egui::Rect::from_min_max(rect.min + egui::vec2(28., 0.), egui::pos2(kind.left() - 10., rect.bottom()));
-    let galley = ui.fonts(|f| f.layout_job(job));
+    let galley = ui.fonts_mut(|f| f.layout_job(job));
     let cut = galley.size().x > clip.width();
     painter.with_clip_rect(clip.intersect(ui.clip_rect())).galley(egui::pos2(clip.left(), rect.center().y - galley.size().y / 2.), galley, crate::theme::text());
     if cut {
@@ -162,7 +162,7 @@ pub fn field(ui: &mut egui::Ui, id: egui::Id, width: f32, hint: &str, items: &[I
             taken = hits.get(state.marked).map(|&hit| pick(&items[hit]));
         }
         // Below the field, or above it when the field is far down (Watch is at the bottom).
-        let screen = ui.ctx().screen_rect();
+        let screen = ui.ctx().content_rect();
         let wanted = (shown.max(1) as f32 * ROW + 34.).min(330.);
         let below = screen.bottom() - response.rect.bottom() - 8.;
         let above = response.rect.top() - screen.top() - 8.;
@@ -233,9 +233,9 @@ impl Browser {
             return picks;
         }
         let mut open = true;
-        let size = ctx.screen_rect().size();
+        let size = ctx.content_rect().size();
         egui::Window::new(title)
-            .id(egui::Id::new(("variable-browser", target)))
+            .id(egui::Id::unique(("variable-browser", target)))
             .open(&mut open)
             .default_size([(size.x - 80.).min(620.), (size.y - 120.).min(560.)])
             .default_pos(egui::pos2((size.x - 620.).max(40.) / 2., (size.y - 600.).max(40.) / 2.))
@@ -316,12 +316,12 @@ mod tests {
     #[test]
     fn typing_and_enter_choose_the_marked_hit_and_the_list_stays_open() {
         let ctx = egui::Context::default();
-        let id = egui::Id::new("picker-test");
+        let id = egui::Id::unique("picker-test");
         let items = items(&[]);
         let frame = |events: Vec<egui::Event>| {
             let mut taken = None;
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 600.))), events, ..Default::default() };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| taken = field(ui, id, 300., "Search", &items, "build", 1));
             });
             taken

@@ -8,6 +8,8 @@ pub struct Capture {
     frames: u8,
     requested: bool,
     ready_at: Option<std::time::Instant>,
+    /// The picture, from the thread that drew it.
+    taken: std::sync::Arc<std::sync::Mutex<Option<std::sync::Arc<egui::ColorImage>>>>,
 }
 impl Capture {
     pub fn from_args() -> Self {
@@ -40,18 +42,10 @@ impl Capture {
             ctx.request_repaint_after(std::time::Duration::from_millis(50));
             return;
         }
-        let screenshot = ctx.input(|i| {
-            i.events.iter().find_map(|event| {
-                if let egui::Event::Screenshot { image, .. } = event {
-                    Some(image.clone())
-                } else {
-                    None
-                }
-            })
-        });
+        let screenshot = self.taken.lock().ok().and_then(|mut taken| taken.take());
         if let Some(screenshot) = screenshot {
             let bytes: Vec<u8> = screenshot
-                .pixels
+                .pixels()
                 .iter()
                 .flat_map(|color| color.to_array())
                 .collect();
@@ -68,7 +62,12 @@ impl Capture {
         } else if !self.requested {
             self.frames += 1;
             if self.frames >= 3 {
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+                let taken = self.taken.clone();
+                ctx.request_screenshot(move |image| {
+                    if let Ok(mut place) = taken.lock() {
+                        *place = Some(image);
+                    }
+                });
                 self.requested = true;
             }
             ctx.request_repaint();

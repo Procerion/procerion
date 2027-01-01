@@ -523,11 +523,11 @@ impl Studio {
             .unwrap_or_default();
         let mut open = true;
         let mut action = None;
-        let size = ctx.screen_rect().size();
+        let size = ctx.content_rect().size();
         egui::Window::new(tr("Import electrical design"))
-            .id(egui::Id::new("electrical-import"))
+            .id(egui::Id::unique("electrical-import"))
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.screen_rect().center())
+            .default_pos(ctx.content_rect().center())
             .open(&mut open)
             .collapsible(false)
             .resizable(true)
@@ -1074,7 +1074,7 @@ fn signals(
         ui.add(
             crate::theme::field(search)
                 .hint_text(crate::theme::hint(tr("Søk")))
-                .desired_width(160.0),
+                .desired_width(172.0),
         );
         ui.checkbox(all, tr("Show unchanged too"));
     });
@@ -1162,7 +1162,7 @@ fn signals(
                         .add(
                             crate::theme::field(&mut name)
                                 .id_salt(("electrical-name", &signal.id))
-                                .desired_width(200.0),
+                                .desired_width(212.0),
                         )
                         .changed()
                     {
@@ -1259,7 +1259,7 @@ mod tests {
                 events,
                 ..Default::default()
             };
-            ctx.run(input, |ctx| studio.electrical_import_window(ctx))
+            procerion_ui::preview::run(ctx, input, |ctx| studio.electrical_import_window(ctx))
         };
         frame(Vec::new());
         frame(Vec::new());
@@ -1382,7 +1382,7 @@ mod tests {
         studio.electrical_watch.look_now();
         let until = Instant::now() + Duration::from_secs(60);
         loop {
-            let _ = ctx.run(Default::default(), |ctx| studio.electrical_tick(ctx));
+            let _ = procerion_ui::preview::run(ctx, Default::default(), |ctx| studio.electrical_tick(ctx));
             if !studio.electrical_watch.looking() {
                 return;
             }
@@ -1394,7 +1394,7 @@ mod tests {
     fn read(studio: &mut Studio, ctx: &egui::Context) {
         let until = Instant::now() + Duration::from_secs(60);
         while studio.electrical_import.reading.is_some() {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(ctx, Default::default(), |ctx| {
                 studio.electrical_import_window(ctx)
             });
             assert!(Instant::now() < until);
@@ -1402,7 +1402,7 @@ mod tests {
         }
         assert_eq!(studio.electrical_import.error, "");
         for _ in 0..3 {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(ctx, Default::default(), |ctx| {
                 studio.electrical_import_window(ctx)
             });
         }
@@ -1628,13 +1628,13 @@ mod tests {
         let ctx = egui::Context::default();
         let until = Instant::now() + Duration::from_secs(60);
         while studio.electrical_import.reading.is_some() && Instant::now() < until {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 studio.electrical_import_window(ctx)
             });
             std::thread::sleep(Duration::from_millis(50));
         }
         assert_eq!(studio.electrical_import.error, "");
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             studio.electrical_import_window(ctx)
         });
         let made = &studio.electrical_import.plan.as_ref().expect("a plan").1;

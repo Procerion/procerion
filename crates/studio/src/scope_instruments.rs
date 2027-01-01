@@ -700,7 +700,7 @@ impl Instruments {
 /// Why `name` cannot be an instrument's name; `taken` says what else has it.
 fn choice_box(
     ui: &mut egui::Ui,
-    id: impl std::hash::Hash,
+    id: impl egui::AsIdSalt,
     width: f32,
     choices: &[Choice],
     value: &mut String,
@@ -1344,12 +1344,12 @@ impl Scope {
                 ui.label(egui::RichText::new(tr("Instruments")).strong());
             }
             ui.add_enabled_ui(!recording && self.instruments.list.len() < MAX_INSTRUMENTS, |ui| {
-                ui.menu_button(tr("+ Instrument"), |ui| {
+                procerion_ui::menu::button(ui, tr("+ Instrument"), |ui| {
                     let tools = self.instruments.tools();
                     for tool in tools {
                         if ui.button(&tool.name).on_hover_text(&tool.description).clicked() {
                             add = Some(tool.key.clone());
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                     if tools.is_empty() {
@@ -1541,12 +1541,12 @@ impl Scope {
             .iter()
             .find(|t| t.key == tool)
             .map_or_else(|| tr("Instrument").to_owned(), |t| t.name.clone());
-        egui::Window::new(title).id(egui::Id::new(("instrument", self.id))).open(&mut open).collapsible(false).resizable(false).default_width(380.).show(ctx, |ui| {
+        egui::Window::new(title).id(egui::Id::unique(("instrument", self.id))).open(&mut open).collapsible(false).resizable(false).default_width(380.).show(ctx, |ui| {
             let live = &mut self.instruments.list[index];
             egui::Grid::new("instrument-settings").num_columns(2).spacing([10., 7.]).show(ui, |ui| {
                 ui.label(tr("Name"));
                 writing = ui
-                    .add_enabled(!recording, crate::theme::field(&mut name).desired_width(220.))
+                    .add_enabled(!recording, crate::theme::field(&mut name).desired_width(232.))
                     .on_hover_text(tr("The channels are called <name>.<channel>, for example in a math channel."))
                     .has_focus();
                 ui.end_row();
@@ -1561,7 +1561,7 @@ impl Scope {
                     let mut value = live.config.settings.get(&setting.id).unwrap_or(&setting.standard).clone();
                     ui.add_enabled_ui(!recording, |ui| match &setting.kind {
                         SettingKind::Text => {
-                            ui.add(crate::theme::field(&mut value).desired_width(220.).hint_text(crate::theme::hint(&setting.hint)));
+                            ui.add(crate::theme::field(&mut value).desired_width(232.).hint_text(crate::theme::hint(&setting.hint)));
                         }
                         SettingKind::Number(low, high) => {
                             let mut number = value.parse::<f64>().unwrap_or(*low);

@@ -648,7 +648,7 @@ impl Panel {
                                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
                                                 if ui.add_enabled(!busy,egui::Button::new(crate::i18n::tr("Compare"))).clicked(){self.comparison=Some((files.info.clone(),files.target.clone(),files.name.clone(),PathBuf::from(path)));}
                                                 ui.label(match status.as_str(){"A"=>"Added","M"=>"Modified","D"=>"Deleted","T"=>"Type changed",_=>status.as_str()});
-                                                ui.add(egui::Label::new(path.replace(['\r','\n']," ↵ ")).truncate()).on_hover_text(path).context_menu(|ui|{if ui.button(crate::i18n::tr("Copy relative path")).clicked(){ui.ctx().copy_text(path.clone());ui.close_menu();}});
+                                                ui.add(egui::Label::new(path.replace(['\r','\n']," ↵ ")).truncate()).on_hover_text(path).context_menu(|ui|{if ui.button(crate::i18n::tr("Copy relative path")).clicked(){ui.ctx().copy_text(path.clone());procerion_ui::menu::close(ui);}});
                                             });
                                         });}
                                     });

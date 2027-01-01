@@ -2386,7 +2386,7 @@ impl crate::Studio {
             return;
         };
         let (mut open, mut confirmed, mut cancelled) = (true, false, false);
-        egui::Window::new(tr("Fjern enheten")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+        egui::Window::new(tr("Fjern enheten")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut open)
@@ -2420,7 +2420,7 @@ impl crate::Studio {
         ui.label(tr("Seriellport"));
         let text = self.device_view.endpoints.entry(id).or_insert_with(|| coupler.endpoint.clone());
         let response = ui
-            .add(crate::theme::field(text).hint_text(crate::theme::hint("/dev/ttyO0")).desired_width(130.0))
+            .add(crate::theme::field(text).hint_text(crate::theme::hint("/dev/ttyO0")).desired_width(142.0))
             .on_hover_text(tr("Porten på PLS-en: /dev/ttyO0 for PFC200-ens serielle grensesnitt (RS-485 velges i WBM), /dev/ttyUSB0 for en USB-adapter, COM3 på Windows."));
         let valid = text.is_empty() || crate::io_topology::valid_serial_port(text);
         if response.changed() && valid {
@@ -2766,7 +2766,7 @@ fn network_ui(
     let mut clicked = None;
     let mut adds = Vec::new();
     let draw = |rect: Rect, item: &NetworkBox, id: &str| -> bool {
-        let response = ui.interact(rect, ui.id().with(("network-box", id)), Sense::click());
+        let response = ui.interact(rect, ui.scope_id().with(("network-box", id)), Sense::click());
         let border = if response.hovered() {
             crate::theme::accent()
         } else if item.warning {
@@ -2896,7 +2896,7 @@ fn network_ui(
         );
         let response = ui.interact(
             plus,
-            ui.id().with(("network-add", &network.protocol)),
+            ui.scope_id().with(("network-add", &network.protocol)),
             Sense::click(),
         );
         painter.line_segment(
@@ -3013,7 +3013,7 @@ impl View {
             let (origin, scale) = fit_drawing(area, drawing);
             paint_drawing(&painter, origin, scale, drawing);
         } else if let Some(texture) = texture {
-            let size = texture.size_vec2();
+            let size = texture.resolution_vec2();
             let scale = (area.width() / size.x).min(area.height() / size.y);
             painter.image(
                 texture.id(),
@@ -3187,15 +3187,15 @@ impl super::Studio {
                     station = this;
                     network = false;
                 }
-                response.context_menu(|ui| {
+                procerion_ui::menu::context(&response, |ui| {
                     if ui.button(tr("Fjern enheten …")).clicked() {
                         remove = Some(coupler.id);
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 });
             }
             let mut chosen: Option<crate::io_topology::Coupler> = None;
-            ui.menu_button(tr("+ Enhet …"), |ui| {
+            procerion_ui::menu::button(ui, tr("+ Enhet …"), |ui| {
                 ui.weak(tr("Koblere fra enhetskatalogen"));
                 let next = self.instances[index].remote_io.iter().map(|c| c.id).max().unwrap_or(0) + 1;
                 for (vendor, offers) in coupler_offers(next) {
@@ -3207,7 +3207,7 @@ impl super::Studio {
                         }
                         if button.clicked() {
                             chosen = Some(offer.coupler);
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     }
                 }
@@ -3303,11 +3303,7 @@ impl super::Studio {
             let next = self.instances[index].remote_io.iter().map(|c| c.id).max().unwrap_or(0) + 1;
             let mut chosen: Option<crate::io_topology::Coupler> = None;
             for (protocol, response) in adds {
-                let id = ui.id().with(("network-add-menu", device, &protocol));
-                if response.clicked() {
-                    ui.memory_mut(|m| m.toggle_popup(id));
-                }
-                egui::popup_below_widget(ui, id, &response, egui::PopupCloseBehavior::CloseOnClickOutside, |ui| {
+                egui::Popup::from_toggle_button_response(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                     ui.set_min_width(260.0);
                     let mut any = false;
                     for (vendor, offers) in coupler_offers(next) {
@@ -3324,7 +3320,7 @@ impl super::Studio {
                             }
                             if button.clicked() {
                                 chosen = Some(offer.coupler);
-                                ui.memory_mut(|m| m.close_popup());
+                                egui::Popup::close_all(ui.ctx());
                             }
                         }
                     }
@@ -3370,7 +3366,7 @@ impl super::Studio {
                     ui.label(tr("Kontroller:"));
                     let mut head = rack.head.clone();
                     if ui
-                        .add(crate::theme::field(&mut head).desired_width(120.0))
+                        .add(crate::theme::field(&mut head).desired_width(132.0))
                         .changed()
                         && !head.trim().is_empty()
                     {
@@ -3398,7 +3394,7 @@ impl super::Studio {
                     ui.label(tr("Navn:"));
                     let mut name = coupler.name.clone();
                     if ui
-                        .add(crate::theme::field(&mut name).desired_width(150.0))
+                        .add(crate::theme::field(&mut name).desired_width(162.0))
                         .changed()
                         && crate::add_device::valid_name(&name, &[]).is_ok()
                     {
@@ -3436,7 +3432,7 @@ impl super::Studio {
                         let response = ui.add(
                             crate::theme::field(&mut interface)
                                 .hint_text(crate::theme::hint("eth1"))
-                                .desired_width(90.0),
+                                .desired_width(102.0),
                         )
                         .on_hover_text(tr("Nettverkskortet på PLS-en som EtherCAT-linjen er koblet til. Det må være et eget kort, ikke det PLS-en bruker til nettverket sitt."));
                         if response.changed() && crate::io_topology::valid_interface(&interface) {
@@ -3456,7 +3452,7 @@ impl super::Studio {
                     let response = ui.add(
                         crate::theme::field(text)
                             .hint_text(crate::theme::hint("192.168.1.10:502"))
-                            .desired_width(150.0),
+                            .desired_width(162.0),
                     );
                     let valid = text.is_empty() || text.parse::<std::net::SocketAddr>().is_ok();
                     if response.changed() && valid {
@@ -3655,7 +3651,7 @@ impl super::Studio {
         let mut selected = self.device_view.selected.get(&key).copied().unwrap_or(0);
         // The view's keys (Delete, Ctrl+Z, Ctrl+Y) while the pointer is over it and no text
         // field has the keyboard.
-        let keys = ui.rect_contains_pointer(ui.max_rect()) && !ui.ctx().wants_keyboard_input();
+        let keys = ui.rect_contains_pointer(ui.max_rect()) && !ui.ctx().egui_wants_keyboard_input();
 
         if let (Some((product, points)), Station::Coupler(id)) = (&field_device, station) {
             self.field_device_ui(ui, index, device, id, product, points, &skipped_points);
@@ -3771,7 +3767,7 @@ impl super::Studio {
                         ui.selectable_value(add, article, label);
                     }
                 });
-            ui.add(crate::theme::field(add).desired_width(90.0))
+            ui.add(crate::theme::field(add).desired_width(102.0))
                 .on_hover_text(tr("Artikkelnummer. Moduler Studio ikke kjenner får et felt for størrelsen."));
             let model = add.trim().to_owned();
             // A change from the toolbar: what it does to the list, which old position each new
@@ -4239,7 +4235,7 @@ impl super::Studio {
                     .structs
                     .entry((device, station, selected))
                     .or_insert_with(|| format!("{name_prefix}S{selected}"));
-                ui.add(crate::theme::field(name).desired_width(140.0));
+                ui.add(crate::theme::field(name).desired_width(152.0));
                 ui.weak(format!(": {}", struct_type_name(&model)));
                 apply_struct = ui
                     .add_enabled(procerion, egui::Button::new(tr("Sett inn som struktur")))
@@ -4409,7 +4405,7 @@ impl super::Studio {
                 });
             if let Target::Gvl(name) = &mut target {
                 if !gvls.iter().any(|(_, n)| n.eq_ignore_ascii_case(name)) {
-                    ui.add(crate::theme::field(name).desired_width(120.0))
+                    ui.add(crate::theme::field(name).desired_width(132.0))
                         .on_hover_text(tr("Navnet på den nye GVL-en"));
                 }
             }
@@ -4517,7 +4513,7 @@ impl super::Studio {
                             ui.add(
                                 crate::theme::field(&mut choice.name)
                                     .hint_text(crate::theme::hint(format!("{name_prefix}{}", item.default_name())))
-                                    .desired_width(160.0),
+                                    .desired_width(172.0),
                             );
                             match choice.kind {
                                 MapType::Scaled => {
@@ -5124,7 +5120,7 @@ impl super::Studio {
         let mut parameters = current.clone();
         let mut open = true;
         egui::Window::new(title)
-            .id(egui::Id::new(("device-view-parameters", device, id, slot)))
+            .id(egui::Id::unique(("device-view-parameters", device, id, slot)))
             .open(&mut open)
             .default_width(520.0)
             .default_height(480.0)
@@ -5477,9 +5473,9 @@ impl super::Studio {
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("Adresse:"));
-                ui.add(crate::theme::field(&mut settings.url).desired_width(380.0));
+                ui.add(crate::theme::field(&mut settings.url).desired_width(392.0));
                 ui.label(tr("Versjon:"));
-                ui.add(crate::theme::field(&mut settings.version).desired_width(70.0));
+                ui.add(crate::theme::field(&mut settings.version).desired_width(82.0));
                 if ui
                     .add_enabled(!busy, egui::Button::new(tr("Hent katalog")))
                     .on_hover_text(tr("Henter katalogversjonen med Git, kontrollerer SHA-256 for hver fil og tar den i bruk. Katalogen er bare data; ingenting i den kjøres."))
@@ -5961,7 +5957,7 @@ mod tests {
         studio.select_device(Some(id));
         studio.open(crate::Tab::DeviceView);
         let render = |studio: &mut crate::Studio| {
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
             });
         };
@@ -6043,7 +6039,7 @@ mod tests {
         coupler.modules = lab();
         studio.instances[0].remote_io.push(coupler);
         let id = studio.instances[0].id;
-        let tree = ctx.run(egui::RawInput::default(), |ctx| {
+        let tree = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.tree(ui));
         });
         let text = texts(&tree.shapes);
@@ -6056,7 +6052,7 @@ mod tests {
         studio.select_device(Some(id));
         studio.device_view.station.insert(id, Station::Coupler(1));
         studio.open(crate::Tab::DeviceView);
-        let view = ctx.run(egui::RawInput::default(), |ctx| {
+        let view = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
         });
         let text = texts(&view.shapes);
@@ -6139,7 +6135,7 @@ mod tests {
         studio.select_device(Some(id));
         studio.device_view.network.insert(id, true);
         studio.open(crate::Tab::DeviceView);
-        let output = ctx.run(egui::RawInput::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
         });
         let text = texts(&output.shapes);
@@ -7283,7 +7279,7 @@ mod tests {
         studio.device_view.station.insert(id, Station::Coupler(1));
         studio.device_view.moved_from.insert((id, 1), (0, 0));
         studio.open(crate::Tab::DeviceView);
-        let output = ctx.run(egui::RawInput::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
         });
         let text = texts(&output.shapes);
@@ -7293,7 +7289,7 @@ mod tests {
         // Back at the old area there is nothing to move.
         studio.instances[0].remote_io[0].input_offset = 0;
         studio.instances[0].remote_io[0].output_offset = 0;
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.document(ui));
         });
         assert!(!studio.device_view.moved_from.contains_key(&(id, 1)));

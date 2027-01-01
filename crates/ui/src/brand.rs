@@ -48,7 +48,7 @@ pub fn mark(ui: &mut egui::Ui, height: f32) -> egui::Response {
 
 /// Drawn at the size it is shown, so small logos stay sharp.
 fn texture(ctx: &egui::Context, [width, height]: [usize; 2]) -> TextureHandle {
-    let id = egui::Id::new(("procerion-mark", width, height));
+    let id = egui::Id::unique(("procerion-mark", width, height));
     if let Some(texture) = ctx.data(|d| d.get_temp::<TextureHandle>(id)) {
         return texture;
     }
@@ -57,10 +57,7 @@ fn texture(ctx: &egui::Context, [width, height]: [usize; 2]) -> TextureHandle {
         .into_iter()
         .map(|alpha| Color32::from_rgba_unmultiplied(r, g, b, alpha))
         .collect();
-    let image = ColorImage {
-        size: [width, height],
-        pixels,
-    };
+    let image = ColorImage::new([width, height], pixels);
     let texture = ctx.load_texture("procerion-mark", image, TextureOptions::LINEAR);
     ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
     texture

@@ -747,7 +747,7 @@ fn changed_rows(highlight: &Highlight) -> Vec<usize> {
         .collect()
 }
 fn change_shortcut(ctx: &egui::Context, active: bool) -> i8 {
-    if !active || ctx.wants_keyboard_input() {
+    if !active || ctx.egui_wants_keyboard_input() {
         return 0;
     }
     ctx.input_mut(|input| {
@@ -1053,8 +1053,8 @@ pub(super) fn show(
                     }else{ui.add(egui::Label::new(egui::RichText::new("      ").monospace()).wrap_mode(egui::TextWrapMode::Extend));}
                 }
             });
-            if jump.is_some(){jump_scroll=Some(output.state.offset.y);}
-            if (output.state.offset.y-offset).abs()>0.1 {updated_scroll=Some(output.state.offset.y);}
+            if jump.is_some(){jump_scroll=Some(output.state.clamped_offset().y);}
+            if (output.state.clamped_offset().y-offset).abs()>0.1 {updated_scroll=Some(output.state.clamped_offset().y);}
             if let Some(text)=text {if text.truncated {column.weak("Display limited to 10,000 source lines. Copy source keeps the complete text.");}}else{column.weak("Source absent in this version.");}
         }
     });
@@ -1114,10 +1114,10 @@ mod tests {
                     .unwrap(),
             );
         let ctx = egui::Context::default();
-        ctx.data_mut(|data| data.insert_temp(egui::Id::new("project-git-changes-only"), true));
+        ctx.data_mut(|data| data.insert_temp(egui::Id::unique("project-git-changes-only"), true));
         let mut output = None;
         for _ in 0..3 {
-            output = Some(ctx.run(
+            output = Some(procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -1187,7 +1187,7 @@ mod tests {
                 }],
                 ..Default::default()
             };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 assert_eq!(change_shortcut(ctx, active), expected);
                 if expected != 0 {
                     assert_eq!(change_shortcut(ctx, active), 0);
@@ -1200,7 +1200,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut text = String::new();
         for _ in 0..2 {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     ui.add(crate::theme::field(&mut text)).request_focus();
                 });
@@ -1216,8 +1216,8 @@ mod tests {
             }],
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| {
-            assert!(ctx.wants_keyboard_input());
+        let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
+            assert!(ctx.egui_wants_keyboard_input());
             assert_eq!(change_shortcut(ctx, true), 0);
             assert!(ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::F7)));
         });
@@ -1288,7 +1288,7 @@ mod tests {
             .iter()
             .find(|section| section.format.background == egui::Color32::from_rgb(125, 40, 50))
             .unwrap();
-        assert_eq!(&job.text[emphasized.byte_range.clone()], "1");
+        assert_eq!(&job.text[emphasized.byte_range.start.0..emphasized.byte_range.end.0], "1");
     }
     #[test]
     fn hunk_ranges_mark_replacements_additions_and_removals() {
@@ -1387,7 +1387,7 @@ mod tests {
         let context = egui::Context::default();
         let mut output = None;
         for _ in 0..3 {
-            output = Some(context.run(
+            output = Some(procerion_ui::preview::run(&context, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -1438,7 +1438,7 @@ mod tests {
         let context = egui::Context::default();
         let mut output = None;
         for _ in 0..2 {
-            output = Some(context.run(
+            output = Some(procerion_ui::preview::run(&context, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

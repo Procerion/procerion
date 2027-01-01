@@ -524,7 +524,7 @@ pub fn info_window(
     let mut open = true;
     let mut target = None;
     egui::Window::new(crate::i18n::tr("Symbolinformasjon"))
-        .id(egui::Id::new("semantic-symbol-information"))
+        .id(egui::Id::unique("semantic-symbol-information"))
         .open(&mut open)
         .default_width(400.)
         .show(ctx, |ui| {
@@ -907,7 +907,7 @@ impl Client {
         if matches!(&self.result, Some(Ok(_))) {
             ui.horizontal_wrapped(|ui| {
                 ui.label(crate::i18n::tr("Filtrer analyseresultater"));
-                ui.add(crate::theme::field(&mut self.filter.query).desired_width(190.));
+                ui.add(crate::theme::field(&mut self.filter.query).desired_width(202.));
                 ui.checkbox(
                     &mut self.filter.errors_only,
                     crate::i18n::tr("Bare analysefeil"),

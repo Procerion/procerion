@@ -236,7 +236,7 @@ impl View {
     }
 }
 fn id() -> egui::Id {
-    egui::Id::new("runtime-dint-read-once")
+    egui::Id::unique("runtime-dint-read-once")
 }
 pub(super) fn queue(ctx: &egui::Context, owner: u64, request: EditRequest) {
     ctx.data_mut(|data| {
@@ -329,16 +329,16 @@ pub(super) fn show(
                                     let response=crate::theme::table_row(ui,&[&row.field,&row.binding,&row.plc,&row.registers,&row.value],&widths,i,false,false).on_hover_text(declarations.binding_help(&row.plc));
                                     let declaration=declarations.get(&row.plc);
                                     let mut navigate=response.double_clicked() && declaration.is_some();
-                                    response.context_menu(|ui| {
+                                    procerion_ui::menu::context(&response, |ui| {
                                         for (label,text) in [("Copy value",&row.value),("Copy PLC address",&row.plc),("Copy binding details",&declarations.binding_help(&row.plc))] {
-                                            if ui.button(label).clicked() {ui.ctx().copy_text(text.clone());ui.close_menu();}
+                                            if ui.button(label).clicked() {ui.ctx().copy_text(text.clone());procerion_ui::menu::close(ui);}
                                         }
                                         ui.separator();
                                         if ui.add_enabled(!declarations.contains(&row.plc),egui::Button::new(crate::i18n::tr("Declare this DINT…"))).on_disabled_hover_text(crate::i18n::tr("Only available for missing declarations; existing conflicts must be corrected in ST.")).clicked() {
                                             if let Some(request)=view.request.config.declaration_request(source,&row.plc,false) {reveal=Some(Action::Declare(request));}
-                                            ui.close_menu();
+                                            procerion_ui::menu::close(ui);
                                         }
-                                        if ui.add_enabled(declaration.is_some(),egui::Button::new(crate::i18n::tr("Go to ST declaration"))).on_disabled_hover_text(crate::i18n::tr("Requires one unique DINT AT declaration in the current source.")).clicked() {navigate=true;ui.close_menu();}
+                                        if ui.add_enabled(declaration.is_some(),egui::Button::new(crate::i18n::tr("Go to ST declaration"))).on_disabled_hover_text(crate::i18n::tr("Requires one unique DINT AT declaration in the current source.")).clicked() {navigate=true;procerion_ui::menu::close(ui);}
                                     });
                                     if navigate {if let Some(diagnostic)=declaration {reveal=Some(Action::Source(crate::runtime_io_source::Request {source:declarations.source.clone(),diagnostic:diagnostic.clone()}));}}
                                 }
@@ -472,7 +472,7 @@ mod tests {
         let ctx = egui::Context::default();
         queue(&ctx, 42, request(config.clone().unwrap()));
         for _ in 0..4 {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     show(ui, 42, &config, "source");
                 });
@@ -523,7 +523,7 @@ mod tests {
         assert!(Arc::ptr_eq(view.job.as_ref().unwrap(), &job));
         ctx.data_mut(|data| data.insert_temp(id(), view));
         for _ in 0..3 {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     show(ui, 42, &config, "source");
                 });

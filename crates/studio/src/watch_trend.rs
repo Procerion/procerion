@@ -463,16 +463,14 @@ impl Trend {
                 .with_title(format!("Procerion · Watch graph · {label}"))
                 .with_inner_size([900., 600.])
                 .with_min_inner_size([580., 480.]),
-            |ctx, class| {
-                if ctx.input(|input| input.viewport().close_requested()) {
+            |ui, class| {
+                if ui.input(|input| input.viewport().close_requested()) {
                     open = false;
                 }
-                if class == egui::ViewportClass::Embedded {
-                    egui::Window::new(crate::i18n::tr("Watch graph"))
-                        .open(&mut open)
-                        .show(ctx, |ui| self.contents(ui, true));
+                if class == egui::ViewportClass::EmbeddedWindow {
+                    self.contents(ui, true);
                 } else {
-                    egui::CentralPanel::default().show(ctx, |ui| self.contents(ui, true));
+                    egui::CentralPanel::default().show(ui, |ui| self.contents(ui, true));
                 }
             },
         );

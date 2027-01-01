@@ -35,7 +35,7 @@ fn image(mesh: &epaint::Mesh, out: &mut String) {
     let bounds = mesh.vertices.iter().fold(Rect::NOTHING, |r, v| {
         r.union(Rect::from_min_max(v.pos, v.pos))
     });
-    let [width, height] = picture.size;
+    let [width, height] = picture.resolution();
     if width == 0 || height == 0 || !bounds.is_positive() {
         return;
     }
@@ -43,7 +43,7 @@ fn image(mesh: &epaint::Mesh, out: &mut String) {
     let (cw, ch) = (bounds.width() / cols as f32, bounds.height() / rows as f32);
     for row in 0..rows {
         for col in 0..cols {
-            let pixel = picture.pixels[(row * height / rows) * width + col * width / cols];
+            let pixel = picture.pixels()[(row * height / rows) * width + col * width / cols];
             if pixel.a() == 0 {
                 continue;
             }
@@ -64,7 +64,7 @@ fn textured(texture: egui::TextureId, rect: Rect, uv: Rect, out: &mut String) {
     let Some(picture) = IMAGES.with(|i| i.borrow().get(&texture).cloned()) else {
         return;
     };
-    let [width, height] = picture.size;
+    let [width, height] = picture.resolution();
     if width == 0 || height == 0 || !rect.is_positive() {
         return;
     }
@@ -76,7 +76,7 @@ fn textured(texture: egui::TextureId, rect: Rect, uv: Rect, out: &mut String) {
             let v = uv.min.y + uv.height() * (row as f32 + 0.5) / rows as f32;
             let x = ((u * width as f32) as usize).min(width - 1);
             let y = ((v * height as f32) as usize).min(height - 1);
-            let pixel = picture.pixels[y * width + x];
+            let pixel = picture.pixels()[y * width + x];
             if pixel.a() == 0 {
                 continue;
             }
@@ -90,6 +90,19 @@ fn textured(texture: egui::TextureId, rect: Rect, uv: Rect, out: &mut String) {
             ));
         }
     }
+}
+
+/// The section of each character of the text: egui no longer keeps it on the glyphs.
+fn sections(job: &epaint::text::LayoutJob) -> Vec<usize> {
+    job.text
+        .char_indices()
+        .map(|(at, _)| {
+            job.sections
+                .iter()
+                .position(|s| (s.byte_range.start.0..s.byte_range.end.0).contains(&at))
+                .unwrap_or(0)
+        })
+        .collect()
 }
 
 fn shape(shape: &egui::Shape, out: &mut String) {
@@ -134,18 +147,18 @@ fn shape(shape: &egui::Shape, out: &mut String) {
             ));
         }
         egui::Shape::Circle(c) => out.push_str(&format!(
-            "<circle cx='{}' cy='{}' r='{}' fill='{}' fill-opacity='{}' stroke='{}' stroke-width='{}'/>",
-            c.center.x, c.center.y, c.radius, color(c.fill), opacity(c.fill), color(c.stroke.color), c.stroke.width
+            "<circle cx='{}' cy='{}' r='{}' fill='{}' fill-opacity='{}' stroke='{}' stroke-opacity='{}' stroke-width='{}'/>",
+            c.center.x, c.center.y, c.radius, color(c.fill), opacity(c.fill), color(c.stroke.color), opacity(c.stroke.color), c.stroke.width
         )),
         egui::Shape::Path(p) => {
             let points: Vec<String> = p.points.iter().map(|q| format!("{},{}", q.x, q.y)).collect();
             let tag = if p.closed { "polygon" } else { "polyline" };
-            let stroke = match &p.stroke.color {
-                epaint::ColorMode::Solid(c) => color(*c),
-                _ => "none".into(),
+            let (stroke, seen) = match &p.stroke.color {
+                epaint::ColorMode::Solid(c) => (color(*c), opacity(*c)),
+                _ => ("none".into(), "1".into()),
             };
             out.push_str(&format!(
-                "<{tag} points='{}' fill='{}' fill-opacity='{}' stroke='{stroke}' stroke-width='{}'/>",
+                "<{tag} points='{}' fill='{}' fill-opacity='{}' stroke='{stroke}' stroke-opacity='{seen}' stroke-width='{}'/>",
                 points.join(" "),
                 if p.closed { color(p.fill) } else { "none".into() },
                 opacity(p.fill),
@@ -153,22 +166,31 @@ fn shape(shape: &egui::Shape, out: &mut String) {
             ));
         }
         egui::Shape::Text(t) => {
-            // A scaled layer (the zoom of the Git comparison) scales the galley's rect but not
-            // its glyph positions or font size.
-            let laid = t.galley.rows.iter().fold(egui::Rect::NOTHING, |all, row| all.union(row.rect));
-            let scale = if laid.height() > 0. { t.galley.rect.height() / laid.height() } else { 1. };
+            // A scaled layer (a zoomed diagram) scales the rows but not the glyphs in them.
+            let scale = t.galley.rows.iter().find_map(|row| {
+                let glyph = row.glyphs.iter().find(|g| g.uv_rect.size.x > 0.)?;
+                let at = glyph.first_vertex as usize;
+                let corners = row.visuals.mesh.vertices.get(at..at + 4)?;
+                let (left, right) = corners.iter().fold((f32::MAX, f32::MIN), |(l, r), v| (l.min(v.pos.x), r.max(v.pos.x)));
+                Some((right - left) / glyph.uv_rect.size.x)
+            }).unwrap_or(1.);
             if t.angle != 0. {
                 out.push_str(&format!("<g transform='rotate({} {} {})'>", t.angle.to_degrees(), t.pos.x, t.pos.y));
             }
+            let sections = sections(&t.galley.job);
+            let mut from = 0;
             for row in &t.galley.rows {
+                let start = from;
+                from += row.glyphs.len() + usize::from(row.ends_with_newline);
+                let glyphs: Vec<(usize, &epaint::text::Glyph)> = row.glyphs.iter().enumerate().map(|(n, g)| (sections.get(start + n).or(sections.last()).copied().unwrap_or(0), g)).collect();
                 // One text per colour, as a name with its kind dimmed after it.
-                for glyphs in row.glyphs.chunk_by(|a, b| a.section_index == b.section_index) {
-                let first = &glyphs[0];
-                let text: String = glyphs.iter().map(|g| g.chr).collect();
+                for glyphs in glyphs.chunk_by(|a, b| a.0 == b.0) {
+                let (section, first) = glyphs[0];
+                let text: String = glyphs.iter().map(|(_, g)| g.chr).collect();
                 if text.trim().is_empty() {
                     continue;
                 }
-                let section = t.galley.job.sections.get(first.section_index as usize);
+                let section = t.galley.job.sections.get(section);
                 let size = section.map_or(13., |s| s.format.font_id.size);
                 let mut fill = section.map_or(Color32::WHITE, |s| s.format.color);
                 if fill == Color32::PLACEHOLDER {
@@ -182,11 +204,12 @@ fn shape(shape: &egui::Shape, out: &mut String) {
                     _ => "Segoe UI",
                 };
                 out.push_str(&format!(
-                    "<text x='{}' y='{}' font-size='{}' font-family='{family}' fill='{}' xml:space='preserve'>{}</text>",
-                    t.pos.x + first.pos.x * scale,
-                    t.pos.y + first.pos.y * scale,
+                    "<text x='{}' y='{}' font-size='{}' font-family='{family}' fill='{}' fill-opacity='{:.3}' xml:space='preserve'>{}</text>",
+                    t.pos.x + row.pos.x + first.pos.x * scale,
+                    t.pos.y + row.pos.y + first.pos.y * scale,
                     size * scale,
                     color(fill),
+                    fill.a() as f32 / 255. * t.opacity_factor,
                     escape(&text)
                 ));
                 }
@@ -234,22 +257,49 @@ pub fn svg(shapes: &[epaint::ClippedShape], size: Vec2, background: Color32) -> 
     out
 }
 
+/// One frame without a window. egui wants to know that nobody draws its textures.
+pub fn run(
+    ctx: &egui::Context,
+    input: egui::RawInput,
+    ui: impl FnMut(&mut egui::Ui),
+) -> egui::FullOutput {
+    let mut output = ctx.run_ui(input, ui);
+    output.textures_delta.clear();
+    output
+}
+
+/// The events of a frame with these modifier keys held.
+pub fn held(modifiers: egui::Modifiers, mut events: Vec<egui::Event>) -> Vec<egui::Event> {
+    events.insert(0, egui::Event::ModifiersChanged(modifiers));
+    events
+}
+
 /// Runs `ui` for a few frames (layouts settle on the second) and returns the last as SVG.
-pub fn render(ctx: &egui::Context, size: Vec2, mut ui: impl FnMut(&egui::Context)) -> String {
+pub fn render(ctx: &egui::Context, size: Vec2, mut ui: impl FnMut(&mut egui::Ui)) -> String {
     let mut last = String::new();
     // Windows fade in over a few frames; the preview shows them as they end up.
-    ctx.style_mut(|style| style.animation_time = 0.);
+    ctx.all_styles_mut(|style| style.animation_time = 0.);
     for _ in 0..3 {
         let input = egui::RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
             ..Default::default()
         };
-        let output = ctx.run(input, &mut ui);
-        for (id, delta) in &output.textures_delta.set {
+        let mut output = ctx.run_ui(input, &mut ui);
+        for (id, delta) in output
+            .textures_delta
+            .set
+            .iter()
+            .flat_map(|(id, all)| all.iter().map(move |delta| (id, delta)))
+        {
+            // The first texture is the letters, which are written as text.
+            if *id == egui::TextureId::default() {
+                continue;
+            }
             if let (epaint::ImageData::Color(picture), None) = (&delta.image, delta.pos) {
                 IMAGES.with(|i| i.borrow_mut().insert(*id, picture.clone()));
             }
         }
+        output.textures_delta.clear();
         last = svg(&output.shapes, size, crate::look::panel());
     }
     last

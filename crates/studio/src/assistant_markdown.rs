@@ -70,7 +70,7 @@ fn job(ui: &egui::Ui, line: &str, size: f32, strong: bool) -> LayoutJob {
                 },
                 color,
                 background: if code {
-                    visuals.code_bg_color
+                    visuals.code.bg_color
                 } else {
                     egui::Color32::TRANSPARENT
                 },
@@ -156,7 +156,7 @@ fn table_ui(ui: &mut egui::Ui, id: (usize, usize), rows: &[Vec<String>], size: f
                         for cell in row {
                             let mut job = job(ui, cell, size, at == 0);
                             job.wrap.max_width = 220.;
-                            ui.label(ui.fonts(|f| f.layout_job(job)));
+                            ui.label(ui.fonts_mut(|f| f.layout_job(job)));
                         }
                         ui.end_row();
                     }
@@ -246,7 +246,7 @@ mod tests {
         let ctx = egui::Context::default();
         let text = "# Lyskryss\n\n| Fase | Tid |\n|---|---|\n| **Grønn** | `T#10s` |\n\n1. Én\n   - to\n---\n```iecst\nx := 1;";
         for end in (0..=text.len()).filter(|e| text.is_char_boundary(*e)) {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| markdown_ui(ui, 0, &text[..end]));
             });
         }

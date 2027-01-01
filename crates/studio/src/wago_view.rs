@@ -200,7 +200,7 @@ mod tests {
         let mut slot = 1;
         for area in 0..3 {
             scanner.values_area = area;
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     scanner.show_values(ui, "127.0.0.1:502", 1, &mut slot)
                 });

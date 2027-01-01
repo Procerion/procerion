@@ -685,7 +685,7 @@ pub struct DeviceHeader {
 }
 
 /// The width of the fields on the Runtime connection page.
-const FIELD: f32 = 330.;
+const FIELD: f32 = 342.;
 
 /// A titled card on the Runtime connection page.
 pub(crate) fn card<R>(ui: &mut egui::Ui, title: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
@@ -820,7 +820,7 @@ impl RuntimePanel {
                     caption(ui, "Task-navn");
                     ui.horizontal(|ui| {
                         crate::icons::icon(ui, crate::icons::Icon::Task);
-                        ui.add_enabled(editable, crate::theme::field(&mut task.name).desired_width(200.))
+                        ui.add_enabled(editable, crate::theme::field(&mut task.name).desired_width(212.))
                             .on_hover_text(crate::i18n::tr("Navnet brukes i generert CONFIGURATION. Krever nytt bygg."));
                     });
                     ui.end_row();
@@ -866,7 +866,7 @@ impl RuntimePanel {
                             ui.horizontal(|ui| {
                                 ui.add_enabled(
                                     editable,
-                                    crate::theme::field(&mut task.event).hint_text(crate::theme::hint("Main_1.Start")).desired_width(200.),
+                                    crate::theme::field(&mut task.event).hint_text(crate::theme::hint("Main_1.Start")).desired_width(212.),
                                 )
                                 .on_hover_text(crate::i18n::tr(
                                     "A BOOL variable: a global variable, or a program instance's variable as Instance.Variable. The build checks it.",
@@ -1011,7 +1011,7 @@ impl RuntimePanel {
                                     }
                                 });
                                 if ui
-                                    .add_enabled(editable, crate::theme::field(&mut call.instance).desired_width(180.))
+                                    .add_enabled(editable, crate::theme::field(&mut call.instance).desired_width(192.))
                                     .on_hover_text(crate::i18n::tr("Instansnavnet brukes i bygget og som prefiks i Watch."))
                                     .has_focus()
                                 {
@@ -2642,7 +2642,7 @@ impl RuntimePanel {
         let mut selected = None;
         ui.horizontal_wrapped(|ui| {
             ui.label(crate::i18n::tr("S\u{00f8}k i byggelogg"));
-            ui.add(crate::theme::field(&mut self.build_filter).desired_width(210.));
+            ui.add(crate::theme::field(&mut self.build_filter).desired_width(222.));
             if ui
                 .add_enabled(
                     !self.build_log.is_empty(),
@@ -2772,7 +2772,7 @@ impl RuntimePanel {
             ui.label(egui::RichText::new(task).small().color(crate::theme::muted())).on_hover_text(about);
             extra(ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.menu_button(egui::RichText::new("ST").small(), |ui| {
+                procerion_ui::menu::button(ui, egui::RichText::new("ST").small(), |ui| {
                     egui::ScrollArea::both().max_height(300.).show(ui, |ui| { ui.monospace(source); });
                 })
                 .response
@@ -3101,7 +3101,7 @@ impl RuntimePanel {
             } else {
                 crate::i18n::format("Add a variable: search all {} …", &[&items.len().to_string()])
             };
-            picks.extend(crate::variable_picker::field(ui, ui.id().with("watch-picker"), width, &hint, &items, program, target));
+            picks.extend(crate::variable_picker::field(ui, ui.scope_id().with("watch-picker"), width, &hint, &items, program, target));
             if ui
                 .add_enabled(!items.is_empty(), egui::Button::new(crate::i18n::tr("Choose variables…")))
                 .on_hover_text(crate::i18n::tr("All of the program's variables in a window, to add many at once"))
@@ -3109,13 +3109,13 @@ impl RuntimePanel {
             {
                 self.watch_browser.open = true;
             }
-            ui.menu_button(crate::i18n::tr("List"), |ui| {
+            procerion_ui::menu::button(ui, crate::i18n::tr("List"), |ui| {
                 if ui
                     .add_enabled(!items.is_empty(), egui::Button::new(crate::i18n::tr("Add the open program's variables")))
                     .clicked()
                 {
                     self.watch_open_program = true;
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 if ui
                     .add_enabled(self.watch_updated.is_some() && !self.watch_selection.paths.is_empty(), egui::Button::new(crate::i18n::tr("Copy the values (CSV)")))
@@ -3124,7 +3124,7 @@ impl RuntimePanel {
                     if let (Some(artifact), Some(updated)) = (&self.artifact, self.watch_updated) {
                         ui.ctx().copy_text(crate::watch_export::csv(&artifact.md5, updated.elapsed().as_secs_f32(), &artifact.variables, &self.watch_selection.paths, &self.watch_values));
                     }
-                    ui.close_menu();
+                    procerion_ui::menu::close(ui);
                 }
                 ui.separator();
                 self.watch_selection.menu(ui);
@@ -3134,7 +3134,7 @@ impl RuntimePanel {
                 ui.add(
                     crate::theme::field(&mut self.watch_filter)
                         .id_salt("watch-table-filter")
-                        .desired_width(170.)
+                        .desired_width(182.)
                         .hint_text(crate::theme::hint(crate::i18n::tr("Filtrer Watch-tabellen …"))),
                 );
                 if !self.watch_filter.is_empty() && ui.small_button("×").on_hover_text(crate::i18n::tr("Tøm filter")).clicked() {
@@ -3275,17 +3275,17 @@ impl RuntimePanel {
                     if remove_button(ui, &response, &variable.path) {
                         remove = Some(variable.path.clone());
                     }
-                    response.context_menu(|ui| {
+                    procerion_ui::menu::context(&response, |ui| {
                         if let Some(program) = &force_program {
                             if ui.button(crate::i18n::tr("Force verdi …")).clicked() {
                                 self.forces.begin(program, variable.symbol(), current.cloned());
-                                ui.close_menu();
+                                procerion_ui::menu::close(ui);
                             }
                         }
                         if forced && ui.button(crate::i18n::tr("Frigi force")).clicked() {
                             let selected = self.forces.active().filter(|f| f.symbol.path == variable.path).cloned().collect();
                             *release = Some(crate::watch_force::Command::Release(selected));
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui.button(crate::i18n::tr("Add to scope")).clicked() {
                             if !self.scope.recording() {
@@ -3293,13 +3293,13 @@ impl RuntimePanel {
                                 self.scope.add(&variable.path, &variable.kind);
                             }
                             self.scope_requested = true;
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if graph_wanted && ui.button(crate::i18n::tr("Add to graph")).clicked() {
                             self.watch_trend
                                 .add(variable.path.clone(), variable.kind.clone());
                             self.watch_graph = true;
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if let Some(id) = crate::extension_setup::offer_menu(ui, &variable.kind) {
                             self.offer_request = Some(crate::extension_setup::Chosen {
@@ -3311,7 +3311,7 @@ impl RuntimePanel {
                         }
                         if ui.button(crate::i18n::tr("Kopier variabelnavn")).clicked() {
                             ui.ctx().copy_text(variable.path.clone());
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         if ui
                             .add_enabled(
@@ -3321,12 +3321,12 @@ impl RuntimePanel {
                             .clicked()
                         {
                             ui.ctx().copy_text(displayed.clone());
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                         ui.separator();
                         if ui.button(crate::i18n::tr("Remove from Watch")).clicked() {
                             remove = Some(variable.path.clone());
-                            ui.close_menu();
+                            procerion_ui::menu::close(ui);
                         }
                     });
                 }
@@ -4421,8 +4421,8 @@ impl RuntimePanel {
         if self.update_confirm {
             let mut open = true;
             let mut go = false;
-            egui::Window::new(crate::i18n::tr("Oppdater runtimen")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().screen_rect().center())
-                .id(egui::Id::new("runtime-update-confirm"))
+            egui::Window::new(crate::i18n::tr("Oppdater runtimen")).pivot(egui::Align2::CENTER_CENTER).default_pos(ui.ctx().content_rect().center())
+                .id(egui::Id::unique("runtime-update-confirm"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -4975,7 +4975,7 @@ impl RuntimePanel {
         let mut open = true;
         let mut trust = None;
         egui::Window::new(crate::i18n::tr("Sertifikat fra runtimen"))
-            .id(egui::Id::new("runtime-certificate"))
+            .id(egui::Id::unique("runtime-certificate"))
             .open(&mut open)
             .collapsible(false)
             .resizable(true)
@@ -5290,9 +5290,9 @@ impl RuntimePanel {
 fn remove_button(ui: &egui::Ui, row: &egui::Response, path: &str) -> bool {
     let rect = egui::Rect::from_min_max(egui::pos2(row.rect.right() - 30., row.rect.top()), row.rect.max);
     let response = ui
-        .interact(rect, ui.id().with(("watch-remove", path)), egui::Sense::click())
+        .interact(rect, ui.scope_id().with(("watch-remove", path)), egui::Sense::click())
         .on_hover_text(crate::i18n::tr("Remove from Watch"));
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "×"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "×"));
     let color = if response.hovered() { crate::theme::text() } else { crate::theme::muted().gamma_multiply(0.7) };
     ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "×", egui::FontId::proportional(15.), color);
     response.clicked()
@@ -5502,7 +5502,7 @@ pub(crate) mod tests {
         events.extend([vec![], vec![]]);
         for events in events {
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 700.))), events, ..Default::default() };
-            let output = ctx.run(input, |ctx| {
+            let output = procerion_ui::preview::run(ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| panel.watch_ui(ui, true));
             });
             texts.clear();
@@ -6178,7 +6178,7 @@ pub(crate) mod tests {
             }
         }
         for _ in 0..3 {
-            let output = ctx.run(
+            let output = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -6564,7 +6564,7 @@ pub(crate) mod tests {
         // Nothing on the screen: nothing to read, and Watch is not switched off by it.
         assert!(panel.watch_request(panel.artifact.as_ref().unwrap()).is_none());
         let ctx=egui::Context::default();
-        let open=|panel:&mut RuntimePanel,p:usize| {let _=ctx.run(egui::RawInput::default(),|ctx|{egui::CentralPanel::default().show(ctx,|ui|{let _=panel.online_controls(ui,"source",&[format!("P{p}")],&[]);});});};
+        let open=|panel:&mut RuntimePanel,p:usize| {let _=procerion_ui::preview::run(&ctx, egui::RawInput::default(),|ctx|{egui::CentralPanel::default().show(ctx,|ui|{let _=panel.online_controls(ui,"source",&[format!("P{p}")],&[]);});});};
         for p in 0..8 {
             open(&mut panel,p);
             assert_eq!(count(&panel,p),200,"program {p}");
@@ -6593,7 +6593,7 @@ pub(crate) mod tests {
             crate::build::Variable{address:None,array:0,element:1,path:"TWO.LAMP".into(),kind:"BOOL".into(),size:1}],log:String::new(),target:None,retained:None,services:Vec::new()});
         panel.watch_values=std::collections::BTreeMap::from([("ONE.LAMP".into(),"TRUE".into()),("TWO.LAMP".into(),"FALSE".into())]);
         let ctx=egui::Context::default();let scopes=vec!["One".into(),"Two".into()];
-        let read=|panel:&mut RuntimePanel,source:&str| {let mut result=None;let _=ctx.run(egui::RawInput::default(),|ctx|{egui::CentralPanel::default().show(ctx,|ui|{result=panel.online_controls(ui,source,&scopes,&[]);});});result};
+        let read=|panel:&mut RuntimePanel,source:&str| {let mut result=None;let _=procerion_ui::preview::run(&ctx, egui::RawInput::default(),|ctx|{egui::CentralPanel::default().show(ctx,|ui|{result=panel.online_controls(ui,source,&scopes,&[]);});});result};
         assert_eq!(read(&mut panel,"source").unwrap().values["LAMP"].raw,"TRUE");
         panel.online_instance="Two".into();assert_eq!(read(&mut panel,"source").unwrap().values["LAMP"].raw,"FALSE");
         panel.artifact.as_mut().unwrap().variables.extend([

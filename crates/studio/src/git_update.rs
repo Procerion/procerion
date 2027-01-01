@@ -17,7 +17,7 @@ pub(super) enum Gate {
 }
 
 impl Studio {
-    pub(super) fn git_update_tick(&mut self, ctx: &egui::Context) -> bool {
+    pub(super) fn git_update_tick(&mut self, ui: &mut egui::Ui) -> bool {
         if matches!(self.git_update, Gate::Idle) {
             let Some(request) = self.project_git.take_update_request() else {
                 return false;
@@ -29,7 +29,7 @@ impl Studio {
                 || self.instances.iter().any(|d| d.runtime.busy())
             {
                 self.project_git.update_finished(self.project_path.as_deref(),Err("Update was not started. Save editor changes and wait for runtime operations before reviewing again.".into()));
-                ctx.request_repaint();
+                ui.request_repaint();
                 return false;
             }
             let (tx, receiver) = mpsc::channel();
@@ -48,10 +48,10 @@ impl Studio {
                 }
             }
         }
-        // All menus, editor shortcuts, recovery and save paths below App::update
+        // All menus, editor shortcuts, recovery and save paths below App::ui
         // are bypassed until disk contents have been loaded or explicitly detached.
-        if ctx.input(|i| i.viewport().close_requested()) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        if ui.input(|i| i.viewport().close_requested()) {
+            ui.send_viewport_cmd(egui::ViewportCommand::CancelClose);
         }
         let mut completed = None;
         if let Gate::Applying { path, receiver } = &self.git_update {
@@ -77,21 +77,21 @@ impl Studio {
             if self.load_project(&path) {
                 self.project_git.update_finished(Some(&path), result);
                 self.git_update = Gate::Idle;
-                ctx.request_repaint();
+                ui.request_repaint();
                 return true;
             }
         }
         let mut detach = false;
-        egui::CentralPanel::default().show(ctx,|ui|{
+        egui::CentralPanel::default().show(ui,|ui|{
             ui.heading(crate::i18n::tr("Updating local project"));
             match &self.git_update {
-                Gate::Applying{..}=>{ui.spinner();ui.label(crate::i18n::tr("Applying reviewed Git change. Editors and saving are temporarily locked."));ctx.request_repaint_after(Duration::from_millis(100));}
+                Gate::Applying{..}=>{ui.spinner();ui.label(crate::i18n::tr("Applying reviewed Git change. Editors and saving are temporarily locked."));ui.request_repaint_after(Duration::from_millis(100));}
                 Gate::Reload{result,..}=>{
                     ui.colored_label(theme::error(),crate::i18n::tr("The project on disk could not be loaded. Saving over it is blocked."));
                     ui.label(&self.project_message);
                     if let Err(error)=result{ui.label(error);}
                     ui.label(crate::i18n::tr("Fix the project on disk and retry, or keep the previous in-memory project as a detached unsaved copy. Save As will be required for that copy."));
-                    if ui.button(crate::i18n::tr("Retry loading from disk")).clicked(){ctx.request_repaint();}
+                    if ui.button(crate::i18n::tr("Retry loading from disk")).clicked(){ui.request_repaint();}
                     if ui.button(crate::i18n::tr("Keep previous project as unsaved copy")).clicked(){detach=true;}
                 }
                 Gate::Idle=>{}
@@ -106,7 +106,7 @@ impl Studio {
             self.project_git
                 .update_finished(None, Err(self.project_message.clone()));
             self.git_update = Gate::Idle;
-            ctx.request_repaint();
+            ui.request_repaint();
         }
         true
     }
@@ -143,7 +143,7 @@ mod tests {
             result: Ok("Updated on disk".into()),
         };
         let ctx = egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             assert!(studio.git_update_tick(ctx));
         });
         assert!(matches!(studio.git_update, Gate::Reload { .. }));
@@ -151,7 +151,7 @@ mod tests {
         let mut incoming = Studio::new();
         incoming.source = "PROGRAM Main\nVAR Updated: BOOL; END_VAR\nEND_PROGRAM".into();
         std::fs::write(&path, incoming.project_text().unwrap()).unwrap();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             assert!(studio.git_update_tick(ctx));
         });
         assert!(matches!(studio.git_update, Gate::Idle));

@@ -348,7 +348,7 @@ fn documents_ui(
     ui.heading(crate::i18n::tr("Documents"));
     let total: u64 = documents.iter().map(Document::embedded_size).sum();
     ui.weak(crate::i18n::format("Files are embedded in the project, so they travel with it. At most {} per file and {} in total; {} used.", &[&(readable_size(MAX_DOCUMENT_BYTES)).to_string(), &(readable_size(MAX_DOCUMENTS_BYTES)).to_string(), &(readable_size(total)).to_string()]));
-    let message_id = egui::Id::new("project-documents-message");
+    let message_id = egui::Id::unique("project-documents-message");
     let mut message: Option<String> = None;
     let mut remove = None;
     for (index, document) in documents.iter_mut().enumerate() {

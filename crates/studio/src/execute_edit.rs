@@ -8,8 +8,7 @@ pub fn handle(ctx: &egui::Context, id: egui::Id, source: &mut String, editable: 
     let Some(cursor) = state.cursor.char_range() else {
         return;
     };
-    let selection = cursor.primary.index.min(cursor.secondary.index)
-        ..cursor.primary.index.max(cursor.secondary.index);
+    let selection = crate::editor::chars(cursor);
     let event = ctx.input(|input| {
         let events: Vec<_> = input
             .events

@@ -663,7 +663,7 @@ impl Studio {
         } else {
             "Åpne POU"
         }))
-        .id(egui::Id::new("task-program-browser"))
+        .id(egui::Id::unique("task-program-browser"))
         .open(&mut open)
         .default_width(560.)
         .show(ctx, |ui| {
@@ -785,14 +785,14 @@ mod tests {
             ..Default::default()
         };
         studio.message_tab = 3;
-        let _ = ctx.run(input(), |ctx| studio.task_diagnostic_shortcuts(ctx));
+        let _ = procerion_ui::preview::run(&ctx, input(), |ctx| studio.task_diagnostic_shortcuts(ctx));
         assert_eq!(studio.active, Tab::Object(1));
         studio.message_tab = 4;
         studio.show_messages = false;
-        let _ = ctx.run(input(), |ctx| studio.task_diagnostic_shortcuts(ctx));
+        let _ = procerion_ui::preview::run(&ctx, input(), |ctx| studio.task_diagnostic_shortcuts(ctx));
         assert_eq!(studio.active, Tab::Object(1));
         studio.show_messages = true;
-        let _ = ctx.run(input(), |ctx| studio.task_diagnostic_shortcuts(ctx));
+        let _ = procerion_ui::preview::run(&ctx, input(), |ctx| studio.task_diagnostic_shortcuts(ctx));
         assert_eq!(studio.active, Tab::Object(0));
     }
 
@@ -855,7 +855,7 @@ mod tests {
         studio.active = Tab::Object(1);
         studio.objects[0].source = "VAR_GLOBAL\n Motor :\nEND_VAR".into();
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| studio.task_diagnostics_panel(ui));
         });
         assert_eq!(studio.active, Tab::Object(1));

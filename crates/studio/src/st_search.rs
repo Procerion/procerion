@@ -555,14 +555,14 @@ mod tests {
             query: "Pump".into(),
             ..Default::default()
         };
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 search.show(ui, source);
             });
         });
         assert_eq!(search.cache.as_ref().unwrap().ranges.len(), 3);
         search.code_only = true;
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 search.show(ui, source);
             });
@@ -598,14 +598,14 @@ mod tests {
             query: "Pump".into(),
             ..Default::default()
         };
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 search.show(ui, source);
             });
         });
         assert_eq!(search.cache.as_ref().unwrap().ranges.len(), 3);
         search.whole = true;
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 search.show(ui, source);
             });
@@ -635,7 +635,7 @@ mod tests {
             ..Default::default()
         };
         let mut found = None;
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 search.show(ui, "ø foo foo");
             });
@@ -651,7 +651,7 @@ mod tests {
                 }],
                 ..Default::default()
             };
-            let _ = ctx.run(input, |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     found = search.show(ui, "ø foo foo");
                 });
@@ -668,7 +668,7 @@ mod tests {
             }],
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, input, |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 search.show(ui, "ø foo foo");
                 assert!(ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter)));

@@ -171,7 +171,7 @@ impl Palette {
         }
         let mut chosen = None;
         let response = egui::Modal::new(id.with("st-command-palette")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 50.).clamp(220., 560.));
+            ui.set_width((ctx.content_rect().width() - 50.).clamp(220., 560.));
             ui.heading(crate::i18n::tr("ST Editor Commands"));
             let up =
                 ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp));
@@ -205,7 +205,7 @@ impl Palette {
                 }
             }
             egui::ScrollArea::vertical()
-                .max_height((ctx.screen_rect().height() * 0.5).min(360.))
+                .max_height((ctx.content_rect().height() * 0.5).min(360.))
                 .show(ui, |ui| {
                     for (index, (name, _, action)) in choices.iter().enumerate() {
                         let reason = unavailable(*action);
@@ -285,10 +285,10 @@ mod tests {
         let mut palette = Palette::default();
         palette.begin();
         let mut chosen = None;
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            palette.show(ctx, egui::Id::new("test"), |_| Some("Check ST first."));
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
+            palette.show(ctx, egui::Id::unique("test"), |_| Some("Check ST first."));
         });
-        let _ = ctx.run(
+        let _ = procerion_ui::preview::run(&ctx, 
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key: egui::Key::Enter,
@@ -300,7 +300,7 @@ mod tests {
                 ..Default::default()
             },
             |ctx| {
-                chosen = palette.show(ctx, egui::Id::new("test"), |_| Some("Check ST first."));
+                chosen = palette.show(ctx, egui::Id::unique("test"), |_| Some("Check ST first."));
             },
         );
         assert!(chosen.is_none());
@@ -350,13 +350,13 @@ mod tests {
         palette.begin();
         let mut chosen = None;
         let frame = |palette: &mut Palette, events, chosen: &mut Option<Action>| {
-            let _ = ctx.run(
+            let _ = procerion_ui::preview::run(&ctx, 
                 egui::RawInput {
                     events,
                     ..Default::default()
                 },
                 |ctx| {
-                    *chosen = palette.show(ctx, egui::Id::new("test"), |_| None);
+                    *chosen = palette.show(ctx, egui::Id::unique("test"), |_| None);
                 },
             );
         };

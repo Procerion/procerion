@@ -154,7 +154,7 @@ impl Studio {
         };
         let mut open = true;
         let mut apply = None;
-        egui::Window::new(crate::i18n::tr("Gi lokal variabel nytt navn")).id(egui::Id::new("rename-local"))
+        egui::Window::new(crate::i18n::tr("Gi lokal variabel nytt navn")).id(egui::Id::unique("rename-local"))
             .open(&mut open).collapsible(false).default_width(620.).show(ctx, |ui| {
                 ui.label(format!("{}: {}", preview.symbol.location.source, preview.symbol.name));
                 ui.label(crate::i18n::tr("Nytt variabelnavn"));

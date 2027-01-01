@@ -1098,7 +1098,7 @@ impl Studio {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             return;
         }
-        egui::Window::new(crate::i18n::tr("Ulagrede endringer")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+        egui::Window::new(crate::i18n::tr("Ulagrede endringer")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
@@ -1344,7 +1344,7 @@ impl Studio {
         if self.pending_open.is_none() && !self.pending_new {
             return;
         }
-        egui::Window::new(crate::i18n::tr("Bytt prosjekt")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
+        egui::Window::new(crate::i18n::tr("Bytt prosjekt")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {

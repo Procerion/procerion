@@ -185,7 +185,7 @@ impl HelpWindow {
         let mut insert = None;
         let mut target: Option<&'static str> = None;
         egui::Window::new(crate::i18n::tr("Hjelp"))
-            .id(egui::Id::new("procerion-help"))
+            .id(egui::Id::unique("procerion-help"))
             .open(&mut open)
             .default_size([820.0, 560.0])
             .resizable(true)
@@ -465,7 +465,7 @@ fn spans_line(ui: &mut egui::Ui, text: &str, target: &mut Option<&'static str>) 
 }
 
 fn request_id() -> egui::Id {
-    egui::Id::new("procerion-help-request")
+    egui::Id::unique("procerion-help-request")
 }
 
 /// Asks for the help page of `word` from anywhere in the UI (FBD, Ladder, properties); the

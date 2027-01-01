@@ -81,7 +81,7 @@ impl Studio {
         let unsaved = self.has_unsaved_changes();
         let mut load = false;
         let mut keep = false;
-        egui::Modal::new(egui::Id::new("outside-change")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("outside-change")).show(ctx, |ui| {
             ui.set_max_width(480.);
             ui.heading(tr("The project file has changed"));
             let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -148,7 +148,9 @@ mod tests {
         let ctx = egui::Context::default();
         let frame = |studio: &mut Studio| {
             studio.watched.looked = None;
-            let _ = ctx.run(Default::default(), |ctx| studio.outside_change_window(ctx));
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
+                studio.outside_change_window(ctx)
+            });
             studio.watched.changed
         };
         assert!(!frame(&mut studio), "its own save is no surprise");

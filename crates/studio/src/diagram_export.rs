@@ -584,7 +584,7 @@ impl Studio {
                 if rows.is_empty() {
                     ui.label(tr("The project has no programs in FBD, Ladder or SFC."));
                 } else {
-                    let height = (ctx.screen_rect().height() - 420.).clamp(80., 320.);
+                    let height = (ctx.content_rect().height() - 420.).clamp(80., 320.);
                     egui::ScrollArea::vertical()
                         .max_height(height)
                         .auto_shrink([false, true])
@@ -956,11 +956,11 @@ mod tests {
         studio.open_diagram_pages();
         let ctx = egui::Context::default();
         for _ in 0..2 {
-            let _ = ctx.run(egui::RawInput::default(), |ctx| studio.diagram_pages_window(ctx));
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| studio.diagram_pages_window(ctx));
         }
         assert!(studio.diagram_dialog.open && studio.diagram_settings().is_none());
         studio.project_info.as_mut().unwrap().diagrams = Some(Settings { paper: Paper::AnsiB });
-        let _ = ctx.run(egui::RawInput::default(), |ctx| studio.diagram_pages_window(ctx));
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| studio.diagram_pages_window(ctx));
         assert_eq!(studio.diagram_settings().unwrap().paper, Paper::AnsiB);
         let text = studio.project_text().unwrap();
         assert!(text.contains("paper = \"AnsiB\""), "{text}");

@@ -781,7 +781,7 @@ fn label(p: &egui::Painter, pos: Pos2, s: &str, c: Color32) {
 }
 fn pick_element(ui: &egui::Ui, rect: Rect, key: &str) -> egui::Response {
     let enabled = ui.ctx().data_mut(|d| {
-        d.get_temp_mut_or_default::<BTreeSet<String>>(ui.id().with("pick-allowed"))
+        d.get_temp_mut_or_default::<BTreeSet<String>>(ui.scope_id().with("pick-allowed"))
             .contains(key)
     });
     #[cfg(test)]
@@ -792,7 +792,7 @@ fn pick_element(ui: &egui::Ui, rect: Rect, key: &str) -> egui::Response {
             .unwrap_or_default()
             * rect;
         ui.ctx().data_mut(|d| {
-            let id = egui::Id::new(("diagram-pick-test", key));
+            let id = egui::Id::unique(("diagram-pick-test", key));
             let mut targets = d.get_temp::<Vec<Rect>>(id).unwrap_or_default();
             targets.push(rect);
             d.insert_temp(id, targets);
@@ -800,7 +800,7 @@ fn pick_element(ui: &egui::Ui, rect: Rect, key: &str) -> egui::Response {
     }
     let response = ui.interact(
         rect,
-        ui.id().with(("pick-element", key)),
+        ui.scope_id().with(("pick-element", key)),
         if enabled {
             Sense::click()
         } else {
@@ -810,7 +810,7 @@ fn pick_element(ui: &egui::Ui, rect: Rect, key: &str) -> egui::Response {
     if enabled {
         if response.clicked() {
             ui.ctx()
-                .data_mut(|d| d.insert_temp(ui.id().with("picked-element"), key.to_owned()));
+                .data_mut(|d| d.insert_temp(ui.scope_id().with("picked-element"), key.to_owned()));
             ui.ctx().request_repaint();
         }
         response.on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -838,7 +838,7 @@ fn pick_wire(ui: &egui::Ui, points: &[Pos2], key: &str) {
         .layer_transform_to_global(ui.layer_id())
         .unwrap_or_default();
     let enabled = ui.ctx().data_mut(|d| {
-        d.get_temp_mut_or_default::<BTreeSet<String>>(ui.id().with("pick-allowed"))
+        d.get_temp_mut_or_default::<BTreeSet<String>>(ui.scope_id().with("pick-allowed"))
             .contains(key)
     });
     if !enabled {
@@ -846,7 +846,7 @@ fn pick_wire(ui: &egui::Ui, points: &[Pos2], key: &str) {
     }
     #[cfg(test)]
     ui.ctx().data_mut(|d| {
-        let id = egui::Id::new(("diagram-pick-test", key));
+        let id = egui::Id::unique(("diagram-pick-test", key));
         let mut targets = d.get_temp::<Vec<Rect>>(id).unwrap_or_default();
         let (a, b) = longest_segment(points);
         targets.push(Rect::from_center_size(
@@ -1297,7 +1297,7 @@ fn sfc(ui: &mut egui::Ui, c: &crate::sfc::Chart, other: Option<&Diagram>, after:
     };
     let (canvas, _) = ui.allocate_exact_size(size, Sense::hover());
     let p = ui.painter_at(canvas);
-    let inner: BTreeMap<u32, usize> = ui.ctx().data(|d| d.get_temp(egui::Id::new(MACRO_CHANGES))).unwrap_or_default();
+    let inner: BTreeMap<u32, usize> = ui.ctx().data(|d| d.get_temp(egui::Id::unique(MACRO_CHANGES))).unwrap_or_default();
     let (mut boxes, _) = crate::sfc_ui::step_boxes(c);
     for r in boxes.values_mut() {
         *r = r.translate(canvas.min.to_vec2());
@@ -1347,11 +1347,11 @@ fn sfc(ui: &mut egui::Ui, c: &crate::sfc::Chart, other: Option<&Diagram>, after:
             p.circle_filled(mark.center(), 8., crate::theme::warning());
             p.text(mark.center(), egui::Align2::CENTER_CENTER, "›", egui::FontId::proportional(14.), crate::theme::panel());
             let response = ui
-                .interact(mark, ui.id().with(("macro-mark", step.id)), Sense::click())
+                .interact(mark, ui.scope_id().with(("macro-mark", step.id)), Sense::click())
                 .on_hover_text(crate::i18n::tr("Endret inne i makrotrinnet. Klikk for å åpne sammenligningen av det."))
                 .on_hover_cursor(egui::CursorIcon::PointingHand);
             if response.clicked() {
-                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(MACRO_JUMP), target));
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(MACRO_JUMP), target));
                 ui.ctx().request_repaint();
             }
         }
@@ -1771,7 +1771,7 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change], view: Lang) {
         }
         Lang::Fbd => {}
     }
-    let state_id = super::comparison_scope(ui.ctx(), ui.id().with(("diagram-outline", view)));
+    let state_id = super::comparison_scope(ui.ctx(), ui.scope_id().with(("diagram-outline", view)));
     let mut query = ui.ctx().data_mut(|d| {
         d.get_temp::<String>(state_id.with("query"))
             .unwrap_or_default()
@@ -1785,7 +1785,7 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change], view: Lang) {
             crate::theme::field(&mut query)
                 .hint_text(crate::theme::hint(crate::i18n::tr("Search networks, blocks or changed values…")))
                 .char_limit(256)
-                .desired_width(340.),
+                .desired_width(352.),
         );
         egui::ComboBox::from_id_salt(state_id.with("filter"))
             .selected_text(filter.shown())
@@ -1832,7 +1832,7 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change], view: Lang) {
         return;
     }
     // A click on the mark of a macro step goes to the comparison of its own chart.
-    if let Some(target) = ui.ctx().data_mut(|d| d.remove_temp::<usize>(egui::Id::new(MACRO_JUMP))) {
+    if let Some(target) = ui.ctx().data_mut(|d| d.remove_temp::<usize>(egui::Id::unique(MACRO_JUMP))) {
         if let Some((_, change)) = list.iter().find(|(index, _)| *index == target) {
             outline::reveal(ui.ctx(), state_id, &change.location);
             ui.ctx().data_mut(|d| d.insert_temp(state_id.with("selection"), target));
@@ -1884,7 +1884,7 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change], view: Lang) {
     ui.ctx()
         .data_mut(|d| d.insert_temp(state_id.with("selection"), index));
     let inner = macro_changes(c, &list);
-    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(MACRO_CHANGES), inner));
+    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(MACRO_CHANGES), inner));
     ui.strong(super::display_line(&shown_location(&c.location)))
         .on_hover_text(super::display_line(&c.label));
     ui.label(c.shown_summary());
@@ -1964,10 +1964,10 @@ pub(super) fn show(ui: &mut egui::Ui, changes: &[Change], view: Lang) {
                     egui::Label::new(rich).truncate().sense(Sense::click()),
                 );
                 response.clone().on_hover_text(super::display_line(value));
-                response.context_menu(|ui| {
+                procerion_ui::menu::context(&response, |ui| {
                     if ui.button(crate::i18n::tr("Copy complete value")).clicked() {
                         super::copy_comparison(ui.ctx(), value.to_owned(), "Value copied");
-                        ui.close_menu();
+                        procerion_ui::menu::close(ui);
                     }
                 });
             }
@@ -2133,7 +2133,7 @@ mod tests {
         let original = toml::to_string(n).unwrap();
         let render = |selected: &str| {
             let ctx = egui::Context::default();
-            ctx.run(egui::RawInput::default(), |ctx| {
+            procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     fbd(ui, n, None, true, Vec2::new(2000., 1000.), selected);
                 });
@@ -2152,7 +2152,7 @@ mod tests {
         let original = toml::to_string(&rung).unwrap();
         let render = |selected: &str| {
             let ctx = egui::Context::default();
-            ctx.run(egui::RawInput::default(), |ctx| {
+            procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     ld(
                         ui,
@@ -2303,7 +2303,7 @@ mod tests {
         assert_eq!(compare(None, Some(&a)).unwrap().len(), 3);
         assert_eq!(compare(Some(&a), None).unwrap().len(), 3);
         let ctx = egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 show(ui, &c, Lang::Fbd);
                 show(ui, &c, Lang::Ld);
@@ -2467,10 +2467,10 @@ mod tests {
         changed.networks[0].comment = "UniqueReviewNote".into();
         let changes = compare(Some(&base), Some(&project(&changed, &l))).unwrap();
         let ctx = egui::Context::default();
-        let output = ctx.run(Default::default(), |ctx| {
+        let output = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
-                let id = ui.id().with(("diagram-outline", Lang::Fbd));
-                ctx.data_mut(|d| {
+                let id = ui.scope_id().with(("diagram-outline", Lang::Fbd));
+                ui.data_mut(|d| {
                     d.insert_temp(id.with("query"), "no such content".to_owned());
                     d.insert_temp(id.with("selection"), usize::MAX);
                 });
@@ -2481,16 +2481,16 @@ mod tests {
             .shapes
             .iter()
             .any(|s| contains(&s.shape, "No changes match")));
-        let _ = ctx.run(Default::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
-                let id = ui.id().with(("diagram-outline", Lang::Fbd));
-                ctx.data_mut(|d| {
+                let id = ui.scope_id().with(("diagram-outline", Lang::Fbd));
+                ui.data_mut(|d| {
                     d.insert_temp(id.with("query"), String::new());
                     d.insert_temp(id.with("selection"), usize::MAX);
                 });
                 show(ui, &changes, Lang::Fbd);
                 assert_eq!(
-                    ctx.data_mut(|d| d.get_temp::<usize>(id.with("selection"))),
+                    ui.data_mut(|d| d.get_temp::<usize>(id.with("selection"))),
                     Some(0)
                 );
             });
@@ -2632,7 +2632,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut found = Vec::new();
         for _ in 0..2 {
-            let output = ctx.run(Default::default(), |ctx| {
+            let output = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| show(ui, &changes, Lang::Sfc));
             });
             found.clear();
@@ -2695,17 +2695,17 @@ mod tests {
         let work = changes.iter().position(|c| c.label.ends_with("Macro step Work")).unwrap();
         let ctx = egui::Context::default();
         let frame = |ctx: &egui::Context| {
-            let _ = ctx.run(Default::default(), |ctx| {
+            let _ = procerion_ui::preview::run(ctx, Default::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| show(ui, &changes, Lang::Sfc));
             });
-            ctx.data(|d| d.get_temp::<BTreeMap<u32, usize>>(egui::Id::new(MACRO_CHANGES))).unwrap_or_default()
+            ctx.data(|d| d.get_temp::<BTreeMap<u32, usize>>(egui::Id::unique(MACRO_CHANGES))).unwrap_or_default()
         };
         // The chart is shown first and marks the macro step.
         assert_eq!(frame(&ctx), BTreeMap::from([(after.steps[1].id, work)]));
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new(MACRO_JUMP), work));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique(MACRO_JUMP), work));
         // Now the macro step's own chart is shown; it has no macro steps of its own to mark.
         assert!(frame(&ctx).is_empty());
-        assert!(ctx.data(|d| d.get_temp::<usize>(egui::Id::new(MACRO_JUMP))).is_none());
+        assert!(ctx.data(|d| d.get_temp::<usize>(egui::Id::unique(MACRO_JUMP))).is_none());
     }
     #[test]
     #[ignore = "writes previews to PROCERION_UI_PREVIEW"]

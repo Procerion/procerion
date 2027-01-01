@@ -34,7 +34,7 @@ fn choose(ctx: &egui::Context, theme: Theme) {
     crate::branding::clear();
     let path=std::path::PathBuf::from("themes").join(theme.key()).join("theme.toml");
     if path.is_file(){if let Err(error)=crate::branding::load(&path){eprintln!("Theme fallback: {error}");}}
-    ctx.data_mut(|data|data.insert_temp(egui::Id::new("custom-theme-file"),None::<String>));
+    ctx.data_mut(|data|data.insert_temp(egui::Id::unique("custom-theme-file"),None::<String>));
     CURRENT.set(theme);
     apply_style(ctx);
     ctx.request_repaint();
@@ -44,7 +44,7 @@ fn custom(ctx:&egui::Context,path:&std::path::Path)->Result<(),String>{
     let base=crate::branding::load(path)?;
     CURRENT.set(if base=="light"{Theme::Teal}else{Theme::parse(&base).unwrap_or_default()});apply_style(ctx);ctx.request_repaint();
     let path=path.canonicalize().map_err(|e|e.to_string())?.display().to_string();
-    ctx.data_mut(|data|data.insert_temp(egui::Id::new("custom-theme-file"),Some(path)));Ok(())
+    ctx.data_mut(|data|data.insert_temp(egui::Id::unique("custom-theme-file"),Some(path)));Ok(())
 }
 /// A theme for a headless preview or test, without the user's preferences.
 #[cfg(test)]
@@ -59,7 +59,7 @@ pub fn restore(ctx: &egui::Context) {
     let selected=args.windows(2).find(|p|p[0]=="--theme").and_then(|p|Theme::parse(&p[1])).or_else(||Theme::parse(&saved)).unwrap_or_default();
     choose(ctx,selected);
     let file=args.windows(2).find(|p|p[0]=="--theme-file").map(|p|p[1].clone()).or_else(||if args.iter().any(|a|a=="--theme"){None}else{saved.strip_prefix("file:").map(str::to_owned)});
-    if let Some(file)=file{if let Err(error)=custom(ctx,std::path::Path::new(&file)){ctx.data_mut(|d|d.insert_temp(egui::Id::new("theme-save-error"),Some(format!("Custom theme could not be loaded: {error}"))));}}
+    if let Some(file)=file{if let Err(error)=custom(ctx,std::path::Path::new(&file)){ctx.data_mut(|d|d.insert_temp(egui::Id::unique("theme-save-error"),Some(format!("Custom theme could not be loaded: {error}"))));}}
 }
 /// What Preferences shows of a theme: its bar, panel, editor, accent and text.
 #[derive(Clone, Copy)]
@@ -82,19 +82,19 @@ fn save(text: String) -> Result<(), String> {
 }
 pub fn current() -> Theme { CURRENT.get() }
 /// The user's own theme file, when one is in use.
-pub fn own_file(ctx: &egui::Context) -> Option<String> { ctx.data(|d| d.get_temp::<Option<String>>(egui::Id::new("custom-theme-file"))).flatten() }
+pub fn own_file(ctx: &egui::Context) -> Option<String> { ctx.data(|d| d.get_temp::<Option<String>>(egui::Id::unique("custom-theme-file"))).flatten() }
 /// Why the chosen theme could not be used at the start.
-pub fn startup_error(ctx: &egui::Context) -> Option<String> { ctx.data(|d| d.get_temp::<Option<String>>(egui::Id::new("theme-save-error"))).flatten() }
+pub fn startup_error(ctx: &egui::Context) -> Option<String> { ctx.data(|d| d.get_temp::<Option<String>>(egui::Id::unique("theme-save-error"))).flatten() }
 /// Uses one of Studio's themes and remembers it.
 pub fn select(ctx: &egui::Context, theme: Theme) -> Result<(), String> {
     choose(ctx, theme);
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("theme-save-error"), None::<String>));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("theme-save-error"), None::<String>));
     save(theme.key().into())
 }
 /// Uses the user's own theme file and remembers it.
 pub fn select_file(ctx: &egui::Context, path: &std::path::Path) -> Result<(), String> {
     custom(ctx, path)?;
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("theme-save-error"), None::<String>));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("theme-save-error"), None::<String>));
     save(format!("file:{}", path.canonicalize().map_err(|e| e.to_string())?.display()))
 }
 
@@ -234,7 +234,7 @@ pub const TAB: f32 = 30.0;
 pub fn panel_tab(ui: &mut egui::Ui, selected: bool, label: &str) -> egui::Response {
     let galley = ui.painter().layout_no_wrap(label.to_owned(), FontId::proportional(13.5), Color32::PLACEHOLDER);
     let (rect, response) = ui.allocate_exact_size(egui::vec2(galley.size().x + 20., TAB), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
     let hot = response.hovered() || response.has_focus();
     if hot && !selected {
         ui.painter().rect_filled(rect.shrink2(egui::vec2(1., 3.)), 4., text().gamma_multiply(0.07));
@@ -328,8 +328,28 @@ pub fn view_tabs(ui: &mut eframe::egui::Ui, selected: &mut usize, labels: &[&str
 }
 
 /// The look of the dockable panes: Studio's header, panel and accent colours.
+/// How far the wheel turned in this frame, in points and without the smoothing a scroll area has.
+pub fn wheel(input: &egui::InputState) -> egui::Vec2 {
+    input
+        .events
+        .iter()
+        .filter_map(|event| match event {
+            egui::Event::MouseWheel { unit, delta, modifiers, .. } => {
+                let points = match unit {
+                    egui::MouseWheelUnit::Point => 1.,
+                    egui::MouseWheelUnit::Line => 40.,
+                    egui::MouseWheelUnit::Page => input.content_rect().height(),
+                };
+                let delta = *delta * points;
+                Some(if modifiers.shift { egui::vec2(delta.x + delta.y, 0.) } else { delta })
+            }
+            _ => None,
+        })
+        .fold(egui::Vec2::ZERO, |all, delta| all + delta)
+}
+
 pub fn dock_style(ctx: &egui::Context) -> egui_dock::Style {
-    let mut style = egui_dock::Style::from_egui(ctx.style().as_ref());
+    let mut style = egui_dock::Style::from_egui(ctx.global_style().as_ref());
     style.tab_bar.bg_fill = header();
     style.tab_bar.height = TAB;
     style.tab_bar.corner_radius = egui::CornerRadius::ZERO;
@@ -380,20 +400,20 @@ mod tests {
         let mut studio = crate::Studio::new();let before = studio.project_text().unwrap();
         let mut accents = Vec::new();
         for theme in [Theme::Red, Theme::Green, Theme::Teal] {
-            choose(&ctx, theme);assert!(light());assert!(!ctx.style().visuals.dark_mode);accents.push(accent());
+            choose(&ctx, theme);assert!(light());assert!(!ctx.global_style().visuals.dark_mode);accents.push(accent());
             for background in [header(), toolbar(), panel(), editor(), selection()] {
                 assert!(contrast(text(), background) >= 7.0);
                 assert!(contrast(muted(), background) >= 4.5);
             }
             assert!(contrast(accent(), editor()) >= 4.5);assert!(contrast(on_accent(), accent()) >= 4.5);
             assert!(contrast(success(), editor()) >= 4.5);assert!(contrast(type_color(), editor()) >= 4.5);assert!(contrast(error(), editor()) >= 4.5);assert!(contrast(warning(), editor()) >= 4.5);
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+            let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
                 egui::CentralPanel::default().show(ctx, |ui| { table_row(ui, &["Warning", "Review mapping"], &[1., 3.], 0, false, false);studio.library_view(ui); });
             });
             assert_eq!(before, studio.project_text().unwrap());
         }
         assert_ne!(accents[0], accents[1]);assert_ne!(accents[1], accents[2]);
-        choose(&ctx, Theme::Dark);assert!(!light());assert!(ctx.style().visuals.dark_mode);
+        choose(&ctx, Theme::Dark);assert!(!light());assert!(ctx.global_style().visuals.dark_mode);
     }
     #[test]
     fn preference_keys_are_stable_and_unknown_preferences_are_rejected() {
@@ -445,11 +465,10 @@ mod field_tests {
         apply_style(&ctx);
         let mut text = String::new();
         let (mut field_height, mut button_height) = (0., 1.);
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    // egui answers with the text's own rectangle, without the margin.
-                    field_height = ui.add(field(&mut text)).rect.height() + 8.;
+                    field_height = ui.add(field(&mut text)).rect.height();
                     button_height = ui.button("Ok").rect.height();
                 });
             });

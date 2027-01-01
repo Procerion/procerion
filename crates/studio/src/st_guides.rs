@@ -31,7 +31,7 @@ pub fn paint(
         if let Some(range) = output.cursor_range {
             let caret = output
                 .galley
-                .pos_from_ccursor(range.as_ccursor_range().primary)
+                .pos_from_cursor(range.primary)
                 .translate(output.galley_pos.to_vec2());
             let rect = egui::Rect::from_min_max(
                 egui::pos2(clip.left(), caret.top()),
@@ -52,7 +52,7 @@ pub fn paint(
     }
     let painter = ui.painter().with_clip_rect(clip);
     for row in &output.galley.rows {
-        let rect = row.rect.translate(output.galley_pos.to_vec2());
+        let rect = row.rect().translate(output.galley_pos.to_vec2());
         if rect.bottom() < clip.top() {
             continue;
         }
@@ -98,7 +98,8 @@ mod tests {
         let original = "VAR\n    Måling : BOOL;\n\tFlag : BOOL;\n        Nested : BOOL;\nEND_VAR";
         let mut source = original.to_owned();
         let mut render = |guides, active| {
-            ctx.run(
+            procerion_ui::preview::run(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,

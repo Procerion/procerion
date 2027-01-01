@@ -974,7 +974,7 @@ impl super::Studio {
             } => {
                 let mut cancel = false;
                 egui::Window::new(crate::i18n::tr("Open CODESYS project"))
-                    .id(egui::Id::new("codesys-import"))
+                    .id(egui::Id::unique("codesys-import"))
                     .collapsible(false)
                     .open(&mut open)
                     .show(ctx, |ui| {
@@ -1005,8 +1005,8 @@ impl super::Studio {
                 let error = self.check_codesys_import(&preview).err();
                 let mut apply = false;
                 let mut cancel = false;
-                egui::Window::new(crate::i18n::tr("Import CODESYS project — preview")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-                    .id(egui::Id::new("codesys-import"))
+                egui::Window::new(crate::i18n::tr("Import CODESYS project — preview")).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center())
+                    .id(egui::Id::unique("codesys-import"))
                     .collapsible(false)
                     .default_width(680.)
                     .open(&mut open)

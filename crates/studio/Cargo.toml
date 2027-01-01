@@ -1,6 +1,6 @@
 [package]
 name = "plc-studio"
-version = "0.999.385"
+version = "0.999.386"
 edition = "2021"
 default-run = "plc-studio"
 license = "MIT OR Apache-2.0"
@@ -45,9 +45,9 @@ st-language = { path = "../st-language" }
 procerion-codegen = { path = "../codegen" }
 plc-runtime-client = { path = "../runtime" }
 procerion-knx = { path = "../knx" }
-egui = "=0.31.1"
-eframe = { version = "=0.31.1", optional = true }
-egui_dock = { version = "=0.16.0", features = ["serde"], optional = true }
+egui = "=0.38.1"
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"], optional = true }
+egui_dock = { version = "=0.23.0", features = ["serde"], optional = true }
 rfd = { version = "=0.17.2", optional = true }
 image = { version = "=0.25.10", default-features = false, features = ["png", "bmp", "jpeg"] }
 serde = { version = "=1.0.230", features = ["derive"] }

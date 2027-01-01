@@ -90,7 +90,7 @@ pub fn integration_page(
         let mut endpoint = device.runtime.endpoint().to_owned();
         let editable = !device.runtime.connected() && !device.runtime.busy();
         if ui
-            .add_enabled(editable, crate::theme::field(&mut endpoint).desired_width(220.0))
+            .add_enabled(editable, crate::theme::field(&mut endpoint).desired_width(232.0))
             .changed()
         {
             device.runtime.set_endpoint(&endpoint);

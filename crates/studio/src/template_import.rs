@@ -1448,8 +1448,8 @@ impl Studio {
         let mut replan = false;
         egui::Window::new(tr("Import from template"))
             .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.screen_rect().center())
-            .id(egui::Id::new("template-import"))
+            .default_pos(ctx.content_rect().center())
+            .id(egui::Id::unique("template-import"))
             .open(&mut open)
             .collapsible(false)
             .resizable(true)
@@ -1468,7 +1468,7 @@ impl Studio {
                             ui.add(
                                 crate::theme::field(&mut dialog.search)
                                     .hint_text(crate::theme::hint(tr("Søk")))
-                                    .desired_width(230.0),
+                                    .desired_width(242.0),
                             );
                             egui::ScrollArea::vertical()
                                 .id_salt("import-templates")
@@ -1585,7 +1585,7 @@ impl Studio {
                                                 ui.label("→");
                                                 ui.add(
                                                     crate::theme::field(&mut item.name)
-                                                        .desired_width(180.0),
+                                                        .desired_width(192.0),
                                                 );
                                             }
                                             ui.small(
@@ -1937,7 +1937,9 @@ mod tests {
             .position(|t| t.manifest.id.contains("ev-charging"))
             .unwrap();
         let ctx = egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| studio.template_import_window(ctx));
+        let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
+            studio.template_import_window(ctx)
+        });
         let mut dialog = studio.template_import.take().unwrap();
         let device = studio.instances[0].id;
         Studio::choose_import_template(&mut dialog, &studio, device, index);
@@ -1945,7 +1947,9 @@ mod tests {
         assert!(dialog.items.iter().any(|i| i.part == Part::Main));
         studio.template_import = Some(dialog);
         for _ in 0..2 {
-            let _ = ctx.run(Default::default(), |ctx| studio.template_import_window(ctx));
+            let _ = procerion_ui::preview::run(&ctx, Default::default(), |ctx| {
+                studio.template_import_window(ctx)
+            });
         }
         assert!(studio.template_import.is_some());
     }
