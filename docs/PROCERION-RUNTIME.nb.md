@@ -1199,7 +1199,7 @@ har `datasources.json` (`bundle::DATA_SOURCES`, sist i `EXTRAS`):
   `<base>/secrets.json` med 0600; bare navnet logges.
 - `runtime.datasources.status` (plugin-API v1.35, evnen `data_sources`) gir per kilde status,
   melding, siste OK/forsøk, HTTP-status, byte og antall hentinger.
-- Studio: Legg til objekt → Data Sources …, kontrollvariablene `Data_<Navn>_Status/_Age/_Fetch`
+- Studio: Legg til objekt → Datakilder …, kontrollvariablene `Data_<Navn>_Status/_Age/_Fetch`
   settes inn i valgt program ved bygging; «Hent nå fra Studio» tester fra PC-en.
 
 Labsjekk: PFC-en må nå Internett (standardrute og DNS i WBM). Lag en kilde mot en åpen JSON-tjeneste

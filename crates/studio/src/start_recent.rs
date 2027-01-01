@@ -7,6 +7,8 @@ use eframe::egui::{self, Color32, FontId, RichText, Stroke};
 use std::path::{Path, PathBuf};
 
 pub enum Request {
+    /// An empty program for the Procerion runtime.
+    New,
     Open,
     Project(PathBuf),
 }
@@ -97,11 +99,26 @@ fn project_row(ui: &mut egui::Ui, path: &Path, index: usize) -> bool {
         .clicked()
 }
 
+/// The column's main button, as wide as the column.
+fn theme_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    ui.add_sized(
+        [ui.available_width(), 34.0],
+        egui::Button::new(RichText::new(label).color(theme::on_accent())).fill(theme::accent()),
+    )
+}
+
 pub fn show(ui: &mut egui::Ui) -> Option<Request> {
     let mut request = None;
     let (recent, missing): (Vec<_>, Vec<_>) =
         crate::recent::load().into_iter().partition(|path| path.is_file());
     ui.add_space(20.0);
+    if theme_button(ui, crate::i18n::tr("New empty project"))
+        .on_hover_text(crate::i18n::tr("An empty program for the Procerion runtime, ready to write in and to simulate on this PC"))
+        .clicked()
+    {
+        request = Some(Request::New);
+    }
+    ui.add_space(16.0);
     ui.horizontal(|ui| {
         icons::icon(ui, Icon::Task);
         ui.heading(crate::i18n::tr("Recent projects"));

@@ -27,7 +27,7 @@ Watch zeigt die Werte der Programmvariablen, während das Programm auf der Steue
 
 ## Rezepte
 
-Objekt hinzufügen → Recipe Manager … unter einer SPS ergibt eine Rezeptdefinition: Zeilen sind Variablen, Spalten sind Rezepte (Wertesätze).
+Objekt hinzufügen → Rezepte … unter einer SPS ergibt eine Rezeptdefinition: Zeilen sind Variablen, Spalten sind Rezepte (Wertesätze).
 
 - Variablen hinzufügen … wählt aus dem letzten Build; ein Wert wird bei der Eingabe gegen den Typ der Variable geprüft.
 - Schreiben in der Spalte eines Rezepts setzt die Variablen der SPS nach einer Bestätigung einmal auf seine Werte. Das ist normales Schreiben, kein Forcen: Das Programm kann sie wieder ändern. Ein leerer Wert bleibt, wie er ist. Höchstens 64 Werte werden zwischen zwei Zyklen übernommen, dann die nächsten 64.

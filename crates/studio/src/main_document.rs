@@ -1,10 +1,80 @@
 //! Swap the active Main document without sharing source or editor history.
 use super::*;
+/// The smallest program.
+const SKELETON: &str = "PROGRAM Main\nVAR\n\nEND_VAR\n\nEND_PROGRAM\n";
+/// Something that moves, so the values are seen to change.
+const EXAMPLE: &str = "PROGRAM Main
+VAR
+    Lamp : BOOL;      (* on and off every half second *)
+    Blinks : DINT;    (* how many times it has been on *)
+    Timer : TON;
+END_VAR
+
+Timer(IN := NOT Timer.Q, PT := T#500ms);
+IF Timer.Q THEN
+    Lamp := NOT Lamp;
+    IF Lamp THEN
+        Blinks := Blinks + 1;
+    END_IF;
+END_IF;
+END_PROGRAM
+";
+
 impl Studio {
     pub(super) fn main_editor_ui(&mut self, ui: &mut egui::Ui) {
         ui.push_id(("main-document", self.main_epoch, self.main_owner), |ui| {
             self.editor.show(ui, &mut self.source, self.dialect);
         });
+    }
+    /// What an empty Main says: two ways to begin, and what comes next. It stands over the empty
+    /// editor, which can be written in all the same.
+    pub(super) fn first_program_ui(&mut self, ui: &mut egui::Ui, area: egui::Rect) {
+        use crate::i18n::tr;
+        let width = (area.width() - 40.).min(480.);
+        if width < 260. || area.height() < 260. {
+            return;
+        }
+        let place = egui::Rect::from_min_size(
+            egui::pos2(
+                area.center().x - width / 2.,
+                area.top() + (area.height() * 0.2).clamp(56., 110.),
+            ),
+            egui::vec2(width, area.height() * 0.7),
+        );
+        let mut text = None;
+        ui.scope_builder(egui::UiBuilder::new().max_rect(place), |ui| {
+            // A click on the text goes to the editor below it.
+            ui.style_mut().interaction.selectable_labels = false;
+            crate::runtime::card(ui, tr("Write the first program"), |ui| {
+                crate::theme::note(ui, tr("Main runs again and again, as often as its task says. Write in the editor, or begin with one of these:"));
+                ui.add_space(4.);
+                ui.horizontal_wrapped(|ui| {
+                    if crate::page::primary(ui, true, tr("Example: a blinking lamp")).clicked() {
+                        text = Some(EXAMPLE);
+                    }
+                    if ui.button(tr("Empty program")).clicked() {
+                        text = Some(SKELETON);
+                    }
+                });
+                ui.add_space(6.);
+                for (number, step) in [
+                    "Press Simulate: the program runs on this PC, without a PLC.",
+                    "See the values beside the variables, and drag them to Watch or the scope.",
+                    "With a PLC: set its address under Connection, and press Build and upload.",
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new(format!("{}", number + 1)).strong().color(crate::theme::accent()));
+                        ui.add(egui::Label::new(tr(step)).wrap());
+                    });
+                }
+            });
+        });
+        if let Some(text) = text {
+            self.source = text.to_owned();
+        }
     }
     pub(super) fn main_source(&self, owner: Option<u64>) -> &str {
         if owner == self.main_owner {

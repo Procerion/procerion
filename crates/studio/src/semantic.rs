@@ -175,7 +175,7 @@ pub struct Definition {
     pub end_column: usize,
     pub target: crate::build_diagnostics::Diagnostic,
 }
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 pub struct Report {
     pub engine: String,
     pub diagnostics: Vec<Finding>,
@@ -351,6 +351,22 @@ struct ProcessControl {
     child: Option<Child>,
     closing: bool,
 }
+/// The tool cache, as an absolute path: the language service runs from it.
+fn toolchains() -> std::path::PathBuf {
+    let folder = plc_studio::state::path("toolchains");
+    std::path::absolute(&folder).unwrap_or(folder)
+}
+/// The newest STruC++ in the tool cache.
+fn compiler() -> Option<std::path::PathBuf> {
+    ["strucpp-0.8.1", "strucpp-0.7.0"]
+        .iter()
+        .map(|v| toolchains().join(v).join("node_modules/strucpp"))
+        .find(|root| root.join("dist/index.js").is_file())
+}
+/// Whether the first build has prepared what the ST check runs on.
+pub fn compiler_installed() -> bool {
+    compiler().is_some()
+}
 struct Session {
     control: Arc<Mutex<ProcessControl>>,
     input: ChildStdin,
@@ -368,14 +384,10 @@ impl Session {
     fn start(control: Arc<Mutex<ProcessControl>>) -> Result<Self, String> {
         // The Procerion runtime builds with 0.8.1, OpenPLC with 0.7.0; check with the newer one
         // when it is installed.
-        let Some(root) = ["strucpp-0.8.1", "strucpp-0.7.0"]
-            .iter()
-            .map(|v| plc_studio::state::path("toolchains").join(v).join("node_modules/strucpp"))
-            .find(|root| root.join("dist/index.js").is_file())
-        else {
-            return Err("STruC++ is not installed. Build a program once to prepare the toolchain. Check ST never downloads a compiler.".into());
+        let (Some(root), Some(node)) = (compiler(), plc_runtime_client::node::find(&toolchains())) else {
+            return Err(crate::i18n::tr("The ST check is ready after the first build: Studio fetches the compiler then.").into());
         };
-        let mut command = Command::new("node");
+        let mut command = Command::new(node);
         command
             .args(["scripts/st-language-service.mjs"])
             .arg(root)

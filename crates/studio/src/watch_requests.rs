@@ -197,7 +197,7 @@ impl Studio {
         if found.is_empty() {
             return Err(crate::i18n::tr("None of these are in the latest build. Build the program first.").into());
         }
-        let what = if let [(path, _)] = found.as_slice() { path.clone() } else { crate::i18n::format("{} variables", &[&found.len().to_string()]) };
+        let what = if let [(path, _)] = found.as_slice() { path.clone() } else { crate::i18n::format("{} variabler", &[&found.len().to_string()]) };
         match to {
             To::Watch => {
                 runtime.watch_add(found)?;
@@ -250,7 +250,7 @@ impl Studio {
         }
         let count = found.len();
         runtime.watch_add(found)?;
-        Ok(crate::i18n::format("{} is in Watch.", &[&crate::i18n::format("{} variables", &[&count.to_string()])]))
+        Ok(crate::i18n::format("{} is in Watch.", &[&crate::i18n::format("{} variabler", &[&count.to_string()])]))
     }
 }
 

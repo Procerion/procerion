@@ -869,7 +869,7 @@ pub fn paint(
                 scale,
                 colors,
                 &ALARM_HEADER,
-                &ALARM_COLUMNS,
+                &ALARM_TABLE,
                 &rows.map(|(time, severity, message, status, color)| {
                     ([time, severity, message, status], Some((1, color)))
                 }),
@@ -888,7 +888,7 @@ pub fn paint(
                 scale,
                 colors,
                 &["Tag", "Value", "Unit"],
-                &[0., 0.55, 0.8],
+                &VALUE_TABLE,
                 &rows.map(|row| (row, None)),
             );
         }
@@ -1103,7 +1103,7 @@ pub fn severity_color(severity: Severity, colors: Colors) -> Color32 {
 
 const ALARM_HEADER: [&str; 4] = ["Time", "Severity", "Message", "Status"];
 const HISTORY_HEADER: [&str; 4] = ["Time", "Severity", "Message", "Event"];
-const HISTORY_COLUMNS: [f32; 4] = [0., 0.25, 0.4, 0.8];
+const HISTORY_TABLE: Columns<4> = Columns { starts: [0., 0.25, 0.4, 0.8], ..ALARM_TABLE };
 
 /// The PLC's alarm history in an alarm list (Studio 0.999.199): the events of its own alarms,
 /// newest first, as many as fit.
@@ -1136,7 +1136,7 @@ pub fn paint_history(
             )
         })
         .collect();
-    sample_table(painter, body, scale, colors, &HISTORY_HEADER, &HISTORY_COLUMNS, &cells);
+    sample_table(painter, body, scale, colors, &HISTORY_HEADER, &HISTORY_TABLE, &cells);
     if shown.is_empty() {
         let text = match &history.message {
             Some(message) if !history.available || history.events.is_empty() => message.as_str(),
@@ -1151,7 +1151,8 @@ pub fn paint_history(
         );
     }
 }
-const ALARM_COLUMNS: [f32; 4] = [0., 0.17, 0.34, 0.78];
+const ALARM_TABLE: Columns<4> = Columns { starts: [0., 0.17, 0.34, 0.78], wide: 2, mark: Some(1) };
+const VALUE_TABLE: Columns<3> = Columns { starts: [0., 0.55, 0.8], wide: 0, mark: None };
 
 /// Alarms are listed while their signal reads as on or the runtime still tracks them
 /// (cleared but unacknowledged, or acknowledged but still on); sample data previews every alarm.
@@ -1229,7 +1230,7 @@ pub fn paint_rows(
             scale,
             colors,
             &ALARM_HEADER,
-            &ALARM_COLUMNS,
+            &ALARM_TABLE,
             &cells,
         );
         if active.is_empty() {
@@ -1266,9 +1267,58 @@ pub fn paint_rows(
         scale,
         colors,
         &["Name", "Value", "Unit"],
-        &[0., 0.55, 0.8],
+        &VALUE_TABLE,
         &cells,
     );
+}
+
+/// The columns of a table: where they start, as shares of the width, when everything fits that
+/// way, and which one takes the room that is left when it does not.
+struct Columns<const N: usize> {
+    starts: [f32; N],
+    wide: usize,
+    /// A column that becomes a coloured mark when the wide one is short of room.
+    mark: Option<usize>,
+}
+
+/// Where the columns of a table stand (Studio 0.999.387).
+#[derive(Debug, PartialEq)]
+struct Placed<const N: usize> {
+    left: [f32; N],
+    room: [f32; N],
+    marked: bool,
+}
+
+/// Places the columns for texts of these widths. Each gets its usual place while the texts fit
+/// there. Otherwise the narrow ones get what they need and the wide one the rest, never less
+/// than a third of the table.
+fn place_columns<const N: usize>(columns: &Columns<N>, needs: [f32; N], width: f32, gap: f32) -> Placed<N> {
+    let usual: [f32; N] = std::array::from_fn(|i| gap + width * columns.starts[i]);
+    let room: [f32; N] = std::array::from_fn(|i| usual.get(i + 1).copied().unwrap_or(width) - usual[i] - gap * 0.5);
+    if (0..N).all(|i| needs[i] <= room[i]) {
+        return Placed { left: usual, room, marked: false };
+    }
+    let place = |needs: [f32; N], marked: bool| {
+        let narrow: f32 = (0..N).filter(|i| *i != columns.wide).map(|i| needs[i]).sum();
+        let all = (width - gap * (N as f32 + 1.)).max(1.);
+        let share = (all * 2. / 3. / narrow.max(1.)).min(1.);
+        let mut room = needs.map(|need| need * share);
+        room[columns.wide] = all - narrow * share;
+        let mut left = [gap; N];
+        for i in 1..N {
+            left[i] = left[i - 1] + room[i - 1] + gap;
+        }
+        Placed { left, room, marked }
+    };
+    let placed = place(needs, false);
+    match columns.mark {
+        Some(mark) if placed.room[columns.wide] < needs[columns.wide] => {
+            let mut needs = needs;
+            needs[mark] = gap;
+            place(needs, true)
+        }
+        _ => placed,
+    }
 }
 
 type SampleRow<'a, const N: usize> = ([&'a str; N], Option<(usize, Color32)>);
@@ -1279,25 +1329,33 @@ fn sample_table<const N: usize>(
     scale: f32,
     colors: Colors,
     header: &[&str; N],
-    columns: &[f32; N],
+    columns: &Columns<N>,
     rows: &[SampleRow<'_, N>],
 ) {
     let height = (22. * scale).max(10.);
     let font = FontId::proportional((12. * scale).max(7.));
-    let cell = |row: usize, column: usize| {
-        pos2(
-            body.left() + 6. * scale + body.width() * columns[column],
-            body.top() + height * (row as f32 + 0.5),
-        )
+    let gap = 6. * scale;
+    // The header is a row of the table; the last row says how many rows there is no room for.
+    let fit = (((body.height() + 1.) / height) as usize).saturating_sub(1);
+    let shown = if rows.len() > fit { fit.saturating_sub(1) } else { rows.len() };
+    let measure = |text: &str| painter.layout_no_wrap(text.to_owned(), font.clone(), colors.text).size().x;
+    let needs = std::array::from_fn(|column| {
+        rows[..shown].iter().map(|(cells, _)| measure(cells[column])).fold(measure(header[column]), f32::max)
+    });
+    let placed = place_columns(columns, needs, body.width(), gap);
+    let marked = |column: usize| placed.marked && columns.mark == Some(column);
+    let write = |row: usize, column: usize, text: &str, color: Color32| {
+        let mut job = egui::text::LayoutJob::simple_singleline(text.to_owned(), font.clone(), color);
+        // Half a point more than measured, so a text that just fits is not cut.
+        job.wrap = egui::text::TextWrapping::truncate_at_width(placed.room[column] + 0.5);
+        let galley = painter.layout_job(job);
+        let middle = body.top() + height * (row as f32 + 0.5);
+        painter.galley(pos2(body.left() + placed.left[column], middle - galley.size().y * 0.5), galley, color);
     };
     for (column, label) in header.iter().enumerate() {
-        painter.text(
-            cell(0, column),
-            Align2::LEFT_CENTER,
-            label,
-            font.clone(),
-            colors.muted,
-        );
+        if !marked(column) {
+            write(0, column, label, colors.muted);
+        }
     }
     painter.line_segment(
         [
@@ -1306,11 +1364,8 @@ fn sample_table<const N: usize>(
         ],
         Stroke::new(1.0_f32, colors.border),
     );
-    for (index, (cells, highlight)) in rows.iter().enumerate() {
+    for (index, (cells, highlight)) in rows[..shown].iter().enumerate() {
         let row = index + 1;
-        if body.top() + height * (row as f32 + 1.) > body.bottom() + 1. {
-            break;
-        }
         if index % 2 == 1 {
             painter.rect_filled(
                 Rect::from_min_size(
@@ -1326,20 +1381,93 @@ fn sample_table<const N: usize>(
                 Some((highlighted, color)) if *highlighted == column => *color,
                 _ => colors.text,
             };
-            painter.text(
-                cell(row, column),
-                Align2::LEFT_CENTER,
-                value,
-                font.clone(),
-                color,
-            );
+            if !marked(column) {
+                write(row, column, value, color);
+            } else if !value.is_empty() {
+                let left = body.left() + placed.left[column];
+                let top = body.top() + height * row as f32;
+                painter.rect_filled(
+                    Rect::from_min_max(pos2(left, top + 4. * scale), pos2(left + gap, top + height - 4. * scale)),
+                    2. * scale,
+                    color,
+                );
+            }
         }
+    }
+    if shown < rows.len() && fit > 0 {
+        // In the colour of the first row that is left out, which is the most urgent of them.
+        let color = rows[shown].1.map_or(colors.muted, |(_, color)| color);
+        painter.text(
+            pos2(body.left() + gap, body.top() + height * (shown as f32 + 1.5)),
+            Align2::LEFT_CENTER,
+            format!("+ {} more", rows.len() - shown),
+            font,
+            color,
+        );
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_alarm_message_stays_out_of_the_status_column() {
+        // Short texts keep the usual places.
+        let usual = place_columns(&ALARM_TABLE, [40., 40., 100., 50.], 600., 6.);
+        assert_eq!(usual.left[2], 6. + 600. * 0.34);
+        // A longer message takes the room the others do not need.
+        let wide = place_columns(&ALARM_TABLE, [50., 50., 330., 80.], 600., 6.);
+        assert!(!wide.marked && wide.room[2] >= 330., "{wide:?}");
+        // In a small list the severity is a colour, and nothing stands over anything else.
+        let small = place_columns(&ALARM_TABLE, [50., 50., 330., 80.], 300., 6.);
+        assert!(small.marked, "{small:?}");
+        for placed in [usual, wide, small] {
+            let right = [placed.left[1], placed.left[2], placed.left[3], 600.];
+            assert!((0..4).all(|i| placed.left[i] + placed.room[i] <= right[i]), "{placed:?}");
+        }
+        // However little room there is, the message keeps a third of it.
+        let tiny = place_columns(&ALARM_TABLE, [50., 50., 330., 80.], 90., 6.);
+        assert!(tiny.room[2] >= 20. && tiny.left[3] + tiny.room[3] <= 90., "{tiny:?}");
+    }
+
+    #[test]
+    fn a_small_alarm_list_says_how_many_alarms_it_leaves_out() {
+        let colors = Colors::HMI;
+        let row = |message: &'static str| (["14:27:18", "High", message, "Acknowledged"], Some((1, ALARM)));
+        let rows = [
+            row("Ice water temperature out of the chiller is too high"),
+            row("Pump current above limit"),
+            row("Filter"),
+            row("Door"),
+        ];
+        let context = egui::Context::default();
+        // Room for a header and three rows.
+        let body = Rect::from_min_size(pos2(10., 10.), vec2(280., 90.));
+        let output = procerion_ui::preview::run(&context, egui::RawInput::default(), |ui| {
+            sample_table(ui.painter(), body, 1., colors, &ALARM_HEADER, &ALARM_TABLE, &rows);
+        });
+        let texts: Vec<(String, Rect)> = output
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(text) => {
+                    let shown = text.galley.rows.iter().map(|row| row.text()).collect::<String>();
+                    Some((shown, text.galley.rect.translate(text.pos.to_vec2())))
+                }
+                _ => None,
+            })
+            .collect();
+        assert!(texts.iter().any(|(text, _)| text == "+ 2 more"), "{texts:?}");
+        assert!(texts.iter().any(|(text, _)| text.starts_with("Ice water") && text.ends_with('…')), "{texts:?}");
+        for (i, (text, rect)) in texts.iter().enumerate() {
+            assert!(rect.right() <= body.right() + 1. && rect.bottom() <= body.bottom() + 1., "{text}");
+            for (other, place) in &texts[i + 1..] {
+                let over = rect.intersect(*place);
+                assert!(over.width() <= 0.5 || over.height() <= 0.5, "{text} stands over {other}");
+            }
+        }
+    }
 
     #[test]
     fn a_number_is_rounded_to_the_widgets_decimals() {

@@ -7,7 +7,7 @@ Data sources let the PLC fetch values from web services: electricity prices, wea
 
 ## Setting up
 
-- Add object → Data Sources … on a PLC. The data sources appear in the project tree under the PLC.
+- Add object → Data sources … on a PLC. The data sources appear in the project tree under the PLC.
 - Give each source a name, the address (http:// or https://) and how often it is fetched (10 s to 24 h).
 - Under Values, pick each value with a JSON pointer: `/price` is the field price, `/data/0/value` the field value of the first element of the array data. An empty pointer takes the whole answer.
 - Choose the variable it goes into with «…» after a build, or write its name. A name without a dot is a variable of the program; `GVL.Price` is a global variable.

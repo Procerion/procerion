@@ -27,7 +27,7 @@ Watch affiche les valeurs des variables du programme pendant qu’il tourne sur 
 
 ## Recettes
 
-Ajouter un objet → Recipe Manager … sous un automate crée une définition de recettes : les lignes sont des variables, les colonnes des recettes (jeux de valeurs).
+Ajouter un objet → Recettes … sous un automate crée une définition de recettes : les lignes sont des variables, les colonnes des recettes (jeux de valeurs).
 
 - Ajouter des variables … choisit dans la dernière compilation ; une valeur est vérifiée selon le type de la variable pendant la saisie.
 - Écrire dans la colonne d’une recette met une fois les variables de l’automate à ses valeurs, après confirmation. C’est une écriture simple, pas un forçage : le programme peut les modifier de nouveau. Une valeur vide reste telle quelle. 64 valeurs au plus sont prises entre deux cycles, puis les 64 suivantes.

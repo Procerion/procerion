@@ -2348,7 +2348,6 @@ Frigi force	Release force	Forcen aufheben	Libérer le forçage
 Stopp	Stop	Stopp	Arrêt
 Velg en adapter under Utvidelser.	Choose an adapter under Extensions.	Wählen Sie unter Erweiterungen einen Adapter.	Choisissez un adaptateur dans Extensions.
 Oppretter første brukerkonto i OpenPLC. Starter ikke PLC-programmet.	Creates the first user account in OpenPLC. Does not start the PLC program.	Legt das erste Benutzerkonto in OpenPLC an. Startet das SPS-Programm nicht.	Crée le premier compte utilisateur dans OpenPLC. Ne démarre pas le programme automate.
-Runtime er tom: ingen kompilert PLC-applikasjon er lastet. Dette er ikke en tilkoblingsfeil.	The runtime is empty: no compiled PLC application is loaded. This is not a connection error.	Die Runtime ist leer: Es ist keine kompilierte SPS-Anwendung geladen. Das ist kein Verbindungsfehler.	Le runtime est vide : aucune application automate compilée n'est chargée. Ce n'est pas une erreur de connexion.
 Generell bygging/opplasting av editorinnhold og full debugging gjenstår. Milepæltesten nedenfor bruker en egen ferdigbygget testpakke.	General build/upload of editor content and full debugging remain. The milestone test below uses its own prebuilt test package.	Allgemeines Erstellen/Hochladen von Editorinhalten und vollständiges Debugging stehen noch aus. Der Meilensteintest unten verwendet ein eigenes vorgefertigtes Testpaket.	La compilation/le téléversement général du contenu de l'éditeur et le débogage complet restent à faire. Le test d'étape ci-dessous utilise son propre paquet de test précompilé.
 Start/stopp gjelder programmet som allerede finnes på den valgte runtime-instansen.	Start/stop applies to the program already on the selected runtime instance.	Start/Stopp gilt für das Programm, das bereits auf der gewählten Runtime-Instanz vorhanden ist.	Démarrer/arrêter s'applique au programme déjà présent sur l'instance de runtime sélectionnée.
 OpenPLC · første programtest	OpenPLC · first program test	OpenPLC · erster Programmtest	OpenPLC · premier test de programme
@@ -3702,7 +3701,7 @@ Symbolkonfigurasjon	Symbol Configuration	Symbolkonfiguration	Configuration des s
 Hva HMI-gatewayen på PLS-en kan lese og skrive	What the HMI gateway on the PLC may read and write	Was das HMI-Gateway auf der SPS lesen und schreiben darf	Ce que la passerelle IHM sur l'automate peut lire et écrire
 Slett symbolkonfigurasjonen	Delete the symbol configuration	Symbolkonfiguration löschen	Supprimer la configuration des symboles
 Uten symbolkonfigurasjon når HMI-gatewayen på PLS-en alle variabler igjen, fra neste opplasting.	Without a symbol configuration the HMI gateway on the PLC reaches every variable again, from the next upload.	Ohne Symbolkonfiguration erreicht das HMI-Gateway auf der SPS ab dem nächsten Laden wieder alle Variablen.	Sans configuration des symboles, la passerelle IHM sur l'automate atteint de nouveau toutes les variables, dès le prochain chargement.
-Denne PLS-en har ingen symbolkonfigurasjon. Legg til en med Legg til objekt → Symbol Configuration …	This PLC has no symbol configuration. Add one with Add object → Symbol Configuration…	Diese SPS hat keine Symbolkonfiguration. Fügen Sie eine mit Objekt hinzufügen → Symbol Configuration … hinzu.	Cet automate n'a pas de configuration des symboles. Ajoutez-en une avec Ajouter un objet → Symbol Configuration…
+Denne PLS-en har ingen symbolkonfigurasjon. Legg til en med Legg til objekt → Symbolkonfigurasjon …	This PLC has no symbol configuration. Add one with Add object → Symbol configuration…	Diese SPS hat keine Symbolkonfiguration. Fügen Sie eine mit Objekt hinzufügen → Symbolkonfiguration … hinzu.	Cet automate n'a pas de configuration des symboles. Ajoutez-en une avec Ajouter un objet → Configuration des symboles…
 HMI-gatewayen på PLS-en kan bare lese variablene som står her, og bare skrive dem som er merket «Les og skriv». Studio selv når alltid alle variabler. En struktur eller funksjonsblokkinstans dekker medlemmene sine. Sendes med neste opplasting (Procerion-runtime v0.42.0 eller nyere).	The HMI gateway on the PLC may read only the variables listed here, and write only those marked «Read and write». Studio itself always reaches every variable. A structure or function block instance covers its members. Sent with the next upload (Procerion runtime v0.42.0 or newer).	Das HMI-Gateway auf der SPS darf nur die hier aufgeführten Variablen lesen und nur die mit «Lesen und schreiben» markierten schreiben. Studio selbst erreicht immer alle Variablen. Eine Struktur oder Funktionsbausteininstanz umfasst ihre Elemente. Wird mit dem nächsten Laden gesendet (Procerion-Runtime v0.42.0 oder neuer).	La passerelle IHM sur l'automate ne peut lire que les variables listées ici, et n'écrire que celles marquées « Lecture et écriture ». Studio atteint toujours toutes les variables. Une structure ou une instance de bloc fonctionnel couvre ses membres. Envoyée avec le prochain chargement (runtime Procerion v0.42.0 ou plus récent).
 Den tilkoblede runtimen ({}) kan ikke ta en symbolkonfigurasjon; oppdater den til v0.42.0 eller nyere.	The connected runtime ({}) cannot take a symbol configuration; update it to v0.42.0 or newer.	Die verbundene Runtime ({}) kann keine Symbolkonfiguration übernehmen; aktualisieren Sie sie auf v0.42.0 oder neuer.	Le runtime connecté ({}) ne peut pas prendre de configuration des symboles ; mettez-le à jour en v0.42.0 ou plus récent.
 HMI-et på PLS-en bruker {} signaler som ikke står her; bygget stopper til de gjør det.	The HMI on the PLC uses {} signals that are not here; the build stops until they are.	Die HMI auf der SPS verwendet {} Signale, die hier fehlen; der Build stoppt, bis sie hinzugefügt sind.	L'IHM sur l'automate utilise {} signaux absents d'ici ; la compilation s'arrête tant qu'ils manquent.
@@ -3779,7 +3778,7 @@ Denne enheten kjører ikke eget program, så den har ingen alarmer.	This device 
 Alarmer vurdert i PLS-programmet	Alarms evaluated in the PLC program	Im SPS-Programm ausgewertete Alarme	Alarmes évaluées dans le programme de l’automate
 Slett alarmkonfigurasjonen	Delete the alarm configuration	Alarmkonfiguration löschen	Supprimer la configuration des alarmes
 Alarmene forsvinner fra programmet ved neste bygg og opplasting.	The alarms leave the program at the next build and upload.	Die Alarme verschwinden beim nächsten Erstellen und Laden aus dem Programm.	Les alarmes quittent le programme à la prochaine compilation et au prochain chargement.
-Denne PLS-en har ingen alarmkonfigurasjon. Legg til med Legg til objekt → Alarm Configuration …	This PLC has no alarm configuration. Add one with Add object → Alarm Configuration…	Diese SPS hat keine Alarmkonfiguration. Fügen Sie eine mit Objekt hinzufügen → Alarm Configuration … hinzu.	Cet automate n’a pas de configuration des alarmes. Ajoutez-en une avec Ajouter un objet → Alarm Configuration…
+Denne PLS-en har ingen alarmkonfigurasjon. Legg til med Legg til objekt → Alarmkonfigurasjon …	This PLC has no alarm configuration. Add one with Add object → Alarm configuration…	Diese SPS hat keine Alarmkonfiguration. Fügen Sie eine mit Objekt hinzufügen → Alarmkonfiguration … hinzu.	Cet automate n’a pas de configuration des alarmes. Ajoutez-en une avec Ajouter un objet → Configuration des alarmes…
 Alarmene vurderes i PLS-programmet: Studio skriver dem inn i programmet ved bygg, etter deklarasjonene, og de kjøres i starten av hvert scan av programmet. Hver alarm gir programmet Alarm_<Navn>_Active, _Unacked, _Ack (skriv TRUE for å kvittere) og _Count; Alarms_Active, Alarms_Unacked, Alarms_Highest (0–4) og Alarms_AckAll teller alle.	The alarms are evaluated in the PLC program: Studio writes them into the program at build, after its declarations, and they run at the start of each of its scans. Each alarm gives the program Alarm_<Name>_Active, _Unacked, _Ack (write TRUE to acknowledge) and _Count; Alarms_Active, Alarms_Unacked, Alarms_Highest (0–4) and Alarms_AckAll count them all.	Die Alarme werden im SPS-Programm ausgewertet: Studio schreibt sie beim Erstellen nach den Deklarationen in das Programm, und sie laufen zu Beginn jedes Zyklus des Programms. Jeder Alarm gibt dem Programm Alarm_<Name>_Active, _Unacked, _Ack (TRUE schreiben zum Quittieren) und _Count; Alarms_Active, Alarms_Unacked, Alarms_Highest (0–4) und Alarms_AckAll zählen alle.	Les alarmes sont évaluées dans le programme de l’automate : Studio les écrit dans le programme à la compilation, après ses déclarations, et elles s’exécutent au début de chacun de ses cycles. Chaque alarme donne au programme Alarm_<Nom>_Active, _Unacked, _Ack (écrire TRUE pour acquitter) et _Count ; Alarms_Active, Alarms_Unacked, Alarms_Highest (0–4) et Alarms_AckAll les comptent toutes.
 Første task-kall	First task call	Erster Task-Aufruf	Premier appel de tâche
 Ingen task kaller dette programmet; legg det til i en task.	No task calls this program; add it to a task.	Keine Task ruft dieses Programm auf; fügen Sie es einer Task hinzu.	Aucune tâche n’appelle ce programme ; ajoutez-le à une tâche.
@@ -3818,7 +3817,7 @@ Info	Info	Info	Info
 PLS-alarmer kvitteres i PLS-en: slå på «Kommandoer skriver til PLS-en» med ekte data.	PLC alarms are acknowledged in the PLC: switch on «Commands write to the PLC» with live data.	SPS-Alarme werden in der SPS quittiert: «Befehle schreiben in die SPS» mit Live-Daten einschalten.	Les alarmes de l’automate s’acquittent dans l’automate : activez « Les commandes écrivent dans l’automate » avec les données réelles.
 Alarmer fra PLS-ens alarmkonfigurasjon	Alarms from the PLC's alarm configuration	Alarme aus der Alarmkonfiguration der SPS	Alarmes de la configuration des alarmes de l’automate
 Listen viser alarmene som vurderes i PLS-programmet. PLS-en eier tilstanden deres: kvittering skriver Alarm_<Navn>_Ack, som krever skriving på HMI-gatewayen.	The list shows the alarms evaluated in the PLC program. The PLC owns their state: acknowledging writes Alarm_<Name>_Ack, which needs writes on the HMI gateway.	Die Liste zeigt die im SPS-Programm ausgewerteten Alarme. Die SPS besitzt ihren Zustand: Quittieren schreibt Alarm_<Name>_Ack, wofür Schreiben am HMI-Gateway eingeschaltet sein muss.	La liste montre les alarmes évaluées dans le programme de l’automate. L’automate détient leur état : acquitter écrit Alarm_<Nom>_Ack, ce qui exige l’écriture sur la passerelle IHM.
-Ingen PLS-alarmer ennå: legg dem til med Legg til objekt → Alarm Configuration … under PLS-en.	No PLC alarms yet: add them with Add object → Alarm Configuration … under the PLC.	Noch keine SPS-Alarme: fügen Sie sie mit Objekt hinzufügen → Alarm Configuration … unter der SPS hinzu.	Pas encore d’alarmes d’automate : ajoutez-les avec Ajouter un objet → Alarm Configuration … sous l’automate.
+Ingen PLS-alarmer ennå: legg dem til med Legg til objekt → Alarmkonfigurasjon … under PLS-en.	No PLC alarms yet: add them with Add object → Alarm configuration … under the PLC.	Noch keine SPS-Alarme: fügen Sie sie mit Objekt hinzufügen → Alarmkonfiguration … unter der SPS hinzu.	Pas encore d’alarmes d’automate : ajoutez-les avec Ajouter un objet → Configuration des alarmes … sous l’automate.
 {} alarmer fra PLS-en, holdt i takt med alarmkonfigurasjonen.	{} alarms from the PLC, kept in step with its alarm configuration.	{} Alarme aus der SPS, mit ihrer Alarmkonfiguration abgeglichen.	{} alarmes de l’automate, tenues à jour avec sa configuration des alarmes.
 Første rad må være Name;Message og deretter én språkkode per kolonne.	The first row must be Name;Message and then a language code per column.	Die erste Zeile muss Name;Message und dann je Spalte ein Sprachcode sein.	La première ligne doit être Name;Message puis un code de langue par colonne.
 «{}» er ikke en språkkode (de, fr, pt-BR).	«{}» is not a language code (de, fr, pt-BR).	«{}» ist kein Sprachcode (de, fr, pt-BR).	« {} » n’est pas un code de langue (de, fr, pt-BR).
@@ -4378,7 +4377,7 @@ Denne enheten kjører ikke et eget program, så den har ingen datakilder.	This d
 Webtjenester PLS-en henter inn i variablene sine	Web services the PLC fetches into its variables	Webdienste, die die SPS in ihre Variablen holt	Services web que l’automate récupère dans ses variables
 Slett datakildene	Delete the data sources	Datenquellen löschen	Supprimer les sources de données
 PLS-en slutter å hente dem ved neste bygg og opplasting. Hemmelighetene blir liggende på PLS-en.	The PLC stops fetching them at the next build and upload. Secrets stay on the PLC.	Die SPS ruft sie nach dem nächsten Erstellen und Hochladen nicht mehr ab. Geheimnisse bleiben auf der SPS.	L’automate cesse de les récupérer au prochain build et téléversement. Les secrets restent sur l’automate.
-Denne PLS-en har ingen datakilder. Legg dem til med Legg til objekt → Data Sources …	This PLC has no data sources. Add them with Add object → Data Sources…	Diese SPS hat keine Datenquellen. Fügen Sie sie mit Objekt hinzufügen → Data Sources … hinzu.	Cet automate n’a pas de sources de données. Ajoutez-les avec Ajouter un objet → Data Sources…
+Denne PLS-en har ingen datakilder. Legg dem til med Legg til objekt → Datakilder …	This PLC has no data sources. Add them with Add object → Data sources…	Diese SPS hat keine Datenquellen. Fügen Sie sie mit Objekt hinzufügen → Datenquellen … hinzu.	Cet automate n’a pas de sources de données. Ajoutez-les avec Ajouter un objet → Sources de données…
 PLS-en henter disse webtjenestene med GET i en egen tråd, aldri i en scan, og skriver JSON-verdiene inn i variablene. En mislykket henting beholder de gamle verdiene; programmet ser hvorfor i statusvariabelen.	The PLC fetches these web services with GET on a thread of its own, never in a scan, and writes the JSON values into the variables. A failed fetch keeps the old values; the program sees why in the status variable.	Die SPS ruft diese Webdienste mit GET in einem eigenen Thread ab, nie in einem Zyklus, und schreibt die JSON-Werte in die Variablen. Ein fehlgeschlagener Abruf behält die alten Werte; das Programm sieht den Grund in der Statusvariablen.	L’automate récupère ces services web par GET dans un thread à part, jamais dans un cycle, et écrit les valeurs JSON dans les variables. Une récupération échouée garde les anciennes valeurs ; le programme en voit la raison dans la variable d’état.
 Instans: {}	Instance: {}	Instanz: {}	Instance : {}
 Den tilkoblede runtimen kan ikke hente datakilder (runtime v0.65.0 eller nyere).	The connected runtime cannot fetch data sources (runtime v0.65.0 or newer).	Die verbundene Runtime kann keine Datenquellen abrufen (Runtime v0.65.0 oder neuer).	Le runtime connecté ne peut pas récupérer de sources de données (runtime v0.65.0 ou plus récent).
@@ -6151,3 +6150,116 @@ Bygde utkastet	Built the draft	Entwurf erstellt	A compilé l’ébauche
 Kjørte testene	Ran the tests	Tests ausgeführt	A exécuté les tests
 Simulerte utkastet	Simulated the draft	Entwurf simuliert	A simulé l’ébauche
 Eksporterte utkastet som {}	Exported the draft as {}	Entwurf als {} exportiert	A exporté l’ébauche en {}
+Neste steg ›	Next step ›	Nächster Schritt ›	Étape suivante ›
+Med valgene som de er; alt kan endres i prosjektet	With the choices as they are; everything can be changed in the project	Mit den Einstellungen, wie sie sind; alles lässt sich im Projekt ändern	Avec les choix tels quels ; tout peut être modifié dans le projet
+Nytt tomt prosjekt	New empty project	Neues leeres Projekt	Nouveau projet vide
+Et tomt program for Procerion-runtimen, klart til å skrive i og simulere på denne PC-en	An empty program for the Procerion runtime, ready to write in and to simulate on this PC	Ein leeres Programm für die Procerion-Runtime, bereit zum Schreiben und zum Simulieren auf diesem PC	Un programme vide pour le runtime Procerion, prêt à être écrit et simulé sur ce PC
+Bygger, laster opp, simulerer på denne PC-en og viser verdier	Builds, uploads, simulates on this PC and shows values	Erstellt, lädt hoch, simuliert auf diesem PC und zeigt Werte	Compile, téléverse, simule sur ce PC et affiche les valeurs
+Skriv det første programmet	Write the first program	Das erste Programm schreiben	Écrire le premier programme
+Main kjøres om og om igjen, så ofte som tasken sier. Skriv i editoren, eller begynn med en av disse:	Main runs again and again, as often as its task says. Write in the editor, or begin with one of these:	Main läuft immer wieder, so oft wie seine Task es vorgibt. Im Editor schreiben oder mit einem davon beginnen:	Main s'exécute sans cesse, aussi souvent que sa tâche l'indique. Écrivez dans l'éditeur, ou commencez par l'un de ceux-ci :
+Eksempel: en blinkende lampe	Example: a blinking lamp	Beispiel: eine blinkende Lampe	Exemple : une lampe qui clignote
+Tomt program	Empty program	Leeres Programm	Programme vide
+Trykk Simuler: programmet kjører på denne PC-en, uten PLS.	Press Simulate: the program runs on this PC, without a PLC.	Simulieren drücken: Das Programm läuft auf diesem PC, ohne SPS.	Appuyez sur Simuler : le programme tourne sur ce PC, sans automate.
+Se verdiene ved siden av variablene, og dra dem til Watch eller skopet.	See the values beside the variables, and drag them to Watch or the scope.	Die Werte neben den Variablen ansehen und sie in Watch oder das Oszilloskop ziehen.	Voyez les valeurs à côté des variables, et glissez-les dans Watch ou l'oscilloscope.
+Med en PLS: skriv adressen under Tilkobling, og trykk Bygg og last opp.	With a PLC: set its address under Connection, and press Build and upload.	Mit einer SPS: die Adresse unter Verbindung eintragen und Erstellen und hochladen drücken.	Avec un automate : indiquez son adresse sous Connexion, puis Compiler et téléverser.
+Vent til den pågående operasjonen er ferdig.	Wait until the current operation has finished.	Warten, bis der laufende Vorgang fertig ist.	Attendez la fin de l'opération en cours.
+Bare programmer for Procerion-runtimen kan simuleres på denne PC-en.	Only programs for the Procerion runtime can be simulated on this PC.	Nur Programme für die Procerion-Runtime können auf diesem PC simuliert werden.	Seuls les programmes pour le runtime Procerion peuvent être simulés sur ce PC.
+Åpne programmet som skal simuleres, eller legg til et kall i Task-konfigurasjon.	Open the program to simulate, or add a call in Task configuration.	Das zu simulierende Programm öffnen oder in der Task-Konfiguration einen Aufruf hinzufügen.	Ouvrez le programme à simuler, ou ajoutez un appel dans la configuration des tâches.
+Main er tom. Skriv et program først.	Main is empty. Write a program first.	Main ist leer. Zuerst ein Programm schreiben.	Main est vide. Écrivez d'abord un programme.
+Velg PLS-en som skal simuleres i prosjekttreet først.	Choose the PLC to simulate in the project tree first.	Zuerst im Projektbaum die zu simulierende SPS wählen.	Choisissez d'abord dans l'arborescence l'automate à simuler.
+Prosjektet hadde ingen PLS. La til {} (Procerion-runtime) for programmet.	The project had no PLC. Added {} (Procerion runtime) for the program.	Das Projekt hatte keine SPS. {} (Procerion-Runtime) für das Programm hinzugefügt.	Le projet n'avait pas d'automate. {} (runtime Procerion) a été ajouté pour le programme.
+Bygget feilet: {}	The build failed: {}	Das Erstellen ist fehlgeschlagen: {}	La compilation a échoué : {}
+Programmet har en feil; se Meldinger.	The program has an error; see Messages.	Das Programm hat einen Fehler; siehe Meldungen.	Le programme contient une erreur ; voir Messages.
+Programmet har {} feil; se Meldinger.	The program has {} errors; see Messages.	Das Programm hat {} Fehler; siehe Meldungen.	Le programme contient {} erreurs ; voir Messages.
+Rett det, og trykk Simuler igjen.	Correct it and press Simulate again.	Beheben und erneut Simulieren drücken.	Corrigez, puis appuyez de nouveau sur Simuler.
+ST-sjekken er klar etter første bygg: Studio henter kompilatoren da.	The ST check is ready after the first build: Studio fetches the compiler then.	Die ST-Prüfung ist nach dem ersten Erstellen bereit: Studio holt dann den Compiler.	La vérification ST est prête après la première compilation : Studio récupère alors le compilateur.
+Linje {} · Kolonne {}	Line {} · Column {}	Zeile {} · Spalte {}	Ligne {} · Colonne {}
+Generert ST-linje {} · Kolonne {}	Generated ST line {} · Column {}	Erzeugte ST-Zeile {} · Spalte {}	Ligne ST générée {} · Colonne {}
+Ny funksjonsblokk	New function block	Neuer Funktionsbaustein	Nouveau bloc fonctionnel
+Ny funksjon	New function	Neue Funktion	Nouvelle fonction
+Nye globale variabler	New global variables	Neue globale Variablen	Nouvelles variables globales
+Kode	Code	Code	Code
+Program …	Program…	Programm …	Programme…
+Funksjonsblokk …	Function block…	Funktionsbaustein …	Bloc fonctionnel…
+Funksjon …	Function…	Funktion …	Fonction…
+Variabler og typer	Variables and types	Variablen und Typen	Variables et types
+Objektorientert	Object orientation	Objektorientierung	Orienté objet
+Skjermer, alarmer og oppskrifter	Screens, alarms and recipes	Bildschirme, Alarme und Rezepte	Écrans, alarmes et recettes
+Alarmkonfigurasjon …	Alarm configuration…	Alarmkonfiguration …	Configuration des alarmes…
+Oppskrifter …	Recipes…	Rezepte …	Recettes…
+Utveksling med andre	Exchange with others	Austausch mit anderen	Échanges avec d’autres
+Datakilder …	Data sources…	Datenquellen …	Sources de données…
+Symbolkonfigurasjon …	Symbol configuration…	Symbolkonfiguration …	Configuration des symboles…
+Kjører av seg selv, så ofte som tasken sier. Legg det i en task under Task-konfigurasjon.	Runs by itself, as often as its task says. Add it to a task under Task configuration.	Läuft von selbst, so oft wie seine Task es vorgibt. Fügen Sie es unter Task-Konfiguration einer Task hinzu.	S’exécute tout seul, aussi souvent que le dit sa tâche. Ajoutez-le à une tâche dans la configuration des tâches.
+En del du bruker flere ganger, som en pumpe eller en ventil. Hver du deklarerer, husker sine egne verdier, og et program kaller den.	A part you use several times, such as a pump or a valve. Each one declared keeps its own values, and a program calls it.	Ein Teil, den Sie mehrmals verwenden, etwa eine Pumpe oder ein Ventil. Jede deklarierte Instanz behält ihre eigenen Werte und wird von einem Programm aufgerufen.	Un élément utilisé plusieurs fois, comme une pompe ou une vanne. Chaque instance déclarée garde ses propres valeurs, et un programme l’appelle.
+Regner ut ett svar fra inngangene og husker ingenting, som en omregning.	Works out one answer from its inputs and remembers nothing, such as a conversion.	Berechnet aus den Eingängen ein Ergebnis und merkt sich nichts, etwa eine Umrechnung.	Calcule une réponse à partir de ses entrées et ne mémorise rien, comme une conversion.
+Variabler alle programmer kan lese og skrive.	Variables every program can read and write.	Variablen, die jedes Programm lesen und schreiben kann.	Des variables que tous les programmes peuvent lire et écrire.
+En egen type, som en struktur med alt om en motor, eller en liste over tilstander.	A type of your own, such as a structure with everything about a motor, or a list of states.	Ein eigener Typ, etwa eine Struktur mit allem zu einem Motor oder eine Liste von Zuständen.	Un type à vous, comme une structure avec tout ce qui concerne un moteur, ou une liste d’états.
+Metodene flere funksjonsblokker lover å ha, så et program kan bruke hvilken som helst av dem.	The methods several function blocks promise to have, so a program can use any of them.	Die Methoden, die mehrere Funktionsbausteine zusagen, sodass ein Programm jeden davon verwenden kann.	Les méthodes que plusieurs blocs fonctionnels promettent d’avoir, pour qu’un programme puisse utiliser n’importe lequel.
+Variabler med metoder og egenskaper, uten egen kropp.	Variables with methods and properties, without a body of its own.	Variablen mit Methoden und Eigenschaften, ohne eigenen Rumpf.	Des variables avec des méthodes et des propriétés, sans corps propre.
+Mitt prosjekt	My project	Mein Projekt	Mon projet
+Lagret: {}	Saved: {}	Gespeichert: {}	Enregistré : {}
+Lagring feilet: {}	Saving failed: {}	Speichern fehlgeschlagen: {}	Échec de l’enregistrement : {}
+Vent til runtime-operasjonen er ferdig.	Wait for the current runtime operation to finish.	Warten Sie, bis der laufende Runtime-Vorgang fertig ist.	Attendez la fin de l’opération en cours sur le runtime.
+Nytt, tomt prosjekt.	New empty project.	Neues leeres Projekt.	Nouveau projet vide.
+Innstillinger og passord hentet.	Settings and password loaded.	Einstellungen und Passwort geladen.	Paramètres et mot de passe chargés.
+Innstillingene er hentet, men passordlageret svarte: {}	Settings loaded, but the password store answered: {}	Einstellungen geladen, aber der Passwortspeicher meldete: {}	Paramètres chargés, mais le stockage des mots de passe a répondu : {}
+PLS-innstillinger hentet.	PLC settings loaded.	SPS-Einstellungen geladen.	Paramètres de l’automate chargés.
+PLS-innstillinger lagret. Passordet lagres bare i operativsystemets passordlager, og bare når du velger det.	PLC settings saved. The password is kept only in the operating system's password store, and only when you choose it.	SPS-Einstellungen gespeichert. Das Passwort wird nur im Passwortspeicher des Betriebssystems abgelegt, und nur wenn Sie es wählen.	Paramètres de l’automate enregistrés. Le mot de passe n’est gardé que dans le stockage du système, et seulement si vous le choisissez.
+Skriv adressen til PLS-en, for eksempel 192.168.1.10.	Write the address of the PLC, for example 192.168.1.10.	Geben Sie die Adresse der SPS ein, zum Beispiel 192.168.1.10.	Écrivez l’adresse de l’automate, par exemple 192.168.1.10.
+Skriv brukernavnet for PLS-en.	Write the user name for the PLC.	Geben Sie den Benutzernamen für die SPS ein.	Écrivez le nom d’utilisateur de l’automate.
+Skriv passordet for PLS-en.	Write the password for the PLC.	Geben Sie das Passwort für die SPS ein.	Écrivez le mot de passe de l’automate.
+Studio har ikke møtt runtimen på {} før. Dette er sertifikatet den viser:	Studio has not met the runtime at {} before. This is the certificate it shows:	Studio kennt die Runtime unter {} noch nicht. Dieses Zertifikat zeigt sie:	Studio n’a pas encore rencontré le runtime à {}. Voici le certificat qu’il présente :
+Stol på CA-en og koble til	Trust the CA and connect	Der CA vertrauen und verbinden	Faire confiance à la CA et se connecter
+Designet er importert	Design imported	Entwurf importiert	Conception importée
+Lukk meldingen	Dismiss	Meldung schließen	Fermer le message
+Knapp {}	Button {}	Schaltfläche {}	Bouton {}
+Søk i lag …	Search layers…	Ebenen suchen …	Rechercher dans les calques…
+Ingen lag i denne visningen.	No layers in this view.	Keine Ebenen in dieser Ansicht.	Aucun calque dans cette vue.
+Ingen lag passer med søket.	No matching layers.	Keine passenden Ebenen.	Aucun calque correspondant.
+Søk i egenskaper …	Search properties…	Eigenschaften suchen …	Rechercher dans les propriétés…
+Panel-ID	Panel ID	Panel-ID	ID du panneau
+Fjern tittelen	Remove title	Titel entfernen	Supprimer le titre
+Velg en variabel med …, så viser komponenten verdien i programmet.	Choose a variable with …, and the component shows its value in the program.	Wählen Sie mit … eine Variable, dann zeigt die Komponente ihren Wert im Programm.	Choisissez une variable avec …, et le composant affiche sa valeur dans le programme.
+Synlig	Visible	Sichtbar	Visible
+Eksempelverdi	Sample value	Beispielwert	Valeur d’exemple
+Bildene i dette designet ville blitt over 6 MiB til sammen.	Pictures in this design would exceed 6 MiB in total.	Die Bilder dieses Entwurfs wären zusammen größer als 6 MiB.	Les images de cette conception dépasseraient 6 Mio au total.
+Fjern bildet	Remove picture	Bild entfernen	Supprimer l’image
+Vis i panel	Show in panel	Im Panel zeigen	Afficher dans le panneau
+Knapperekke	Rail layout	Leistenanordnung	Disposition de la barre
+Standardmarg	Default margin	Standardrand	Marge par défaut
+Lås plasseringen	Lock position	Position sperren	Verrouiller la position
+Lås sideforholdet	Lock aspect ratio	Seitenverhältnis sperren	Verrouiller les proportions
+Åpne panel	Open panel	Panel öffnen	Ouvrir le panneau
+Hjelpetekst	Tooltip	Hilfetext	Info-bulle
+Midten	Center	Mitte	Centre
+Øverst	Top	Oben	Haut
+Nederst	Bottom	Unten	Bas
+Venstre	Left	Links	Gauche
+Høyre	Right	Rechts	Droite
+Justering	Align	Ausrichtung	Alignement
+Knappestørrelse	Button size	Größe der Schaltfläche	Taille du bouton
+Legg til en rad for hver signalverdi som skal vises.	Add a row for each signal value to show.	Fügen Sie für jeden anzuzeigenden Signalwert eine Zeile hinzu.	Ajoutez une ligne pour chaque valeur de signal à afficher.
+i siste bygg	in the latest build	im letzten Build	dans la dernière compilation
+deklarert, ikke bygget ennå	declared, not built yet	deklariert, noch nicht gebaut	déclarée, pas encore compilée
+{} – alarmer trenger et BOOL-signal	{} – alarms need a BOOL signal	{} – Alarme brauchen ein BOOL-Signal	{} – les alarmes demandent un signal BOOL
+finnes ikke i siste bygg	not in the latest build	nicht im letzten Build	absente de la dernière compilation
+finnes ikke i deklarasjonene	not found in the declarations	nicht in den Deklarationen gefunden	introuvable dans les déclarations
+Malsti – legg til instanser for å kontrollere den	Template path – add instances to check it	Vorlagenpfad – fügen Sie Instanzen hinzu, um ihn zu prüfen	Chemin de modèle – ajoutez des instances pour le vérifier
+{} · {} for alle {} instansene	{} · {} for all {} instances	{} · {} für alle {} Instanzen	{} · {} pour les {} instances
+{} (og {} til)	{} (and {} more)	{} (und {} weitere)	{} (et {} autres)
+Vanlig (1000 × 600)	Standard (1000 × 600)	Standard (1000 × 600)	Standard (1000 × 600)
+Bred (1280 × 720)	Wide (1280 × 720)	Breit (1280 × 720)	Large (1280 × 720)
+Stående (600 × 1000)	Portrait (600 × 1000)	Hochformat (600 × 1000)	Portrait (600 × 1000)
+Loddrett · fra toppen	Vertical · from top	Vertikal · von oben	Vertical · depuis le haut
+Loddrett · fra bunnen	Vertical · from bottom	Vertikal · von unten	Vertical · depuis le bas
+Vannrett · fra venstre	Horizontal · from left	Horizontal · von links	Horizontal · depuis la gauche
+Vannrett · fra høyre	Horizontal · from right	Horizontal · von rechts	Horizontal · depuis la droite
+Fri plassering	Free placement	Freie Platzierung	Placement libre
+Bare det aktive panelet	Active panel only	Nur das aktive Panel	Panneau actif seulement
+Synlig på lerretet	Visible on canvas	Auf der Fläche sichtbar	Visible sur la surface
+Bare globale	Global only	Nur globale	Globaux seulement
+Rader	Rows	Zeilen	Lignes
+PLS-en er tilkoblet og har ikke noe program ennå. Åpne programmet ditt og trykk Bygg og last opp.	The PLC is connected and has no program yet. Open your program and press Build and upload.	Die SPS ist verbunden und hat noch kein Programm. Öffnen Sie Ihr Programm und drücken Sie Bauen und hochladen.	L’automate est connecté et n’a pas encore de programme. Ouvrez votre programme et appuyez sur Compiler et charger.
+Feil brukernavn eller passord	Wrong user name or password	Benutzername oder Passwort ist falsch	Nom d’utilisateur ou mot de passe incorrect
+{} variabler	{} variables	{} Variablen	{} variables

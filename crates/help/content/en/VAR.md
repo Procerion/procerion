@@ -23,7 +23,7 @@ END_VAR
 - `VAR_IN_OUT`: passed by reference; the block reads and changes the caller's variable.
 - `VAR_TEMP`: temporary, starts again from the initial value on every call.
 - `VAR_GLOBAL` / `VAR_EXTERNAL`: shared by the whole project.
-- `VAR CONSTANT`: values that cannot be changed. `VAR RETAIN` and `VAR PERSISTENT`: the Procerion runtime keeps both through a restart, a download and an update, matched by path and type. Add object → Persistent Variables … gives a list `VAR_GLOBAL PERSISTENT RETAIN`. Reset RETAIN … in the Runtime card of the runtime connection gives a stopped program its initial values again, RETAIN and PERSISTENT too, and deletes the saved values (runtime v0.59.0). Such a list shows "Kept by the runtime" above the editor: every RETAIN and PERSISTENT variable the last build keeps, also in function block instances (their instance paths need not be in the list, as in CODESYS).
+- `VAR CONSTANT`: values that cannot be changed. `VAR RETAIN` and `VAR PERSISTENT`: the Procerion runtime keeps both through a restart, a download and an update, matched by path and type. Add object → Persistent variables … gives a list `VAR_GLOBAL PERSISTENT RETAIN`. Reset RETAIN … in the Runtime card of the runtime connection gives a stopped program its initial values again, RETAIN and PERSISTENT too, and deletes the saved values (runtime v0.59.0). Such a list shows "Kept by the runtime" above the editor: every RETAIN and PERSISTENT variable the last build keeps, also in function block instances (their instance paths need not be in the list, as in CODESYS).
 
 ## Example
 

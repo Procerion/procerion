@@ -7,7 +7,7 @@ Les sources de données permettent à l’automate de récupérer des valeurs de
 
 ## Configuration
 
-- Ajouter un objet → Data Sources … sur un automate. Les sources de données apparaissent dans l’arborescence du projet sous l’automate.
+- Ajouter un objet → Sources de données … sur un automate. Les sources de données apparaissent dans l’arborescence du projet sous l’automate.
 - Donnez à chaque source un nom, l’adresse (http:// ou https://) et la fréquence de récupération (10 s à 24 h).
 - Sous Valeurs, choisissez chaque valeur avec un pointeur JSON : `/price` est le champ price, `/data/0/value` le champ value du premier élément du tableau data. Un pointeur vide prend toute la réponse.
 - Choisissez la variable de destination avec «…» après un build, ou écrivez son nom. Un nom sans point est une variable du programme ; `GVL.Price` est une variable globale.

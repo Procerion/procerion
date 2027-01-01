@@ -210,9 +210,40 @@ pub fn folder(project: &str) -> PathBuf {
     std::env::temp_dir().join("procerion-simulation").join(name)
 }
 
+/// The folder's name for a project: its file's name and place, so two projects with one name do
+/// not take over each other's program and RETAIN values. An unsaved project has one for as long
+/// as Studio runs.
+pub fn project_key(file: Option<&Path>) -> String {
+    use sha2::{Digest, Sha256};
+    match file {
+        Some(file) => {
+            let place = file.to_string_lossy().to_lowercase();
+            let digest = Sha256::digest(place.as_bytes());
+            let hash: String = digest.iter().take(4).map(|b| format!("{b:02x}")).collect();
+            let name: String = file.file_stem().unwrap_or_default().to_string_lossy().chars().take(40).collect();
+            format!("{name}-{hash}")
+        }
+        None => format!("unsaved-{}", std::process::id()),
+    }
+}
+
+/// Removes the folder of this Studio's unsaved project.
+pub fn forget_unsaved() {
+    let _ = std::fs::remove_dir_all(folder(&project_key(None)));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn projects_with_one_name_have_folders_of_their_own() {
+        let a = project_key(Some(Path::new("C:/a/Line.procerion")));
+        assert!(a.starts_with("Line-"), "{a}");
+        assert_ne!(a, project_key(Some(Path::new("C:/b/Line.procerion"))));
+        assert_eq!(a, project_key(Some(Path::new("c:/A/line.procerion"))).replace("line", "Line"));
+        assert!(project_key(None).starts_with("unsaved-"));
+    }
 
     #[test]
     fn the_newest_runtime_beside_studio_is_found() {

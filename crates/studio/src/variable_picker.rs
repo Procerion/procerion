@@ -199,7 +199,7 @@ pub fn field(ui: &mut egui::Ui, id: egui::Id, width: f32, hint: &str, items: &[I
                     let count = if hits.len() > SHOWN {
                         crate::i18n::format("The first {} of {} hits", &[&SHOWN.to_string(), &hits.len().to_string()])
                     } else {
-                        crate::i18n::format("{} variables", &[&hits.len().to_string()])
+                        crate::i18n::format("{} variabler", &[&hits.len().to_string()])
                     };
                     crate::theme::note(ui, format!("{count} · {}", crate::i18n::tr("Enter or click chooses, Esc closes")));
                 }
@@ -264,7 +264,7 @@ impl Browser {
                     {
                         picks.extend(chosen.iter().map(|i| pick(i)));
                     }
-                    crate::theme::note(ui, crate::i18n::format("{} variables", &[&hits.len().to_string()]));
+                    crate::theme::note(ui, crate::i18n::format("{} variabler", &[&hits.len().to_string()]));
                 });
                 ui.separator();
                 ui.spacing_mut().item_spacing.y = 0.;

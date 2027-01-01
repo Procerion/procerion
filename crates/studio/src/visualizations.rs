@@ -186,9 +186,13 @@ impl Studio {
                 tr("Ny visualisering")
             };
             let id = unique_id(self.visualization_list(), &create.name);
+            let mut cancel = false;
             egui::Window::new(title)
                 .collapsible(false)
                 .resizable(false)
+                .default_width(380.)
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.content_rect().center())
                 .open(&mut keep)
                 .show(ctx, |ui| {
                     ui.label(tr("Navn"));
@@ -202,17 +206,21 @@ impl Studio {
                         ui.add_space(4.);
                         ui.label(tr("Skjermformat"));
                         for canvas in Canvas::ALL {
-                            ui.radio_value(&mut create.canvas, canvas, canvas.label());
+                            ui.radio_value(&mut create.canvas, canvas, tr(canvas.label()));
                         }
                     }
                     let error = name_error(&create.name);
                     if let Some(error) = error {
                         ui.colored_label(crate::theme::error(), tr(error));
                     }
-                    ui.add_space(6.);
                     let enter = response.lost_focus()
                         && ui.input(|input| input.key_pressed(egui::Key::Enter));
-                    confirmed = error.is_none() && (ui.button(tr("Opprett")).clicked() || enter);
+                    crate::page::dialog_buttons(ui, |ui| {
+                        let create =
+                            crate::page::primary(ui, error.is_none(), tr("Opprett")).clicked();
+                        confirmed = error.is_none() && (create || enter);
+                        cancel = ui.button(tr("Avbryt")).clicked();
+                    });
                 });
             if confirmed {
                 let design = match create.copy_of {
@@ -228,16 +236,20 @@ impl Studio {
                     }
                 };
                 self.add_visualization(&create.name, design);
-            } else if keep {
+            } else if keep && !cancel {
                 self.visu_dialogs.create = Some(create);
             }
         }
         if let Some((index, mut name)) = self.visu_dialogs.rename.take() {
             let mut keep = index < self.visualization_list().len();
             let mut confirmed = false;
+            let mut cancel = false;
             egui::Window::new(tr("Gi nytt navn"))
                 .collapsible(false)
                 .resizable(false)
+                .default_width(380.)
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.content_rect().center())
                 .open(&mut keep)
                 .show(ctx, |ui| {
                     let response =
@@ -251,8 +263,12 @@ impl Studio {
                     }
                     let enter = response.lost_focus()
                         && ui.input(|input| input.key_pressed(egui::Key::Enter));
-                    confirmed =
-                        error.is_none() && (ui.button(tr("Gi nytt navn")).clicked() || enter);
+                    crate::page::dialog_buttons(ui, |ui| {
+                        let rename =
+                            crate::page::primary(ui, error.is_none(), tr("Gi nytt navn")).clicked();
+                        confirmed = error.is_none() && (rename || enter);
+                        cancel = ui.button(tr("Avbryt")).clicked();
+                    });
                 });
             if confirmed {
                 if let Some(visualization) = self
@@ -265,7 +281,7 @@ impl Studio {
                         self.visualizations_changed();
                     }
                 }
-            } else if keep {
+            } else if keep && !cancel {
                 self.visu_dialogs.rename = Some((index, name));
             }
         }

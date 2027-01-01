@@ -7,7 +7,7 @@ Mit Datenquellen holt die SPS Werte von Webdiensten: Strompreise, Wettervorhersa
 
 ## Einrichten
 
-- Objekt hinzufügen → Data Sources … an einer SPS. Die Datenquellen erscheinen im Projektbaum unter der SPS.
+- Objekt hinzufügen → Datenquellen … an einer SPS. Die Datenquellen erscheinen im Projektbaum unter der SPS.
 - Geben Sie jeder Quelle einen Namen, die Adresse (http:// oder https://) und wie oft sie abgerufen wird (10 s bis 24 h).
 - Unter Werte wählen Sie jeden Wert mit einem JSON-Zeiger: `/price` ist das Feld price, `/data/0/value` das Feld value des ersten Elements des Arrays data. Ein leerer Zeiger nimmt die ganze Antwort.
 - Wählen Sie die Zielvariable nach einem Erstellen mit «…» oder schreiben Sie ihren Namen. Ein Name ohne Punkt ist eine Variable des Programms; `GVL.Price` ist eine globale Variable.

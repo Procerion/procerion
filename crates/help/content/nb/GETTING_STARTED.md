@@ -7,10 +7,12 @@ Fra et tomt prosjekt til et program som kjører på kontrolleren: skriv programm
 
 ## Steg
 
-- Lag et prosjekt fra en mal på startsiden, for eksempel Procerion Runtime. Malen legger til kontrolleren og programmet `Main`.
+- Trykk Nytt tomt prosjekt i startvinduet, eller velg en mal. Prosjektet har da en PLS med programmet `Main`; et helt tomt prosjekt får en første gang du trykker Simuler.
+- Trykk Eksempel: en blinkende lampe i det tomme programmet, og så Simuler: programmet bygges og kjører på denne PC-en, uten PLS, og verdiene står ved siden av variablene.
+- Første bygg tar noen minutter, fordi Studio henter kompilatorene (på Windows også Node.js når PC-en mangler det). Har programmet en feil, står den under Meldinger og er merket på linja si; rett den, og trykk Simuler igjen.
 - Åpne `Main (PRG)` i prosjekttreet og skriv programmet i strukturert tekst. Flere programmer, funksjonsblokker, FBD og Ladder legges til med Legg til objekt.
 - Kontroller ST sjekker syntaks og typer uten å bygge. Feil og advarsler vises under Meldinger og markeres i editoren.
-- Koble til kontrolleren på enhetens runtime-side (adresse, bruker og passord). Passordet lagres ikke i prosjektfilen.
+- Koble til kontrolleren på enhetens runtime-side (adresse, bruker og passord). Selve adressen er nok, for eksempel `192.168.1.10`. Første gang viser Studio sertifikatet til PLS-en; sammenlign fingeravtrykket og velg Stol på CA-en og koble til. Passordet lagres ikke i prosjektfilen.
 - Bygg kompilerer programmet for kontrolleren. Last opp bygg og start sender det og starter det. Bygg og last opp (Ctrl+F7) gjør begge deler på én gang når en PLS er tilkoblet.
 - Åpne Watch for å se verdiene: Les verdier løpende (bare lesing) eller Les én gang.
 

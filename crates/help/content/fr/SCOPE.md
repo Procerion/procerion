@@ -84,7 +84,7 @@ L’oscilloscope enregistre des variables à chaque cycle sur l’automate, sur 
 
 Une configuration de l’oscilloscope peut être gardée avec l’automate dans le projet comme trace : voies, tâche, déclencheur et vue, mais pas les échantillons.
 
-- Ajouter un objet → Trace …, ou Fichier → enregistrer la configuration comme trace dans l’oscilloscope. Les traces sont sous l’automate dans l’arbre, sous Traces.
+- Ajouter un objet → Nouvelle trace …, ou Fichier → enregistrer la configuration comme trace dans l’oscilloscope. Les traces sont sous l’automate dans l’arbre, sous Traces.
 - Cliquez sur une trace pour configurer l’oscilloscope ainsi. Quand la configuration a changé, la barre du haut propose Enregistrer dans la trace et Réinitialiser.
 
 ## Boîte noire

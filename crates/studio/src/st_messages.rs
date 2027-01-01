@@ -10,13 +10,16 @@ enum AnalysisKind {
     Entry,
     Task,
     Device,
+    /// The errors of a failed build (Studio 0.999.388).
+    Build,
 }
 impl AnalysisKind {
     fn label(self) -> &'static str {
         match self {
             Self::Entry => crate::i18n::tr("Check ST"),
-            Self::Task => "Task analysis",
-            Self::Device => "Device analysis",
+            Self::Task => crate::i18n::tr("Task diagnostics"),
+            Self::Device => crate::i18n::tr("Device analysis"),
+            Self::Build => crate::i18n::tr("Bygg"),
         }
     }
 }
@@ -78,17 +81,18 @@ impl StMessage {
     }
     fn location(&self) -> String {
         format!(
-            "{} · {} {} · Column {}{}",
+            "{} · {}{}",
             self.mapped_location
                 .as_deref()
                 .unwrap_or(&self.issue.source),
-            if self.mapped_location.is_some() {
-                "Generated ST line"
-            } else {
-                "Line"
-            },
-            self.issue.line,
-            self.issue.column,
+            crate::i18n::format(
+                if self.mapped_location.is_some() {
+                    "Generated ST line {} · Column {}"
+                } else {
+                    "Line {} · Column {}"
+                },
+                &[&self.issue.line.to_string(), &self.issue.column.to_string()],
+            ),
             self.compiler_context
                 .as_ref()
                 .map_or(String::new(), |context| format!(
@@ -229,6 +233,7 @@ impl Studio {
                         .configured_build_source()
                         .is_ok_and(|current| current == source)
             }
+            AnalysisKind::Build => self.build_errors_current() && self.current_runtime().build_input() == source,
             AnalysisKind::Device => {
                 self.device_semantic_owner == self.active_device
                     && self.device_semantic.result_source == source
@@ -289,23 +294,28 @@ impl Studio {
         }
         // Reuse completed Check ST results only while the entire analyzed bundle is current.
         // A change in a dependency can invalidate a type error even if its own line is unchanged.
-        for (kind, client) in [
-            (AnalysisKind::Device, &self.device_semantic),
-            (AnalysisKind::Task, &self.task_semantic),
-            (AnalysisKind::Entry, &self.semantic),
+        fn checked(client: &crate::semantic::Client) -> &[crate::semantic::Finding] {
+            match &client.result {
+                Some(Ok(report)) => &report.diagnostics,
+                _ => &[],
+            }
+        }
+        let runtime = self.current_runtime();
+        for (kind, result_source, findings) in [
+            (AnalysisKind::Device, self.device_semantic.result_source.as_str(), checked(&self.device_semantic)),
+            (AnalysisKind::Task, self.task_semantic.result_source.as_str(), checked(&self.task_semantic)),
+            (AnalysisKind::Entry, self.semantic.result_source.as_str(), checked(&self.semantic)),
+            (AnalysisKind::Build, runtime.build_input(), runtime.build_findings()),
         ] {
-            if client.result_source.is_empty()
-                || !self.st_analysis_current(kind, &client.result_source)
-            {
+            if result_source.is_empty() || !self.st_analysis_current(kind, result_source) {
                 continue;
             }
-            if let Some(Ok(report)) = &client.result {
+            if !findings.is_empty() {
                 let context = AnalysisSnapshot {
                     kind,
-                    source: Arc::from(client.result_source.as_str()),
+                    source: Arc::from(result_source),
                 };
-                for finding in report
-                    .diagnostics
+                for finding in findings
                     .iter()
                     .filter(|finding| matches!(finding.severity.as_str(), "error" | "warning"))
                 {
@@ -960,7 +970,7 @@ mod tests {
         studio.task_semantic.result_source = studio.configured_build_source().unwrap();
         let messages = studio.st_messages(&ctx);
         assert_eq!(messages.len(), 1);
-        assert!(messages[0].location().ends_with("Task analysis"));
+        assert!(messages[0].location().ends_with("Task diagnostics"));
         studio.active = Tab::Libraries;
         assert!(studio.reveal_st_message(&messages[0]));
         assert_eq!(studio.active, Tab::Main);

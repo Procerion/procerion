@@ -268,6 +268,35 @@ pub fn run(
     output
 }
 
+/// As [`run`], and the pictures it uses are kept for [`svg`].
+pub fn run_with_pictures(
+    ctx: &egui::Context,
+    input: egui::RawInput,
+    ui: impl FnMut(&mut egui::Ui),
+) -> egui::FullOutput {
+    let mut output = ctx.run_ui(input, ui);
+    keep_pictures(&mut output);
+    output
+}
+
+fn keep_pictures(output: &mut egui::FullOutput) {
+    for (id, delta) in output
+        .textures_delta
+        .set
+        .iter()
+        .flat_map(|(id, all)| all.iter().map(move |delta| (id, delta)))
+    {
+        // The first texture is the letters, which are written as text.
+        if *id == egui::TextureId::default() {
+            continue;
+        }
+        if let (epaint::ImageData::Color(picture), None) = (&delta.image, delta.pos) {
+            IMAGES.with(|i| i.borrow_mut().insert(*id, picture.clone()));
+        }
+    }
+    output.textures_delta.clear();
+}
+
 /// The events of a frame with these modifier keys held.
 pub fn held(modifiers: egui::Modifiers, mut events: Vec<egui::Event>) -> Vec<egui::Event> {
     events.insert(0, egui::Event::ModifiersChanged(modifiers));
@@ -285,21 +314,7 @@ pub fn render(ctx: &egui::Context, size: Vec2, mut ui: impl FnMut(&mut egui::Ui)
             ..Default::default()
         };
         let mut output = ctx.run_ui(input, &mut ui);
-        for (id, delta) in output
-            .textures_delta
-            .set
-            .iter()
-            .flat_map(|(id, all)| all.iter().map(move |delta| (id, delta)))
-        {
-            // The first texture is the letters, which are written as text.
-            if *id == egui::TextureId::default() {
-                continue;
-            }
-            if let (epaint::ImageData::Color(picture), None) = (&delta.image, delta.pos) {
-                IMAGES.with(|i| i.borrow_mut().insert(*id, picture.clone()));
-            }
-        }
-        output.textures_delta.clear();
+        keep_pictures(&mut output);
         last = svg(&output.shapes, size, crate::look::panel());
     }
     last

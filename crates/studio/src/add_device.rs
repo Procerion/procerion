@@ -90,7 +90,16 @@ pub fn suggested_name(model: &AvailableModel, existing: &[String]) -> String {
     }
     unreachable!()
 }
+/// The Procerion runtime among the installed models.
+pub fn procerion(models: &[AvailableModel]) -> Option<&AvailableModel> {
+    models
+        .iter()
+        .find(|m| m.package.id == "org.procerion.runtime" && !m.model.editor.development_only)
+}
 fn support(entry: &AvailableModel) -> &'static str {
+    if entry.package.id == "org.procerion.runtime" {
+        return crate::i18n::tr("Builds, uploads, simulates on this PC and shows values");
+    }
     match entry.model.support {
         ModelSupport::ControlAdapter => crate::i18n::tr("Kontrolladapter · runtime ikke verifisert"),
         ModelSupport::ApiTested => crate::i18n::tr("API-test verifisert · ingen ST-kjøring"),
@@ -112,12 +121,19 @@ fn cell(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui)) {
 }
 
 impl DevicePicker {
-    pub fn begin(&mut self) {
+    /// Opens the dialog with the Procerion runtime chosen, which is what most projects are for.
+    pub fn begin(&mut self, models: &[AvailableModel], existing: &[String]) {
         self.open = true;
         self.grouped = true;
         self.selected = None;
+        self.search.clear();
+        self.vendor.clear();
         self.name.clear();
         self.custom_name = false;
+        if let Some(model) = procerion(models) {
+            self.selected = Some(model.key());
+            self.name = suggested_name(model, existing);
+        }
     }
     pub fn show(
         &mut self,

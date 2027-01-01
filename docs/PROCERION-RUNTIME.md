@@ -1439,7 +1439,7 @@ program variables. The package has `datasources.json`:
 - `runtime.datasources.status` (plugin API v1.35, the capability
   `data_sources`) gives per source the status, message, last OK/attempt, HTTP
   status, bytes and the number of fetches.
-- Studio: Add object → Data Sources …, the control variables
+- Studio: Add object → Data sources …, the control variables
   `Data_<Name>_Status/_Age/_Fetch` are inserted in the chosen program when
   building; "Fetch now from Studio" tests from the PC.
 

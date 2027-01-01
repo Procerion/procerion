@@ -23,7 +23,7 @@ END_VAR
 - `VAR_IN_OUT`: overføres som referanse; blokken leser og endrer variabelen til den som kaller.
 - `VAR_TEMP`: midlertidige, starter fra startverdien ved hvert kall.
 - `VAR_GLOBAL` / `VAR_EXTERNAL`: delt av hele prosjektet.
-- `VAR CONSTANT`: verdier som ikke kan endres. `VAR RETAIN` og `VAR PERSISTENT`: Procerion-runtimen beholder begge gjennom omstart, nedlasting og oppdatering, etter sti og type. Legg til objekt → Persistent Variables … gir en liste `VAR_GLOBAL PERSISTENT RETAIN`. Nullstill RETAIN … i Runtime-kortet under Runtime-tilkobling gir et stoppet program startverdiene igjen, også RETAIN og PERSISTENT, og sletter de lagrede verdiene (runtime v0.59.0). En slik liste viser over editoren «Beholdt av runtimen»: alle RETAIN- og PERSISTENT-variabler det siste bygget beholder, også i funksjonsblokkinstanser (instansstiene trenger ikke stå i listen, som i CODESYS).
+- `VAR CONSTANT`: verdier som ikke kan endres. `VAR RETAIN` og `VAR PERSISTENT`: Procerion-runtimen beholder begge gjennom omstart, nedlasting og oppdatering, etter sti og type. Legg til objekt → Persistente variabler … gir en liste `VAR_GLOBAL PERSISTENT RETAIN`. Nullstill RETAIN … i Runtime-kortet under Runtime-tilkobling gir et stoppet program startverdiene igjen, også RETAIN og PERSISTENT, og sletter de lagrede verdiene (runtime v0.59.0). En slik liste viser over editoren «Beholdt av runtimen»: alle RETAIN- og PERSISTENT-variabler det siste bygget beholder, også i funksjonsblokkinstanser (instansstiene trenger ikke stå i listen, som i CODESYS).
 
 ## Eksempel
 

@@ -224,12 +224,18 @@ impl Object {
             Kind::Interface => format!("INTERFACE {name}\nEND_INTERFACE\n"),
             Kind::Method | Kind::Property => member_source(kind, &name, return_type, false),
             _ => format!(
-                "{} {name}{}\nVAR\nEND_VAR\n\nEND_{}\n",
+                "{} {name}{}\n{}VAR\nEND_VAR\n\nEND_{}\n",
                 kind.keyword(),
                 if kind == Kind::Function {
                     format!(" : {return_type}")
                 } else {
                     String::new()
+                },
+                // What goes in and out is what makes a block or a function worth having.
+                match kind {
+                    Kind::FunctionBlock if language == Language::St => "VAR_INPUT\nEND_VAR\nVAR_OUTPUT\nEND_VAR\n",
+                    Kind::Function => "VAR_INPUT\nEND_VAR\n",
+                    _ => "",
                 },
                 kind.keyword()
             ),
@@ -863,6 +869,10 @@ pub struct Picker {
     kind: Kind,
     language: Language,
     name: String,
+    /// The name Studio suggested; it follows the type and is made free until the user writes one.
+    suggested: String,
+    /// The dialog has just opened: the name is marked, so typing replaces it.
+    fresh: bool,
     return_type: String,
     dut_template: DutTemplate,
     alias_type: String,
@@ -890,7 +900,9 @@ impl Default for Picker {
             owner: None,
             kind: Kind::Program,
             language: Language::St,
-            name: "POU".into(),
+            name: "Program1".into(),
+            suggested: "Program1".into(),
+            fresh: false,
             return_type: "BOOL".into(),
             dut_template: DutTemplate::default(),
             alias_type: "INT".into(),
@@ -911,20 +923,34 @@ impl Default for Picker {
     }
 }
 impl Picker {
-    pub fn begin(&mut self, owner: Option<u64>, kind: Kind) {
-        self.open = true;
-        self.owner = owner;
-        self.kind = kind;
-        self.name = match kind {
+    fn base_name(kind: Kind) -> &'static str {
+        match kind {
+            Kind::Program => "Program1",
+            Kind::FunctionBlock => "FB_Block1",
+            Kind::Function => "FC_Function1",
             Kind::Gvl => "GVL",
             Kind::Dut => "MyType",
             Kind::Interface => "I_Interface",
             Kind::Class => "Shape",
             Kind::Method => "Method",
             Kind::Property => "Property",
-            _ => "POU",
         }
-        .into();
+    }
+    /// While the name is Studio's own suggestion, it fits the type and is not taken.
+    fn suggest_name(&mut self, names: &[String]) {
+        if self.name == self.suggested {
+            let base = if self.persistent { "PersistentVars" } else { Self::base_name(self.kind) };
+            self.suggested = free_name(base, names);
+            self.name.clone_from(&self.suggested);
+        }
+    }
+    pub fn begin(&mut self, owner: Option<u64>, kind: Kind) {
+        self.open = true;
+        self.owner = owner;
+        self.kind = kind;
+        self.name = Self::base_name(kind).into();
+        self.suggested = self.name.clone();
+        self.fresh = true;
         self.parent = None;
         self.persistent = false;
         self.language = Language::St;
@@ -945,6 +971,7 @@ impl Picker {
     pub fn begin_persistent(&mut self, owner: Option<u64>) {
         self.begin(owner, Kind::Gvl);
         self.name = "PersistentVars".into();
+        self.suggested = self.name.clone();
         self.persistent = true;
     }
     /// A method or property of `parent`, a function block, class or interface (`parent_kind`).
@@ -1186,6 +1213,7 @@ impl Picker {
         if !self.open {
             return None;
         }
+        self.suggest_name(names);
         let mut open = true;
         let mut result = None;
         let mut close = false;
@@ -1196,15 +1224,31 @@ impl Picker {
             Kind::Method => crate::i18n::tr("Add Method"),
             Kind::Property => crate::i18n::tr("Add Property"),
             Kind::Gvl if self.persistent => crate::i18n::tr("Add Persistent Variables"),
-            _ => crate::i18n::tr("Legg til POU"),
+            Kind::Program => crate::i18n::tr("New program"),
+            Kind::FunctionBlock => crate::i18n::tr("New function block"),
+            Kind::Function => crate::i18n::tr("New function"),
+            Kind::Gvl => crate::i18n::tr("New global variables"),
         };
-        egui::Window::new(title).open(&mut open).collapsible(false).resizable(self.kind == Kind::Dut).vscroll(self.kind == Kind::Dut).default_width(460.)
+        egui::Window::new(title).id(egui::Id::unique("add-object")).open(&mut open).collapsible(false).resizable(self.kind == Kind::Dut).vscroll(self.kind == Kind::Dut).default_width(460.)
             .default_height(if self.kind == Kind::Dut { 520. } else { 210. })
             .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| {
             let mut entered = false;
             ui.horizontal(|ui| {
                 field(ui, crate::i18n::tr("Navn"));
-                let name = ui.add(crate::theme::field(&mut self.name).id_salt("new-object-name").desired_width(f32::INFINITY));
+                let id = egui::Id::unique("new-object-name");
+                let name = ui.add(crate::theme::field(&mut self.name).id(id).desired_width(f32::INFINITY));
+                // A mark holds only in a field that has the focus, so the focus comes first.
+                if self.fresh && name.has_focus() {
+                    self.fresh = false;
+                    let mut state = egui::text_edit::TextEditState::load(ui.ctx(), id).unwrap_or_default();
+                    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(
+                        egui::text::CCursor::new(0),
+                        egui::text::CCursor::new(self.name.chars().count()),
+                    )));
+                    state.store(ui.ctx(), id);
+                } else if self.fresh {
+                    name.request_focus();
+                }
                 entered = name.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             });
             ui.add_space(4.);
@@ -1231,9 +1275,11 @@ impl Picker {
                     field(ui, crate::i18n::tr("Type"));
                     for kind in [Kind::Program, Kind::FunctionBlock, Kind::Function] {
                         let label = egui::RichText::new(crate::i18n::tr(kind.label()));
-                        if ui.add(egui::Button::new(label).selected(self.kind == kind)).clicked() { self.kind = kind; }
+                        if ui.add(egui::Button::new(label).selected(self.kind == kind)).on_hover_text(purpose(kind)).clicked() { self.kind = kind; }
                     }
                 });
+                ui.add_space(4.);
+                crate::theme::note(ui, purpose(self.kind));
                 ui.add_space(4.);
                 if self.kind == Kind::Function {
                     ui.horizontal(|ui| {
@@ -1250,7 +1296,7 @@ impl Picker {
                     }
                 });
                 });
-            } else { ui.label(crate::i18n::tr(self.kind.label())); }
+            } else { crate::theme::note(ui, purpose(self.kind)); }
             if self.kind == Kind::Dut {
                 ui.horizontal(|ui| {
                     ui.label(crate::i18n::tr("Data type kind"));
@@ -1360,106 +1406,101 @@ pub fn tree_menu(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuCho
 }
 
 fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice> {
+    use crate::i18n::tr;
     let mut chosen = None;
-    {
-        for (kind, label) in [
-            (Kind::Program, "POU …"),
-            (Kind::Gvl, "Global Variable List …"),
-            (Kind::Dut, "Data Type (DUT) …"),
-            (Kind::Interface, "Interface…"),
-            (Kind::Class, "Class…"),
-        ] {
-            let enabled = caps.object(kind.capability()) && caps.language("st");
-            if ui
-                .add_enabled(enabled, egui::Button::new(label))
-                .on_hover_text(if enabled {
-                    crate::i18n::tr("Opprett objekt")
-                } else {
-                    crate::i18n::tr("Ikke erklært støttet av målprofilen")
-                })
-                .clicked()
-            {
-                chosen = Some(MenuChoice::Object(kind));
-                procerion_ui::menu::close(ui);
-            }
-        }
-        ui.separator();
-        let gvl = caps.object(Kind::Gvl.capability()) && caps.language("st");
-        if ui
-            .add_enabled(gvl, egui::Button::new("Persistent Variables …"))
-            .on_hover_text(if gvl {
-                crate::i18n::tr("Global variables that keep their values over restart, download and update")
-            } else {
-                crate::i18n::tr("Ikke erklært støttet av målprofilen")
-            })
-            .clicked()
-        {
-            chosen = Some(MenuChoice::PersistentVariables);
+    let mut entry = |ui: &mut egui::Ui, choice: MenuChoice, label: &str, hint: &str| {
+        let enabled = match choice {
+            MenuChoice::Object(kind) => caps.object(kind.capability()) && caps.language("st"),
+            MenuChoice::PersistentVariables => caps.object(Kind::Gvl.capability()) && caps.language("st"),
+            _ => true,
+        };
+        let hint = if enabled { hint } else { tr("Ikke erklært støttet av målprofilen") };
+        if ui.add_enabled(enabled, egui::Button::new(label)).on_hover_text(hint).on_disabled_hover_text(hint).clicked() {
+            chosen = Some(choice);
             procerion_ui::menu::close(ui);
         }
-        if ui
-            .button("Visualization …")
-            .on_hover_text(crate::i18n::tr("A screen for the HMI, shown in the Visu Designer"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::Visualization);
-            procerion_ui::menu::close(ui);
-        }
-        if ui
-            .button("Trace …")
-            .on_hover_text(crate::i18n::tr("A scope setup kept with the PLC: channels, task, trigger and view (Procerion runtime)"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::Trace);
-            procerion_ui::menu::close(ui);
-        }
-        if ui
-            .button("Symbol Configuration …")
-            .on_hover_text(crate::i18n::tr("What the HMI gateway on the PLC may read and write (Procerion runtime)"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::SymbolConfiguration);
-            procerion_ui::menu::close(ui);
-        }
-        if ui
-            .button("Recipe Manager …")
-            .on_hover_text(crate::i18n::tr("Sets of values for the PLC's variables, written or read at once"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::RecipeManager);
-            procerion_ui::menu::close(ui);
-        }
-        if ui
-            .button("Alarm Configuration …")
-            .on_hover_text(crate::i18n::tr("Alarms evaluated in the PLC program, with acknowledgement"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::AlarmConfiguration);
-            procerion_ui::menu::close(ui);
-        }
-        if ui
-            .button("Data Sources …")
-            .on_hover_text(crate::i18n::tr("Values the PLC fetches from web services (JSON over HTTP) into its variables (Procerion runtime)"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::DataSources);
-            procerion_ui::menu::close(ui);
-        }
-        if ui
-            .button(crate::i18n::tr("Extension on the PLC…"))
-            .on_hover_text(crate::i18n::tr("A program of an extension that runs on the PLC beside the runtime, such as Home Assistant, set up in the extension's own window (Procerion runtime)"))
-            .clicked()
-        {
-            chosen = Some(MenuChoice::PlcExtension);
-            procerion_ui::menu::close(ui);
-        }
+    };
+    let group = |ui: &mut egui::Ui, title: &str| {
+        ui.add_space(2.);
+        crate::theme::note(ui, title);
+    };
+    group(ui, tr("Code"));
+    for (kind, label) in [
+        (Kind::Program, tr("Program…")),
+        (Kind::FunctionBlock, tr("Function block…")),
+        (Kind::Function, tr("Function…")),
+    ] {
+        entry(ui, MenuChoice::Object(kind), label, purpose(kind));
     }
+    ui.separator();
+    group(ui, tr("Variables and types"));
+    entry(ui, MenuChoice::Object(Kind::Gvl), tr("Global variables…"), purpose(Kind::Gvl));
+    entry(ui, MenuChoice::PersistentVariables, tr("Persistent variables…"), tr("Global variables that keep their values over restart, download and update"));
+    entry(ui, MenuChoice::Object(Kind::Dut), tr("Data type (DUT)…"), purpose(Kind::Dut));
+    ui.separator();
+    group(ui, tr("Object orientation"));
+    entry(ui, MenuChoice::Object(Kind::Interface), tr("Interface…"), purpose(Kind::Interface));
+    entry(ui, MenuChoice::Object(Kind::Class), tr("Class…"), purpose(Kind::Class));
+    ui.separator();
+    group(ui, tr("Screens, alarms and recipes"));
+    entry(ui, MenuChoice::Visualization, tr("Ny visualisering …"), tr("A screen for the HMI, shown in the Visu Designer"));
+    entry(ui, MenuChoice::AlarmConfiguration, tr("Alarm configuration…"), tr("Alarms evaluated in the PLC program, with acknowledgement"));
+    entry(ui, MenuChoice::RecipeManager, tr("Recipes…"), tr("Sets of values for the PLC's variables, written or read at once"));
+    entry(ui, MenuChoice::Trace, tr("New trace…"), tr("A scope setup kept with the PLC: channels, task, trigger and view (Procerion runtime)"));
+    ui.separator();
+    group(ui, tr("Exchange with others"));
+    entry(ui, MenuChoice::DataSources, tr("Data sources…"), tr("Values the PLC fetches from web services (JSON over HTTP) into its variables (Procerion runtime)"));
+    entry(ui, MenuChoice::SymbolConfiguration, tr("Symbol configuration…"), tr("What the HMI gateway on the PLC may read and write (Procerion runtime)"));
+    entry(ui, MenuChoice::PlcExtension, tr("Extension on the PLC…"), tr("A program of an extension that runs on the PLC beside the runtime, such as Home Assistant, set up in the extension's own window (Procerion runtime)"));
     chosen
+}
+
+/// What an object is for, in the menu and in the dialog that adds it.
+fn purpose(kind: Kind) -> &'static str {
+    use crate::i18n::tr;
+    match kind {
+        Kind::Program => tr("Runs by itself, as often as its task says. Add it to a task under Task configuration."),
+        Kind::FunctionBlock => tr("A part you use several times, such as a pump or a valve. Each one declared keeps its own values, and a program calls it."),
+        Kind::Function => tr("Works out one answer from its inputs and remembers nothing, such as a conversion."),
+        Kind::Gvl => tr("Variables every program can read and write."),
+        Kind::Dut => tr("A type of your own, such as a structure with everything about a motor, or a list of states."),
+        Kind::Interface => tr("The methods several function blocks promise to have, so a program can use any of them."),
+        Kind::Class => tr("Variables with methods and properties, without a body of its own."),
+        Kind::Method | Kind::Property => "",
+    }
+}
+
+/// `base` itself when it is free, otherwise the first number after it that is.
+fn free_name(base: &str, names: &[String]) -> String {
+    let taken = |name: &str| names.iter().any(|n| n.eq_ignore_ascii_case(name));
+    if !taken(base) {
+        return base.to_owned();
+    }
+    let stem = base.trim_end_matches(|c: char| c.is_ascii_digit());
+    (2..).map(|n| format!("{stem}{n}")).find(|name| !taken(name)).unwrap_or_default()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_suggested_name_follows_the_type_until_the_user_writes_one() {
+        let mut picker = Picker::default();
+        picker.begin(None, Kind::FunctionBlock);
+        picker.suggest_name(&["fb_block1".into(), "FB_Block2".into()]);
+        assert_eq!(picker.name, "FB_Block3");
+        picker.kind = Kind::Function;
+        picker.suggest_name(&[]);
+        assert_eq!(picker.name, "FC_Function1");
+        picker.name = "FC_Scale".into();
+        picker.kind = Kind::Program;
+        picker.suggest_name(&[]);
+        assert_eq!(picker.name, "FC_Scale");
+        picker.begin(None, Kind::Gvl);
+        picker.suggest_name(&["GVL".into()]);
+        assert_eq!(picker.name, "GVL2");
+    }
     #[test]
     fn inline_array_fields_validate_bounds_elements_and_recursive_types() {
         for datatype in [

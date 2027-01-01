@@ -27,7 +27,7 @@ Watch viser verdiene til programmets variabler mens det kjører på kontrolleren
 
 ## Oppskrifter
 
-Legg til objekt → Recipe Manager … under en PLS gir en oppskriftsdefinisjon: rader er variabler, kolonner er oppskrifter (sett med verdier).
+Legg til objekt → Oppskrifter … under en PLS gir en oppskriftsdefinisjon: rader er variabler, kolonner er oppskrifter (sett med verdier).
 
 - Legg til variabler … velger fra siste bygg; en verdi sjekkes mot variabelens type mens du skriver.
 - Skriv i en oppskrifts kolonne setter PLS-ens variabler til verdiene én gang, etter en bekreftelse. Det er vanlig skriving, ikke force: programmet kan endre dem igjen. En tom verdi blir stående. Høyst 64 verdier tas mellom to scan, så de neste 64.

@@ -24,7 +24,7 @@ use plc_studio::visu_signals::{Signal, Signals};
 /// it changed.
 fn style_color(ui: &mut egui::Ui, label: &str, color: &mut String) -> bool {
     let mut changed = false;
-    property_row(ui, label, |ui| {
+    property_row(ui, crate::i18n::tr(label), |ui| {
         let mut own = !color.is_empty();
         if ui.checkbox(&mut own, "").on_hover_text(crate::i18n::tr("Own colour instead of the theme's")).changed() {
             *color = if own { "#1e90ff".into() } else { String::new() };
@@ -139,6 +139,8 @@ pub struct Designer {
     template: Vec<(String, std::collections::BTreeMap<String, String>)>,
     /// The preview shows values from the connected runtime instead of sample data.
     live_wanted: bool,
+    /// Studio is connected to a runtime, so a preview that opens shows live data.
+    pub connected: bool,
     live: Option<LiveData>,
     /// Recent live values, for Trend widgets bound to a single variable.
     live_history: LiveHistory,
@@ -551,7 +553,7 @@ impl Designer {
         // The components used most, in the ribbon; the palette has them all.
         for kind in QUICK_KINDS {
             if tools.offer(Tool::Component(kind), !self.preview && design.widgets.len() < MAX_WIDGETS) {
-                add = Some(Preset::builtin(kind));
+                add = Some(new_component(kind));
             }
         }
         tools.end(ui.ctx(), tools_id);
@@ -635,6 +637,8 @@ impl Designer {
                     self.preview = preview;
                     if self.preview {
                         self.active_panel = design.initial_panel().to_owned();
+                        // A connected program is what the user wants to see (0.999.389).
+                        self.live_wanted |= self.connected && !plc_studio::hmi_gateway::bound_paths(design).is_empty();
                     }
                 }
                 tools.toggle(Tool::LiveData, self.preview, &mut self.live_wanted);
@@ -725,7 +729,7 @@ impl Designer {
             Tool::ScreenSize => {
                 let mut canvas = design.canvas;
                 for option in Canvas::ALL {
-                    ui.selectable_value(&mut canvas, option, option.label());
+                    ui.selectable_value(&mut canvas, option, crate::i18n::tr(option.label()));
                 }
                 if canvas != design.canvas {
                     design.set_canvas(canvas);
@@ -809,7 +813,7 @@ impl Designer {
                         changed |= *design != imported;
                         *design = imported;
                         self.selected = None;
-                        self.message = "Design imported".into();
+                        self.message = crate::i18n::tr("Design imported").into();
                     }
                 }
                 if ui.button(crate::i18n::tr("Cancel")).clicked() {
@@ -821,7 +825,7 @@ impl Designer {
             let mut dismiss = false;
             notice(ui, "info", |ui| {
                 ui.label(&self.message);
-                dismiss = tool_button(ui, "x", "Dismiss", true, false).clicked();
+                dismiss = tool_button(ui, "x", crate::i18n::tr("Dismiss"), true, false).clicked();
             });
             if dismiss {
                 self.message.clear();
@@ -856,12 +860,12 @@ impl Designer {
                             widget.preset.title.trim()
                         };
                         let label = if action.label.trim().is_empty() {
-                            format!("Button {}", button + 1)
+                            crate::i18n::format("Button {}", &[&(button + 1).to_string()])
                         } else {
                             action.label.trim().to_owned()
                         };
                         let panel = widget.panel.trim();
-                        let location = if panel.is_empty() { "Global" } else { panel };
+                        let location = if panel.is_empty() { crate::i18n::tr("Global") } else { panel };
                         if ui
                             .button(format!(
                                 "{location} / {component} / {label} -> {}",
@@ -926,7 +930,7 @@ impl Designer {
                             )
                             .on_hover_text(crate::i18n::tr(kind.label()));
                             if can_add && response.clicked() {
-                                add = Some(Preset::builtin(kind));
+                                add = Some(new_component(kind));
                             }
                         });
                         ui.add_space(4.);
@@ -984,14 +988,14 @@ impl Designer {
 
     fn layers_list(&mut self, ui: &mut egui::Ui, design: &mut Design, panels: &[String]) -> bool {
         let mut changed = false;
-        search_field(ui, &mut self.layers_filter, "Search layers…");
+        search_field(ui, &mut self.layers_filter, crate::i18n::tr("Search layers…"));
         ui.add_space(2.);
         egui::ComboBox::from_id_salt("visu-layers-scope")
-            .selected_text(self.layers_scope.label())
+            .selected_text(crate::i18n::tr(self.layers_scope.label()))
             .width(ui.available_width())
             .show_ui(ui, |ui| {
                 for scope in LayersScope::ALL {
-                    ui.selectable_value(&mut self.layers_scope, scope, scope.label());
+                    ui.selectable_value(&mut self.layers_scope, scope, crate::i18n::tr(scope.label()));
                 }
             });
         ui.add_space(4.);
@@ -1012,8 +1016,8 @@ impl Designer {
                         continue;
                     }
 
-                    let location = if panel.is_empty() { "Global" } else { panel };
-                    let kind = widget.preset.kind.label();
+                    let location = if panel.is_empty() { crate::i18n::tr("Global") } else { panel };
+                    let kind = crate::i18n::tr(widget.preset.kind.label());
                     let title = widget.preset.title.trim();
                     let fields = [title, kind, location];
                     let direct = palette_matches(&query, &fields);
@@ -1130,7 +1134,7 @@ impl Designer {
                                 let label = action.label.trim();
                                 let number = button + 1;
                                 let label = if label.is_empty() {
-                                    format!("Button {number}")
+                                    crate::i18n::format("Button {}", &[&number.to_string()])
                                 } else {
                                     format!("{number} · {label}")
                                 };
@@ -1145,7 +1149,7 @@ impl Designer {
                             for button in matches {
                                 let label = widget.preset.actions[button].label.trim();
                                 let label = if label.is_empty() {
-                                    format!("{title} / Button {}", button + 1)
+                                    format!("{title} / {}", crate::i18n::format("Button {}", &[&(button + 1).to_string()]))
                                 } else {
                                     format!("{title} / {} · {label}", button + 1)
                                 };
@@ -1167,9 +1171,9 @@ impl Designer {
             ui.weak(if design.widgets.is_empty() {
                 crate::i18n::tr("No components on the canvas.")
             } else if query.is_empty() {
-                "No layers in this view."
+                crate::i18n::tr("No layers in this view.")
             } else {
-                "No matching layers."
+                crate::i18n::tr("No matching layers.")
             });
         }
         changed
@@ -2238,19 +2242,19 @@ impl Designer {
                     (
                         action.icon.as_deref().unwrap_or("square-mouse-pointer"),
                         if label.is_empty() {
-                            format!("Button {}", button + 1)
+                            crate::i18n::format("Button {}", &[&(button + 1).to_string()])
                         } else {
-                            format!("Button {} · {label}", button + 1)
+                            format!("{} · {label}", crate::i18n::format("Button {}", &[&(button + 1).to_string()]))
                         },
-                        "Button Rail".to_owned(),
+                        crate::i18n::tr("Button Rail").to_owned(),
                     )
                 }
                 None => {
-                    let kind = widget.preset.kind.label();
+                    let kind = crate::i18n::tr(widget.preset.kind.label());
                     let title = widget.preset.title.trim();
                     let panel = widget.panel.trim();
-                    let location = if panel.is_empty() { "Global" } else { panel };
-                    if title.is_empty() || title == kind {
+                    let location = if panel.is_empty() { crate::i18n::tr("Global") } else { panel };
+                    if title.is_empty() || title == kind || title == widget.preset.kind.label() {
                         (component_icon(widget.preset.kind), kind.to_owned(), location.to_owned())
                     } else {
                         (component_icon(widget.preset.kind), title.to_owned(), kind.to_owned())
@@ -2267,7 +2271,7 @@ impl Designer {
         }
         let mut search_changed = false;
         if self.inspector_tab == InspectorTab::Properties && self.selected.is_some() {
-            search_changed = search_field(ui, &mut self.properties_filter, "Search properties…");
+            search_changed = search_field(ui, &mut self.properties_filter, crate::i18n::tr("Search properties…"));
             ui.add_space(4.);
         }
         let tab = match self.inspector_tab {
@@ -2284,7 +2288,11 @@ impl Designer {
             scroll = scroll.vertical_scroll_offset(0.);
         }
         scroll
-            .show(ui, |ui| self.inspector_fields(ui, design))
+            .show(ui, |ui| {
+                // Room for the edge of the fields, which is drawn around them.
+                ui.set_max_width(ui.available_width() - 3.);
+                self.inspector_fields(ui, design)
+            })
             .inner
     }
 
@@ -2685,7 +2693,7 @@ impl Designer {
             .and_then(|catalog| catalog.matches("", only_bool).next())
             .map_or_else(|| "MAININSTANCE.LEVEL".to_owned(), |entry| entry.path.clone());
         let mut browse = false;
-        property_row(ui, "Signal path", |ui| {
+        property_row(ui, crate::i18n::tr("Variable"), |ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 browse = ui
                     .add_sized([26., 22.], egui::Button::new("…"))
@@ -2716,6 +2724,8 @@ impl Designer {
         }
         if browse {
             self.browse = Some(target);
+            // Nothing to choose from yet: read the declarations rather than asking for a click.
+            self.analysis_requested |= self.symbols.is_none();
         }
         changed
     }
@@ -2757,6 +2767,7 @@ impl Designer {
             .collapsible(false)
             .resizable(true)
             .default_size([400., 480.])
+            .default_pos(ctx.content_rect().center() - vec2(200., 260.))
             .show(ctx, |ui| {
                 let Some(catalog) = catalog else {
                     ui.label(crate::i18n::tr("No variables yet. Build the program, or analyze its declarations."));
@@ -2768,7 +2779,7 @@ impl Designer {
                 ui.horizontal(|ui| {
                     ui.strong(&catalog.device);
                     ui.label(
-                        RichText::new(crate::i18n::format("{} variables", &[&(catalog.len()).to_string()])).color(theme::muted()),
+                        RichText::new(crate::i18n::format("{} variabler", &[&(catalog.len()).to_string()])).color(theme::muted()),
                     );
                 });
                 if catalog.origin == Origin::Declarations {
@@ -2927,7 +2938,7 @@ impl Designer {
                 }
                 let (_, original, draft) = self.panel_id_draft.as_mut().unwrap();
                 let mut apply = false;
-                property_row(ui, "Panel ID", |ui| {
+                property_row(ui, crate::i18n::tr("Panel ID"), |ui| {
                     let ready = draft.trim() != original.trim();
                     let width = ui.available_width() - 58.;
                     let field = ui.add_sized(
@@ -2995,7 +3006,7 @@ impl Designer {
                     field.request_focus();
                 }
                 self.title_editor = None;
-                if optional_title && tool_button(ui, "x", "Remove title", true, false).clicked() {
+                if optional_title && tool_button(ui, "x", crate::i18n::tr("Remove title"), true, false).clicked() {
                     widget.preset.title.clear();
                     self.title_editor = None;
                     changed = true;
@@ -3007,10 +3018,17 @@ impl Designer {
                 }
             });
             property_row(ui, crate::i18n::tr("Type"), |ui| {
-                ui.label(widget.preset.kind.label());
+                ui.label(crate::i18n::tr(widget.preset.kind.label()));
             });
+            // What a component shows is the first a user looks for (0.999.389).
+            if one_variable(widget.preset.kind) {
+                changed |= self.binding_field(ui, &mut widget.preset.binding, Browse::Widget(index), false);
+                if widget.preset.binding.trim().is_empty() {
+                    crate::theme::note(ui, crate::i18n::tr("Choose a variable with …, and the component shows its value in the program."));
+                }
+            }
             if widget.preset.kind != Kind::Panel {
-                property_row(ui, "Visible", |ui| {
+                property_row(ui, crate::i18n::tr("Visible"), |ui| {
                     let mut visible = !widget.hidden;
                     if ui.checkbox(&mut visible, "").changed() {
                         widget.hidden = !visible;
@@ -3019,7 +3037,7 @@ impl Designer {
                 });
             }
             if let Some(default) = widget.preset.default_sample() {
-                property_row(ui, "Sample value", |ui| {
+                property_row(ui, crate::i18n::tr("Sample value"), |ui| {
                     changed |= ui
                         .add_sized(
                             [ui.available_width(), 22.],
@@ -3031,7 +3049,7 @@ impl Designer {
                 });
             }
             if widget.preset.kind == Kind::Image {
-                property_row(ui, "Picture", |ui| {
+                property_row(ui, crate::i18n::tr("Picture"), |ui| {
                     let empty = widget.preset.image.is_empty();
                     if ui
                         .button(if empty { crate::i18n::tr("Choose…") } else { crate::i18n::tr("Replace…") })
@@ -3047,7 +3065,7 @@ impl Designer {
                                     if other_images + image.len() > MAX_DESIGN_IMAGE_CHARS =>
                                 {
                                     self.message =
-                                        "Pictures in this design would exceed 6 MiB in total."
+                                        crate::i18n::tr("Pictures in this design would exceed 6 MiB in total.")
                                             .into();
                                 }
                                 Ok(image) => {
@@ -3059,26 +3077,26 @@ impl Designer {
                             }
                         }
                     }
-                    if !empty && tool_button(ui, "x", "Remove picture", true, false).clicked() {
+                    if !empty && tool_button(ui, "x", crate::i18n::tr("Remove picture"), true, false).clicked() {
                         widget.preset.image = ImageData::default();
                         changed = true;
                     }
                 });
                 property_row(ui, crate::i18n::tr("Fit"), |ui| {
                     egui::ComboBox::from_id_salt("visu-image-fit")
-                        .selected_text(widget.preset.image_fit.label())
+                        .selected_text(crate::i18n::tr(widget.preset.image_fit.label()))
                         .width(ui.available_width())
                         .show_ui(ui, |ui| {
                             for fit in ImageFit::ALL {
                                 changed |= ui
-                                    .selectable_value(&mut widget.preset.image_fit, fit, fit.label())
+                                    .selectable_value(&mut widget.preset.image_fit, fit, crate::i18n::tr(fit.label()))
                                     .changed();
                             }
                         });
                 });
             }
             if widget.preset.kind != Kind::Panel {
-                property_row(ui, "Show in panel", |ui| {
+                property_row(ui, crate::i18n::tr("Show in panel"), |ui| {
                     let width = ui.available_width();
                     if panel_picker(ui, "widget-panel", &mut widget.panel, &panels, true, width) {
                         if !widget.panel.trim().is_empty() {
@@ -3089,14 +3107,14 @@ impl Designer {
                 });
             }
             if widget.preset.kind == Kind::ButtonRail {
-                property_row(ui, "Rail layout", |ui| {
+                property_row(ui, crate::i18n::tr("Rail layout"), |ui| {
                     let mut selected_layout = widget.preset.rail_layout;
                     egui::ComboBox::from_id_salt("rail-layout")
-                        .selected_text(selected_layout.label())
+                        .selected_text(crate::i18n::tr(selected_layout.label()))
                         .width(ui.available_width())
                         .show_ui(ui, |ui| {
                             for layout in RailLayout::ALL {
-                                ui.selectable_value(&mut selected_layout, layout, layout.label());
+                                ui.selectable_value(&mut selected_layout, layout, crate::i18n::tr(layout.label()));
                             }
                         });
                     changed |= set_rail_layout(widget, selected_layout);
@@ -3109,7 +3127,7 @@ impl Designer {
                 );
             }
             if matches!(widget.preset.kind, Kind::Button | Kind::ButtonRail) {
-                property_row(ui, "Default margin", |ui| {
+                property_row(ui, crate::i18n::tr("Default margin"), |ui| {
                     changed |= ui
                         .add_sized(
                             [ui.available_width(), 22.],
@@ -3155,7 +3173,7 @@ impl Designer {
             && geometry
             && section_header(ui, "visu-widget-geometry", "Position & Size", searching)
         {
-            property_row(ui, "Lock position", |ui| {
+            property_row(ui, crate::i18n::tr("Lock position"), |ui| {
                 changed |= ui
                     .checkbox(&mut widget.layout_locked, "")
                     .on_hover_text(crate::i18n::tr("Lock position and size"))
@@ -3179,7 +3197,7 @@ impl Designer {
                 if (width, height) != (widget.width, widget.height) {
                     widget.resize(width as i32, height as i32, canvas);
                 }
-                property_row(ui, "Lock aspect ratio", |ui| {
+                property_row(ui, crate::i18n::tr("Lock aspect ratio"), |ui| {
                     let mut locked = widget.locked_aspect.is_some();
                     if ui.checkbox(&mut locked, "").changed() {
                         widget.locked_aspect = locked.then_some([widget.width, widget.height]);
@@ -3208,7 +3226,7 @@ impl Designer {
             if let Some(action) = actions.get_mut(button) {
                 if actions_tab {
                     if section_header(ui, "visu-button-action", "On click", false) {
-                        property_row(ui, "Open panel", |ui| {
+                        property_row(ui, crate::i18n::tr("Open panel"), |ui| {
                             let width = ui.available_width();
                             changed |= panel_picker(
                                 ui,
@@ -3244,7 +3262,7 @@ impl Designer {
                     }
                     if section_header(ui, "visu-button-command", crate::i18n::tr("Write to PLC"), false) {
                         let current = action.command.as_ref().map(|command| command.kind);
-                        property_row(ui, "Command", |ui| {
+                        property_row(ui, crate::i18n::tr("Command"), |ui| {
                             let text = current.map_or(crate::i18n::tr("None"), |kind| crate::i18n::tr(kind.label()));
                             egui::ComboBox::from_id_salt("action-command")
                                 .selected_text(text)
@@ -3268,7 +3286,7 @@ impl Designer {
                                 });
                         });
                         if let Some(command) = &mut action.command {
-                            property_row(ui, "Variable", |ui| {
+                            property_row(ui, crate::i18n::tr("Variable"), |ui| {
                                 changed |= ui
                                     .add_sized(
                                         [ui.available_width(), 22.],
@@ -3297,7 +3315,7 @@ impl Designer {
                                 self.overwritten_warning(ui, path);
                             }
                             if command.kind == CommandKind::Value {
-                                property_row(ui, "Value", |ui| {
+                                property_row(ui, crate::i18n::tr("Value"), |ui| {
                                     changed |= ui
                                         .add_sized(
                                             [ui.available_width(), 22.],
@@ -3321,7 +3339,7 @@ impl Designer {
                 }
                 if appearance && section_header(ui, "visu-button-appearance", crate::i18n::tr("Appearance"), searching)
                 {
-                    property_row(ui, "Label", |ui| {
+                    property_row(ui, crate::i18n::tr("Label"), |ui| {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
@@ -3329,7 +3347,7 @@ impl Designer {
                             )
                             .changed();
                     });
-                    property_row(ui, "Tooltip", |ui| {
+                    property_row(ui, crate::i18n::tr("Tooltip"), |ui| {
                         changed |= ui
                             .add_sized(
                                 [ui.available_width(), 22.],
@@ -3337,7 +3355,7 @@ impl Designer {
                             )
                             .changed();
                     });
-                    property_row(ui, "Icon", |ui| {
+                    property_row(ui, crate::i18n::tr("Icon"), |ui| {
                         changed |= icon_picker(ui, &mut action.icon, &mut self.icon_filter);
                     });
                     ui.add_space(6.);
@@ -3347,18 +3365,18 @@ impl Designer {
                         let old_alignment = action.alignment;
                         if rail_layout == RailLayout::Auto {
                             let choices = [
-                                (ButtonAlignment::Center, "Center"),
-                                (ButtonAlignment::Top, "Top"),
-                                (ButtonAlignment::Bottom, "Bottom"),
-                                (ButtonAlignment::Left, "Left"),
-                                (ButtonAlignment::Right, "Right"),
+                                (ButtonAlignment::Center, crate::i18n::tr("Center")),
+                                (ButtonAlignment::Top, crate::i18n::tr("Top")),
+                                (ButtonAlignment::Bottom, crate::i18n::tr("Bottom")),
+                                (ButtonAlignment::Left, crate::i18n::tr("Left")),
+                                (ButtonAlignment::Right, crate::i18n::tr("Right")),
                                 (ButtonAlignment::None, crate::i18n::tr("None")),
                             ];
                             let label = choices
                                 .iter()
                                 .find(|(value, _)| *value == old_alignment)
-                                .map_or("Center", |(_, label)| *label);
-                            property_row(ui, "Align", |ui| {
+                                .map_or(crate::i18n::tr("Center"), |(_, label)| *label);
+                            property_row(ui, crate::i18n::tr("Align"), |ui| {
                                 egui::ComboBox::from_id_salt("rail-button-alignment")
                                     .selected_text(label)
                                     .width(ui.available_width())
@@ -3393,7 +3411,7 @@ impl Designer {
                                 requested_position = Some(position);
                             }
                         }
-                        property_row(ui, "Button size", |ui| {
+                        property_row(ui, crate::i18n::tr("Button size"), |ui| {
                             let width = ((ui.available_width() - 32. - 3. * 4.) / 2.).max(36.);
                             ui.spacing_mut().item_spacing.x = 4.;
                             for (label, size, max) in [
@@ -3409,7 +3427,7 @@ impl Designer {
                                             .range(0..=max)
                                             .custom_formatter(|value, _| {
                                                 if value == 0. {
-                                                    "Auto".into()
+                                                    crate::i18n::tr("Automatic").into()
                                                 } else {
                                                     format!("{value:.0}")
                                                 }
@@ -3432,7 +3450,7 @@ impl Designer {
                         ("Margin L / R", (&mut margins.left, &mut margins.right)),
                         ("Margin T / B", (&mut margins.top, &mut margins.bottom)),
                     ] {
-                        property_row(ui, label, |ui| {
+                        property_row(ui, crate::i18n::tr(label), |ui| {
                             let width = ((ui.available_width() - 4.) / 2.).max(36.);
                             ui.spacing_mut().item_spacing.x = 4.;
                             for value in [first, second] {
@@ -3650,7 +3668,7 @@ impl Designer {
                     let from_plc = widget.preset.rows.iter().filter(|row| row.plc).count();
                     if widget.preset.plc_alarms {
                         ui.weak(if from_plc == 0 {
-                            crate::i18n::tr("No PLC alarms yet: add them with Add object → Alarm Configuration … under the PLC.").to_owned()
+                            crate::i18n::tr("No PLC alarms yet: add them with Add object → Alarm configuration … under the PLC.").to_owned()
                         } else {
                             crate::i18n::format("{} alarms from the PLC, kept in step with its alarm configuration.", &[&from_plc.to_string()])
                         });
@@ -3663,7 +3681,7 @@ impl Designer {
                         ui.weak(if alarms {
                             crate::i18n::tr("Add an alarm and bind it to a BOOL signal. It is listed while the signal is on.")
                         } else {
-                            "Add a row for each signal value to show."
+                            crate::i18n::tr("Add a row for each signal value to show.")
                         });
                     }
                     let mut remove = None;
@@ -3676,7 +3694,7 @@ impl Designer {
                             ui.horizontal(|ui| {
                                 ui.strong(format!(
                                     "{} {}",
-                                    if alarms { "Alarm" } else { "Row" },
+                                    if alarms { crate::i18n::tr("Alarm") } else { crate::i18n::tr("Row") },
                                     index + 1
                                 ));
                                 ui.with_layout(
@@ -3688,7 +3706,7 @@ impl Designer {
                                     },
                                 );
                             });
-                            property_row(ui, if alarms { "Message" } else { crate::i18n::tr("Name") }, |ui| {
+                            property_row(ui, if alarms { crate::i18n::tr("Message") } else { crate::i18n::tr("Name") }, |ui| {
                                 changed |= ui
                                     .add_sized(
                                         [ui.available_width(), 22.],
@@ -3703,9 +3721,9 @@ impl Designer {
                                 alarms,
                             );
                             if alarms {
-                                property_row(ui, "Severity", |ui| {
+                                property_row(ui, crate::i18n::tr("Severity"), |ui| {
                                     egui::ComboBox::from_id_salt("severity")
-                                        .selected_text(row.severity.label())
+                                        .selected_text(crate::i18n::tr(row.severity.label()))
                                         .width(ui.available_width())
                                         .show_ui(ui, |ui| {
                                             for severity in Severity::ALL {
@@ -3902,7 +3920,7 @@ impl Designer {
                 }
                 if let Some(input) = &mut widget.preset.input {
                     for (label, limit) in [("Min", &mut input.min), ("Max", &mut input.max)] {
-                        property_row(ui, label, |ui| {
+                        property_row(ui, crate::i18n::tr(label), |ui| {
                             changed |= ui
                                 .add_sized(
                                     [ui.available_width(), 22.],
@@ -4140,7 +4158,7 @@ impl Designer {
                 if let Some(input) = &mut row.input {
                     let hint = if input.time { crate::i18n::tr("No limit, e.g. 5s") } else { crate::i18n::tr("No limit") };
                     for (label, limit) in [("Min", &mut input.min), ("Max", &mut input.max)] {
-                        property_row(ui, label, |ui| {
+                        property_row(ui, crate::i18n::tr(label), |ui| {
                             changed |= ui
                                 .add_sized([ui.available_width(), 22.], crate::theme::field(limit).char_limit(32).hint_text(crate::theme::hint(hint)))
                                 .changed();
@@ -4432,7 +4450,7 @@ fn search_field(ui: &mut egui::Ui, value: &mut String, hint: &str) -> bool {
                 .margin(egui::Margin { left: 6, right: 4, top: 3, bottom: 3 }),
         );
         let mut changed = response.changed();
-        if clear && tool_button(ui, "x", "Clear search", true, false).clicked() {
+        if clear && tool_button(ui, "x", crate::i18n::tr("Clear search"), true, false).clicked() {
             value.clear();
             changed = true;
         }
@@ -4453,17 +4471,17 @@ fn binding_status(
 ) -> (String, bool) {
     use crate::visu_symbols::Origin;
     let source = match catalog.origin {
-        Origin::Build => "in the latest build",
-        Origin::Declarations => "declared, not built yet",
+        Origin::Build => crate::i18n::tr("in the latest build"),
+        Origin::Declarations => crate::i18n::tr("declared, not built yet"),
     };
     let check = |path: &str| match catalog.find(path) {
         Some(entry) if only_bool && entry.datatype != "BOOL" => {
-            Err(format!("{} – alarms need a BOOL signal", entry.datatype))
+            Err(crate::i18n::format("{} – alarms need a BOOL signal", &[&entry.datatype]))
         }
         Some(entry) => Ok(entry.datatype.clone()),
         None => Err(match catalog.origin {
-            Origin::Build => "not in the latest build".to_owned(),
-            Origin::Declarations => "not found in the declarations".to_owned(),
+            Origin::Build => crate::i18n::tr("not in the latest build").to_owned(),
+            Origin::Declarations => crate::i18n::tr("not found in the declarations").to_owned(),
         }),
     };
     if plc_studio::visu_template::parameters_in(path).is_empty() {
@@ -4473,7 +4491,7 @@ fn binding_status(
         };
     }
     if instances.is_empty() {
-        return ("Template path – add instances to check it".to_owned(), false);
+        return (crate::i18n::tr("Template path – add instances to check it").to_owned(), false);
     }
     let mut types = std::collections::BTreeSet::new();
     let mut problems = Vec::new();
@@ -4489,15 +4507,14 @@ fn binding_status(
     }
     match problems.as_slice() {
         [] => (
-            format!(
-                "{} · {source} for all {} instances",
-                types.into_iter().collect::<Vec<_>>().join("/"),
-                instances.len()
+            crate::i18n::format(
+                "{} · {} for all {} instances",
+                &[&types.into_iter().collect::<Vec<_>>().join("/"), source, &instances.len().to_string()],
             ),
             false,
         ),
         [only] => (only.clone(), true),
-        [first, rest @ ..] => (format!("{first} (and {} more)", rest.len()), true),
+        [first, rest @ ..] => (crate::i18n::format("{} (and {} more)", &[first, &rest.len().to_string()]), true),
     }
 }
 
@@ -4896,6 +4913,25 @@ fn icon_picker(ui: &mut egui::Ui, icon: &mut Option<String>, filter: &mut String
     changed
 }
 
+/// Whether the component shows one variable, rather than rows or nothing.
+fn one_variable(kind: Kind) -> bool {
+    kind.bindable()
+        && !matches!(
+            kind,
+            Kind::Table | Kind::AlarmList | Kind::Parameters | Kind::StatusList | Kind::EnergyFlow
+        )
+}
+
+/// A new component with its name in the user's language: what it says is the user's own text.
+fn new_component(kind: Kind) -> Preset {
+    let mut preset = Preset::builtin(kind);
+    preset.title = crate::i18n::tr(&preset.title).to_owned();
+    for action in &mut preset.actions {
+        action.label = crate::i18n::tr(&action.label).to_owned();
+    }
+    preset
+}
+
 fn panel_picker(
     ui: &mut egui::Ui,
     id: &str,
@@ -5283,6 +5319,7 @@ impl crate::Studio {
         );
         designer.set_assigned(&sources);
         designer.recipe_names = recipe_names;
+        designer.connected = self.current_runtime().connected();
         let paths = designer.live_paths(&self.visualization_list()[index].design);
         let live = paths.map(|paths| {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));

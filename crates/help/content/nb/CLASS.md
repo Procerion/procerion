@@ -27,5 +27,5 @@ END_CLASS
 - Bruk en klasse for noe som håndteres gjennom metodene sine (en teller, en kø, en resept); bruk en [[FUNCTION_BLOCK]] for logikk som kjører hver syklus med innganger og utganger.
 - `VAR PUBLIC` gjør en variabel lesbar utenfra; kompilatoren sjekker ikke `PRIVATE` og de andre ordene på variabler ennå, så alle variabler kan nås.
 - `ABSTRACT` og `FINAL` virker som på funksjonsblokker, se [[METHOD]]. Grensesnitt: [[INTERFACE]].
-- I Studio er en klasse et eget objekt i prosjekttreet (Legg til objekt → Class …), med metodene og egenskapene under seg.
+- I Studio er en klasse et eget objekt i prosjekttreet (Legg til objekt → Klasse …), med metodene og egenskapene under seg.
 - Klasser krever Procerion-runtimen: bygget gjør hver klasse om til en funksjonsblokk. Et bygg for OpenPLC stopper med en melding.

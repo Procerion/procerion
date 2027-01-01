@@ -44,6 +44,7 @@ pub mod datasources;
 pub mod url_template;
 pub mod mqtt;
 pub mod mdns;
+pub mod node;
 pub mod extensions;
 pub mod extension_setup;
 pub mod project_tool;

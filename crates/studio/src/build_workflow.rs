@@ -1,6 +1,12 @@
 //! Route global build/export commands to the active entry program.
 use super::*;
 impl Studio {
+    /// Whether the last build's errors are of the program as it stands.
+    pub(super) fn build_errors_current(&self) -> bool {
+        let runtime = self.current_runtime();
+        !runtime.build_findings().is_empty()
+            && self.configured_build_source().is_ok_and(|source| source == runtime.build_input())
+    }
     pub(super) fn update_semantic_marks(&mut self) {
         self.editor.semantic_marks = None;
         if self.active != Tab::Main {
@@ -44,6 +50,12 @@ impl Studio {
         } else {
             None
         });
+        // Nothing has checked the program as it stands, but a build of it failed.
+        let build_report = (report.is_none() && self.build_errors_current()).then(|| {
+            let diagnostics = self.current_runtime().build_findings().to_vec();
+            semantic::Report { total: diagnostics.len(), diagnostics, ..Default::default() }
+        });
+        let report = report.or(build_report.as_ref());
         let Some(report) = report else {
             self.editor.semantic_hover = None;
             for object in &mut self.objects {
@@ -649,14 +661,21 @@ impl Studio {
         }
     }
     /// The program a build without task calls uses: the program in the active editor, or
-    /// the active device's Main when the active tab is not an editor (for example the
-    /// connection page, Watch or the CNC preview), so «connect, then build» works.
+    /// the active device's Main when another tab is active (the connection page, Watch), so
+    /// «connect, then build» works. A block, function, list or type of the same device is part
+    /// of that program, so it can be built while it is written.
     pub(super) fn build_tab(&self) -> Option<Tab> {
         if self.active_is_program() {
             return Some(self.active);
         }
-        (!matches!(self.active, Tab::Object(_)) && task::program_name(&self.source).is_some())
-            .then_some(Tab::Main)
+        let belongs = match self.active {
+            Tab::Object(index) => self
+                .objects
+                .get(index)
+                .is_some_and(|o| o.owner == self.active_device && o.kind != objects::Kind::Program),
+            _ => true,
+        };
+        (belongs && task::program_name(&self.source).is_some()).then_some(Tab::Main)
     }
     pub(super) fn validate_fbd_target_blocks(&self, document: &crate::networks::Document, owner: Option<u64>) -> Result<(),String> {
         let caps=self.editor_capabilities(owner);
@@ -906,9 +925,62 @@ impl Studio {
     pub(super) fn task_or_active_program(&self) -> bool {
         self.current_runtime().task.has_calls() || self.build_tab().is_some()
     }
+    /// Why Simulate cannot be pressed now, or None.
+    pub(super) fn simulate_refusal(&self) -> Option<&'static str> {
+        let tr = crate::i18n::tr;
+        let runtime = self.current_runtime();
+        if self.simulate_when_ready || runtime.has_simulation_support() && runtime.busy() {
+            return Some(tr("Wait until the current operation has finished."));
+        }
+        if !runtime.has_simulation_support()
+            && (self.active_device.is_some() || crate::add_device::procerion(&self.runtimes.models()).is_none())
+        {
+            return Some(tr("Only programs for the Procerion runtime can be simulated on this PC."));
+        }
+        if !self.task_or_active_program() {
+            return Some(tr("Open the program to simulate, or add a call in Task configuration."));
+        }
+        (self.active == Tab::Main && !runtime.task.has_calls() && self.source.trim().is_empty())
+            .then(|| tr("Main is empty. Write a program first."))
+    }
+    /// Starts the simulation. A project without a PLC gets the Procerion runtime first.
+    pub(super) fn simulate(&mut self) {
+        if !self.current_runtime().has_simulation_support() {
+            if !self.instances.is_empty() {
+                // The program without a PLC is shown; the project's PLCs have their own.
+                self.project_message = crate::i18n::tr("Choose the PLC to simulate in the project tree first.").into();
+                return;
+            }
+            if self.add_procerion_runtime() {
+                let name = self.instances.last().map_or(String::new(), |d| d.name.clone());
+                self.project_message = crate::i18n::format("The project had no PLC. Added {} (Procerion runtime) for the program.", &[&name]);
+                self.simulate_when_ready = true;
+            }
+            return;
+        }
+        let project = crate::simulation::project_key(self.project_path.as_deref());
+        self.current_runtime_mut().start_simulation(&project);
+    }
     /// A simulation that is connected gets the build of the active program or the task
     /// (Studio 0.999.124); the panel uploads it when it is done.
     pub(super) fn simulation_tick(&mut self) {
+        if self.simulate_when_ready && self.current_runtime().can_simulate() {
+            self.simulate_when_ready = false;
+            self.simulate();
+        }
+        if let Some(ok) = self.current_runtime_mut().take_build_finished() {
+            // The errors, when the log names them; the log itself for anything else.
+            if !ok && !self.current_runtime().build_findings().is_empty() {
+                self.message_tab = 0;
+            }
+        }
+        if let Some(notice) = self.current_runtime_mut().take_notice() {
+            self.project_message = notice;
+        }
+        if self.current_runtime_mut().take_simulation_began() {
+            self.show_watch = true;
+            self.dock_focus_watch = true;
+        }
         if self.current_runtime().simulation_wants_build() {
             self.build_active_program();
             self.current_runtime_mut().simulation_building();

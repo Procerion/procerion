@@ -7,7 +7,7 @@ Med datakilder henter PLS-en verdier fra webtjenester: strømpriser, værmelding
 
 ## Oppsett
 
-- Legg til objekt → Data Sources … på en PLS. Datakildene vises i prosjekttreet under PLS-en.
+- Legg til objekt → Datakilder … på en PLS. Datakildene vises i prosjekttreet under PLS-en.
 - Gi hver kilde et navn, adressen (http:// eller https://) og hvor ofte den hentes (10 s til 24 t).
 - Under Verdier velger du hver verdi med en JSON-peker: `/price` er feltet price, `/data/0/value` feltet value i første element av tabellen data. En tom peker tar hele svaret.
 - Velg variabelen den går til med «…» etter et bygg, eller skriv navnet. Et navn uten punktum er en variabel i programmet; `GVL.Price` er en global variabel.

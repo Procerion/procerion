@@ -246,6 +246,8 @@ mod watch_selection;
 mod watch_trend;
 #[cfg(test)]
 mod workflow_tests;
+#[cfg(test)]
+mod first_steps;
 mod zoom;
 
 use crate::ladder::LadderEditor as _;
@@ -308,6 +310,8 @@ impl Tab {
 
 struct Studio {
     start: start_screen::StartScreen,
+    /// Simulate was pressed in a project that got its PLC then.
+    simulate_when_ready: bool,
     splash: splash::State,
     pending_template: Option<project_templates::Prepared>,
     project_info: Option<project_info::Information>,
@@ -448,6 +452,7 @@ impl Studio {
         i18n::load();
         let mut studio = Self {
             start: start_screen::StartScreen::default(),
+            simulate_when_ready: false,
             splash: splash::State::default(),
             pending_template: None,
             project_info: None,
@@ -609,7 +614,10 @@ impl Studio {
             }
         }
         if args.iter().any(|a| a == "--show-add-device") {
-            studio.picker.begin();
+            {
+                let models = studio.runtimes.models();
+                studio.picker.begin(&models, &[]);
+            }
         }
         // Screenshot QA: the assistant panel (`--show-assistant`), or its Ollama settings
         // (`--show-assistant-ollama`, which lists the local models and never reads the keyring).
@@ -1162,12 +1170,32 @@ impl Studio {
         self.instances
             .push(add_device::ProjectDevice::new(id, selection));
         let (new, others) = self.instances.split_last().unwrap();
-        if new.entry.package.programmable() && !others.iter().any(|d| d.entry.package.programmable()) {
+        let first = new.entry.package.programmable() && !others.iter().any(|d| d.entry.package.programmable());
+        if first {
             self.give_program_to(id);
         }
         self.select_device(Some(id));
-        self.open(Tab::Connection);
+        // The first PLC of a project is there to be programmed (and can be simulated without an
+        // address); for the next ones the connection comes first.
+        self.open(if first { Tab::Main } else { Tab::Connection });
         Ok(())
+    }
+    /// Opens the add-device dialog.
+    fn begin_add_device(&mut self) {
+        let models = self.runtimes.models();
+        let names: Vec<_> = self.instances.iter().map(|d| d.name.clone()).collect();
+        self.picker.begin(&models, &names);
+    }
+    /// Adds the Procerion runtime as it stands first in the add-device dialog. False when its
+    /// package is not installed.
+    fn add_procerion_runtime(&mut self) -> bool {
+        let models = self.runtimes.models();
+        let names: Vec<_> = self.instances.iter().map(|d| d.name.clone()).collect();
+        let Some(entry) = add_device::procerion(&models).cloned() else {
+            return false;
+        };
+        let name = add_device::suggested_name(&entry, &names);
+        self.add_instance(add_device::DeviceSelection { name, entry }).is_ok()
     }
     /// What was written before the project had a PLC goes to its first one: Main with its undo
     /// history, the objects and the task. Left behind it would never be built.
@@ -1458,7 +1486,7 @@ impl Studio {
         });
         procerion_ui::menu::button(ui, crate::i18n::tr("Prosjekt"), |ui| {
             if ui.button(crate::i18n::tr("Legg til enhet …")).clicked() {
-                self.picker.begin();
+                self.begin_add_device();
                 procerion_ui::menu::close(ui);
             }
             ui.separator();
@@ -1820,7 +1848,7 @@ impl Studio {
                 procerion_ui::menu::context(&root, |ui| add_device_menu(ui, &mut add_device));
             });
         if add_device {
-            self.picker.begin();
+            self.begin_add_device();
         }
         if let Some(id) = activate {
             self.select_device(Some(id));
@@ -1839,7 +1867,7 @@ impl Studio {
             procerion_ui::menu::context(&empty, |ui| add_device_menu(ui, &mut add_device));
         }
         if add_device {
-            self.picker.begin();
+            self.begin_add_device();
         }
     }
     fn application_tree(&mut self, ui: &mut egui::Ui, owner: Option<u64>) {
@@ -2850,9 +2878,15 @@ impl Studio {
                         "ST er ikke erklært støttet av målprofilen. Skrivebeskyttet visning.",
                     ));
                 }
-                ui.add_enabled_ui(editable, |ui| {
-                    self.main_editor_ui(ui);
-                });
+                let area = ui
+                    .add_enabled_ui(editable, |ui| {
+                        self.main_editor_ui(ui);
+                    })
+                    .response
+                    .rect;
+                if editable && self.source.trim().is_empty() {
+                    self.first_program_ui(ui, area);
+                }
             }
             Tab::ProjectInfo => self.project_information_ui(ui),
             Tab::Visu(index) => self.visu_designer_ui(ui, index),
@@ -3319,6 +3353,7 @@ impl eframe::App for Studio {
         for device in &mut self.instances {
             device.runtime.stop_simulation();
         }
+        simulation::forget_unsaved();
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
@@ -3493,6 +3528,10 @@ impl eframe::App for Studio {
             | self.instances.iter_mut().fold(false, |any, d| std::mem::take(&mut d.runtime.scope_requested) | any);
         if scope {
             self.open(Tab::Scope);
+        }
+        // Connecting lacks the login, or the PLC shows a certificate to look at: on its page.
+        if std::mem::take(&mut self.current_runtime_mut().connection_requested) {
+            self.open(Tab::Connection);
         }
         self.ribbon_ui(ui);
         self.status_bar(ui);
@@ -4086,7 +4125,7 @@ mod layout_tests {
     fn picker_renders_models_with_filters() {
         let ctx = egui::Context::default();
         let mut picker = add_device::DevicePicker::default();
-        picker.begin();
+        picker.begin(&[], &[]);
         let models = sample_models();
         let _ = procerion_ui::preview::run(&ctx, egui::RawInput::default(), |ctx| {
             picker.show(ctx, &models, &[], "Plant");

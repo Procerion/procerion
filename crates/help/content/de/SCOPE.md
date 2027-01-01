@@ -84,7 +84,7 @@ Das Scope zeichnet Variablen in jedem Zyklus auf der SPS auf, mit der eigenen Uh
 
 Eine Scope-Einstellung kann mit der SPS im Projekt als Trace gespeichert werden: Kanäle, Task, Trigger und Ansicht, aber nicht die Samples.
 
-- Objekt hinzufügen → Trace …, oder Datei → die Einstellung im Scope als Trace speichern. Die Traces stehen unter der SPS im Baum, unter Traces.
+- Objekt hinzufügen → Neuer Trace …, oder Datei → die Einstellung im Scope als Trace speichern. Die Traces stehen unter der SPS im Baum, unter Traces.
 - Ein Klick auf einen Trace stellt das Scope so ein. Wenn die Einstellung geändert ist, bietet die Leiste oben In Trace speichern und Zurücksetzen.
 
 ## Blackbox

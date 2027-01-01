@@ -84,7 +84,7 @@ Skopet tar opp variabler i hver syklus på PLS-en, på runtimens egen klokke, og
 
 Et skopoppsett kan lagres med PLS-en i prosjektet som en trace: kanaler, task, trigger og visning, men ikke samplingene.
 
-- Legg til objekt → Trace …, eller Fil → lagre oppsettet som trace i skopet. Tracene står under PLS-en i treet, under Traces.
+- Legg til objekt → Ny trace …, eller Fil → lagre oppsettet som trace i skopet. Tracene står under PLS-en i treet, under Traces.
 - Klikk på en trace for å sette opp skopet slik. Når oppsettet er endret, gir linjen øverst Lagre i trace og Tilbakestill.
 
 ## Svart boks

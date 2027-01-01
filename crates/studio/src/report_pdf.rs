@@ -105,6 +105,9 @@ fn browsers() -> Vec<PathBuf> {
             let base = PathBuf::from(base);
             paths.push(base.join("Microsoft/Edge/Application/msedge.exe"));
             paths.push(base.join("Google/Chrome/Application/chrome.exe"));
+            // Windows also keeps Edge per version, and after an update sometimes only there.
+            paths.extend(edge_versions(&base.join("Microsoft/Edge/Application")));
+            paths.extend(edge_versions(&base.join("Microsoft/EdgeCore")));
         }
     }
     paths.extend(
@@ -125,6 +128,21 @@ fn browsers() -> Vec<PathBuf> {
         }
     }
     found
+}
+/// Edge in the version folders below `folder`, the newest first.
+fn edge_versions(folder: &Path) -> Vec<PathBuf> {
+    let mut versions: Vec<(Vec<u32>, PathBuf)> = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let version = name.split('.').map(|part| part.parse().ok()).collect::<Option<Vec<u32>>>()?;
+            Some((version, entry.path().join("msedge.exe")))
+        })
+        .collect();
+    versions.sort_by(|a, b| b.0.cmp(&a.0));
+    versions.into_iter().map(|(_, path)| path).collect()
 }
 /// Renders with the first browser that gives a PDF; the errors of all when none does. Each
 /// browser gets a second try, since Edge now and then exits without writing (an update or a
@@ -359,6 +377,16 @@ fn publish(destination: &Path, bytes: &[u8]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn edge_is_found_in_its_version_folders_newest_first() {
+        let workspace = Workspace::new().unwrap();
+        for name in ["99.0.1.2", "159.0.4402.78", "Installer"] {
+            std::fs::create_dir(workspace.0.join(name)).unwrap();
+        }
+        let found = edge_versions(&workspace.0);
+        assert_eq!(found, ["159.0.4402.78", "99.0.1.2"].map(|name| workspace.0.join(name).join("msedge.exe")));
+        assert!(edge_versions(&workspace.0.join("missing")).is_empty());
+    }
     #[test]
     fn pre_cancelled_jobs_do_not_start_a_browser_or_write_a_destination() {
         let workspace = Workspace::new().unwrap();

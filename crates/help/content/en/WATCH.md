@@ -27,7 +27,7 @@ Watch shows the values of the program's variables while it runs on the controlle
 
 ## Recipes
 
-Add object → Recipe Manager … under a PLC gives a recipe definition: rows are variables, columns are recipes (sets of values).
+Add object → Recipes … under a PLC gives a recipe definition: rows are variables, columns are recipes (sets of values).
 
 - Add variables … chooses from the last build; a value is checked against the variable's type as you type it.
 - Write in a recipe's column sets the PLC's variables to its values once, after a confirmation. It is a plain write, not a force: the program may change them again. An empty value is left as it is. At most 64 values are taken between two scans, then the next 64.

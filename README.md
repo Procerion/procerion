@@ -144,8 +144,9 @@ The [latest release](https://github.com/Procerion/procerion/releases/latest) has
 | `procerion-runtime_<version>_armhf.ipk` | WAGO PFC200: the first installation from its web-based management |
 | `procerion-runtime-<version>-linux-arm.zip` | WAGO PFC200: the runtime update package Studio offers over the control port |
 
-Building a PLC program needs Node.js 18 or later with npm; Studio fetches the
-compilers (STruC++ and Zig) and checks them on the first build. The files are
+Studio fetches the compilers (STruC++ and Zig) and checks them on the first
+build, and on Windows also Node.js when the PC has none. On Linux and macOS,
+Node.js 22 or later with npm must be installed. The files are
 not code-signed yet: Windows SmartScreen may warn, and on macOS run
 `xattr -dr com.apple.quarantine <folder>` once when the archive was opened in
 Safari or Finder. Extensions and CNC come as packages from their own releases

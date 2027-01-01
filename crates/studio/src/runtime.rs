@@ -251,6 +251,15 @@ pub struct RuntimePanel {
     pub scope: crate::scope::Scope,
     /// Watch asked for the scope document (its button or «Add to scope»).
     pub scope_requested: bool,
+    /// Connecting needs something on the connection page: Studio opens it (0.999.389).
+    pub connection_requested: bool,
+    /// The field of the connection page that gets the focus when it is shown.
+    connection_focus: Option<ConnectionField>,
+    /// The password of the connection being made, in memory until the answer is here: given
+    /// back to the field when something else than the login was wrong.
+    trying: String,
+    /// The latest failure, shown in red on the connection page while it is the message.
+    failure: String,
     /// An extension's command on a variable in Watch («Show in Home Assistant»).
     pub offer_request: Option<crate::extension_setup::Chosen>,
     watch_previous: std::collections::BTreeMap<String, String>,
@@ -358,7 +367,50 @@ pub struct RuntimePanel {
     pub simulation: Option<crate::simulation::Simulation>,
     /// How the last build ended, for the simulation to go on.
     last_build_ok: Option<bool>,
+    /// How a build ended, for Studio to show its errors once.
+    build_finished: Option<bool>,
+    /// The errors the last build's log names, with their place.
+    build_findings: Vec<crate::semantic::Finding>,
+    /// What Studio says in the status bar: a simulation that ended before the program ran.
+    notice: Option<String>,
+    /// The simulation has just begun to run the program.
+    simulation_began: bool,
+    /// Show the values beside the variables as soon as they can be read.
+    online_wanted: bool,
 }
+/// A field of the connection page.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ConnectionField {
+    Address,
+    User,
+    Password,
+}
+
+/// The address as the adapter takes it, when only the PLC's address or name is written: the
+/// scheme, and the port when none is given, of the runtime's `usual` address. An address with
+/// its own scheme is kept, but `tls://` without a port gets the usual one.
+fn full_address(written: &str, usual: &str) -> String {
+    let written = written.trim().trim_end_matches('/');
+    let Some((scheme, rest)) = usual.split_once("://") else {
+        return written.to_owned();
+    };
+    let host = match written.split_once("://") {
+        None => written,
+        Some((own, host)) if own == scheme && scheme == "tls" => host,
+        Some(_) => return written.to_owned(),
+    };
+    let bracketed = host.starts_with('[');
+    let has_port = if bracketed { host.contains("]:") } else { host.contains(':') };
+    // An IPv6 address without brackets, or nothing at all, is left for the adapter to judge.
+    if host.is_empty() || host.contains(char::is_whitespace) || (!bracketed && host.matches(':').count() > 1) {
+        return written.to_owned();
+    }
+    match rest.rsplit_once(':') {
+        Some((_, port)) if !has_port => format!("{scheme}://{host}:{port}"),
+        _ => format!("{scheme}://{host}"),
+    }
+}
+
 impl Default for RuntimePanel {
     fn default() -> Self {
         let (sender, commands) = mpsc::sync_channel(4);
@@ -597,6 +649,10 @@ impl Default for RuntimePanel {
             watch_trend: crate::watch_trend::Trend::default(),
             scope: crate::scope::Scope::default(),
             scope_requested: false,
+            connection_requested: false,
+            connection_focus: None,
+            trying: String::new(),
+            failure: String::new(),
             offer_request: None,
             watch_previous: std::collections::BTreeMap::new(),
             watch_values: std::collections::BTreeMap::new(),
@@ -670,6 +726,11 @@ impl Default for RuntimePanel {
             project_copy_result: None,
             simulation: None,
             last_build_ok: None,
+            build_finished: None,
+            build_findings: Vec::new(),
+            notice: None,
+            simulation_began: false,
+            online_wanted: false,
             forces: Default::default(),
             message: String::new(),
         }
@@ -1567,7 +1628,42 @@ impl RuntimePanel {
         }
         out
     }
+    /// How the build that has just ended went, once.
+    pub fn take_build_finished(&mut self) -> Option<bool> {
+        self.build_finished.take()
+    }
+    /// The errors of the last build; empty when it succeeded.
+    pub fn build_findings(&self) -> &[crate::semantic::Finding] {
+        &self.build_findings
+    }
+    /// The source the last build was of.
+    pub fn build_input(&self) -> &str {
+        &self.build_input
+    }
+    pub fn take_notice(&mut self) -> Option<String> {
+        self.notice.take()
+    }
+    /// The simulation runs the program now (told once).
+    pub fn take_simulation_began(&mut self) -> bool {
+        std::mem::take(&mut self.simulation_began)
+    }
+    /// What the build log says is wrong, and where.
+    fn read_build_findings(&mut self) {
+        self.build_finished = Some(false);
+        self.build_findings = crate::build_output::rows(&self.build_log, "")
+            .into_iter()
+            .filter_map(|row| match row {
+                crate::build_output::Row::Diagnostic(location) => Some(crate::semantic::Finding {
+                    location,
+                    severity: "error".into(),
+                    suggestion: String::new(),
+                }),
+                crate::build_output::Row::Text(_) => None,
+            })
+            .collect();
+    }
     pub fn build_error(&mut self, error: String) {
+        self.build_findings.clear();
         self.last_build_ok = Some(false);
         self.watch_enabled = false;
         self.artifact = None;
@@ -1587,9 +1683,14 @@ impl RuntimePanel {
                 Ok(password) => self.password = password,
                 Err(_) => {
                     self.message = crate::i18n::tr("Lagret passord er ikke tilgjengelig. Skriv inn passord i tilkoblingsvinduet.").into();
+                    self.connection_requested = true;
+                    self.connection_focus = Some(ConnectionField::Password);
                     return;
                 }
             }
+        }
+        if !self.ready_to_connect() {
+            return;
         }
         let result = self
             .package
@@ -1598,6 +1699,7 @@ impl RuntimePanel {
             .and_then(|p| p.executable())
             .and_then(|path| {
                 let ca_pem = self.project_settings().ca()?;
+                self.trying.clone_from(&self.password);
                 Ok((
                     path,
                     ConnectOptions {
@@ -2778,7 +2880,10 @@ impl RuntimePanel {
                 .response
                 .on_hover_text(crate::i18n::tr("The ST the build is made of"));
                 // Built, and not on the PLC yet.
+                let runs = self.snapshot.as_ref().is_some_and(|s| s.state == RunState::Running)
+                    && self.running_build.as_ref().zip(self.artifact.as_ref()).is_some_and(|((md5, _), built)| *md5 == built.md5);
                 if ready
+                    && !runs
                     && ui
                         .add(egui::Button::new(egui::RichText::new(crate::i18n::tr("Last opp bygg og start")).small().color(crate::theme::accent())))
                         .clicked()
@@ -3416,10 +3521,10 @@ impl RuntimePanel {
                             self.milestone = None;
                             if profile.remember_password {
                                 match profile.password() {
-                                    Ok(password) => { self.password = password; self.message = "Profil og passord hentet.".into(); },
-                                    Err(error) => self.message = format!("Innstillinger hentet, men passordlageret svarte: {error}"),
+                                    Ok(password) => { self.password = password; self.message = crate::i18n::tr("Settings and password loaded.").into(); },
+                                    Err(error) => self.message = crate::i18n::format("Settings loaded, but the password store answered: {}", &[&error]),
                                 }
-                            } else { self.message = "PLS-innstillinger hentet.".into(); }
+                            } else { self.message = crate::i18n::tr("PLC settings loaded.").into(); }
                             if let Err(error) = embedded {
                                 self.message = format!("{} · CA: {error}", self.message);
                             }
@@ -3444,8 +3549,8 @@ impl RuntimePanel {
                 remember_password: self.remember_password,
             };
             self.message = match profile.save(&self.password) {
-                Ok(()) => "PLS-innstillinger lagret. Passord lagres bare i sikkert passordlager når valgt.".into(),
-                Err(error) => format!("Lagring feilet: {error}"),
+                Ok(()) => crate::i18n::tr("PLC settings saved. The password is kept only in the operating system's password store, and only when you choose it.").into(),
+                Err(error) => crate::i18n::format("Saving failed: {}", &[&error]),
             };
         }
     }
@@ -3602,6 +3707,16 @@ impl RuntimePanel {
         let untrusted = self.ca_pem.is_empty()
             && self.endpoint.trim().starts_with("tls://")
             && error.message.contains("certificate");
+        let trying = std::mem::take(&mut self.trying);
+        if !trying.is_empty() {
+            self.connection_requested = true;
+            if error.kind == Some(ErrorKind::Authentication) {
+                self.connection_focus = Some(ConnectionField::Password);
+            } else {
+                // The password was not what was wrong: it need not be written again.
+                self.password = trying;
+            }
+        }
         if untrusted {
             self.fetch_certificate();
             self.message = crate::i18n::tr("Runtimens sertifikat er ikke betrodd ennå. Se sertifikatet og velg om du stoler på det.").into();
@@ -3617,6 +3732,7 @@ impl RuntimePanel {
         } else {
             error.message
         };
+        self.failure.clone_from(&self.message);
     }
     /// The connected runtime's `max_symbols` (at most 512), or 0 when none is connected.
     pub fn watch_symbol_limit(&self) -> usize {
@@ -3879,6 +3995,8 @@ impl RuntimePanel {
                 Ok(Response::Built(result)) => match result {
                     Ok(artifact) => {
                         self.last_build_ok = Some(true);
+                        self.build_finished = Some(true);
+                        self.build_findings.clear();
                         self.build_log = artifact.log.clone();
                         let platform = artifact.target.clone().unwrap_or_else(|| crate::i18n::tr("denne PC-en").into());
                         self.message = crate::i18n::format("Programbygg fullført for {}. {} variabler tilgjengelige i Watch. Ingen opplasting utført.", &[&platform, &artifact.variables.len().to_string()]);
@@ -3904,7 +4022,8 @@ impl RuntimePanel {
                         self.deploy_after_build = false;
                         self.last_build_ok = Some(false);
                         self.build_log = error.clone();
-                        self.message = crate::i18n::tr("ST-bygg feilet. Se Utdata.").into();
+                        self.read_build_findings();
+                        self.message = self.build_failure();
                         self.artifact = None;
                     }
                 },
@@ -4082,7 +4201,13 @@ impl RuntimePanel {
                         self.message = self.forces.finish(outcome, &context);
                     }
                 }
-                Ok(Response::Snapshot(snapshot)) => {
+                Ok(Response::Snapshot(mut snapshot)) => {
+                    // An upload's answer does not tell who is logged in; it is the same session.
+                    if let (Some(new), Some(old)) = (&mut snapshot, &self.snapshot) {
+                        if new.login.is_none() {
+                            new.login.clone_from(&old.login);
+                        }
+                    }
                     if let Some(sent) = self.deploying.take() {
                         if snapshot.is_some() {
                             self.running_build = Some(sent);
@@ -4095,6 +4220,7 @@ impl RuntimePanel {
                     if reconnected || snapshot.is_none() {
                         self.reconnect = None;
                     }
+                    self.trying.clear();
                     if snapshot.is_some() {
                         if let Some(probe) = &mut self.probe {
                             probe.needs_setup = false;
@@ -4243,6 +4369,25 @@ impl RuntimePanel {
         self.message = crate::i18n::tr("The simulation has stopped.").into();
     }
 
+    /// One line for a failed build: how many errors, or what stopped it.
+    fn build_failure(&self) -> String {
+        match self.build_findings.len() {
+            0 => {
+                // The line before the closing «Last build stage», where the adapter puts the cause.
+                let cause = self
+                    .build_log
+                    .lines()
+                    .rev()
+                    .map(str::trim)
+                    .find(|line| !line.is_empty() && !line.starts_with("Last build stage") && !line.starts_with("Build stage"))
+                    .unwrap_or_default();
+                crate::i18n::format("The build failed: {}", &[cause])
+            }
+            1 => crate::i18n::tr("The program has an error; see Messages.").into(),
+            count => crate::i18n::format("The program has {} errors; see Messages.", &[&count.to_string()]),
+        }
+    }
+
     /// The simulation is connected and waits for Studio to build.
     pub fn simulation_wants_build(&self) -> bool {
         self.simulation.as_ref().is_some_and(|s| s.phase == crate::simulation::Phase::Build) && !self.busy()
@@ -4308,15 +4453,27 @@ impl RuntimePanel {
                     simulation.phase = Phase::Uploading;
                     deploy = true;
                 }
-                Some(_) => failed = Some(crate::i18n::tr("The build failed; see Output.").into()),
+                Some(_) => {
+                    // Ended, so Simulate is there to press again when the program is corrected.
+                    let message = if self.build_log == self.message { self.message.clone() } else { self.build_failure() };
+                    self.stop_simulation();
+                    self.notice = Some(if self.build_findings.is_empty() {
+                        message
+                    } else {
+                        format!("{message} {}", crate::i18n::tr("Correct it and press Simulate again."))
+                    });
+                    return;
+                }
                 None => failed = Some(crate::i18n::tr("Nothing to build: open a program or add a call in Task configuration.").into()),
             },
             Phase::Uploading if !busy => {
                 if self.snapshot.as_ref().is_some_and(|s| s.state == RunState::Running) {
                     simulation.phase = Phase::Running;
                     self.message = crate::i18n::format("The program runs in the simulation on this PC ({}).", &[&simulation.endpoint()]);
-                    // Watch reads at once when variables are chosen.
+                    // Watch reads at once when variables are chosen, and the editor shows values.
                     self.watch_enabled = !self.watch_selection.paths.is_empty();
+                    self.online_wanted = true;
+                    self.simulation_began = true;
                 } else {
                     failed = Some(self.message.clone());
                 }
@@ -4521,7 +4678,8 @@ impl RuntimePanel {
             });
             // A missing adapter is said once, in red below.
             if !self.message.is_empty() && executable.as_ref().err() != Some(&self.message) {
-                ui.label(egui::RichText::new(crate::i18n::tr(&self.message)).color(crate::theme::muted()));
+                let color = if self.message == self.failure { crate::theme::error() } else { crate::theme::muted() };
+                ui.label(egui::RichText::new(crate::i18n::tr(&self.message)).color(color));
             }
             if let Err(error) = &executable {
                 ui.colored_label(crate::theme::error(), error);
@@ -4702,7 +4860,7 @@ impl RuntimePanel {
                     }
                 });
                 if snapshot.state == RunState::Empty {
-                    ui.label(crate::i18n::tr("Runtime er tom: ingen kompilert PLC-applikasjon er lastet. Dette er ikke en tilkoblingsfeil."));
+                    ui.label(crate::i18n::tr("The PLC is connected and has no program yet. Open your program and press Build and upload."));
                 }
                 if snapshot.capabilities.project_copy && snapshot.state != RunState::Empty {
                     ui.add_space(4.);
@@ -4844,14 +5002,20 @@ impl RuntimePanel {
                 self.profile_picker(ui);
                 ui.end_row();
                 caption(ui, "Adresse");
-                ui.add(crate::theme::field(&mut self.endpoint).desired_width(FIELD).hint_text(crate::theme::hint("tls://192.168.1.10:7400")));
+                let address = ui.add(crate::theme::field(&mut self.endpoint).desired_width(FIELD).hint_text(crate::theme::hint("192.168.1.10")));
                 ui.end_row();
                 caption(ui, "Brukernavn");
-                ui.add(crate::theme::field(&mut self.username).desired_width(FIELD));
+                let user = ui.add(crate::theme::field(&mut self.username).desired_width(FIELD));
                 ui.end_row();
                 caption(ui, "Passord");
                 let password = ui.add(crate::theme::field(&mut self.password).password(true).desired_width(FIELD));
                 enter = password.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                match self.connection_focus.take() {
+                    Some(ConnectionField::Address) => address.request_focus(),
+                    Some(ConnectionField::User) => user.request_focus(),
+                    Some(ConnectionField::Password) => password.request_focus(),
+                    None => {}
+                }
                 ui.end_row();
                 ui.label("");
                 ui.checkbox(&mut self.remember_password, crate::i18n::tr("Husk passord i operativsystemets passordlager"));
@@ -4896,8 +5060,36 @@ impl RuntimePanel {
         (can_start, can_stop)
     }
 
+    /// Completes the address, and says what the connection to one of Studio's own runtimes still
+    /// needs: the connection page opens with the cursor in that field.
+    fn ready_to_connect(&mut self) -> bool {
+        let Some(package) = self.package.as_ref().filter(|p| crate::packages::OWN.contains(&p.id.as_str())) else {
+            return true;
+        };
+        let usual = package.devices.first().map(|m| m.default_endpoint.clone()).unwrap_or_default();
+        self.endpoint = full_address(&self.endpoint, &usual);
+        // The address a new PLC starts with is this PC's; without a user, nothing is filled in yet.
+        let untouched = self.endpoint == usual && self.username.trim().is_empty();
+        let (field, text) = if self.endpoint.is_empty() || untouched {
+            (ConnectionField::Address, crate::i18n::tr("Write the address of the PLC, for example 192.168.1.10."))
+        } else if self.username.trim().is_empty() {
+            (ConnectionField::User, crate::i18n::tr("Write the user name for the PLC."))
+        } else if self.password.is_empty() {
+            (ConnectionField::Password, crate::i18n::tr("Write the password for the PLC."))
+        } else {
+            return true;
+        };
+        self.message = text.into();
+        self.connection_requested = true;
+        self.connection_focus = Some(field);
+        false
+    }
+
     /// Connects with the fields; the password is not kept.
     fn connect(&mut self) {
+        if !self.ready_to_connect() {
+            return;
+        }
         let executable = match self.package.as_ref().map(|p| p.executable()) {
             Some(Ok(executable)) => executable,
             Some(Err(error)) => {
@@ -4908,6 +5100,7 @@ impl RuntimePanel {
         };
         match self.project_settings().ca() {
             Ok(ca_pem) => {
+                self.trying.clone_from(&self.password);
                 let options = ConnectOptions {
                     endpoint: self.endpoint.clone(),
                     username: self.username.clone(),
@@ -4973,19 +5166,23 @@ impl RuntimePanel {
             return;
         };
         let mut open = true;
+        let mut cancel = false;
         let mut trust = None;
+        let connects = !self.password.is_empty() && !self.username.trim().is_empty();
         egui::Window::new(crate::i18n::tr("Sertifikat fra runtimen"))
             .id(egui::Id::unique("runtime-certificate"))
             .open(&mut open)
             .collapsible(false)
-            .resizable(true)
-            .default_width(520.)
+            .resizable(false)
+            .default_width(600.)
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.content_rect().center())
             .show(ctx, |ui| match &presented {
                 Err(error) => {
                     ui.colored_label(crate::theme::error(), error);
                 }
                 Ok(chain) => {
-                    ui.label(format!("{} · {}", crate::i18n::tr("Runtimen på"), self.endpoint.trim()));
+                    ui.label(crate::i18n::format("Studio has not met the runtime at {} before. This is the certificate it shows:", &[self.endpoint.trim()]));
                     for (i, certificate) in chain.certificates.iter().enumerate() {
                         ui.separator();
                         ui.strong(format!(
@@ -5002,9 +5199,13 @@ impl RuntimePanel {
                     match chain.authority() {
                         Some(authority) => {
                             ui.label(crate::i18n::tr("Sammenlign fingeravtrykket til CA-en med det runtimen skriver i loggen («control: TLS CA SHA-256 …») før du stoler på den. Da lagres CA-en i prosjektet, og Studio sjekker runtimen mot den hver gang."));
-                            if ui.button(crate::i18n::tr("Stol på CA-en")).clicked() {
-                                trust = Some(authority.pem.clone());
-                            }
+                            crate::page::dialog_buttons(ui, |ui| {
+                                let text = if connects { crate::i18n::tr("Trust the CA and connect") } else { crate::i18n::tr("Stol på CA-en") };
+                                if crate::page::primary(ui, true, text).clicked() {
+                                    trust = Some(authority.pem.clone());
+                                }
+                                cancel = ui.button(crate::i18n::tr("Avbryt")).clicked();
+                            });
                         }
                         None => {
                             ui.colored_label(crate::theme::warning(), crate::i18n::tr("Runtimen sendte ikke CA-sertifikatet sitt (eldre runtime). Hent ca.pem fra PLS-en og velg filen, eller oppdater runtimen."));
@@ -5016,8 +5217,13 @@ impl RuntimePanel {
             self.ca_pem = pem;
             self.ca_path.clear();
             self.presented = None;
-            self.message = crate::i18n::tr("CA-en er lagret i prosjektet. Skriv passordet og koble til på nytt.").into();
-        } else if !open {
+            if connects {
+                self.connect();
+            } else {
+                self.message = crate::i18n::tr("CA-en er lagret i prosjektet. Skriv passordet og koble til på nytt.").into();
+                self.connection_focus = Some(ConnectionField::Password);
+            }
+        } else if !open || cancel {
             self.presented = None;
         }
     }
@@ -5149,6 +5355,7 @@ impl RuntimePanel {
         let globals=instances==[crate::online_values::GLOBALS];
         if !globals&&!instances.contains(&self.online_instance){self.online_instance=instances[0].clone();}
         let available=matches&&self.snapshot.as_ref().is_some_and(|snapshot|matches!(snapshot.state,RunState::Running|RunState::Stopped));
+        if available&&std::mem::take(&mut self.online_wanted){self.online_visible=true;self.watch_enabled=true;}
         ui.horizontal_wrapped(|ui|{
             if ui.add_enabled(available,egui::Checkbox::new(&mut self.online_visible,crate::i18n::tr("Vis online-verdier (bare lesing)"))).on_hover_text(crate::i18n::tr("Uses Watch samples from the matching build. Enabling this also enables read-only Watch polling; hiding values keeps Watch running.")).changed()&&self.online_visible {
                 self.watch_enabled=true;
@@ -5451,6 +5658,47 @@ fn update_offer(
 
 #[cfg(test)]
 pub(crate) mod tests {
+
+    #[test]
+    fn the_address_of_a_plc_is_enough() {
+        let usual = "tls://localhost:7400";
+        assert_eq!(super::full_address(" 192.168.1.10 ", usual), "tls://192.168.1.10:7400");
+        assert_eq!(super::full_address("plc-1:7500", usual), "tls://plc-1:7500");
+        assert_eq!(super::full_address("tls://plc-1", usual), "tls://plc-1:7400");
+        assert_eq!(super::full_address("tls://plc-1:7400", usual), "tls://plc-1:7400");
+        assert_eq!(super::full_address("tcp://127.0.0.1:1", usual), "tcp://127.0.0.1:1");
+        assert_eq!(super::full_address("[fe80::1]", usual), "tls://[fe80::1]:7400");
+        assert_eq!(super::full_address("fe80::1", usual), "fe80::1");
+        assert_eq!(super::full_address("", usual), "");
+        assert_eq!(super::full_address("plc-1", ""), "plc-1");
+    }
+
+    #[test]
+    fn connecting_without_a_login_opens_the_page_at_the_missing_field() {
+        let package = RuntimePackage::parse(include_str!("../../../packages/org.procerion.runtime/package.toml")).unwrap();
+        let mut panel = RuntimePanel { endpoint: "192.168.1.10".into(), ..Default::default() };
+        panel.package = Some(package);
+        panel.quick_connect();
+        assert!(std::mem::take(&mut panel.connection_requested) && !panel.busy());
+        assert_eq!(panel.connection_focus.take(), Some(super::ConnectionField::User));
+        assert_eq!(panel.endpoint, "tls://192.168.1.10:7400");
+        panel.username = "operator".into();
+        panel.quick_connect();
+        assert!(panel.connection_requested && !panel.busy());
+        assert_eq!(panel.connection_focus, Some(super::ConnectionField::Password));
+    }
+
+    #[test]
+    fn a_password_that_was_not_the_problem_is_given_back() {
+        let mut panel = RuntimePanel { trying: "made-up".into(), ..Default::default() };
+        panel.fail(RpcError::new(ErrorKind::Unavailable, "no answer"));
+        assert_eq!(panel.password, "made-up");
+        panel.password.clear();
+        panel.trying = "made-up".into();
+        panel.fail(RpcError::new(ErrorKind::Authentication, "wrong"));
+        assert!(panel.password.is_empty() && panel.trying.is_empty());
+        assert_eq!(panel.connection_focus, Some(super::ConnectionField::Password));
+    }
     #[test]
     fn new_bus_drivers_are_offered_beside_the_same_runtime_when_it_takes_them() {
         let driver = |name: &str, version: &str| plc_runtime_client::DriverStatus { name: name.into(), version: version.into(), ..Default::default() };

@@ -5,6 +5,14 @@ use std::path::Path;
 #[cfg(test)]
 mod tests {
     #[test]
+    fn the_save_dialog_starts_with_the_projects_own_name() {
+        assert_eq!(super::file_name("Pump station 2"), "Pump station 2.procerion");
+        assert_eq!(super::file_name("Line 1/2: east?"), "Line 1-2- east-.procerion");
+        let plain = format!("{}.procerion", crate::i18n::tr("My project"));
+        assert_eq!(super::file_name("  "), plain);
+        assert_eq!(super::file_name(crate::i18n::tr("Ulagret prosjekt")), plain);
+    }
+    #[test]
     fn visu_design_roundtrips_in_project_schema_ten() {
         use plc_studio::visu_design::{Design, Canvas, Kind, Preset, Widget};
         let mut studio = Studio::new();
@@ -1074,6 +1082,21 @@ struct Object {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     library: Option<crate::library_repository::Lock>,
 }
+/// A file name of the project's name, without the characters a file name cannot have.
+fn file_name(project: &str) -> String {
+    let name: String = project
+        .chars()
+        .map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '-' } else { c })
+        .collect();
+    let name = name.trim().trim_end_matches('.').trim();
+    let name = if name.is_empty() || name == crate::i18n::tr("Ulagret prosjekt") {
+        crate::i18n::tr("My project")
+    } else {
+        name
+    };
+    format!("{name}.procerion")
+}
+
 impl Studio {
     pub(super) fn has_unsaved_changes(&self) -> bool {
         if self.project_path.is_none()
@@ -1240,11 +1263,18 @@ impl Studio {
         };
         toml::to_string(&project).map_err(|e| e.to_string())
     }
+    /// The file name the save dialog starts with: the file's own, else the project's name.
+    fn suggested_file_name(&self) -> String {
+        if let Some(name) = self.project_path.as_ref().and_then(|p| p.file_name()).and_then(|n| n.to_str()) {
+            return name.to_owned();
+        }
+        file_name(self.project_info.as_ref().map(|info| info.name.as_str()).unwrap_or_default())
+    }
     pub(super) fn save_project(&mut self, save_as: bool) -> bool {
         let path = if save_as || self.project_path.is_none() {
             rfd::FileDialog::new()
-                .add_filter("Procerion-prosjekt", &["procerion"])
-                .set_file_name("Blink.procerion")
+                .add_filter(crate::i18n::tr("Procerion project"), &["procerion"])
+                .set_file_name(self.suggested_file_name())
                 .save_file()
         } else {
             self.project_path.clone()
@@ -1252,6 +1282,12 @@ impl Studio {
         let Some(path) = path else {
             return false;
         };
+        // A project named before it was saved ("Unsaved project") takes the name of its file.
+        if let (Some(info), Some(stem)) = (self.project_info.as_mut(), path.file_stem()) {
+            if info.name.trim() == crate::i18n::tr("Ulagret prosjekt") {
+                info.name = stem.to_string_lossy().into_owned();
+            }
+        }
         self.relink_designs(&path);
         self.give_diagram_ids();
         let result = self.project_text().and_then(|text| {
@@ -1261,7 +1297,7 @@ impl Studio {
         match result {
             Ok(text) => {
                 self.saved_project = text;
-                self.project_message = format!("Lagret: {}", path.display());
+                self.project_message = crate::i18n::format("Saved: {}", &[&path.display().to_string()]);
                 let exported = self.export_after_save(&path);
                 self.project_message.push_str(&exported);
                 self.watched.seen(&path);
@@ -1273,18 +1309,18 @@ impl Studio {
                 true
             }
             Err(error) => {
-                self.project_message = format!("Lagring feilet: {error}");
+                self.project_message = crate::i18n::format("Saving failed: {}", &[&error]);
                 false
             }
         }
     }
     pub(super) fn choose_project(&mut self) {
         if self.instances.iter().any(|d| d.runtime.busy()) || self.runtime.busy() {
-            self.project_message = "Vent til runtime-operasjonen er ferdig.".into();
+            self.project_message = crate::i18n::tr("Wait for the current runtime operation to finish.").into();
             return;
         }
         if let Some(path) = rfd::FileDialog::new()
-            .add_filter("Procerion-prosjekt", &["procerion"])
+            .add_filter(crate::i18n::tr("Procerion project"), &["procerion"])
             .pick_file()
         {
             self.pending_open = Some(path);
@@ -1331,7 +1367,7 @@ impl Studio {
             self.visu_dialogs = Default::default();
             self.trace_dialogs = Default::default();
             self.saved_project.clear();
-            self.project_message = "Nytt tomt prosjekt opprettet.".into();
+            self.project_message = crate::i18n::tr("New empty project.").into();
             self.start.visible = false;
             if let Some(prepared) = self.pending_template.take() {
                 self.apply_project_template(prepared);
@@ -1393,7 +1429,7 @@ impl Studio {
         let recovery_origin = if matches!(how, Opened::Change) { None } else { match crate::project_recovery::origin(path) {
             Ok(origin) => origin,
             Err(error) => {
-                self.project_message = format!("Project was not opened: {error}");
+                self.project_message = crate::i18n::format("The project was not opened: {}", &[&error.to_string()]);
                 return false;
             }
         } };

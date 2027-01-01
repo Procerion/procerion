@@ -599,7 +599,7 @@ mod tests {
                     if wanted("add-device") {
                         let mut studio = crate::template_brewing::studio();
                         studio.runtimes = plc_catalog::RuntimeCatalog::discover(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages"));
-                        studio.picker.begin();
+                        studio.begin_add_device();
                         write("add-device", studio, &mut |studio, ctx| {
                             let models = studio.runtimes.models();
                             let _ = studio.picker.show(ctx, &models, &[], "Brewery");

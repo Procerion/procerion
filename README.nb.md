@@ -141,8 +141,9 @@ Visninger etter fagområde i skopet: menyen, og viserne i et trefasenett
 | `procerion-runtime_<versjon>_armhf.ipk` | WAGO PFC200: første installasjon fra det nettbaserte oppsettet (WBM) |
 | `procerion-runtime-<versjon>-linux-arm.zip` | WAGO PFC200: oppdateringspakken Studio tilbyr over kontrollporten |
 
-Å bygge et PLS-program krever Node.js 18 eller nyere med npm; Studio henter
-kompilatorene (STruC++ og Zig) og sjekker dem ved første bygg. Filene er ikke
+Studio henter kompilatorene (STruC++ og Zig) og sjekker dem ved første bygg, og
+på Windows også Node.js når PC-en ikke har det. På Linux og macOS må Node.js 22
+eller nyere med npm være installert. Filene er ikke
 kodesignert ennå: Windows SmartScreen kan advare, og på macOS kjører du
 `xattr -dr com.apple.quarantine <mappe>` én gang når arkivet er åpnet i Safari
 eller Finder. Utvidelser og CNC kommer som pakker fra egne utgivelser

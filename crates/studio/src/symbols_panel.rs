@@ -193,7 +193,14 @@ impl Symbols {
                 source.into(),
                 dialect,
                 cursor,
-                st_language::local_variable_info(source, cursor, dialect),
+                {
+                    let here = st_language::local_variable_info(source, cursor, dialect);
+                    // Below END_PROGRAM the document's first program is still what one looks at.
+                    match here.is_empty().then(|| source.find("END_VAR")).flatten() {
+                        Some(end) => st_language::local_variable_info(source, source[..end].chars().count(), dialect),
+                        None => here,
+                    }
+                },
             ));
         }
         ui.add(

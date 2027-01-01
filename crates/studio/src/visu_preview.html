@@ -806,16 +806,63 @@ function symbol(ctx, kind, cx, cy, size, fill, spin = 0) {
 }
 
 const alarmHeader = ['Time','Severity','Message','Status'], alarmColumns = [0, 0.17, 0.34, 0.78];
+// Where the columns stand, as visu_widgets::place_columns: the usual places while the texts fit,
+// otherwise the narrow ones get what they need and the wide one the rest. Short of room, the
+// severity becomes a coloured mark.
+function placeColumns(columns, wide, mark, needs, width, gap) {
+  const left = columns.map(start => gap + width*start);
+  const room = left.map((x, i) => (left[i + 1] ?? width) - x - gap/2);
+  if (needs.every((need, i) => need <= room[i])) return {left, room, marked:false};
+  const place = (needs, marked) => {
+    const narrow = needs.reduce((sum, need, i) => i === wide ? sum : sum + need, 0);
+    const all = Math.max(1, width - gap*(needs.length + 1)), share = Math.min(1, all*2/3/Math.max(1, narrow));
+    const room = needs.map((need, i) => i === wide ? all - narrow*share : need*share);
+    const left = [gap];
+    for (let i = 1; i < needs.length; i++) left.push(left[i - 1] + room[i - 1] + gap);
+    return {left, room, marked};
+  };
+  const placed = place(needs, false);
+  return mark !== null && placed.room[wide] < needs[wide]
+    ? place(needs.map((need, i) => i === mark ? gap : need), true) : placed;
+}
+
+// The text, cut with an ellipsis where the room ends; ctx.font is set.
+function fitted(ctx, text, room) {
+  if (ctx.measureText(text).width <= room + 0.5) return text;
+  const letters = Array.from(text);
+  let low = 0, high = letters.length;
+  while (low < high) {
+    const middle = Math.ceil((low + high)/2);
+    if (ctx.measureText(letters.slice(0, middle).join('') + '…').width <= room + 0.5) low = middle; else high = middle - 1;
+  }
+  return letters.slice(0, low).join('').trimEnd() + '…';
+}
+
 function table(ctx, width, height, header, columns, rows) {
-  const row = 22, cell = (index, column) => [6 + width*columns[column], row*(index + 0.5)];
-  header.forEach((label, column) => write(ctx, label, ...cell(0, column), 12, color.muted));
+  const row = 22, gap = 6, alarms = header.length === 4, mark = alarms ? 1 : null;
+  // The last row says how many rows there is no room for.
+  const fit = Math.max(0, Math.floor((height + 1)/row) - 1);
+  const shown = rows.length > fit ? Math.max(0, fit - 1) : rows.length, listed = rows.slice(0, shown);
+  ctx.font = '12px system-ui,sans-serif';
+  const needs = header.map((label, column) => Math.max(...[label, ...listed.map(({cells}) => String(cells[column]))]
+    .map(text => ctx.measureText(text).width)));
+  const placed = placeColumns(columns, alarms ? 2 : 0, mark, needs, width, gap);
+  const marked = column => placed.marked && column === mark;
+  const cell = (text, index, column, fill) =>
+    write(ctx, fitted(ctx, String(text), placed.room[column]), placed.left[column], row*(index + 0.5), 12, fill);
+  header.forEach((label, column) => { if (!marked(column)) cell(label, 0, column, color.muted); });
   ctx.fillStyle = color.border; ctx.fillRect(0, row, width, 1);
-  rows.forEach(({cells, highlight}, index) => {
-    if (row*(index + 2) > height + 1) return;
+  listed.forEach(({cells, highlight}, index) => {
     if (index % 2) { ctx.fillStyle = 'rgba(37,58,77,0.6)'; ctx.fillRect(0, row*(index + 1), width, row); }
-    cells.forEach((value, column) => write(ctx, value, ...cell(index + 1, column), 12,
-      highlight && highlight[0] === column ? highlight[1] : color.text));
+    cells.forEach((value, column) => {
+      const fill = highlight && highlight[0] === column ? highlight[1] : color.text;
+      if (!marked(column)) cell(value, index + 1, column, fill);
+      else if (value) box(ctx, placed.left[column], row*(index + 1) + 4, gap, row - 8, 2, fill);
+    });
   });
+  // In the colour of the first row that is left out, the most urgent of them.
+  if (shown < rows.length && fit > 0) write(ctx, '+ ' + (rows.length - shown) + ' more', gap, row*(shown + 1.5), 12,
+    rows[shown].highlight?.[1] ?? color.muted);
 }
 
 function card(ctx, kind, width, height, value) {

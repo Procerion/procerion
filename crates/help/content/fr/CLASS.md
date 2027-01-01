@@ -27,5 +27,5 @@ END_CLASS
 - Utilisez une classe pour une chose manipulée par ses méthodes (un compteur, une file, une recette) et un [[FUNCTION_BLOCK]] pour une logique qui s’exécute à chaque cycle avec des entrées et des sorties.
 - `VAR PUBLIC` rend une variable lisible de l’extérieur ; le compilateur ne vérifie pas encore `PRIVATE` et les autres mots sur les variables, donc toutes les variables sont accessibles.
 - `ABSTRACT` et `FINAL` fonctionnent comme sur les blocs fonctionnels, voir [[METHOD]]. Interfaces : [[INTERFACE]].
-- Dans Studio, une classe est un objet à part dans l’arborescence du projet (Ajouter un objet → Class …), avec ses méthodes et propriétés en dessous.
+- Dans Studio, une classe est un objet à part dans l’arborescence du projet (Ajouter un objet → Classe …), avec ses méthodes et propriétés en dessous.
 - Les classes nécessitent le runtime Procerion : la compilation transforme chaque classe en bloc fonctionnel. Une compilation pour OpenPLC s’arrête avec un message.

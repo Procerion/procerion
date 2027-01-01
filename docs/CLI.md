@@ -114,5 +114,5 @@ should be then. `test` runs the tests on this computer's Procerion Runtime, not 
 - I/O modules, couplers and KNX are read, and changed in Studio.
 - Nothing is sent to a PLC, and no passwords are read.
 - `check` needs Node.js and STruC++; `build` and `test` also need the C++ toolchain. The compiler plugin
-  fetches STruC++ and Zig the first time, as in Studio.
+  fetches STruC++ and Zig the first time, as in Studio, and on Windows also Node.js when the PC has none.
 - `PROCERION_STUDIO` names the Studio program when it does not lie beside `procerion-cli`.

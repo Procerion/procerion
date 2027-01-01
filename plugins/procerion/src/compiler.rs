@@ -3,6 +3,9 @@
 //! packed as a program package (`program.prcpkg`) with a symbol table. The build runs on a
 //! worker thread, so the adapter keeps answering. One build at a time.
 //!
+//! Node.js runs STruC++: the one on this PC, or one fetched into the tool cache from the verified
+//! release when there is none (Windows, adapter 0.11.16).
+//!
 //! Tools: STruC++ from `PROCERION_COMPILER` or the host's tool cache (installed there from the
 //! verified release on first use), and `zig c++` (Clang) from `PROCERION_ZIG` or the tool cache
 //! (installed there from the verified release on first use): for this PC itself on Windows
@@ -26,6 +29,9 @@ pub const TOOLCHAIN: &str = "procerion-strucpp";
 
 /// The Zig release `install-zig.ps1` and `install-toolchain.mjs` install.
 const ZIG: &str = "0.17.1";
+
+/// Shown when Node.js is missing and the adapter cannot fetch it.
+const NO_NODE: &str = "Node.js 22 or newer is missing. Install it from https://nodejs.org and build again.";
 
 /// This PC in the names of Zig's release archives, when the installers have a verified release
 /// for it (Windows and Linux on x86-64, Linux on ARM64, macOS).
@@ -58,7 +64,21 @@ impl Tools {
             .then_some(Self { scripts })
     }
 
-    fn strucpp(&self, cache: &Path, log: &mut String) -> Result<PathBuf, String> {
+    /// Node.js 22 or newer: this PC's, or the tool cache's, fetched there on Windows.
+    fn node(&self, cache: &Path, log: &mut String, stage: &dyn Fn(&str)) -> Result<PathBuf, String> {
+        if let Some(node) = plc_runtime_client::node::find(cache) {
+            return Ok(node);
+        }
+        if !cfg!(all(windows, target_arch = "x86_64")) {
+            return Err(procerion_i18n::tr(NO_NODE).into());
+        }
+        stage(procerion_i18n::tr("Fetching Node.js (the first build only)"));
+        log.push_str("Installing Node.js in the tool cache\n");
+        self.install("node", cache, None, log)?;
+        plc_runtime_client::node::find(cache).ok_or_else(|| procerion_i18n::tr(NO_NODE).into())
+    }
+
+    fn strucpp(&self, cache: &Path, node: &Path, log: &mut String, stage: &dyn Fn(&str)) -> Result<PathBuf, String> {
         if let Some(path) = std::env::var_os("PROCERION_COMPILER") {
             return Ok(path.into());
         }
@@ -66,17 +86,18 @@ impl Tools {
         if package.join("dist/index.js").is_file() {
             return Ok(package);
         }
+        stage(procerion_i18n::tr("Fetching STruC++ (the first build only)"));
         log.push_str("Installing STruC++ 0.8.1 in the tool cache\n");
-        self.install("strucpp", cache, log)?;
+        self.install("strucpp", cache, Some(node), log)?;
         if !package.join("dist/index.js").is_file() {
             return Err("STruC++ could not be installed; see the log".into());
         }
         Ok(package)
     }
 
-    /// Installs `tool` (`strucpp` or `zig`) in the tool cache with the verified installer in
+    /// Installs `tool` (`node`, `strucpp` or `zig`) in the tool cache with the verified installer in
     /// `scripts`: `install-<tool>.ps1` on Windows, `install-toolchain.mjs` (Node) elsewhere.
-    fn install(&self, tool: &str, cache: &Path, log: &mut String) -> Result<(), String> {
+    fn install(&self, tool: &str, cache: &Path, node: Option<&Path>, log: &mut String) -> Result<(), String> {
         let script = if cfg!(windows) {
             format!("install-{tool}.ps1")
         } else {
@@ -92,10 +113,18 @@ impl Tools {
                 .arg(cache);
             command
         } else {
-            let mut command = std::process::Command::new("node");
+            let mut command = std::process::Command::new(node.unwrap_or(Path::new("node")));
             command.arg(self.scripts.join(&script)).arg(tool).arg(cache);
             command
         };
+        // npm lies beside a fetched Node.js, which is not on the PATH.
+        if let Some(folder) = node.and_then(Path::parent).filter(|f| f.is_absolute()) {
+            let path = std::env::var_os("PATH").unwrap_or_default();
+            let folders = std::iter::once(folder.to_owned()).chain(std::env::split_paths(&path));
+            if let Ok(path) = std::env::join_paths(folders) {
+                command.env("PATH", path);
+            }
+        }
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -113,7 +142,7 @@ impl Tools {
     }
 
     /// Zig: `PROCERION_ZIG`, or the tool cache.
-    fn zig(&self, cache: &Path, log: &mut String) -> Result<PathBuf, String> {
+    fn zig(&self, cache: &Path, node: &Path, log: &mut String, stage: &dyn Fn(&str)) -> Result<PathBuf, String> {
         if let Some(path) = std::env::var_os("PROCERION_ZIG") {
             return Ok(path.into());
         }
@@ -125,8 +154,9 @@ impl Tools {
         if zig.is_file() {
             return Ok(zig);
         }
+        stage(procerion_i18n::tr("Fetching the C++ compiler Zig (the first build only, takes a few minutes)"));
         log.push_str(&format!("Installing Zig {ZIG} in the tool cache\n"));
-        self.install("zig", cache, log)?;
+        self.install("zig", cache, Some(node), log)?;
         if !zig.is_file() {
             return Err("Zig could not be installed; see the log".into());
         }
@@ -134,7 +164,7 @@ impl Tools {
     }
 
     /// The C++ compiler for `platform`.
-    fn cxx(&self, platform: &str, cache: &Path, log: &mut String) -> Result<Cxx, String> {
+    fn cxx(&self, platform: &str, cache: &Path, node: &Path, log: &mut String, stage: &dyn Fn(&str)) -> Result<Cxx, String> {
         if let Some(compiler) = std::env::var_os("PROCERION_CXX") {
             return Ok(Cxx::Gcc {
                 compiler: compiler.into(),
@@ -147,7 +177,7 @@ impl Tools {
                 ));
             }
             return Ok(Cxx::Zig {
-                zig: self.zig(cache, log)?,
+                zig: self.zig(cache, node, log, stage)?,
                 platform: platform.into(),
             });
         }
@@ -158,7 +188,7 @@ impl Tools {
         }
         if zig_host().is_some() && zig_target(platform).is_some() {
             return Ok(Cxx::Zig {
-                zig: self.zig(cache, log)?,
+                zig: self.zig(cache, node, log, stage)?,
                 platform: platform.into(),
             });
         }
@@ -287,11 +317,13 @@ fn build(tools: &Tools, job: &BuildJob, operation: &Mutex<BuildOperation>) {
     );
     let result = (|| -> Result<BuildResult, String> {
         set_stage(procerion_i18n::tr("Preparing STruC++ and the C++ compiler"));
-        let strucpp = tools.strucpp(Path::new(&job.cache), &mut log)?;
-        let cxx = tools.cxx(&target, Path::new(&job.cache), &mut log)?;
+        let cache = Path::new(&job.cache);
+        let node = tools.node(cache, &mut log, &set_stage)?;
+        let strucpp = tools.strucpp(cache, &node, &mut log, &set_stage)?;
+        let cxx = tools.cxx(&target, cache, &node, &mut log, &set_stage)?;
         log.push_str(&format!("C++ compiler: {cxx:?}\n"));
         let toolchain = Toolchain {
-            node: "node".into(),
+            node,
             strucpp,
             scripts: tools.scripts.clone(),
             cxx,

@@ -133,6 +133,7 @@ fn size_text(bytes: u64) -> String {
 }
 enum Action {
     None,
+    New,
     Open,
     Recent(PathBuf),
     Continue,
@@ -518,6 +519,7 @@ impl StartScreen {
                 .show(ui, |ui| {
                     if let Some(request) = crate::start_recent::show(ui) {
                         *action = match request {
+                            crate::start_recent::Request::New => Action::New,
                             crate::start_recent::Request::Open => Action::Open,
                             crate::start_recent::Request::Project(path) => Action::Recent(path),
                         };
@@ -1002,14 +1004,16 @@ impl StartScreen {
                     if ui.button(crate::i18n::tr("Cancel setup")).clicked() { self.step = None; self.show_details=false; }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if step < m.steps.len() {
-                        if ui.add_enabled_ui(ready, |ui| Self::primary_button(ui,"Next step ›")).inner.clicked() { self.step = Some(step + 1); }
-                    } else if ui.add_enabled_ui(ready, |ui| Self::primary_button(ui, "Create project")).inner.clicked() { *action = Action::Create; }
+                        if ui.add_enabled_ui(ready, |ui| Self::primary_button(ui, crate::i18n::tr("Next step ›"))).inner.clicked() { self.step = Some(step + 1); }
+                        // The choices are made already; the steps are for those who want others.
+                        if missing.is_empty() && ui.button(crate::i18n::tr("Create project")).on_hover_text(crate::i18n::tr("With the choices as they are; everything can be changed in the project")).clicked() { *action = Action::Create; }
+                    } else if ui.add_enabled_ui(ready, |ui| Self::primary_button(ui, crate::i18n::tr("Create project"))).inner.clicked() { *action = Action::Create; }
                     });
                 });
             } else {
                 crate::template_setup::summary(ui, &template, self.choices.as_ref().unwrap());
                 ui.add_space(15.0);
-                let button = if m.steps.is_empty() { "Create project" } else { "Configure project ›" };
+                let button = crate::i18n::tr(if m.steps.is_empty() { "Create project" } else { "Configure project ›" });
                 let missing = crate::template_setup::target_issues(&template, self.choices.as_ref().unwrap(), models);
                 let ready = if m.steps.is_empty() { crate::template_setup::readiness(ui, &missing) } else { true };
                 if ui.add_enabled_ui(ready, |ui| Self::primary_button(ui, button)).inner.clicked() {
@@ -1334,6 +1338,10 @@ impl Studio {
         let action = self.start.show(ctx, can_continue, &self.project_message, &models);
         match action {
             Action::None => {}
+            Action::New => {
+                self.start_empty_project(&models);
+                self.add_procerion_runtime();
+            }
             Action::Open => self.choose_project(),
             Action::Recent(path) => self.pending_open = Some(path),
             Action::Continue => self.start.visible = false,
@@ -1374,7 +1382,7 @@ impl Studio {
                 self.apply_project_template(prepared);
                 self.project_dirty = false;
                 self.dirty_checked = None;
-                self.project_message = crate::i18n::tr("New empty project. Use Save As to name and save it.").into();
+                self.project_message.clear();
             }
             Err(error) => {
                 self.start.visible = false;
@@ -1449,10 +1457,7 @@ impl Studio {
         self.next_device_id = self.instances.len() as u64 + 1;
         let problems = self.add_template_catalog(&prepared.catalog);
         self.select_device(self.instances.first().map(|d| d.id));
-        self.project_message = format!(
-            "Created from template: {}. Use Save As to name and save the project.",
-            prepared.name
-        );
+        self.project_message = crate::i18n::format("Created from template: {}. Use Save As to name and save the project.", &[&prepared.name]);
         if !problems.is_empty() {
             self.project_message = format!("{} {}", self.project_message, problems.join(" "));
         }
@@ -1580,7 +1585,7 @@ mod tests {
         assert!(!studio.start.visible);
         assert!(!studio.project_dirty);
         assert!(studio.instances.is_empty());
-        assert!(studio.project_message.contains("empty"), "{}", studio.project_message);
+        assert!(studio.project_message.is_empty(), "nothing to say about it: {}", studio.project_message);
     }
     /// The slideshow follows the `featured` order of the templates.
     #[test]

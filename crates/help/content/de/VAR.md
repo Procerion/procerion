@@ -23,7 +23,7 @@ END_VAR
 - `VAR_IN_OUT`: als Referenz übergeben; der Baustein liest und ändert die Variable des Aufrufers.
 - `VAR_TEMP`: temporär, beginnt bei jedem Aufruf wieder mit dem Anfangswert.
 - `VAR_GLOBAL` / `VAR_EXTERNAL`: im ganzen Projekt gemeinsam genutzt.
-- `VAR CONSTANT`: Werte, die nicht geändert werden können. `VAR RETAIN` und `VAR PERSISTENT`: Die Procerion-Runtime behält beide über Neustart, Download und Update, nach Pfad und Typ. Objekt hinzufügen → Persistent Variables … legt eine Liste `VAR_GLOBAL PERSISTENT RETAIN` an. RETAIN zurücksetzen … in der Karte Runtime der Runtime-Verbindung gibt einem gestoppten Programm wieder seine Anfangswerte, auch RETAIN und PERSISTENT, und löscht die gespeicherten Werte (Runtime v0.59.0). Eine solche Liste zeigt über dem Editor „Von der Runtime behalten“: alle RETAIN- und PERSISTENT-Variablen, die der letzte Build behält, auch in Funktionsbausteininstanzen (ihre Instanzpfade müssen nicht wie in CODESYS in der Liste stehen).
+- `VAR CONSTANT`: Werte, die nicht geändert werden können. `VAR RETAIN` und `VAR PERSISTENT`: Die Procerion-Runtime behält beide über Neustart, Download und Update, nach Pfad und Typ. Objekt hinzufügen → Persistente Variablen … legt eine Liste `VAR_GLOBAL PERSISTENT RETAIN` an. RETAIN zurücksetzen … in der Karte Runtime der Runtime-Verbindung gibt einem gestoppten Programm wieder seine Anfangswerte, auch RETAIN und PERSISTENT, und löscht die gespeicherten Werte (Runtime v0.59.0). Eine solche Liste zeigt über dem Editor „Von der Runtime behalten“: alle RETAIN- und PERSISTENT-Variablen, die der letzte Build behält, auch in Funktionsbausteininstanzen (ihre Instanzpfade müssen nicht wie in CODESYS in der Liste stehen).
 
 ## Beispiel
 

@@ -1180,7 +1180,7 @@ impl Studio {
                 }
             }
             Command::Simulate if runtime.simulation.is_some() => on(true),
-            Command::Simulate => when(runtime.can_simulate() && self.task_or_active_program()),
+            Command::Simulate => unless(self.simulate_refusal().map(str::to_owned)),
             Command::Start => when(runtime.start_stop().0),
             Command::Stop => when(runtime.start_stop().1),
             Command::Connect => State {
@@ -1329,8 +1329,7 @@ impl Studio {
                 if self.current_runtime().simulation.is_some() {
                     self.current_runtime_mut().stop_simulation();
                 } else {
-                    let project = self.project_name();
-                    self.current_runtime_mut().start_simulation(&project);
+                    self.simulate();
                 }
             }
             Command::Start => self.current_runtime_mut().start(),
@@ -1357,7 +1356,7 @@ impl Studio {
             }
             Command::IoConfiguration => self.open(Tab::Io),
             Command::DeviceDescriptions => self.open(Tab::Devices),
-            Command::AddDevice => self.picker.begin(),
+            Command::AddDevice => self.begin_add_device(),
             Command::AddPou => self.add_from_menu(device, MenuChoice::Object(Kind::Program)),
             Command::AddGvl => self.add_from_menu(device, MenuChoice::Object(Kind::Gvl)),
             Command::AddDut => self.add_from_menu(device, MenuChoice::Object(Kind::Dut)),

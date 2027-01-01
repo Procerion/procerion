@@ -73,7 +73,7 @@ lines.push("  headers are compiled into PLC programs under the runtime library e
 lines.push("- **Zig** (MIT), with libc++ and libunwind (Apache-2.0 WITH LLVM-exception): the build tool for");
 lines.push("  Linux targets, downloaded by `scripts/install-zig.ps1`. libc++ and libunwind are linked into PLC");
 lines.push("  programs built for those targets.");
-lines.push("- **Node.js** runs the build scripts and the ST language service; it is not distributed with Procerion.", "");
+lines.push("- **Node.js** runs the build scripts and the ST language service; on Windows `scripts/install-node.ps1` downloads it from nodejs.org when the PC has none; it is not distributed with Procerion.", "");
 lines.push(`## Rust crates (${crates.size})`, "");
 for (const [id, count] of [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
     lines.push(`- ${id}: ${count}`);

@@ -17,7 +17,7 @@ target in `scripts/third-party/about.toml`. Do not edit it by hand.
 - **Zig** (MIT), with libc++ and libunwind (Apache-2.0 WITH LLVM-exception): the build tool for
   Linux targets, downloaded by `scripts/install-zig.ps1`. libc++ and libunwind are linked into PLC
   programs built for those targets.
-- **Node.js** runs the build scripts and the ST language service; it is not distributed with Procerion.
+- **Node.js** runs the build scripts and the ST language service; on Windows `scripts/install-node.ps1` downloads it from nodejs.org when the PC has none; it is not distributed with Procerion.
 
 ## Rust crates (499)
 

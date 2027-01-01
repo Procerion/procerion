@@ -7,10 +7,12 @@ From an empty project to a program running on the controller: write the program,
 
 ## Steps
 
-- Create a project from a template on the start page, for example Procerion Runtime. The template adds the controller and the program `Main`.
+- Press New empty project in the start window, or choose a template. The project then has a PLC with the program `Main`; a project with nothing in it gets one the first time you press Simulate.
+- Press Example: a blinking lamp in the empty program, and then Simulate: the program is built and runs on this PC, without a PLC, and the values stand beside the variables.
+- The first build takes a few minutes, because Studio fetches the compilers (on Windows also Node.js when the PC has none). An error in the program is listed under Messages and marked on its line; correct it and press Simulate again.
 - Open `Main (PRG)` in the project tree and write the program in Structured Text. More programs, function blocks, FBD and Ladder are added with Add object.
 - Check ST checks syntax and types without building. Errors and warnings are listed under Messages and marked in the editor.
-- Connect to the controller on the device's runtime page (address, user and password). The password is not saved in the project file.
+- Connect to the controller on the device's runtime page (address, user and password). The address alone is enough, for example `192.168.1.10`. The first time, Studio shows the PLC's certificate; compare its fingerprint and choose Trust the CA and connect. The password is not saved in the project file.
 - Build compiles the program for the controller. Upload build and start sends it and starts it. Build and upload (Ctrl+F7) does both in one go when a PLC is connected.
 - Open Watch to see the values: Read live values (read only) or Read once.
 

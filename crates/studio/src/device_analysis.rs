@@ -19,7 +19,9 @@ impl Studio {
             return None;
         }
         // Include owner and scope: identical source on two devices is not the same request.
-        let key = format!("{device}:{:?}:{source}", self.active_device);
+        // The first build brings the compiler the check needs: check again then.
+        let installed = semantic::compiler_installed();
+        let key = format!("{device}:{installed}:{:?}:{source}", self.active_device);
         let checked = if device {
             self.device_semantic_owner == self.active_device
                 && self.device_semantic.source == source

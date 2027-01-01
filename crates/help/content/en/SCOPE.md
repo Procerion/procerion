@@ -84,7 +84,7 @@ The scope records variables in every cycle on the PLC, on the runtime's own cloc
 
 A scope setup can be kept with the PLC in the project as a trace: channels, task, trigger and view, but not the samples.
 
-- Add object → Trace …, or File → save the setup as a trace in the scope. The traces are under the PLC in the tree, under Traces.
+- Add object → New trace …, or File → save the setup as a trace in the scope. The traces are under the PLC in the tree, under Traces.
 - Click a trace to set the scope up that way. When the setup has changed, the bar at the top offers Save to trace and Reset.
 
 ## Black box
