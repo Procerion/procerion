@@ -17,6 +17,21 @@ new vendor integrations are added.
 - Lab verification on a WAGO PFC200 with couplers and the field bus devices described below.
 - Bugs found along the way are fixed before new features.
 
+## Next
+
+Ease of use and the look of Studio come first and go on beside the rest. The four points below are wishes
+without a finished plan yet.
+
+- **KNX configuration** in the way of ETS: topology, group addresses, devices and bus monitor. Today Studio
+  imports group addresses and runs a KNX/IP gateway on the PLC. What is possible with the makers' product files
+  has to be found out first.
+- **DALI configuration:** find and address luminaires, groups, scenes, levels and faults. Today there is a
+  function block for a line that is already addressed.
+- **More AI providers to choose from** in Studio's assistant, such as OpenAI and Grok, with the same tools and the
+  same draft for all. Today: Claude and local models through Ollama, and an MCP server for other agents.
+- **A command line inside Studio** that follows the place in the project tree, with commands such as
+  `add POU name Vent type ST`, sharing its words and its code with `procerion-cli`.
+
 ## Maintenance of running plants
 
 The next work, before new languages and protocols: functions that save time when a plant is
