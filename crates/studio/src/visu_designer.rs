@@ -1210,7 +1210,7 @@ impl Designer {
             }
             let painter = ui.painter_at(board);
             let galley = painter.layout_no_wrap(
-                widget.preset.binding.clone(),
+                crate::spelling::shown(&widget.preset.binding),
                 egui::FontId::monospace(11.),
                 Colors::HMI.text,
             );
@@ -4541,7 +4541,7 @@ fn symbol_tree(
         let contains_current = current.len() > path.len()
             && current.as_bytes()[path.len()] == b'.'
             && current[..path.len()].eq_ignore_ascii_case(&path);
-        egui::CollapsingHeader::new(format!("{name}  ({})", child.count()))
+        egui::CollapsingHeader::new(format!("{}  ({})", crate::spelling::shown(name), child.count()))
             .id_salt(("visu-symbol-node", &path))
             .default_open(prefix.is_empty() || contains_current)
             .show(ui, |ui| symbol_tree(ui, &path, child, current, picked));
@@ -4561,7 +4561,7 @@ fn symbol_leaf(
 ) {
     let selected = entry.path.eq_ignore_ascii_case(current);
     let mut text = egui::text::LayoutJob::default();
-    text.append(name, 0., egui::TextFormat::simple(egui::FontId::proportional(13.), theme::text()));
+    text.append(&crate::spelling::shown(name), 0., egui::TextFormat::simple(egui::FontId::proportional(13.), theme::text()));
     text.append(
         &entry.datatype,
         10.,

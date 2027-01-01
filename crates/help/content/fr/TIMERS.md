@@ -33,3 +33,4 @@ Un front montant sur `IN` produit sur `Q` une impulsion d’exactement `PT`, que
 ## Remarques
 
 - Déclarez une instance par temporisation et appelez-la à chaque cycle ; une temporisation non appelée ne tourne pas.
+- En Ladder, la temporisation peut se placer dans une branche parmi les contacts, ou après les branches avant la bobine. Glissez-la depuis la boîte à outils, ou utilisez **+** dans la branche.

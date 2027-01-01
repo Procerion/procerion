@@ -219,6 +219,7 @@ mod start_screen;
 mod project_tools;
 mod engineering;
 mod device_settings;
+mod spelling;
 mod startup;
 mod symbol_search;
 mod symbols_panel;
@@ -805,19 +806,19 @@ impl Studio {
                     "VAR\n    Enable, Stop, Lamp, Alarm, CounterReset, CountDown, CounterLoad : BOOL;\n    CountValue : INT;\n    AlarmElapsed : TIME;\nEND_VAR\n".into();
                 object.ladder.rungs[0].name = "Start / hold circuit".into();
                 object.ladder.rungs[0].comment="Rising edges count towards the preset. The parallel branch holds the output until Stop.".into();
-                object.ladder.rungs[0].branches[0].push(ladder::Contact { bridges: 0, parallel: Vec::new(),
+                object.ladder.rungs[0].branches[0].push(ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                     variable: "Stop".into(),
                     normally_closed: true,
                     edge: Default::default(),
                 });
                 object.ladder.rungs[0].branches.push(
                     vec![
-                        ladder::Contact { bridges: 0, parallel: Vec::new(),
+                        ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                             variable: "Lamp".into(),
                             normally_closed: false,
                             edge: Default::default(),
                         },
-                        ladder::Contact { bridges: 0, parallel: Vec::new(),
+                        ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                             variable: "Stop".into(),
                             normally_closed: true,
                             edge: Default::default(),
@@ -834,7 +835,7 @@ impl Studio {
                     comparison: None,
                     timer: None,
                     counter: None,
-                    branches: vec![vec![ladder::Contact { bridges: 0, parallel: Vec::new(),
+                    branches: vec![vec![ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                         variable: "Enable".into(),
                         normally_closed: true,
                         edge: Default::default(),
@@ -1062,6 +1063,22 @@ impl Studio {
         self.select_device(request.owner);
         self.open(Tab::Object(index));
         Ok(())
+    }
+    /// The tasks a new program of `owner` can be called from: name and how often. None when Main
+    /// writes its own CONFIGURATION, which the task settings do not change.
+    fn tasks_for_new_program(&self, owner: Option<u64>) -> Vec<String> {
+        let main = self.main_source(owner);
+        let own = st_language::lex(main, self.dialect)
+            .iter()
+            .any(|token| token.kind == st_language::Kind::Keyword && main[token.bytes.clone()].eq_ignore_ascii_case("CONFIGURATION"));
+        let runtime = match owner {
+            None => &self.runtime,
+            Some(id) => match self.instances.iter().find(|device| device.id == id) {
+                Some(device) => &device.runtime,
+                None => return Vec::new(),
+            },
+        };
+        if own { Vec::new() } else { runtime.task.tasks().iter().map(|task| format!("{} · {}", task.name, runtime::task_timing_text(task))).collect() }
     }
     fn import_ladder(&mut self, request: ladder_file::ImportRequest) -> Result<String, String> {
         request.program.validate()?;
@@ -2052,10 +2069,11 @@ impl Studio {
                             self.symbols.diagram(ui, &self.objects[index].declarations);
                         }
                     } else if self.inspector_tab == 0 {
-                        ui.checkbox(
-                            &mut self.symbols.local_only,
-                            crate::i18n::tr("Bare lokale tekstoppslag"),
-                        );
+                        // Only a choice when there is an analysis of the whole device beside the text.
+                        let analysed = [&self.device_semantic.result, &self.semantic.result].iter().any(|r| r.as_ref().is_some_and(|r| r.is_ok()));
+                        if analysed {
+                            ui.checkbox(&mut self.symbols.local_only, crate::i18n::tr("Only this program's own variables"));
+                        }
                         // Live ST and Check ST analyse the whole device: when that analysis is of
                         // the device as it is now, its symbols are shown (Studio 0.999.287; before,
                         // the panel looked only at the single-program analysis and called the
@@ -2077,7 +2095,9 @@ impl Studio {
                                 self.reveal_diagnostic(issue);
                             }
                         } else {
-                            crate::theme::note(ui, crate::i18n::tr("Local text model · Check ST enables semantic symbols"));
+                            if !analysed {
+                                crate::theme::note(ui, crate::i18n::tr("The variables of this program. Check ST also finds the blocks, types and global variables it uses."));
+                            }
                             let (source, cursor) = match self.active {
                                 Tab::Object(index)
                                     if self
@@ -2857,6 +2877,8 @@ impl Studio {
                 let (count, errors) = self.st_message_counts(ui.ctx(), None);
                 let mut requested = false;
                 let build = self.configured_build_source();
+                let written = task::program_name(&self.source).is_some();
+                self.current_runtime_mut().main_written = written;
                 // In its own scope, as for the other programs: the editor keeps its widget ids.
                 ui.scope(|ui| match build {
                     Ok(source) => self.current_runtime_mut().editor_build_ui(ui, &source, None, |ui| {
@@ -3520,6 +3542,8 @@ impl eframe::App for Studio {
             device.runtime.poll(ui);
         }
         self.simulation_tick();
+        // Names as the program spells them, wherever a path of its build is shown.
+        spelling::follow(self.current_runtime().last_artifact());
         self.runtime.trend_window(ui);
         for device in &mut self.instances {
             device.runtime.trend_window(ui);
@@ -3592,6 +3616,8 @@ impl eframe::App for Studio {
                 &self.objects,
             );
             self.object_picker.set_type_context(&source, self.dialect);
+            let tasks = self.tasks_for_new_program(owner);
+            self.object_picker.set_tasks(tasks);
         }
         let names = match self.object_picker.parent() {
             Some((parent, _)) => self.member_names(self.object_picker.owner(), parent),
@@ -3606,7 +3632,12 @@ impl eframe::App for Studio {
                 return;
             }
             let source = self.object_picker.template_source(&request);
+            let (program, task) = (request.name.clone(), self.object_picker.task());
             if self.add_object(request).is_ok() {
+                if let Some(task) = task {
+                    let main = task::program_name(&self.source).is_some();
+                    self.current_runtime_mut().task.add_call(task, &program, main);
+                }
                 if let (Some(source), Tab::Object(index)) = (source, self.active) {
                     self.objects[index].source = source;
                 }

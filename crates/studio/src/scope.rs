@@ -14,6 +14,7 @@
 //! (0.999.141, a right click in the plot) as marks on the time axis.
 use crate::scope_icons::{Glyph, IconButton};
 use crate::scope_math::{Math, MathOp};
+use crate::spelling::shown as spelled;
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke};
 use plc_runtime_client::blackbox::{
     BlackBoxChannel, BlackBoxConfig, BlackBoxList, BlackBoxRecording, BlackBoxTrigger, BLACKBOX_DELETE_METHOD,
@@ -1508,13 +1509,14 @@ fn channel_choice(ui: &mut egui::Ui, salt: impl egui::AsIdSalt, label: &str, cho
     ui.label(label);
     // A long name keeps its end, so the choices fit the side panel.
     let selected = choice.as_deref().map_or("—".to_owned(), |path| {
+        let path = spelled(path);
         let chars: Vec<char> = path.chars().collect();
-        if chars.len() > 13 { format!("…{}", chars[chars.len() - 12..].iter().collect::<String>()) } else { path.to_owned() }
+        if chars.len() > 13 { format!("…{}", chars[chars.len() - 12..].iter().collect::<String>()) } else { path }
     });
     egui::ComboBox::from_id_salt(salt).selected_text(selected).width(100.).show_ui(ui, |ui| {
         ui.selectable_value(choice, None, "—");
         for path in analog {
-            ui.selectable_value(choice, Some(path.clone()), path);
+            ui.selectable_value(choice, Some(path.clone()), spelled(path));
         }
     });
 }
@@ -2431,7 +2433,7 @@ impl Scope {
             rows.push(("Duration", time_text(last - first, last - first)));
         }
         if self.triggered {
-            let channel = self.channels.get(self.trigger.channel).map_or("", |c| c.path.as_str());
+            let channel = self.channels.get(self.trigger.channel).map_or_else(String::new, |c| spelled(&c.path));
             rows.push(("Trigger", format!("{} {} {}", channel, edge_text(self.trigger.edge), self.trigger.level)));
             if self.windows > 0 {
                 rows.push(("Windows", format!("{} · {} {}", self.windows, self.windows_lost, crate::i18n::tr("lost"))));
@@ -2584,11 +2586,11 @@ impl Scope {
             State::Idle => crate::i18n::tr("Search for a variable beside the plot, drag one here from Watch, or right-click it in a program. Then Record.").to_string(),
             State::Starting => crate::i18n::tr("Starting…").to_string(),
             State::Recording { .. } if self.triggered => {
-                let channel = self.channels.get(self.trigger.channel).map_or("", |c| c.path.as_str());
+                let channel = self.channels.get(self.trigger.channel).map_or_else(String::new, |c| spelled(&c.path));
                 let waiting = if self.trigger.source == TriggerSource::Overrun {
                     crate::i18n::tr("Armed · waiting for an overrun of the task").to_string()
                 } else {
-                    crate::i18n::format("Armed · waiting for {} {} {}", &[channel, edge_text(self.trigger.edge), &format!("{}", self.trigger.level)])
+                    crate::i18n::format("Armed · waiting for {} {} {}", &[&channel, edge_text(self.trigger.edge), &format!("{}", self.trigger.level)])
                 };
                 let shown = match self.frame_reason.as_deref() {
                     Some("auto") => format!(" · {}", crate::i18n::tr("the last window came by auto: nothing triggered")),
@@ -3612,9 +3614,9 @@ impl Scope {
             ui.label(egui::RichText::new(crate::i18n::tr("Math channel")).strong());
             egui::Grid::new(("scope-math", self.id)).num_columns(2).show(ui, |ui| {
                 let pick = |ui: &mut egui::Ui, salt: &str, value: &mut String| {
-                    egui::ComboBox::from_id_salt((salt, self.id)).selected_text(value.as_str()).width(160.).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt((salt, self.id)).selected_text(spelled(value)).width(160.).show_ui(ui, |ui| {
                         for source in &sources {
-                            ui.selectable_value(value, source.clone(), source);
+                            ui.selectable_value(value, source.clone(), spelled(source));
                         }
                     });
                 };
@@ -3772,10 +3774,10 @@ impl Scope {
                         ui.set_max_width(room);
                         ui.vertical(|ui| {
                             let name = ui
-                                .add(egui::Label::new(egui::RichText::new(&channel.path).strong()).truncate().sense(Sense::click()))
+                                .add(egui::Label::new(egui::RichText::new(spelled(&channel.path)).strong()).truncate().sense(Sense::click()))
                                     .on_hover_text(format!("{}
         {}
-        {}", channel.path, channel.kind, crate::i18n::tr("Right click or the settings button: scale, smoothing, limits and analysis over time")));
+        {}", spelled(&channel.path), channel.kind, crate::i18n::tr("Right click or the settings button: scale, smoothing, limits and analysis over time")));
                                 procerion_ui::menu::context(&name, |ui| channel_menu(ui, index, channel, value, &analog, &mut choice));
                             let what = if channel.math.is_some() {
                                 crate::i18n::format("{} · math channel", &[&channel.kind])
@@ -3870,7 +3872,7 @@ impl Scope {
                 for (index, channel) in self.channels.iter().enumerate() {
                     let get = |row: Option<usize>| row.and_then(|r| self.values.get(index)?.get(r).copied()).unwrap_or(f64::NAN);
                     let (va, vb) = (get(ia), get(ib));
-                    ui.colored_label(color(index), &channel.path);
+                    ui.colored_label(color(index), spelled(&channel.path));
                     ui.monospace(channel.text(va));
                     ui.monospace(channel.text(vb));
                     ui.monospace(if channel.kind == "BOOL" { String::new() } else { channel.text(vb - va) });
@@ -4060,7 +4062,7 @@ impl Scope {
         };
         for (index, channel) in self.channels.iter().enumerate() {
             let Some(Some(s)) = stats.get(index) else { continue };
-            ui.colored_label(color(index), &channel.path);
+            ui.colored_label(color(index), spelled(&channel.path));
             let amount = |v: f64| stat_text(&channel.kind, v);
             let frequency = s.frequency.map_or("—".to_owned(), |f| format!("{} Hz", significant(f)));
             let period = s.frequency.map_or("—".to_owned(), |f| time_text(1. / f, 1. / f));
@@ -4291,7 +4293,7 @@ impl Scope {
         for (k, &channel) in lanes.iter().enumerate() {
             let top = plot.bottom() + 6. + k as f32 * lane;
             painter.line_segment([egui::pos2(area.left(), top), egui::pos2(area.right(), top)], grid);
-            painter.text(egui::pos2(area.left() - 4., top + lane / 2.), Align2::RIGHT_CENTER, lane_name(&self.channels[channel].path), small.clone(), color(channel));
+            painter.text(egui::pos2(area.left() - 4., top + lane / 2.), Align2::RIGHT_CENTER, lane_name(&spelled(&self.channels[channel].path)), small.clone(), color(channel));
             draw(channel, top + 4., top + lane - 3., (0., 1.), true);
         }
         // The reference, faint, under the channels of the same name.
@@ -4459,7 +4461,7 @@ impl Scope {
                     let mut lines = vec![axis_time(self.seconds(self.times[row]), span)];
                     for (index, channel) in self.channels.iter().enumerate().filter(|(_, c)| c.visible) {
                         if let Some(v) = self.values.get(index).and_then(|c| c.get(row)) {
-                            lines.push(format!("{}: {}", channel.path, channel.text(*v)));
+                            lines.push(format!("{}: {}", spelled(&channel.path), channel.text(*v)));
                         }
                     }
                     // The single events first, and not more than fit beside the pointer.
@@ -4734,10 +4736,10 @@ impl Scope {
                     ui.label(egui::RichText::new("XY").strong());
                     ui.label("X");
                     let analog = self.analog();
-                    let selected = self.channels.get(self.xy_x).map(|c| c.path.clone()).unwrap_or_default();
+                    let selected = self.channels.get(self.xy_x).map(|c| spelled(&c.path)).unwrap_or_default();
                     egui::ComboBox::from_id_salt(("scope-xy", self.id)).selected_text(selected).show_ui(ui, |ui| {
                         for index in analog {
-                            ui.selectable_value(&mut self.xy_x, index, &self.channels[index].path);
+                            ui.selectable_value(&mut self.xy_x, index, spelled(&self.channels[index].path));
                         }
                     });
                     crate::theme::note(ui, crate::i18n::format("Y: the other visible channels, the samples {}", &[from]));
@@ -4790,10 +4792,10 @@ impl Scope {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(egui::RichText::new(crate::i18n::tr("Spectrogram")).strong());
                     let channel = self.spectrogram_source();
-                    let selected = channel.and_then(|c| self.channels.get(c)).map(|c| c.path.clone()).unwrap_or_default();
+                    let selected = channel.and_then(|c| self.channels.get(c)).map(|c| spelled(&c.path)).unwrap_or_default();
                     egui::ComboBox::from_id_salt(("scope-spectrogram", self.id)).selected_text(selected).show_ui(ui, |ui| {
                         for index in self.analog() {
-                            ui.selectable_value(&mut self.spectrogram_channel, index, &self.channels[index].path);
+                            ui.selectable_value(&mut self.spectrogram_channel, index, spelled(&self.channels[index].path));
                         }
                     });
                     egui::ComboBox::from_id_salt(("scope-spectrogram-size", self.id))
@@ -4856,7 +4858,7 @@ impl Scope {
         }
         value_axis(&painter, area, (y_lo, y_hi), muted);
         painter.rect_stroke(area, 0., Stroke::new(1_f32, crate::theme::border()), egui::StrokeKind::Inside);
-        painter.text(egui::pos2(area.right() - 4., area.bottom() - 4.), Align2::RIGHT_BOTTOM, format!("X: {}", self.channels[x].path), FontId::proportional(12.), color(x));
+        painter.text(egui::pos2(area.right() - 4., area.bottom() - 4.), Align2::RIGHT_BOTTOM, format!("X: {}", spelled(&self.channels[x].path)), FontId::proportional(12.), color(x));
         // Every sample while few, else every n-th: the shape stays, the drawing stays quick.
         let stride = (range.len() / 20_000).max(1);
         for &y in &ys {
@@ -5000,7 +5002,7 @@ Y {}", number_text(vx), number_text(vy)));
         }
         let legend = [(u, h.thd_u), (i, h.thd_i)];
         for (n, (channel, thd)) in legend.into_iter().enumerate() {
-            let mut text = format!("{}: THD {:.2} %", self.channels[channel].path, thd * 100.);
+            let mut text = format!("{}: THD {:.2} %", spelled(&self.channels[channel].path), thd * 100.);
             let mut tint = color(channel);
             if let Some(limit) = voltage.thd().filter(|_| n == 0) {
                 text += &format!(" (≤ {limit} %)");
@@ -5085,7 +5087,7 @@ Y {}", number_text(vx), number_text(vy)));
             }
         }
         for (k, (channel, frequency, amplitude)) in peaks.iter().enumerate() {
-            let text = format!("{}: {} Hz · {}", self.channels[*channel].path, significant(*frequency), significant(*amplitude));
+            let text = format!("{}: {} Hz · {}", spelled(&self.channels[*channel].path), significant(*frequency), significant(*amplitude));
             painter.text(egui::pos2(area.right() - 6., area.top() + 4. + k as f32 * 15.), Align2::RIGHT_TOP, text, FontId::proportional(12.), color(*channel));
         }
         if let Some(pointer) = response.hover_pos().filter(|p| area.contains(*p)) {
@@ -5094,7 +5096,7 @@ Y {}", number_text(vx), number_text(vy)));
             let bin = ((f / df).round().max(0.) as usize).min(bins - 1);
             let mut lines = vec![format!("{} Hz", significant(bin as f64 * df))];
             for (channel, amplitudes) in &spectra.channels {
-                lines.push(format!("{}: {}{}", self.channels[*channel].path, significant(shown(amplitudes[bin])), if self.fft_db { " dB" } else { "" }));
+                lines.push(format!("{}: {}{}", spelled(&self.channels[*channel].path), significant(shown(amplitudes[bin])), if self.fft_db { " dB" } else { "" }));
             }
             response.clone().on_hover_text_at_pointer(lines.join("
 "));

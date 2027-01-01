@@ -268,8 +268,28 @@ impl Studio {
             .unwrap_or_default()
     }
 
-    /// The Tools section of the project tree: every installed project tool, and tools the
-    /// project has data for although no package has them.
+    /// The installed project tools, to choose from in the ribbon. Opening one and setting it up
+    /// puts it in the project tree.
+    pub(crate) fn project_tool_menu(&mut self, ui: &mut egui::Ui) {
+        let catalog = crate::packages::discover();
+        let language = crate::i18n::code();
+        let tools: Vec<(String, String, String)> = available(&catalog)
+            .into_iter()
+            .map(|(key, package, tool)| (key, tool.name_in(language).to_owned(), package.name_in(language).to_owned()))
+            .collect();
+        if tools.is_empty() {
+            crate::theme::note(ui, crate::i18n::tr("No installed extension has a project tool. See Extensions."));
+        }
+        for (key, name, package) in tools {
+            if ui.button(name).on_hover_text(package).clicked() {
+                self.open_project_tool(&key);
+                procerion_ui::menu::close(ui);
+            }
+        }
+    }
+
+    /// The Tools section of the project tree: the project tools this project uses (those it has
+    /// data for, and those open now). The others are in the ribbon.
     pub(crate) fn project_tool_rows(&mut self, ui: &mut egui::Ui) {
         let catalog = crate::packages::discover();
         let language = crate::i18n::code();
@@ -277,6 +297,9 @@ impl Studio {
             .into_iter()
             .map(|(key, _, tool)| (key, tool.name_in(language).to_owned(), true))
             .collect();
+        rows.retain(|(key, _, _)| {
+            self.project_info.as_ref().is_some_and(|info| info.tools.contains_key(key)) || self.project_tools.running.iter().any(|r| r.key == *key)
+        });
         if let Some(info) = &self.project_info {
             for key in info.tools.keys() {
                 if !rows.iter().any(|(k, _, _)| k == key) {

@@ -237,6 +237,8 @@ pub struct RuntimePanel {
     pub task_call: usize,
     /// The task shown in Task configuration.
     pub task_selected: usize,
+    /// Main has a program of its own, so a task can call it.
+    pub main_written: bool,
     task_reveal: bool,
     artifact: Option<crate::build::Artifact>,
     build_log: String,
@@ -637,6 +639,7 @@ impl Default for RuntimePanel {
             task: crate::task::Settings::default(),
             task_call: 0,
             task_selected: 0,
+            main_written: false,
             task_reveal: false,
             artifact: None,
             build_log: crate::i18n::tr("Ingen editorbygg er kjørt.").into(),
@@ -2797,7 +2800,7 @@ impl RuntimePanel {
             .into_iter()
             .filter(|task| match program {
                 Some(program) => task.calls.iter().any(|call| call.program.eq_ignore_ascii_case(program)),
-                None => !task.calls.is_empty(),
+                None => task.calls.iter().any(|call| call.program == "@main"),
             })
             .collect()
     }
@@ -2841,7 +2844,7 @@ impl RuntimePanel {
         });
         let mut about = match &binding {
             Some((_, calls)) => calls.clone(),
-            None => crate::i18n::tr("Single-program lab task. Configure in Task configuration. Explicit CONFIGURATION in ST takes precedence. Upload replaces the application. OpenPLC v4.3.1 must be stopped first and also gets the protocol settings; the Procerion runtime swaps the program while running.").to_owned(),
+            None => crate::i18n::tr("No task calls a program yet, so a build runs the open program alone, this often. Choose the programs and how often they run under Task configuration.").to_owned(),
         };
         if let Some(config) = self.runtime_io.as_ref().filter(|config| config.enabled) {
             about.push('\n');
@@ -2859,6 +2862,7 @@ impl RuntimePanel {
                 s.capabilities.deploy && matches!(s.state, RunState::Empty | RunState::Stopped | RunState::Running | RunState::Error)
             });
         let changed = self.artifact.as_ref().is_some_and(|a| a.source != source || a.task != self.task);
+        let add_to = binding.as_ref().map(|_| self.task.name.clone());
         let task = binding.map(|(label, _)| label).unwrap_or_else(|| {
             let timing = match (program, bound.first()) {
                 (Some(_), Some(task)) => task_timing_text(task),
@@ -2872,6 +2876,12 @@ impl RuntimePanel {
             let (rect, _) = ui.allocate_exact_size(egui::vec2(14., 18.), egui::Sense::hover());
             crate::icons::paint(ui, egui::Rect::from_center_size(rect.center(), egui::vec2(13., 13.)), crate::icons::Icon::Task);
             ui.label(egui::RichText::new(task).small().color(crate::theme::muted())).on_hover_text(about);
+            if let Some(task) = add_to.filter(|_| bound.is_empty() && (program.is_some() || self.main_written)) {
+                let hint = crate::i18n::tr("A program runs only when a task calls it. This adds the call; change it under Task configuration.");
+                if ui.link(egui::RichText::new(crate::i18n::format("Run it in {}", &[&task])).small()).on_hover_text(hint).clicked() {
+                    self.task.add_call(0, program.unwrap_or("@main"), false);
+                }
+            }
             extra(ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 procerion_ui::menu::button(ui, egui::RichText::new("ST").small(), |ui| {
@@ -3346,7 +3356,7 @@ impl RuntimePanel {
                     let Some(&variable) = shown.get(index) else {
                         // In the list, but not in this build.
                         let path = &missing[index - shown.len()];
-                        let row = crate::theme::table_row(ui, &[path, "", crate::i18n::tr("Finnes ikke i dette bygget"), "", ""], &columns, index, false, false)
+                        let row = crate::theme::table_row(ui, &[&crate::spelling::shown(path), "", crate::i18n::tr("Finnes ikke i dette bygget"), "", ""], &columns, index, false, false)
                             .on_hover_text(crate::i18n::tr("The latest build has no such variable. It stays in the list for a build that has it."));
                         if remove_button(ui, &row, path) {
                             remove = Some(path.clone());
@@ -3363,7 +3373,7 @@ impl RuntimePanel {
                         value.push_str("  [F]");
                     }
                     let kind = if kind_width > 0. { variable.kind.as_str() } else { "" };
-                    let row = crate::theme::table_row(ui, &[&variable.path, kind, &value, "", ""], &columns, index, false, false);
+                    let row = crate::theme::table_row(ui, &[&crate::spelling::shown(&variable.path), kind, &value, "", ""], &columns, index, false, false);
                     if curve_width > 0. {
                         if let Some(points) = self.watch_history.get(&variable.path) {
                             let left = row.rect.left() + columns[..3].iter().sum::<f32>();
@@ -3371,7 +3381,7 @@ impl RuntimePanel {
                             curve(&ui.painter_at(area.expand(2.)), area, points, variable.kind == "BOOL");
                         }
                     }
-                    let mut hover = format!("{} · {}", variable.path, variable.kind);
+                    let mut hover = format!("{} · {}", crate::spelling::shown(&variable.path), variable.kind);
                     if let (true, Some(previous)) = (changed, previous) {
                         hover.push_str(&format!("\n{}: {}", crate::i18n::tr("Forrige verdi"), self.watch_format.display(&variable.kind, previous)));
                     }
@@ -5857,11 +5867,14 @@ pub(crate) mod tests {
         task.interval_ms = 10;
         task.calls = vec![call("POU_MPBUS")];
         panel.task.set_task(fast, task);
-        let names = |program| panel.bound_tasks(program).into_iter().map(|t| t.name).collect::<Vec<_>>();
-        assert_eq!(names(Some("pou_mpbus")), vec!["Fast"]);
-        assert_eq!(names(Some("POU_LD")), vec![panel.task.name.clone()]);
-        assert!(names(Some("Unused")).is_empty());
-        assert_eq!(names(None).len(), 2);
+        let names = |panel: &super::RuntimePanel, program| panel.bound_tasks(program).into_iter().map(|t| t.name).collect::<Vec<_>>();
+        assert_eq!(names(&panel, Some("pou_mpbus")), vec!["Fast"]);
+        assert_eq!(names(&panel, Some("POU_LD")), vec![panel.task.name.clone()]);
+        assert!(names(&panel, Some("Unused")).is_empty());
+        // The Main page: the task that calls Main, and none when it is not called.
+        assert!(names(&panel, None).is_empty());
+        panel.task.add_call(fast, "@main", true);
+        assert_eq!(names(&panel, None), vec!["Fast"]);
     }
     #[test]
     fn changed_runtime_io_blocks_upload_before_worker_dispatch() {

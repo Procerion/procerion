@@ -19,7 +19,7 @@ new vendor integrations are added.
 
 ## Next
 
-Ease of use and the look of Studio come first and go on beside the rest. The four points below are wishes
+Ease of use and the look of Studio come first and go on beside the rest. The five points below are wishes
 without a finished plan yet.
 
 - **KNX configuration** in the way of ETS: topology, group addresses, devices and bus monitor. Today Studio
@@ -31,6 +31,8 @@ without a finished plan yet.
   same draft for all. Today: Claude and local models through Ollama, and an MCP server for other agents.
 - **A command line inside Studio** that follows the place in the project tree, with commands such as
   `add POU name Vent type ST`, sharing its words and its code with `procerion-cli`.
+- **Nothing to install beside Studio:** packages for Linux (`.deb` and `.rpm`) that bring what a build needs, Node.js
+  fetched on macOS and Linux as on Windows, and builds without the internet right after installation.
 
 ## Maintenance of running plants
 

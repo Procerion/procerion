@@ -460,11 +460,21 @@ impl LdBlock {
         power: &str,
         variables: &BTreeMap<String, String>,
     ) -> Result<(String, String), String> {
+        self.statements_as(&self.instance_name(network, position), power, variables)
+    }
+
+    /// As `statements`, for a box anywhere: `instance` is what it calls, or what keeps a
+    /// function's result.
+    pub fn statements_as(
+        &self,
+        instance: &str,
+        power: &str,
+        variables: &BTreeMap<String, String>,
+    ) -> Result<(String, String), String> {
         self.check(variables)?;
         if let Some(function) = self.function() {
-            return self.function_statements(&function, network, position, power, variables);
+            return self.function_statements(&function, instance, power, variables);
         }
-        let instance = self.instance_name(network, position);
         let mut arguments = Vec::new();
         if !self.power_in.is_empty() {
             arguments.push(format!("{} := {power}", self.power_in));
@@ -507,12 +517,10 @@ impl LdBlock {
     fn function_statements(
         &self,
         function: &Interface,
-        network: usize,
-        position: usize,
+        result: &str,
         power: &str,
         variables: &BTreeMap<String, String>,
     ) -> Result<(String, String), String> {
-        let result = self.instance_name(network, position);
         let mut arguments = Vec::new();
         for pin in function.inputs() {
             if pin.name.eq_ignore_ascii_case(self.power_in.trim()) {
@@ -556,7 +564,7 @@ impl LdBlock {
         let after = if self.power_out.trim().is_empty() {
             power.to_owned()
         } else {
-            result
+            result.to_owned()
         };
         Ok((code, after))
     }
@@ -619,11 +627,14 @@ impl LdBlock {
 impl LdBlock {
     /// The instance member that drives the coils, relative to the program (none with ENO).
     pub fn power_out_path(&self, network: usize, position: usize) -> Option<String> {
+        self.power_out_of(self.instance_name(network, position))
+    }
+    /// The same for a box that calls `instance`.
+    pub fn power_out_of(&self, instance: String) -> Option<String> {
         let pin = self.power_out.trim();
         if pin.is_empty() {
             return None;
         }
-        let instance = self.instance_name(network, position);
         Some(if self.function().is_some() {
             instance
         } else {

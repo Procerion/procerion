@@ -904,7 +904,7 @@ mod tests {
                             "    Waited : TIME;\n    Level : REAL;\n",
                         ),
                         "ladder" => variables(
-                            "Start, Stop, Motor, Fan, Service, ResetService, Alarm",
+                            "Start, Stop, Motor, Fan, Pump, Service, ResetService, Alarm, Rinse",
                             "    FanTime : TIME;\n    Starts, Temperature : INT;\n",
                         ),
                         _ => variables(

@@ -33,3 +33,4 @@ Eine steigende Flanke an `IN` erzeugt an `Q` einen Impuls von genau `PT`, egal w
 ## Hinweise
 
 - Deklarieren Sie eine Instanz pro Timer und rufen Sie sie in jedem Zyklus auf; ein Timer, der nicht aufgerufen wird, läuft nicht.
+- In Ladder kann der Timer in einem Zweig zwischen den Kontakten stehen oder nach den Zweigen vor der Spule. Ziehen Sie ihn aus der Werkzeugkiste dorthin, oder verwenden Sie **+** im Zweig.

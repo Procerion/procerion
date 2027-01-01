@@ -30,3 +30,4 @@ Les compteurs comptent les fronts montants. `CTU` compte, `CTD` décompte, et `C
 
 - Le compteur réagit aux fronts ; un signal qui reste TRUE n’est compté qu’une fois.
 - Certains autres outils appellent ces entrées `RESET` et `LOAD`. La CEI 61131-3 et Procerion utilisent `R` et `LD`.
+- En Ladder, le compteur peut se placer dans une branche parmi les contacts, ou après les branches devant la bobine. Faites-le glisser depuis la boîte à outils, ou utilisez **+** dans la branche.

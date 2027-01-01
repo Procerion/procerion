@@ -689,11 +689,11 @@ impl Studio {
     pub(super) fn validate_ld_target_blocks(&self, document: &crate::ladder::Document, owner: Option<u64>) -> Result<(),String> {
         let caps=self.editor_capabilities(owner);
         for rung in document.rungs.iter().filter(|rung|rung.enabled) {
-            if let Some(counter)=&rung.counter {
+            for counter in rung.all_counters() {
                 let kind=match counter.kind {crate::ladder::CounterKind::Ctu=>"ctu",crate::ladder::CounterKind::Ctd=>"ctd",crate::ladder::CounterKind::Ctud=>"ctud"};
                 if !caps.ld_block(kind) {return Err(format!("Selected target does not support LD counter {}.",kind.to_ascii_uppercase()));}
             }
-            if let Some(timer)=&rung.timer {
+            for timer in rung.all_timers() {
                 let kind=match timer.kind {crate::ladder::TimerKind::Ton=>"ton",crate::ladder::TimerKind::Tof=>"tof",crate::ladder::TimerKind::Tp=>"tp"};
                 if !caps.ld_block(kind) {return Err(format!("Selected target does not support LD timer {}.",kind.to_ascii_uppercase()));}
             }
@@ -1187,13 +1187,13 @@ pub(crate) mod tests {
                 output: output.into(),
                 ..Default::default()
             };
-            rung.branches[0].push(crate::ladder::Contact { bridges: 0, parallel: Vec::new(),
+            rung.branches[0].push(crate::ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                 variable: "Stop".into(),
                 normally_closed: true,
                 edge: Default::default(),
             });
             rung.branches.push(
-                vec![crate::ladder::Contact { bridges: 0, parallel: Vec::new(),
+                vec![crate::ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                     variable: "Lamp".into(),
                     normally_closed: false,
                     edge: Default::default(),
@@ -1207,7 +1207,7 @@ pub(crate) mod tests {
             (crate::ladder::Edge::Falling, "FallPulse"),
             (crate::ladder::Edge::Rising, "GatedRise"),
         ] {
-            let mut contacts = vec![crate::ladder::Contact { bridges: 0, parallel: Vec::new(),
+            let mut contacts = vec![crate::ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                 variable: "Enable".into(),
                 normally_closed: false,
                 edge,
@@ -1215,7 +1215,7 @@ pub(crate) mod tests {
             if output == "GatedRise" {
                 contacts.insert(
                     0,
-                    crate::ladder::Contact { bridges: 0, parallel: Vec::new(),
+                    crate::ladder::Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                         variable: "Stop".into(),
                         normally_closed: false,
                         edge: crate::ladder::Edge::Level,

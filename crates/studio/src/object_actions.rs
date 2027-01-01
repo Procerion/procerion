@@ -404,7 +404,7 @@ fn contains_word(text: &str, name: &str) -> bool {
     text.split(|ch: char| !ch.is_alphanumeric() && ch != '_')
         .any(|word| word.eq_ignore_ascii_case(name))
 }
-fn renamed_source(object: &objects::Object, name: &str) -> Result<String, String> {
+pub(crate) fn renamed_source(object: &objects::Object, name: &str) -> Result<String, String> {
     if object.kind == objects::Kind::Gvl || object.language != objects::Language::St {
         return Ok(object.source.clone());
     }

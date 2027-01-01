@@ -76,7 +76,7 @@ pub fn chip(ctx: &egui::Context) {
                 .show(ui, |ui| {
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(&signal.path).strong());
+                        ui.label(egui::RichText::new(crate::spelling::shown(&signal.path)).strong());
                         ui.label(egui::RichText::new(&signal.kind).small().color(crate::theme::type_color()));
                     });
                     match &verdict {

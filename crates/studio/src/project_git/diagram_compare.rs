@@ -1104,7 +1104,10 @@ fn ld(
                 0.,
                 crate::theme::editor(),
             );
-            for dx in [-7., 7.] {
+            if c.is_box() {
+                p.rect_stroke(Rect::from_center_size(pos, Vec2::new(28., 30.)), 2., Stroke::new(2_f32, col), egui::StrokeKind::Inside);
+            }
+            for dx in [-7., 7.].into_iter().filter(|_| !c.is_box()) {
                 p.line_segment(
                     [pos + Vec2::new(dx, -16.), pos + Vec2::new(dx, 16.)],
                     Stroke::new(2_f32, col),
@@ -1128,7 +1131,7 @@ fn ld(
                 &key,
             )
             .on_hover_text(crate::i18n::tr("Click a changed contact to inspect its properties."));
-            label(&p, pos - Vec2::new(0., 30.), &c.variable, col);
+            label(&p, pos - Vec2::new(0., 30.), &c.caption(), col);
             label(
                 &p,
                 pos,

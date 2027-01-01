@@ -69,6 +69,30 @@ variables and does not survive a new download. A negated edge contact is rejecte
 
 Parallel coils must write a variable; a jump or a return can only be the first coil.
 
+### Timers, counters and function blocks in a branch
+
+A box can stand **in a branch**, anywhere among its contacts: a timer from 0.999.390, a counter and a
+function block or function of the project from 0.999.391 (Ladder schema 16). The contacts to the left of
+it in that branch are its input, and its output goes on to the right, so each branch can have boxes of its
+own and contacts can follow them. Ways to place one:
+
+- drag it from the toolbox into the branch, to the place where it goes;
+- the **+** at the start of the branch (or between two contacts of the selected branch) → *Add timer*, *Add
+  counter* or *Add function block*;
+- select a contact and choose the box in the ribbon or the toolbox: it comes after that contact. With
+  several branches and none of their contacts selected it goes to the end of the selected branch.
+
+It is moved, copied, cut and deleted like a contact, and set up in Properties. A copied function block gets
+an instance of its own. A box cannot stand inside a parallel connection nested in a branch; give it a
+branch of its own.
+
+The branches run from the top down. When a function block stands in one of several branches, each branch
+keeps its power before the next runs, so a block never changes what a branch above it has read.
+
+Native PLCopen LD has boxes after the branches only. In the export each box in a branch is a network of its
+own before its network, and its output goes on through a BOOL named `PLCopenLdPower_<n>`. An import gives
+those networks.
+
 ### Timers and counters
 
 - **TON, TOF, TP** with PT from 1 ms to 1 hour. The power goes to IN, Q drives the coil. ET can be bound
@@ -291,5 +315,5 @@ and `functions_in_ladder_run_on_the_procerion_runtime`.
 | Undo steps per program | 32 |
 | Search hits | 200 |
 
-Still missing: more than one timer, counter or comparison per network, comparisons of other types than
+Still missing: more than one timer, counter or comparison after the branches (boxes in the branches have no such limit), comparisons of other types than
 INT, free ST expressions in a network, and function boxes in the PLCopen exchange.

@@ -25,3 +25,4 @@ END_PROGRAM
 - Et Studio-prosjekt har et program som heter `Main`, og det er dette tasken kjører. Legg logikken der, eller kall funksjonsblokker derfra.
 - Innganger og utganger kobles med `AT %IX…`/`%QX…`-adresser, se [[VAR]].
 - Gjenbrukbar logikk hører hjemme i en [[FUNCTION_BLOCK]] eller en [[FUNCTION]], ikke i ekstra programmer.
+- «Legg til objekt → Program …» spør hvilken task det nye programmet skal kjøre i. Et program ingen task kaller, kjører bare når du bygger det alene; programsiden har da en lenke som legger det i en task.

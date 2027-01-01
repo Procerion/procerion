@@ -679,7 +679,7 @@ impl Studio {
                 }
             }
             for rung in &object.ladder.rungs {
-                for block in rung.boxes() {
+                for block in rung.all_boxes() {
                     uses.entry(pou.clone())
                         .or_default()
                         .insert(block.type_name.to_ascii_lowercase());
@@ -1217,7 +1217,7 @@ impl Studio {
                     }
                 }
                 for rung in &object.ladder.rungs {
-                    for block in rung.boxes() {
+                    for block in rung.all_boxes() {
                         mentioned.insert(block.type_name.to_ascii_lowercase());
                     }
                 }

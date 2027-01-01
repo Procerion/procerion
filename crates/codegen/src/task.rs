@@ -294,6 +294,30 @@ impl Settings {
         self.program = None;
         self.calls = calls;
     }
+    /// Lets task `index` call `program`. The first call of a project takes Main along
+    /// (`main`): until then Main ran because it was the only program, and it goes on under the
+    /// instance name it had.
+    pub fn add_call(&mut self, index: usize, program: &str, main: bool) -> bool {
+        if main && !self.has_calls() && program != "@main" {
+            self.set_calls(vec![Call { program: "@main".into(), instance: self.instance.clone() }]);
+        }
+        let instance = if program == "@main" && !self.entries().iter().any(|call| call.instance.eq_ignore_ascii_case(&self.instance)) {
+            self.instance.clone()
+        } else {
+            self.suggested_instance(program)
+        };
+        let mut calls = self.calls_of(index);
+        if index >= self.task_count() || calls.len() >= 32 {
+            return false;
+        }
+        calls.push(Call { program: program.into(), instance });
+        if index == 0 {
+            self.set_calls(calls);
+        } else {
+            self.set_calls_of(index, calls);
+        }
+        true
+    }
     pub fn suggested_instance(&self, program: &str) -> String {
         let base = if program == "@main" { "Main" } else { program };
         let base: String = base.chars().take(40).collect();
@@ -456,6 +480,24 @@ pub fn program_name(source: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn the_first_call_takes_main_along_with_the_instance_it_had() {
+        let mut task = Settings::default();
+        assert!(task.add_call(0, "Pumps", true));
+        let calls: Vec<_> = task.entries().into_iter().map(|call| (call.program, call.instance)).collect();
+        assert_eq!(calls, [("@main".to_owned(), "MainInstance".to_owned()), ("Pumps".to_owned(), "Pumps_1".to_owned())]);
+        let second = task.add_task().unwrap();
+        assert!(task.add_call(second, "Fans", true));
+        assert_eq!(task.calls_of(second).len(), 1);
+        assert_eq!(task.entries().len(), 3, "Main only once");
+        assert!(!task.add_call(7, "Fans", true));
+        // Without a Main to run there is only the program; Main can come later.
+        let mut task = Settings::default();
+        assert!(task.add_call(0, "Pumps", false) && task.add_call(0, "@main", true));
+        let calls: Vec<_> = task.entries().into_iter().map(|call| call.instance).collect();
+        assert_eq!(calls, ["Pumps_1", "MainInstance"]);
+        assert!(task.validate().is_ok());
+    }
     #[test]
     fn program_name_ignores_comments_and_function_blocks() {
         assert_eq!(super::program_name("(* PROGRAM Wrong *) FUNCTION_BLOCK Drive END_FUNCTION_BLOCK PROGRAM Main END_PROGRAM"), Some("Main".into()));

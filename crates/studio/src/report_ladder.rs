@@ -50,6 +50,18 @@ pub(super) fn render(rung: &Rung) -> String {
         for (index, contact) in series.iter().enumerate() {
             let x = 110 + index * 160;
             svg.push_str(&format!("<g data-kind=\"contact\" data-branch=\"{}\" data-contact=\"{}\"><rect x=\"{}\" y=\"{}\" width=\"48\" height=\"44\" stroke=\"none\" fill=\"{fill}\"/>",branch+1,index+1,x-24,y-22));
+            if contact.is_box() {
+                let (title, detail) = match (&contact.timer, &contact.counter) {
+                    (Some(timer), _) => (timer.kind.label().to_owned(), format!("PT {} ms", timer.preset_ms)),
+                    (_, Some(counter)) => (counter.kind.label().to_owned(), format!("PV {} · {}", counter.preset, counter.output())),
+                    _ => (contact.caption(), contact.block.as_ref().map_or(String::new(), |block| format!("{} → {}", block.power_in_label(), block.power_out_label()))),
+                };
+                svg.push_str(&format!("<rect x=\"{}\" y=\"{}\" width=\"96\" height=\"44\" fill=\"{fill}\"/>", x - 48, y - 22));
+                label(&mut svg, x, y - 4, &title);
+                label(&mut svg, x, y + 14, &detail);
+                svg.push_str("</g>");
+                continue;
+            }
             label(&mut svg, x, y - 32, &contact.variable);
             line(&mut svg, x - 10, y - 18, x - 10, y + 18);
             line(&mut svg, x + 10, y - 18, x + 10, y + 18);

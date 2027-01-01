@@ -12,6 +12,7 @@ fn check_native_networks(document: &Document, name: &str, raw_edges: bool) -> Re
     for (index, rung) in document.rungs.iter().enumerate() {
         let mut reasons = Vec::new();
         if !rung.enabled { reasons.push("disabled network".to_string()); }
+        if rung.branches.iter().flat_map(|branch| branch.iter()).any(Contact::is_box) { reasons.push("a timer, counter or function block in a branch requires portable state expansion".to_string()); }
         if raw_edges && rung.contacts().into_iter().any(|c| matches!(c.edge,Edge::Falling|Edge::FallingInitialPulse)) {
             reasons.push("falling-edge contacts require portable state expansion".to_string());
         }
@@ -117,7 +118,8 @@ fn incoming_key(n: &Node) -> Result<Vec<(String, String)>, String> {
 /// sample/pulse/history rungs, so the consumer does not choose a trigger library.
 pub fn portable_body(document: &Document, name: &str, declarations: &str) -> Result<(String, String), String> {
     document.compile(name, declarations)?;
-    let (document, declarations) = &with_block_instances(document, name, declarations)?;
+    let (document, declarations) = without_branch_boxes(document, name, declarations)?;
+    let (document, declarations) = &with_block_instances(&document, name, &declarations)?;
     let (document, declarations) = (document, declarations.as_str());
     check_native_networks(document,name,false)?;
     let edges = document.rungs.iter().flat_map(|r| r.contacts()).filter(|c| matches!(c.edge, Edge::Rising | Edge::Falling | Edge::FallingInitialPulse)).count();
@@ -135,7 +137,7 @@ pub fn portable_body(document: &Document, name: &str, declarations: &str) -> Res
             if used.insert(value.to_ascii_uppercase()) { return Ok(value); }
         }
     };
-    let level = |variable: String, closed| Contact { bridges: 0, parallel: Vec::new(), variable, normally_closed:closed, edge:Edge::Level };
+    let level = |variable: String, closed| Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(), variable, normally_closed:closed, edge:Edge::Level };
     let state_rung = |name: &str, output: String, contacts: Vec<Contact>, comment: String| Rung { uid: String::new(), label: String::new(), coils: Vec::new(),
         name:name.into(),comment,enabled:true,output,coil:Coil::Normal,comparison:None,timer:None,counter:None,block:None,more_blocks:Vec::new(),branches:vec![Branch { contacts }]
     };
@@ -171,6 +173,77 @@ pub fn portable_body(document: &Document, name: &str, declarations: &str) -> Res
     let expanded = Document { schema_version:document.schema_version,rungs };
     expanded.compile(name,&declarations)?;
     Ok((body(&expanded,name,&declarations)?,declarations))
+}
+
+/// A timer, counter or function block in a branch becomes a network of its own before its
+/// network, as native LD has boxes after the branches only: what stands to the left of it drives
+/// the box, and its output goes through a BOOL of the export (`PLCopenLdPower_<n>`) to what
+/// stands to the right. The networks run in the order the branches did.
+fn without_branch_boxes(document: &Document, name: &str, declarations: &str) -> Result<(Document, String), String> {
+    let has_box = |rung: &Rung| rung.branches.iter().flat_map(|branch| branch.iter()).any(Contact::is_box);
+    if !document.rungs.iter().any(has_box) {
+        return Ok((document.clone(), declarations.to_owned()));
+    }
+    let mut used: BTreeSet<_> = st_language::lex(declarations, st_language::Dialect::Portable).iter().map(|t| declarations[t.bytes.clone()].to_ascii_uppercase()).collect();
+    used.insert(name.to_ascii_uppercase());
+    let mut number = 0u32;
+    let mut generated = String::new();
+    let mut fresh = || loop {
+        number += 1;
+        let power = format!("PLCopenLdPower_{number}");
+        if used.insert(power.to_ascii_uppercase()) {
+            generated.push_str(&format!("    {power} : BOOL;\n"));
+            return power;
+        }
+    };
+    let mut rungs = Vec::new();
+    for original in &document.rungs {
+        let mut rung = original.clone();
+        if !has_box(&rung) {
+            rungs.push(rung);
+            continue;
+        }
+        // A jump to this network must also reach the networks before it.
+        let label = std::mem::take(&mut rung.label);
+        let start = rungs.len();
+        // A block may write what another branch reads, so each branch is then read in its turn.
+        let in_turn = rung.branches.len() > 1 && rung.branch_boxes().next().is_some();
+        for series in &mut rung.branches {
+            let mut left: Vec<Contact> = Vec::new();
+            let mut power = String::new();
+            let mut stage = |left: Vec<Contact>, mut of: Rung| {
+                let power = fresh();
+                of.name = format!("{} (branch)", original.name);
+                of.comment = "Export-only network for a box in a branch of the next network. Source project unchanged.".into();
+                of.enabled = original.enabled;
+                of.output = power.clone();
+                of.branches = vec![Branch { contacts: left }];
+                rungs.push(of);
+                power
+            };
+            for contact in std::mem::take(&mut series.contacts) {
+                if !contact.is_box() {
+                    left.push(contact);
+                    continue;
+                }
+                let of = Rung { timer: contact.timer, counter: contact.counter, block: contact.block.map(|block| *block), ..Rung::default() };
+                power = stage(std::mem::take(&mut left), of);
+                left.push(Contact::on(&power, false));
+            }
+            let only_power = left.len() == 1 && !power.is_empty() && left[0].variable == power;
+            if in_turn && !only_power {
+                let power = stage(std::mem::take(&mut left), Rung::default());
+                left.push(Contact::on(&power, false));
+            }
+            series.contacts = left;
+        }
+        rungs[start].label = label;
+        rungs.push(rung);
+    }
+    if rungs.len() > 128 {
+        return Err(format!("Program {name:?}: native LD requires {} networks with the boxes in branches as networks of their own, exceeding the limit of 128. Use ST export.", rungs.len()));
+    }
+    Ok((Document { schema_version: document.schema_version, rungs }, format!("{declarations}\nVAR\n{generated}END_VAR\n")))
 }
 
 /// A box without a declared instance gets one in the export's declarations
@@ -894,7 +967,7 @@ impl Paths<'_> {
             return Err("LD contact execution interleaves ordered rungs.".into());
         }
         self.members.insert(current);
-        chain.push(Contact { bridges: 0, parallel: Vec::new(),
+        chain.push(Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
             variable: variable(n)?,
             normally_closed: flag(n, "negated")?,
             edge: contact_edge(n, self.startup)?,
@@ -968,7 +1041,7 @@ fn nested_branches(incoming: &[u64], members: &BTreeSet<u64>, left: u64, nodes: 
     let mut tails = BTreeMap::new();
     for id in members {
         let n = nodes[id];
-        contacts.insert(*id, Contact { bridges: 0, parallel: Vec::new(), variable: variable(n)?, normally_closed: flag(n, "negated")?, edge: contact_edge(n, startup)? });
+        contacts.insert(*id, Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(), variable: variable(n)?, normally_closed: flag(n, "negated")?, edge: contact_edge(n, startup)? });
         y.insert(*id, n.one("position")?.attr("y")?.parse::<f32>().map_err(|_| "Invalid contact position")?);
         let tail = key(refs(n, nodes)?);
         if tail.contains(&left) && tail.len() > 1 {
@@ -1399,7 +1472,7 @@ pub(super) fn falling_fixture_xml() -> String {
     let decl = "VAR A,Gate,Lamp,Other:BOOL; END_VAR";
     let mut d = Document::default();
     let rung = &mut d.rungs[0]; rung.name = "Gated edge".into(); rung.output = "Lamp".into();
-    rung.branches = vec![Branch { contacts: vec![Contact { bridges: 0, parallel: Vec::new(), variable:"Gate".into(),normally_closed:false,edge:Edge::Level }, Contact { bridges: 0, parallel: Vec::new(), variable:"A".into(),normally_closed:false,edge:Edge::Rising }] }];
+    rung.branches = vec![Branch { contacts: vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(), variable:"Gate".into(),normally_closed:false,edge:Edge::Level }, Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(), variable:"A".into(),normally_closed:false,edge:Edge::Rising }] }];
     let mut second = rung.clone(); second.name = "Independent edge".into(); second.output = "Other".into(); second.branches[0].contacts.remove(0);
     d.rungs.push(second);
     let native = body(&d,"FallingLd",decl).unwrap().replace("edge=\"rising\"","edge=\"falling\"");
@@ -1411,7 +1484,7 @@ mod tests {
     use super::*;
     const DECL: &str = "VAR A,B,C,Ack,Output,Latched,NegOut:BOOL; END_VAR";
     fn contact(name: &str, closed: bool) -> Contact {
-        Contact { bridges: 0, parallel: Vec::new(),
+        Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
             variable: name.into(),
             normally_closed: closed,
             edge: Edge::Level,
@@ -1680,7 +1753,7 @@ mod tests {
             let mut d = imported[0].ladder.clone().unwrap();
             for rung in &mut d.rungs {
                 for item in &mut rung.branches[0].contacts { if item.edge != Edge::Level { item.edge = Edge::Rising; } }
-                if let Some(edge) = falling { rung.branches[0].contacts.push(Contact { bridges: 0, parallel: Vec::new(), variable:"B".into(),normally_closed:false,edge }); }
+                if let Some(edge) = falling { rung.branches[0].contacts.push(Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(), variable:"B".into(),normally_closed:false,edge }); }
             }
             if falling == Some(Edge::FallingInitialPulse) { d.schema_version=9; }
             let original=d.clone();
@@ -1728,12 +1801,12 @@ mod tests {
             for rung in &mut d.rungs {
                 let edge=rung.branches[0].contacts.last().unwrap().edge;
                 rung.branches[0].contacts.last_mut().unwrap().edge=Edge::Rising;
-                rung.branches[0].contacts.push(Contact { bridges: 0, parallel: Vec::new(),variable:"B".into(),normally_closed:false,edge});
+                rung.branches[0].contacts.push(Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"B".into(),normally_closed:false,edge});
             }
             // The first rung overwrites A; the next edge instance must sample the new A.
             d.rungs[0].output="A".into();
             let mut observation=d.rungs[1].clone(); observation.output="Lamp".into();
-            observation.branches[0].contacts=vec![Contact { bridges: 0, parallel: Vec::new(),variable:"A".into(),normally_closed:false,edge:Edge::Level}];
+            observation.branches[0].contacts=vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"A".into(),normally_closed:false,edge:Edge::Level}];
             d.rungs.push(observation);
             let original=d.clone();
             let declarations=format!("{}\nVAR B:BOOL; END_VAR",imported[0].declarations);
@@ -1826,7 +1899,7 @@ mod tests {
             let mut d=Document::default();d.schema_version=7;
             d.rungs[0].branches[0].contacts[0].variable="Enable".into();d.rungs[0].output="Stage".into();d.rungs[0].timer=Some(Timer {kind:first,preset_ms:1500,elapsed:"Elapsed1".into()});
             let mut next=d.rungs[0].clone();next.output="Lamp".into();next.name="Gated downstream timer".into();
-            next.branches[0].contacts=vec![Contact { bridges: 0, parallel: Vec::new(),variable:"Stage".into(),normally_closed:false,edge:Edge::Level},Contact { bridges: 0, parallel: Vec::new(),variable:"Gate".into(),normally_closed:false,edge:Edge::Level}];
+            next.branches[0].contacts=vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"Stage".into(),normally_closed:false,edge:Edge::Level},Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"Gate".into(),normally_closed:false,edge:Edge::Level}];
             next.timer=Some(Timer {kind:second,preset_ms:1000,elapsed:"Elapsed2".into()});d.rungs.push(next);
             let native=portable_body(&d,"TimerCascade",decl).unwrap().0;
             let xml=crate::plcopen::export_graphical(&format!("PROGRAM TimerCascade {decl} END_PROGRAM"),"2026-11-10T12:00:00Z","TimerCascade",&native).unwrap();
@@ -2109,7 +2182,7 @@ mod tests {
             let mut d=Document::default();d.schema_version=if edge==Edge::FallingInitialPulse {9}else{8};
             d.rungs[0].output="Lamp".into();d.rungs[0].coil=coil;d.rungs[0].timer=Some(Timer {kind,preset_ms:1500,elapsed:"Elapsed".into()});
             d.rungs[0].comparison=Some(Comparison {operator:CompareOp::Ge,left:"Left".into(),right:"Right".into()});
-            d.rungs[0].branches=vec![Branch {contacts:vec![Contact { bridges: 0, parallel: Vec::new(),variable:"Gate".into(),normally_closed:false,edge:Edge::Level},Contact { bridges: 0, parallel: Vec::new(),variable:"A".into(),normally_closed:false,edge:Edge::Rising}]},Branch {contacts:vec![Contact { bridges: 0, parallel: Vec::new(),variable:"B".into(),normally_closed:false,edge}]}];
+            d.rungs[0].branches=vec![Branch {contacts:vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"Gate".into(),normally_closed:false,edge:Edge::Level},Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"A".into(),normally_closed:false,edge:Edge::Rising}]},Branch {contacts:vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"B".into(),normally_closed:false,edge}]}];
             let original=d.clone();let (native,declarations)=portable_body(&d,"TimerCombined",decl).unwrap();assert_eq!(d,original);
             let xml=crate::plcopen::export_graphical(&format!("PROGRAM TimerCombined {declarations} END_PROGRAM"),"2026-11-10T12:00:00Z","TimerCombined",&native).unwrap();
             let imported=crate::plcopen_import::parse(&xml).unwrap();let model=imported[0].ladder.as_ref().unwrap();assert_eq!(model.rungs.len(),7);
@@ -2379,9 +2452,9 @@ mod tests {
             let mut d=Document::default();d.schema_version=if edge==Edge::FallingInitialPulse {9} else {8};
             let first=&mut d.rungs[0];first.name="Parallel edge set".into();first.output="Latched".into();first.coil=Coil::Set;
             first.comparison=Some(Comparison {operator:CompareOp::Ge,left:"Left".into(),right:"Right".into()});
-            first.branches=vec![Branch {contacts:vec![Contact { bridges: 0, parallel: Vec::new(),variable:"Gate".into(),normally_closed:false,edge:Edge::Level},Contact { bridges: 0, parallel: Vec::new(),variable:"A".into(),normally_closed:false,edge:Edge::Rising}]},Branch {contacts:vec![Contact { bridges: 0, parallel: Vec::new(),variable:"B".into(),normally_closed:false,edge}]}];
+            first.branches=vec![Branch {contacts:vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"Gate".into(),normally_closed:false,edge:Edge::Level},Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"A".into(),normally_closed:false,edge:Edge::Rising}]},Branch {contacts:vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"B".into(),normally_closed:false,edge}]}];
             let mut reset=Rung::default();reset.name="Reset wins".into();reset.output="Latched".into();reset.coil=Coil::Reset;
-            reset.branches=vec![Branch {contacts:vec![Contact { bridges: 0, parallel: Vec::new(),variable:"Reset".into(),normally_closed:false,edge:Edge::Level}]}];
+            reset.branches=vec![Branch {contacts:vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),variable:"Reset".into(),normally_closed:false,edge:Edge::Level}]}];
             let mut observe=reset.clone();observe.name="Observe latched value".into();observe.output="Lamp".into();observe.coil=Coil::Normal;observe.branches[0].contacts[0].variable="Latched".into();
             let mut inverted=d.rungs[0].clone();inverted.name="Independent inverted comparison".into();inverted.output="Other".into();inverted.coil=Coil::Negated;
             inverted.comparison.as_mut().unwrap().operator=CompareOp::Lt;
@@ -2518,7 +2591,7 @@ mod tests {
             let mut mixed = d.clone(); mixed.rungs.truncate(1);
             for (variable,output,coil) in [("Lamp","Latched",Coil::Set),("Reset","Latched",Coil::Reset),("Latched","Other",Coil::Normal)] {
                 let mut rung = d.rungs[1].clone(); rung.output = output.into(); rung.coil = coil;
-                rung.branches = vec![Branch { contacts:vec![Contact { bridges: 0, parallel: Vec::new(), variable:variable.into(),normally_closed:false,edge:Edge::Level }] }];
+                rung.branches = vec![Branch { contacts:vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(), variable:variable.into(),normally_closed:false,edge:Edge::Level }] }];
                 mixed.rungs.push(rung);
             }
             let decl = format!("{}\nVAR Reset,Latched:BOOL; END_VAR",imported[0].declarations);

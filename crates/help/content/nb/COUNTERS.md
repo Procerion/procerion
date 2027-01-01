@@ -30,3 +30,4 @@ Tellerne teller stigende flanker. `CTU` teller opp, `CTD` teller ned, og `CTUD` 
 
 - Telleren reagerer på flanker, så et signal som står TRUE, telles én gang.
 - Noen andre verktøy kaller inngangene `RESET` og `LOAD`. IEC 61131-3 og Procerion bruker `R` og `LD`.
+- I Ladder kan telleren stå i en gren mellom kontaktene, eller etter grenene foran spolen. Dra den dit fra verktøykassen, eller bruk **+** i grenen.

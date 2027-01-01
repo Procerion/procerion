@@ -425,10 +425,9 @@ impl Snapshot {
                             html,
                             &[
                                 format!("Branch {} / contact {}", branch + 1, contact + 1),
-                                format!(
-                                    "{} · normally closed: {} · edge: {:?}",
-                                    value.variable, value.normally_closed, value.edge
-                                ),
+                                if value.is_box() { value.summary() } else {
+                                    format!("{} · normally closed: {} · edge: {:?}", value.variable, value.normally_closed, value.edge)
+                                },
                             ],
                         );
                         if !value.parallel.is_empty() {

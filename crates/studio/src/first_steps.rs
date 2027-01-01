@@ -130,9 +130,13 @@ impl Walk {
     }
 
     pub fn click_at(&mut self, pos: egui::Pos2) {
+        self.press_at(pos, egui::PointerButton::Primary);
+    }
+
+    pub fn press_at(&mut self, pos: egui::Pos2, which: egui::PointerButton) {
         let button = |pressed| egui::Event::PointerButton {
             pos,
-            button: egui::PointerButton::Primary,
+            button: which,
             pressed,
             modifiers: egui::Modifiers::NONE,
         };
@@ -310,6 +314,45 @@ mod tests {
         runs_with_values(walk);
     }
 
+    /// A walk written in a file (`PROCERION_WALK`), one step per line, to look at a part of Studio
+    /// without building again: `click TEXT`, `right TEXT` (the other mouse button), `at X Y`, `write TEXT` (\\n is a new
+    /// line), `all TEXT` (replaces a field), `simulate`, `wait FRAMES`, `picture NAME`, `text`.
+    /// A text is a catalogue text or what stands on the screen. A step that fails is told, and
+    /// the walk goes on.
+    #[test]
+    #[ignore = "as above; follows the steps of a file"]
+    fn a_walk_from_a_file() {
+        let file = std::env::var("PROCERION_WALK").expect("PROCERION_WALK");
+        let steps = std::fs::read_to_string(file).unwrap();
+        let mut walk = start("file");
+        for step in steps
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        {
+            let (what, rest) = step.split_once(' ').unwrap_or((step, ""));
+            match what {
+                "click" | "right" => match walk.place(&t(rest)).or_else(|| walk.place(rest)) {
+                    Some(place) if what == "click" => walk.click_at(place.center()),
+                    Some(place) => walk.press_at(place.center(), egui::PointerButton::Secondary),
+                    None => println!("STEP «{step}»: not on the screen"),
+                },
+                "at" => {
+                    let (x, y) = rest.split_once(' ').unwrap();
+                    walk.click_at(egui::pos2(x.parse().unwrap(), y.parse().unwrap()));
+                }
+                "write" => walk.write(&rest.replace("\\n", "\n")),
+                "all" => replace_all(&mut walk, &rest.replace("\\n", "\n")),
+                "simulate" => simulate(&mut walk),
+                "wait" => rest_for(&mut walk, rest.parse().unwrap()),
+                "picture" => walk.picture(rest),
+                "text" => println!("{}", walk.text()),
+                _ => panic!("no step {what}"),
+            }
+        }
+        walk.studio.current_runtime_mut().stop_simulation();
+    }
+
     /// Selects everything in the focused field or editor and writes `text` in its place.
     fn replace_all(walk: &mut Walk, text: &str) {
         let hold = egui::Modifiers {
@@ -332,7 +375,7 @@ mod tests {
         walk.write(text);
     }
 
-    fn rest(walk: &mut Walk, frames: usize) {
+    fn rest_for(walk: &mut Walk, frames: usize) {
         for _ in 0..frames {
             walk.frame(vec![]);
             std::thread::sleep(std::time::Duration::from_millis(16));
@@ -375,12 +418,12 @@ mod tests {
         walk.click(&t("Indicator"));
         walk.picture("lamp");
         walk.click("…");
-        rest(&mut walk, 20);
+        rest_for(&mut walk, 20);
         walk.picture("variables");
-        walk.click("LAMP");
+        walk.click("Lamp");
         walk.picture("bound");
         walk.click(&t("Preview"));
-        rest(&mut walk, 90);
+        rest_for(&mut walk, 90);
         walk.picture("preview");
         assert!(!walk.text().contains(&t("Sample data")), "{}", walk.text());
         walk.studio.current_runtime_mut().stop_simulation();
@@ -463,7 +506,7 @@ mod tests {
         walk.click(&t("Example: a blinking lamp"));
         // With nothing filled in, the page opens with the cursor in the address.
         walk.click(&t("Koble til"));
-        rest(&mut walk, 5);
+        rest_for(&mut walk, 5);
         walk.picture("connect-without-login");
         assert!(
             walk.text().contains(&t(
@@ -475,7 +518,7 @@ mod tests {
         // The address alone is enough, with the port because this one is not the usual.
         replace_all(&mut walk, &format!("127.0.0.1:{}", plc.port));
         walk.click(&t("Koble til"));
-        rest(&mut walk, 5);
+        rest_for(&mut walk, 5);
         assert!(
             walk.text().contains(&t("Write the user name for the PLC.")),
             "{}",
@@ -492,7 +535,7 @@ mod tests {
         walk.until("the refused login", 30, |w| {
             !w.studio.current_runtime().busy()
         });
-        rest(&mut walk, 20);
+        rest_for(&mut walk, 20);
         walk.picture("wrong-password");
         // The cursor already stands in the password field.
         walk.write("made-up-for-the-test");
@@ -500,7 +543,7 @@ mod tests {
         walk.until("the connection", 30, |w| {
             w.studio.current_runtime().connected()
         });
-        rest(&mut walk, 20);
+        rest_for(&mut walk, 20);
         walk.picture("connected");
         // A large button of the ribbon has its label on two lines.
         let label = t("Bygg og last opp");
@@ -516,7 +559,7 @@ mod tests {
                 || w.studio.current_runtime().run_state_for_test()
                     == Some(plc_runtime_client::RunState::Running)
         });
-        rest(&mut walk, 20);
+        rest_for(&mut walk, 20);
         walk.picture("running");
     }
 }

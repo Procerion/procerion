@@ -892,6 +892,10 @@ pub struct Picker {
     parent: Option<(String, Kind)>,
     /// A global variable list that keeps its values: `VAR_GLOBAL PERSISTENT RETAIN` (0.999.191).
     persistent: bool,
+    /// The tasks a new program can run in; empty when the program has its own CONFIGURATION.
+    tasks: Vec<String>,
+    /// The task a new program runs in, or none: it is called later.
+    task: Option<usize>,
 }
 impl Default for Picker {
     fn default() -> Self {
@@ -919,6 +923,8 @@ impl Default for Picker {
             type_context: None,
             parent: None,
             persistent: false,
+            tasks: Vec::new(),
+            task: Some(0),
         }
     }
 }
@@ -953,6 +959,7 @@ impl Picker {
         self.fresh = true;
         self.parent = None;
         self.persistent = false;
+        self.task = Some(0);
         self.language = Language::St;
         self.dut_template = DutTemplate::default();
         self.alias_type = "INT".into();
@@ -1204,6 +1211,13 @@ impl Picker {
     pub fn owner(&self) -> Option<u64> {
         self.owner
     }
+    pub fn set_tasks(&mut self, tasks: Vec<String>) {
+        self.tasks = tasks;
+    }
+    /// The task the new object is called from: a program's, when one was chosen.
+    pub fn task(&self) -> Option<usize> {
+        self.task.filter(|task| self.kind == Kind::Program && *task < self.tasks.len())
+    }
     pub fn show(
         &mut self,
         ctx: &egui::Context,
@@ -1296,6 +1310,19 @@ impl Picker {
                     }
                 });
                 });
+                if self.kind == Kind::Program && !self.tasks.is_empty() {
+                    ui.horizontal(|ui| {
+                        field(ui, crate::i18n::tr("Runs in"));
+                        let text = |task: Option<usize>| task.and_then(|task| self.tasks.get(task)).map_or(crate::i18n::tr("No task yet"), String::as_str);
+                        let mut task = self.task;
+                        egui::ComboBox::from_id_salt("pou-task").selected_text(text(task)).width(330.).show_ui(ui, |ui| {
+                            for choice in (0..self.tasks.len()).map(Some).chain([None]) {
+                                ui.selectable_value(&mut task, choice, text(choice));
+                            }
+                        });
+                        self.task = task;
+                    });
+                }
             } else { crate::theme::note(ui, purpose(self.kind)); }
             if self.kind == Kind::Dut {
                 ui.horizontal(|ui| {
@@ -1459,7 +1486,7 @@ fn menu_items(ui: &mut egui::Ui, caps: &EditorCapabilities) -> Option<MenuChoice
 fn purpose(kind: Kind) -> &'static str {
     use crate::i18n::tr;
     match kind {
-        Kind::Program => tr("Runs by itself, as often as its task says. Add it to a task under Task configuration."),
+        Kind::Program => tr("Runs by itself, as often as its task says."),
         Kind::FunctionBlock => tr("A part you use several times, such as a pump or a valve. Each one declared keeps its own values, and a program calls it."),
         Kind::Function => tr("Works out one answer from its inputs and remembers nothing, such as a conversion."),
         Kind::Gvl => tr("Variables every program can read and write."),
@@ -1471,7 +1498,7 @@ fn purpose(kind: Kind) -> &'static str {
 }
 
 /// `base` itself when it is free, otherwise the first number after it that is.
-fn free_name(base: &str, names: &[String]) -> String {
+pub fn free_name(base: &str, names: &[String]) -> String {
     let taken = |name: &str| names.iter().any(|n| n.eq_ignore_ascii_case(name));
     if !taken(base) {
         return base.to_owned();

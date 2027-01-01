@@ -567,6 +567,16 @@ const ARC: [(f32, f32); 9] = [
 
 fn contact(d: &mut Drawing, c: &Contact, x: f32, y: f32) {
     let middle = x + CONTACT / 2.;
+    if let Some(timer) = &c.timer {
+        let frame = Rect::from_center_size(pos2(middle, y), vec2(CONTACT - 24., 34.));
+        d.line(&[pos2(x, y), pos2(frame.left(), y)]);
+        d.line(&[pos2(frame.right(), y), pos2(x + CONTACT, y)]);
+        d.line(&[frame.left_top(), frame.right_top(), frame.right_bottom(), frame.left_bottom(), frame.left_top()]);
+        d.text(pos2(middle, y - 7.), Anchor::Middle, TEXT, timer.kind.label(), frame.width() - 6.);
+        d.text(pos2(middle, y + 8.), Anchor::Middle, SMALL, &format!("PT {} ms", timer.preset_ms), frame.width() - 6.);
+        d.whole.push(frame);
+        return;
+    }
     d.line(&[pos2(x, y), pos2(middle - 7., y)]);
     d.line(&[pos2(middle + 7., y), pos2(x + CONTACT, y)]);
     for side in [-7., 7.] {
@@ -590,6 +600,14 @@ fn series(d: &mut Drawing, contacts: &[Contact], x: f32, y: f32) -> Vec2 {
     let (mut right, mut height) = (x, ROW);
     let mut next = 0;
     while let Some(c) = contacts.get(next) {
+        if let Some(b) = c.counter.as_ref().map(counter_box).or_else(|| c.block.as_deref().map(block_box)) {
+            let (on, down) = boxed(d, &b, right + 8., y);
+            d.line(&[pos2(right, y), pos2(right + 8., y)]);
+            right = on;
+            height = height.max(down + 50.);
+            next += 1;
+            continue;
+        }
         contact(d, c, right, y);
         if c.parallel.is_empty() {
             right += CONTACT;
@@ -663,13 +681,48 @@ fn boxed(d: &mut Drawing, b: &Boxed, x: f32, y: f32) -> (f32, f32) {
     d.whole.push(Rect::from_min_max(pos2(x + 6., r.top()), pos2(on - 6., r.bottom())));
     (on, r.bottom() - y)
 }
-fn boxes(rung: &Rung) -> Vec<Boxed> {
-    let given = |pins: &[(&str, &str)]| -> Vec<(String, String)> {
-        pins.iter()
+/// The pins that have a value.
+fn given(pins: &[(&str, &str)]) -> Vec<(String, String)> {
+    pins.iter()
+        .filter(|(_, v)| !v.trim().is_empty())
+        .map(|(p, v)| (p.to_string(), v.trim().to_owned()))
+        .collect()
+}
+fn counter_box(c: &crate::ladder::Counter) -> Boxed {
+    let preset = c.preset.to_string();
+    let (title, power, inputs) = match c.kind {
+        CounterKind::Ctu => ("CTU", "CU", given(&[("R", &c.control), ("PV", &preset)])),
+        CounterKind::Ctd => ("CTD", "CD", given(&[("LD", &c.control), ("PV", &preset)])),
+        CounterKind::Ctud => (
+            "CTUD",
+            "CU",
+            given(&[("CD", &c.down), ("R", &c.control), ("LD", &c.load), ("PV", &preset)]),
+        ),
+    };
+    Boxed {
+        title: title.into(),
+        power: (power.into(), c.output().into()),
+        inputs,
+        outputs: given(&[("CV", &c.value)]),
+        ..Default::default()
+    }
+}
+fn block_box(b: &crate::ladder_blocks::LdBlock) -> Boxed {
+    let pins = |map: &std::collections::BTreeMap<String, String>| {
+        map.iter()
             .filter(|(_, v)| !v.trim().is_empty())
-            .map(|(p, v)| (p.to_string(), v.trim().to_owned()))
+            .map(|(p, v)| (p.clone(), v.trim().to_owned()))
             .collect()
     };
+    Boxed {
+        title: b.type_name.trim().into(),
+        above: b.instance.trim().into(),
+        power: (b.power_in_label().into(), b.power_out_label().into()),
+        inputs: pins(&b.inputs),
+        outputs: pins(&b.outputs),
+    }
+}
+fn boxes(rung: &Rung) -> Vec<Boxed> {
     let mut all = Vec::new();
     if let Some(c) = &rung.comparison {
         all.push(Boxed {
@@ -678,25 +731,7 @@ fn boxes(rung: &Rung) -> Vec<Boxed> {
             ..Default::default()
         });
     }
-    if let Some(c) = &rung.counter {
-        let preset = c.preset.to_string();
-        let (title, power, inputs) = match c.kind {
-            CounterKind::Ctu => ("CTU", "CU", given(&[("R", &c.control), ("PV", &preset)])),
-            CounterKind::Ctd => ("CTD", "CD", given(&[("LD", &c.control), ("PV", &preset)])),
-            CounterKind::Ctud => (
-                "CTUD",
-                "CU",
-                given(&[("CD", &c.down), ("R", &c.control), ("LD", &c.load), ("PV", &preset)]),
-            ),
-        };
-        all.push(Boxed {
-            title: title.into(),
-            power: (power.into(), c.output().into()),
-            inputs,
-            outputs: given(&[("CV", &c.value)]),
-            ..Default::default()
-        });
-    }
+    all.extend(rung.counter.as_ref().map(counter_box));
     if let Some(t) = &rung.timer {
         let title = match t.kind {
             TimerKind::Ton => "TON",
@@ -712,21 +747,7 @@ fn boxes(rung: &Rung) -> Vec<Boxed> {
             ..Default::default()
         });
     }
-    for b in rung.boxes() {
-        let pins = |map: &std::collections::BTreeMap<String, String>| {
-            map.iter()
-                .filter(|(_, v)| !v.trim().is_empty())
-                .map(|(p, v)| (p.clone(), v.trim().to_owned()))
-                .collect()
-        };
-        all.push(Boxed {
-            title: b.type_name.trim().into(),
-            above: b.instance.trim().into(),
-            power: (b.power_in_label().into(), b.power_out_label().into()),
-            inputs: pins(&b.inputs),
-            outputs: pins(&b.outputs),
-        });
-    }
+    all.extend(rung.boxes().map(block_box));
     all
 }
 fn ladder(rung: &Rung) -> Drawing {

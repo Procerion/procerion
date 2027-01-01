@@ -21,6 +21,47 @@ struct View {
     preview_args_applied: bool,
     versions: std::collections::BTreeMap<String, String>,
     removal: Option<(String, String, Vec<String>)>,
+    /// The library added last: its message has a button to how the blocks are used.
+    added: Option<Package>,
+    /// The example program that lies beside a library, by the package's SHA-256.
+    examples: std::collections::BTreeMap<String, String>,
+}
+/// `Main.st` beside a library's manifest: how its blocks are used.
+fn example_program(folder: &std::path::Path) -> Option<String> {
+    let path = folder.join("Main.st");
+    (std::fs::metadata(&path).ok()?.len() <= 64 * 1024).then(|| std::fs::read_to_string(&path).ok()).flatten()
+}
+
+/// The name without the maker's: every library of the catalogue has it.
+fn short_name(name: &str) -> &str {
+    name.strip_prefix("Procerion ").unwrap_or(name)
+}
+
+/// What a library is for, in one line; the manifest's own description is longer and technical.
+fn about(manifest: &repository::Manifest) -> String {
+    let text = match manifest.id.strip_prefix("org.procerion.library.").unwrap_or_default() {
+        "signal-processing" => "Scales, filters, ramps and checks measured values.",
+        "foundation" => "Debounce, watchdog, running hours, alarm, pulses and a state machine.",
+        "control" => "Two units that take turns, such as pumps, and weekly schedules.",
+        "motion-cnc" => "Commands for axes and spindles: home, move, jog and stop.",
+        "energy.solar-pv" => "Power limits, peak shaving with a battery, and tariffs.",
+        "energy.prices" => "Electricity prices, and charging in the cheapest hours before a deadline.",
+        "data.series" => "Forecasts and other values over time: now, ahead, lowest, highest and mean.",
+        "energy.ev" => "Shares the power that is left between up to 8 car chargers.",
+        "wago-dali" => "Light control through the WAGO DALI module 753-647.",
+        "wago-mpbus" => "Belimo dampers and air volume controllers through the WAGO MP-Bus module 750-643.",
+        "wago-power" => "Voltage, current and power from the WAGO power measurement module 750-495.",
+        "wago-serial" => "Sends and receives through the WAGO serial modules 750-650 and 750-652.",
+        "sync" => "Locks for tasks that share something (mutex and semaphore).",
+        "serial" => "Opens a serial port or a network connection and sends and receives bytes.",
+        "ams-han" => "Reads the electricity meter's HAN port: power, current, voltage and energy.",
+        "mbus" => "Reads heat, water, gas and electricity meters over M-Bus.",
+        "modbus" => "Reads and writes Modbus devices (RTU and TCP), or answers as one.",
+        "ev-chargers" => "Runs a Vestel or Malmbergs EVC04 car charger over Modbus.",
+        "model-railway" => "Trains, turnouts, signals and block sections through a Z21 command station.",
+        _ => return manifest.description.clone(),
+    };
+    crate::i18n::tr(text).to_owned()
 }
 #[derive(Clone)]
 struct SourceCache {
@@ -512,6 +553,36 @@ impl Studio {
         self.objects.extend(additions);
         Ok(counts)
     }
+    /// The example beside a library as a program of its own, opened, with the libraries it uses
+    /// that the project does not have; all or nothing. Gives the names of those libraries.
+    fn add_library_example(&mut self, library: &str, text: &str, bundled: &[Package]) -> Result<Vec<String>, String> {
+        let before = self.objects.len();
+        let added = self.add_example_and_libraries(library, text, bundled);
+        if added.is_err() { self.objects.truncate(before); }
+        added
+    }
+    fn add_example_and_libraries(&mut self, library: &str, text: &str, bundled: &[Package]) -> Result<Vec<String>, String> {
+        let owner = self.active_device;
+        let mut added = Vec::new();
+        for token in st_language::lex(text, self.dialect).into_iter().filter(|token| token.kind == st_language::Kind::Identifier) {
+            let name = &text[token.bytes];
+            if self.objects.iter().any(|object| object.owner == owner && object.name.eq_ignore_ascii_case(name)) { continue; }
+            let newest = bundled.iter().filter(|package| package.manifest.exports.iter().any(|export| export.name.eq_ignore_ascii_case(name)))
+                .max_by_key(|package| version_key(&package.manifest.version));
+            if let Some(package) = newest {
+                added.extend(self.add_library_with_requirements(package, std::path::Path::new(""))?);
+                added.push(format!("{} {}", package.manifest.name, package.manifest.version));
+            }
+        }
+        let base: String = library.chars().filter(char::is_ascii_alphanumeric).collect();
+        let name = objects::free_name(&format!("{base}Example"), &self.object_names(owner));
+        let mut example = objects::Object::new(owner, "Main".into(), objects::Kind::Program, objects::Language::St, "");
+        example.source = text.to_owned();
+        let source = crate::object_actions::renamed_source(&example, &name)?;
+        self.add_object(objects::Request { owner, name, kind: objects::Kind::Program, language: objects::Language::St, return_type: String::new() })?;
+        if let Some(object) = self.objects.last_mut() { object.source = source; }
+        Ok(added)
+    }
     pub(super) fn library_view(&mut self, ui: &mut egui::Ui) {
         if let Some(client) = &mut self.library_inspection { client.poll(); }
         let id = egui::Id::unique(("library-repository", self.active_device, self.main_epoch));
@@ -581,7 +652,12 @@ impl Studio {
                 }
                 for path in paths {
                     match repository::read(&path) {
-                        Ok(package) => if !view.bundled.iter().any(|old| old.sha256 == package.sha256) { view.bundled.push(package); },
+                        Ok(package) => if !view.bundled.iter().any(|old| old.sha256 == package.sha256) {
+                            if let Some(example) = path.parent().and_then(example_program) {
+                                view.examples.insert(package.sha256.clone(), example);
+                            }
+                            view.bundled.push(package);
+                        },
                         Err(error) => view.discovery_errors.push(format!("{}: {error}", path.display())),
                     }
                 }
@@ -603,6 +679,7 @@ impl Studio {
         let mut add = None;
         let mut upgrade: Option<Package> = None;
         let mut preview = None;
+        let mut add_example = None;
         let mut open_source = None;
         let mut refresh_blocks = false;
         let mut analyse_package = None;
@@ -611,8 +688,8 @@ impl Studio {
             ui.separator();
             ui.group(|ui| {
                 if ui.button(crate::i18n::tr("← Back to libraries")).clicked() { view.remember_instance();view.preview = None; }
-                ui.heading(format!("{} · {}", package.manifest.name, package.manifest.version));
-                ui.label(&package.manifest.description);
+                ui.heading(format!("{} · {}", short_name(&package.manifest.name), package.manifest.version));
+                ui.label(about(&package.manifest)).on_hover_text(&package.manifest.description);
                 ui.label(crate::i18n::format("{} function blocks · {}", &[&(package.manifest.exports.len()).to_string(), &package.manifest.license.to_string()]));
                 if view.selected_export >= package.manifest.exports.len() { view.selected_export = 0; }
                 ui.horizontal_wrapped(|ui| {
@@ -626,8 +703,26 @@ impl Studio {
                 if let Some(export)=package.manifest.exports.get(view.selected_export) {
                     ui.separator();ui.heading(&export.name);
                     let description=help::description(&package,view.selected_export);
-                    ui.label(description.lines().next().unwrap_or(crate::i18n::tr("Function block")));
-                    ui.collapsing("Behavior and limits",|ui|{ui.label(&description);});
+                    ui.label(help::first_sentence(&description));
+                    egui::CollapsingHeader::new(crate::i18n::tr("Behavior and limits")).id_salt("library-behaviour").show(ui,|ui|{ui.label(&description);});
+                    if let Some(text) = view.examples.get(&package.sha256) {
+                        egui::CollapsingHeader::new(crate::i18n::tr("Example program")).id_salt(("library-example", &package.sha256)).default_open(true).show(ui, |ui| {
+                            ui.horizontal_wrapped(|ui| {
+                                let here = reference_label(&package, &self.objects, self.active_device).is_some();
+                                // One with VAR_EXTERNAL needs global variables of its own first.
+                                let whole = !text.contains("VAR_EXTERNAL");
+                                if whole && ui.add_enabled(here, egui::Button::new(crate::i18n::tr("Add the example as a program")))
+                                    .on_hover_text(crate::i18n::tr("A new program you can change. It runs when a task calls it, or when you build it open."))
+                                    .on_disabled_hover_text(crate::i18n::tr("Add the library to the project first.")).clicked() {
+                                    add_example = Some((short_name(&package.manifest.name).to_owned(), text.clone()));
+                                }
+                                if ui.button(crate::i18n::tr("Copy")).clicked() {
+                                    ui.ctx().copy_text(text.clone());
+                                }
+                            });
+                            show_scaffold(ui, text, self.dialect);
+                        });
+                    }
                     help::preview(ui,&package,view.selected_export,self.dialect);
                 }
                 let project_source = project_export(&package, view.selected_export, &self.objects, self.active_device);
@@ -655,7 +750,7 @@ impl Studio {
                         });
                     } else { crate::theme::note(ui, crate::i18n::tr("This target profile does not support FBD programs.")); }
                 }
-                egui::CollapsingHeader::new(crate::i18n::tr("Compiler interface")).id_salt(("library-interface", &package.sha256)).default_open(true).show(ui, |ui| {
+                egui::CollapsingHeader::new(crate::i18n::tr("Compiler interface")).id_salt(("library-interface", &package.sha256)).default_open(!view.examples.contains_key(&package.sha256)).show(ui, |ui| {
                     let inspection = view.inspection_source.as_ref().cloned().unwrap_or_else(|| inspection_source(&package));
                     match inspection {
                         Err(error) => { ui.colored_label(crate::theme::warning(), error); }
@@ -692,10 +787,10 @@ impl Studio {
                                             let scaffold = crate::library_scaffold::scaffold(&export.name, &view.instance_name, parameters);
                                             ui.horizontal_wrapped(|ui| {
                                                 if ui.add_enabled(declaration.is_ok(), egui::Button::new(crate::i18n::tr("Copy instance declaration"))).clicked() {
-                                                    ui.ctx().copy_text(declaration.as_ref().unwrap().clone());view.message = "Instance declaration copied. Paste it into a VAR section and choose a name unique to that scope.".into();
+                                                    ui.ctx().copy_text(declaration.as_ref().unwrap().clone());view.message = crate::i18n::tr("The declaration is copied. Paste it between VAR and END_VAR.").into();
                                                 }
                                                 if ui.add_enabled(scaffold.is_ok(), egui::Button::new(crate::i18n::tr("Copy ST scaffold"))).clicked() {
-                                                    ui.ctx().copy_text(scaffold.as_ref().unwrap().clone());view.message = "ST scaffold copied. Merge declarations and bind inputs/in-out variables for your program.".into();
+                                                    ui.ctx().copy_text(scaffold.as_ref().unwrap().clone());view.message = crate::i18n::tr("The example is copied. Paste it into a program and fill in the inputs.").into();
                                                 }
                                             });
                                             if let Ok(source) = &scaffold {
@@ -716,10 +811,10 @@ impl Studio {
                 });
                 egui::CollapsingHeader::new(crate::i18n::tr("ST source · read-only")).id_salt(("library-source", &package.sha256)).default_open(false).show(ui, |ui| {
                     if show_source(ui, &package, view.selected_export, self.dialect, &mut view.source_cache) {
-                        view.message = "Verified ST source copied. The library and project were not changed.".into();
+                        view.message = crate::i18n::tr("The source is copied.").into();
                     }
                 });
-                ui.collapsing("Package verification", |ui| {
+                ui.collapsing(crate::i18n::tr("Package verification"), |ui| {
                     crate::theme::note(ui, crate::i18n::format("{} · {} · namespace {}", &[&package.manifest.id.to_string(), &package.manifest.compiler.to_string(), &package.manifest.namespace.to_string()]));
                     crate::theme::note(ui, format!("SHA-256 {}", package.sha256));
                     crate::theme::note(ui, crate::i18n::tr("Namespace is descriptive; ST type names are global. Dependencies and automatic updates are not supported."));
@@ -736,7 +831,7 @@ impl Studio {
                         Installation::Missing => {
                             if ui.button(crate::i18n::tr("Install verified package")).clicked() {
                                 match package.install(&root()) {
-                                    Ok(_) => { view.message = "Installed locally. Use Add to target to reference this version.".into(); view.loaded = false; }
+                                    Ok(_) => { view.message = crate::i18n::tr("The library is installed on this computer. Add to target puts it in the project.").into(); view.loaded = false; }
                                     Err(error) => view.message = error,
                                 }
                             }
@@ -747,7 +842,18 @@ impl Studio {
             });
         }
         if !permitted { ui.label(crate::i18n::tr("This target profile does not support ST function blocks. Libraries can still be inspected and installed locally.")); }
-        if !view.message.is_empty() { ui.label(&view.message); }
+        if !view.message.is_empty() {
+            let good = view.added.is_some();
+            let (text, close) = (view.message.clone(), crate::i18n::tr("Dismiss"));
+            if procerion_ui::message(ui, if good { crate::theme::success() } else { crate::theme::info() }, &text, Some(close)) {
+                view.message.clear();
+                view.added = None;
+            } else if view.preview.is_none() {
+                if let Some(package) = view.added.clone() {
+                    if ui.link(crate::i18n::tr("How the blocks are used")).clicked() { preview = Some((package, Some(0))); }
+                }
+            }
+        }
         if !view.discovery_errors.is_empty() {
             ui.collapsing(crate::i18n::format("Library discovery issues ({})", &[&view.discovery_errors.len().to_string()]), |ui| {
                 for error in &view.discovery_errors { ui.colored_label(crate::theme::warning(), error); }
@@ -771,6 +877,8 @@ impl Studio {
                     crate::page::empty(ui, crate::icons::Icon::Library, crate::i18n::tr("No libraries match your search."), "", None);
                 }
             } else {
+            // What the library is for takes the width the other columns leave.
+            let about_width = (ui.available_width() - 500.).clamp(240., 620.);
             crate::wide_table::scroll(ui, "library-table-scroll", f32::INFINITY, |ui| {
                 egui::Grid::new("library-catalogue-table").striped(true).min_col_width(100.0).spacing([18.0, 12.0]).show(ui, |ui| {
                     crate::theme::column(ui, crate::i18n::tr("Library"));crate::theme::column(ui, crate::i18n::tr("Version"));crate::theme::column(ui, crate::i18n::tr("Blocks"));crate::theme::column(ui, crate::i18n::tr("Actions"));ui.end_row();
@@ -779,8 +887,16 @@ impl Studio {
                         let selected = view.versions.entry(id.clone()).or_insert_with(|| versions[0].sha256.clone());
                         if !versions.iter().any(|package| package.sha256 == *selected && matches_package(package,&view.query)) { *selected = versions.iter().find(|package|matches_package(package,&view.query)).unwrap().sha256.clone(); }
                         let selected_package=versions.iter().find(|package|package.sha256==*selected).unwrap();
-                        let status=if let Some(lock)=referenced.get(&id){crate::i18n::format("In project: {}",&[&lock.version])}else if installation(selected_package,&view.packages)==Installation::Exact{crate::i18n::tr("Installed").to_string()}else{crate::i18n::tr("Included").to_string()};
-                        ui.allocate_ui_with_layout(egui::vec2(240.,40.),egui::Layout::top_down(egui::Align::Min),|ui|{ui.add(egui::Label::new(&versions[0].manifest.name).truncate()).on_hover_text(&versions[0].manifest.description);crate::theme::note(ui, status);});
+                        let status=if let Some(lock)=referenced.get(&id){crate::i18n::format("In project: {}",&[&lock.version])}else if installation(selected_package,&view.packages)==Installation::Exact{crate::i18n::tr("Installed").to_string()}else{String::new()};
+                        ui.allocate_ui_with_layout(egui::vec2(about_width, 42.), egui::Layout::top_down(egui::Align::Min), |ui| {
+                            ui.set_width(about_width);
+                            ui.horizontal(|ui| {
+                                ui.label(egui::RichText::new(short_name(&versions[0].manifest.name)).strong());
+                                if referenced.contains_key(&id) { crate::theme::pill(ui, &status, crate::theme::success()); }
+                            });
+                            ui.add(egui::Label::new(egui::RichText::new(about(&selected_package.manifest)).small().color(crate::theme::muted())).wrap())
+                                .on_hover_text(&selected_package.manifest.description);
+                        });
                         egui::ComboBox::from_id_salt(("library-version", &id)).width(110.0)
                             .selected_text(&versions.iter().find(|package| package.sha256 == *selected).unwrap().manifest.version).show_ui(ui, |ui| {
                                 for package in &versions {
@@ -790,7 +906,7 @@ impl Studio {
                                 }
                             });
                         let package = versions.iter().find(|package| package.sha256 == *selected).unwrap();
-                        ui.label(package.manifest.exports.len().to_string());
+                        ui.label(package.manifest.exports.len().to_string()).on_hover_text(package.manifest.exports.iter().map(|e| e.name.as_str()).collect::<Vec<_>>().join("\n"));
                         ui.horizontal(|ui| {
                             if ui.add_enabled(permitted && !referenced.contains_key(&id) && installation(package, &view.packages) != Installation::Conflict, egui::Button::new(crate::i18n::tr("+ Add")))
                                 .on_hover_text(crate::i18n::tr("Add this verified version to the active target. No build or deployment is started.")).clicked() { add = Some(package.clone()); }
@@ -847,7 +963,7 @@ impl Studio {
                 }
                 crate::page::dialog_buttons(ui, |ui| {
                     if crate::page::danger(ui, references.is_empty(), crate::i18n::tr("Remove library")).clicked() {
-                        match self.remove_project_library(&id, &snapshot) { Ok(count) => view.message = format!("Library removed from target ({count} sources). Save the project to keep this change."), Err(error) => view.message = error }
+                        match self.remove_project_library(&id, &snapshot) { Ok(count) => { view.added = None; view.message = crate::i18n::format("The library is taken out of the project, with its {} blocks.", &[&count.to_string()]); }, Err(error) => view.message = error }
                         close = true;
                     }
                     if ui.button(crate::i18n::tr("Cancel")).clicked() { close = true; }
@@ -862,7 +978,8 @@ impl Studio {
         if let Some(package) = upgrade {
             match self.upgrade_library_with_requirements(&package, std::path::Path::new("")) {
                 Ok(((replaced, added), required)) => {
-                    view.message = format!("Library changed to {} ({replaced} blocks replaced, {added} added). Open each FBD diagram and use «Update all blocks…». Save the project to keep this change.", package.manifest.version);
+                    view.added = None;
+                    view.message = crate::i18n::format("{} is now version {}: {} blocks replaced, {} new. Diagrams that use them show «Update all blocks…».", &[short_name(&package.manifest.name), &package.manifest.version, &replaced.to_string(), &added.to_string()]);
                     if !required.is_empty() {
                         view.message = format!("{} {}", crate::i18n::format("Also added, as the library needs them: {}.", &[&required.join(", ")]), view.message);
                     }
@@ -875,12 +992,23 @@ impl Studio {
         if let Some(package) = add {
             match self.add_library_with_requirements(&package, std::path::Path::new("")) {
                 Ok(required) => {
-                    view.message = "Library added with version/hash lock and embedded source. Refreshing Project blocks…".into();
+                    view.message = crate::i18n::format("{} is in the project. Declare one of its blocks in a program and call it, or pick it from the toolbox of a diagram.", &[short_name(&package.manifest.name)]);
+                    view.added = Some(package.clone());
                     if !required.is_empty() {
                         view.message = format!("{} {}", crate::i18n::format("Also added, as the library needs them: {}.", &[&required.join(", ")]), view.message);
                     }
                     self.project_fbs.owner = self.active_device;
                     self.project_fbs.client.request(self.project_fb_source(), ui.ctx());
+                }
+                Err(error) => view.message = error,
+            }
+        }
+        if let Some((library, text)) = add_example {
+            match self.add_library_example(&library, &text, &view.bundled) {
+                Ok(added) if added.is_empty() => {}
+                Ok(added) => {
+                    self.project_message = crate::i18n::format("Also added, as the example uses them: {}.", &[&added.join(", ")]);
+                    refresh_blocks = true;
                 }
                 Err(error) => view.message = error,
             }
@@ -895,7 +1023,7 @@ impl Studio {
         if let Some((package, index)) = open_source {
             if let Some(object) = project_export(&package, index, &self.objects, self.active_device) {
                 self.open(Tab::Object(object));
-            } else { view.message = "The selected source no longer matches this package version. Refresh and review the target references.".into(); }
+            } else { view.message = crate::i18n::tr("The project has another version of this library. Choose that version to see its source.").into(); }
         }
         ui.ctx().data_mut(|data| data.insert_temp(id, view));
     }
@@ -943,6 +1071,30 @@ mod tests {
             assert!(!package.manifest.exports.is_empty());
         }
         assert_eq!(ids.len(), 19);
+    }
+    #[test]
+    fn a_library_says_what_it_is_for_and_gives_its_example_as_a_program() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let bundled: Vec<Package> = BUNDLED.iter().map(|path| repository::read(&root.join(path)).unwrap()).collect();
+        for path in BUNDLED {
+            let package = repository::read(&root.join(path)).unwrap();
+            assert_ne!(about(&package.manifest), package.manifest.description, "{path} has no line of its own");
+            for index in 0..package.manifest.exports.len() {
+                assert!(!help::first_sentence(&help::description(&package, index)).is_empty());
+            }
+            let Some(example) = example_program(root.join(path).parent().unwrap()) else { continue };
+            let mut studio = Studio::new();
+            studio.add_library_with_requirements(&package, &root).unwrap();
+            studio.add_library_example(short_name(&package.manifest.name), &example, &bundled).unwrap();
+            let object = studio.objects.last().unwrap();
+            assert!(object.name.ends_with("Example") && object.kind == objects::Kind::Program, "{}", object.name);
+            assert_eq!(task::program_name(&object.source).as_deref(), Some(object.name.as_str()), "{path}");
+            studio.add_library_example(short_name(&package.manifest.name), &example, &bundled).unwrap();
+            if path.contains("ev-chargers") {
+                assert!(studio.objects.iter().any(|o| o.name == "FB_HAN_DECODE"), "the example reads the meter too");
+            }
+            assert!(studio.objects.last().unwrap().name.ends_with("Example2"));
+        }
     }
     #[test]
     fn a_library_left_out_by_the_installer_is_not_an_error() {

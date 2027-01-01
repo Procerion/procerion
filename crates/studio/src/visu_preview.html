@@ -17,6 +17,7 @@ article.settable{cursor:pointer}dialog.entry{background:#1c2a38;color:#e8edf3;bo
 .parameters{position:absolute;left:12px;right:12px;bottom:4px;overflow-y:auto}.parameter{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;font-size:14px}.parameter>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.parameter.heading{color:#f7ab38;border-bottom:1px solid #466078;min-height:28px}.parameter .control{flex:0 0 42%;text-align:right;font-size:15px;box-sizing:border-box}.parameter button.control{font:inherit;padding:5px 8px;background:#253a4d;color:#e8edf3;border:1px solid #466078;border-radius:4px;cursor:pointer;touch-action:none}.parameter button.number,.parameter button.time{border-color:#f7ab38}.parameter button.switch.on{background:#f7ab38;color:#151f2a}.parameter button.button{text-align:center;border-color:#f7ab38}.parameter button.button.on{background:#8a6224}.parameter button:disabled{cursor:default;border-color:#466078}
 article[data-kind=numeric] p{font-size:28px;margin:12px 0}
 .status-dot{color:#f7ab38;margin-right:8px}
+.status-dot.off{color:#aebdcb}
 h2{font-size:16px;margin:0 0 6px}small{color:#aebdcb}canvas{width:100%;height:65%;display:block}
 .navigation button{position:absolute;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;margin:0;padding:0;overflow:hidden;white-space:nowrap}
 .navigation button[aria-current=page]{background:#46361f;border-color:#f7ab38;box-shadow:inset 0 0 0 1px #f7ab38}
@@ -1540,7 +1541,14 @@ for (const [widgetIndex, w] of widgets.entries()) {
     dot.setAttribute('aria-hidden','true');
     dot.textContent = '●';
     const output = document.createElement('span');
-    bindValue(w, output, 'Ready');
+    // A BOOL that is off is an empty ring, so it is not read as a warning.
+    bindValue(w, output, 'Ready', value => {
+      const shown = Array.isArray(value) ? '—' : value;
+      const off = String(shown).trim().toUpperCase() === 'FALSE';
+      output.textContent = shown;
+      dot.textContent = off ? '○' : '●';
+      dot.classList.toggle('off', off);
+    });
     value.append(dot, output);
     card.append(value);
   } else if (w.preset.kind === 'image') {

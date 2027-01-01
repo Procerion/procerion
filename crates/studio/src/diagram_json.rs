@@ -835,6 +835,15 @@ fn fill_branches(branches: Option<&mut Value>) {
             }
             if let Some(contact) = contact.as_object_mut() {
                 fill(contact, json!({ "normally_closed": false }));
+                if let Some(timer) = contact.get_mut("timer").and_then(Value::as_object_mut) {
+                    fill(timer, json!({ "kind": "TON", "preset_ms": 1000 }));
+                }
+                if let Some(counter) = contact.get_mut("counter").and_then(Value::as_object_mut) {
+                    fill(
+                        counter,
+                        json!({ "kind": "CTU", "preset": 10, "control": "", "value": "" }),
+                    );
+                }
                 fill_branches(contact.get_mut("parallel"));
             }
         }

@@ -3244,7 +3244,7 @@ impl super::Studio {
             };
             if ui
                 .selectable_label(self.device_view.catalog_open, label)
-                .on_hover_text(tr("Modulbeskrivelser, prosessbilder og tegninger fra Procerions modulkatalog (procerion-devices)."))
+                .on_hover_text(tr("Flere moduler, koblere og feltenheter enn de Studio kjenner fra før, med tegninger. Hent katalogen her, eller importer produsentens beskrivelsesfil (GSDML, ESI)."))
                 .clicked()
             {
                 self.device_view.catalog_open = !self.device_view.catalog_open;
@@ -5471,11 +5471,8 @@ impl super::Studio {
             .get_or_insert_with(Settings::read);
         let mut fetch = None;
         egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(tr("Studio kjenner de vanligste WAGO-modulene fra før. Modulkatalogen gir flere produsenter, tegninger av modulene og koblere og feltenheter å legge til i prosjektet. Du henter den én gang."));
             ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Adresse:"));
-                ui.add(crate::theme::field(&mut settings.url).desired_width(392.0));
-                ui.label(tr("Versjon:"));
-                ui.add(crate::theme::field(&mut settings.version).desired_width(82.0));
                 if ui
                     .add_enabled(!busy, egui::Button::new(tr("Hent katalog")))
                     .on_hover_text(tr("Henter katalogversjonen med Git, kontrollerer SHA-256 for hver fil og tar den i bruk. Katalogen er bare data; ingenting i den kjøres."))
@@ -5483,13 +5480,19 @@ impl super::Studio {
                 {
                     fetch = Some(settings.clone());
                 }
-                if ui.small_button(tr("Standard")).on_hover_text(tr("Adressen og versjonen denne Studio-versjonen er laget for.")).clicked() {
-                    *settings = Settings::default();
-                }
                 if busy {
                     ui.spinner();
                 }
             });
+            ui.collapsing(tr("Adresse og versjon"), |ui| ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Adresse:"));
+                ui.add(crate::theme::field(&mut settings.url).desired_width(392.0));
+                ui.label(tr("Versjon:"));
+                ui.add(crate::theme::field(&mut settings.version).desired_width(82.0));
+                if ui.small_button(tr("Standard")).on_hover_text(tr("Adressen og versjonen denne Studio-versjonen er laget for.")).clicked() {
+                    *settings = Settings::default();
+                }
+            }));
             match device_catalog::active() {
                 Some(catalog) => ui.label(crate::i18n::format(
                     "I bruk: katalog {} med {} enheter fra {} produsenter og {} busser. Moduler som ikke står i katalogen, bruker den innebygde tabellen.",

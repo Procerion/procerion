@@ -30,3 +30,4 @@ The counters count rising edges. `CTU` counts up, `CTD` counts down, and `CTUD` 
 
 - The counter reacts to edges, so a signal that stays TRUE counts once.
 - Some other tools call the inputs `RESET` and `LOAD`. IEC 61131-3 and Procerion use `R` and `LD`.
+- In Ladder the counter can stand in a branch among the contacts, or after the branches before the coil. Drag it there from the toolbox, or use **+** in the branch.

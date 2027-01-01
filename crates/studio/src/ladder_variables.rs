@@ -152,10 +152,93 @@ struct SetupField<'a> {
     literals: bool,
     required: bool,
 }
+/// The bindings of a counter; `place` tells where it stands in a branch.
+fn counter_fields<'a>(counter: &'a mut crate::ladder::Counter, place: &str, fields: &mut Vec<SetupField<'a>>) {
+    fields.push(SetupField {
+        group: "Counter · optional bindings",
+        label: format!("{place}Reset / load"),
+        value: &mut counter.control,
+        datatype: "BOOL".into(),
+        literals: true,
+        required: false,
+    });
+    fields.push(SetupField {
+        group: "Counter · optional bindings",
+        label: format!("{place}CV"),
+        value: &mut counter.value,
+        datatype: "INT".into(),
+        literals: false,
+        required: false,
+    });
+    if counter.kind == CounterKind::Ctud {
+        fields.push(SetupField {
+            group: "Counter · optional bindings",
+            label: format!("{place}CD"),
+            value: &mut counter.down,
+            datatype: "BOOL".into(),
+            literals: true,
+            required: false,
+        });
+        fields.push(SetupField {
+            group: "Counter · optional bindings",
+            label: format!("{place}LD"),
+            value: &mut counter.load,
+            datatype: "BOOL".into(),
+            literals: true,
+            required: false,
+        });
+    }
+}
+/// The instance and the pins with a value of a function block box called `name` in the list.
+fn block_fields<'a>(block: &'a mut crate::ladder_blocks::LdBlock, name: &str, fields: &mut Vec<SetupField<'a>>) {
+    let Some(interface) = crate::ladder_blocks::find(&block.type_name) else { return };
+    if !block.instance.trim().is_empty() {
+        fields.push(SetupField {
+            group: "Function blocks",
+            label: crate::i18n::format("{} · instance", &[name]),
+            value: &mut block.instance,
+            datatype: interface.name.clone(),
+            literals: false,
+            required: false,
+        });
+    }
+    for (pin, value) in block.inputs.iter_mut().filter(|(_, value)| !value.trim().is_empty()) {
+        let Some(found) = interface.pin(pin) else { continue };
+        fields.push(SetupField {
+            group: "Function blocks",
+            label: format!("{name} · {pin}"),
+            value,
+            datatype: found.datatype.to_ascii_uppercase(),
+            literals: found.direction != crate::user_fb::Direction::InOut,
+            required: false,
+        });
+    }
+    for (pin, value) in block.outputs.iter_mut().filter(|(_, value)| !value.trim().is_empty()) {
+        let Some(found) = interface.pin(pin) else { continue };
+        fields.push(SetupField {
+            group: "Function blocks",
+            label: format!("{name} · {pin} →"),
+            value,
+            datatype: found.datatype.to_ascii_uppercase(),
+            literals: false,
+            required: false,
+        });
+    }
+}
 fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
     let mut fields = Vec::new();
     for (branch, contacts) in rung.branches.iter_mut().enumerate() {
         for (contact, item) in contacts.iter_mut().enumerate() {
+            if item.is_box() {
+                let place = crate::i18n::format("Branch {} · Contact {}", &[&(branch + 1).to_string(), &(contact + 1).to_string()]);
+                if let Some(counter) = &mut item.counter {
+                    counter_fields(counter, &format!("{place} · "), &mut fields);
+                } else if let Some(block) = &mut item.block {
+                    let name = format!("{place} · {}", block.type_name.trim());
+                    block_fields(block, &name, &mut fields);
+                }
+                continue;
+            }
             for (place, value) in item.variables_mut() {
                 let label = crate::i18n::format("Branch {} · Contact {}", &[&(branch + 1).to_string(), &(contact + 1).to_string()]);
                 fields.push(SetupField {
@@ -208,76 +291,11 @@ fn setup_fields(rung: &mut Rung) -> Vec<SetupField<'_>> {
         });
     }
     if let Some(counter) = &mut rung.counter {
-        fields.push(SetupField {
-            group: "Counter · optional bindings",
-            label: "Reset / load".into(),
-            value: &mut counter.control,
-            datatype: "BOOL".into(),
-            literals: true,
-            required: false,
-        });
-        fields.push(SetupField {
-            group: "Counter · optional bindings",
-            label: "CV".into(),
-            value: &mut counter.value,
-            datatype: "INT".into(),
-            literals: false,
-            required: false,
-        });
-        if counter.kind == CounterKind::Ctud {
-            fields.push(SetupField {
-                group: "Counter · optional bindings",
-                label: "CD".into(),
-                value: &mut counter.down,
-                datatype: "BOOL".into(),
-                literals: true,
-                required: false,
-            });
-            fields.push(SetupField {
-                group: "Counter · optional bindings",
-                label: "LD".into(),
-                value: &mut counter.load,
-                datatype: "BOOL".into(),
-                literals: true,
-                required: false,
-            });
-        }
+        counter_fields(counter, "", &mut fields);
     }
     for (position, block) in rung.block.iter_mut().chain(rung.more_blocks.iter_mut()).enumerate() {
-        let Some(interface) = crate::ladder_blocks::find(&block.type_name) else { continue };
         let name = format!("{} · {}", position + 1, block.type_name.trim());
-        if !block.instance.trim().is_empty() {
-            fields.push(SetupField {
-                group: "Function blocks",
-                label: crate::i18n::format("{} · instance", &[&name.to_string()]),
-                value: &mut block.instance,
-                datatype: interface.name.clone(),
-                literals: false,
-                required: false,
-            });
-        }
-        for (pin, value) in block.inputs.iter_mut().filter(|(_, value)| !value.trim().is_empty()) {
-            let Some(found) = interface.pin(pin) else { continue };
-            fields.push(SetupField {
-                group: "Function blocks",
-                label: format!("{name} · {pin}"),
-                value,
-                datatype: found.datatype.to_ascii_uppercase(),
-                literals: found.direction != crate::user_fb::Direction::InOut,
-                required: false,
-            });
-        }
-        for (pin, value) in block.outputs.iter_mut().filter(|(_, value)| !value.trim().is_empty()) {
-            let Some(found) = interface.pin(pin) else { continue };
-            fields.push(SetupField {
-                group: "Function blocks",
-                label: format!("{name} · {pin} →"),
-                value,
-                datatype: found.datatype.to_ascii_uppercase(),
-                literals: false,
-                required: false,
-            });
-        }
+        block_fields(block, &name, &mut fields);
     }
     if let Some(timer) = &mut rung.timer {
         fields.push(SetupField {

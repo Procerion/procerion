@@ -1053,7 +1053,13 @@ pub fn paint_widget(
             };
             let size = 19_f32.min(area.height() / scale * 0.7).max(9.);
             let radius = (size * 0.33 * scale).max(2.);
-            painter.circle_filled(pos2(area.left() + radius, area.center().y), radius, colors.accent);
+            let lamp = pos2(area.left() + radius, area.center().y);
+            // A BOOL that is off is an empty ring, so it is not read as a warning.
+            if matches!(signal, WidgetSignal::Text(value) if value.trim().eq_ignore_ascii_case("FALSE")) {
+                painter.circle_stroke(lamp, radius - 0.75 * scale, Stroke::new((1.5 * scale).max(1.), colors.muted));
+            } else {
+                painter.circle_filled(lamp, radius, colors.accent);
+            }
             painter.text(
                 pos2(area.left() + radius * 2. + 8. * scale, area.center().y),
                 egui::Align2::LEFT_CENTER,

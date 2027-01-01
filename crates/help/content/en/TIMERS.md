@@ -33,3 +33,4 @@ A rising edge on `IN` gives a pulse on `Q` that lasts exactly `PT`, however long
 ## Notes
 
 - Declare one instance per timer and call it every scan; a timer that is not called does not run.
+- In Ladder the timer can stand in a branch among the contacts, or after the branches before the coil. Drag it there from the toolbox, or use **+** in the branch.

@@ -20,6 +20,8 @@ impl Edge {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Contact {
+    /// Empty when a timer, a counter or a function block stands here.
+    #[serde(default)]
     pub variable: String,
     pub normally_closed: bool,
     #[serde(default, skip_serializing_if = "Edge::is_level")]
@@ -27,6 +29,17 @@ pub struct Contact {
     /// How many of the contacts after this one its parallel branches also go round (schema 12).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub bridges: usize,
+    /// A timer in the contact's place: the power from the left is its IN, and Q goes on to the
+    /// right (schema 15). Only in a network's own branches, not inside a nested connection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timer: Option<Timer>,
+    /// A counter in the contact's place: the power from the left is its CU (CD for CTD), and its
+    /// output goes on to the right (schema 16).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub counter: Option<Counter>,
+    /// A function block or a function of the project in the contact's place (schema 16).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub block: Option<Box<crate::ladder_blocks::LdBlock>>,
     /// Series branches in parallel with this contact and the `bridges` contacts after it: a
     /// nested parallel connection (IEC 61131-3 table 73; schema 12). Last, for TOML.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -43,6 +56,53 @@ impl Contact {
     /// A level contact on a variable.
     pub fn on(variable: &str, normally_closed: bool) -> Self {
         Self { variable: variable.into(), normally_closed, ..Self::default() }
+    }
+    /// A timer standing in a branch.
+    pub fn of_timer(kind: TimerKind) -> Self {
+        Self { timer: Some(Timer { kind, preset_ms: 1000, elapsed: String::new() }), ..Self::default() }
+    }
+    /// A counter standing in a branch.
+    pub fn of_counter(kind: CounterKind) -> Self {
+        Self { counter: Some(Counter { kind, preset: 10, control: String::new(), value: String::new(), down: String::new(), load: String::new(), lower_output: false }), ..Self::default() }
+    }
+    /// A function block standing in a branch.
+    pub fn of_block(block: crate::ladder_blocks::LdBlock) -> Self {
+        Self { block: Some(Box::new(block)), ..Self::default() }
+    }
+    /// Whether a timer, a counter or a function block stands here, and not a contact.
+    pub fn is_box(&self) -> bool {
+        self.timer.is_some() || self.counter.is_some() || self.block.is_some()
+    }
+    /// What it is called in lists and drawings: its variable, or the box and its value.
+    pub fn caption(&self) -> String {
+        if let Some(timer) = &self.timer {
+            format!("{} {} ms", timer.kind.label(), timer.preset_ms)
+        } else if let Some(counter) = &self.counter {
+            format!("{} PV {}", counter.kind.label(), counter.preset)
+        } else if let Some(block) = &self.block {
+            block.type_name.trim().to_owned()
+        } else {
+            self.variable.clone()
+        }
+    }
+    /// The same with everything set on the box, for reports and searches.
+    pub fn summary(&self) -> String {
+        match (&self.counter, &self.block) {
+            (Some(counter), _) => counter.summary(),
+            (_, Some(block)) => block.summary(),
+            _ => self.caption(),
+        }
+    }
+    /// What the box at this place shows online, relative to the program.
+    pub fn online_path(&self, network: usize, branch: usize, at: usize) -> Option<String> {
+        if self.timer.is_some() {
+            Some(format!("{}.ET", branch_timer_name(network, branch, at)))
+        } else if self.counter.is_some() {
+            Some(format!("{}.CV", branch_counter_name(network, branch, at)))
+        } else {
+            let block = self.block.as_deref()?;
+            block.power_out_of(branch_block_name(network, branch, at, block))
+        }
     }
     /// The contacts in this contact's parallel branches, at every depth, with where each sits
     /// below it (for messages), e.g. "parallel 1, contact 2".
@@ -113,6 +173,24 @@ impl Contact {
 /// Checks the nested parallel connections of a series of contacts.
 pub fn check_nesting(contacts: &[Contact], depth: usize) -> Result<(), String> {
     for (index, contact) in contacts.iter().enumerate() {
+        if contact.is_box() {
+            if depth > 0 || !contact.parallel.is_empty() || contacts[..index].iter().enumerate().any(|(at, around)| !around.parallel.is_empty() && at + around.bridges >= index) {
+                return Err(procerion_i18n::tr("A timer, counter or function block stands in a branch of the network, not inside a parallel connection in it. Give it a branch of its own.").into());
+            }
+            let boxes = [contact.timer.is_some(), contact.counter.is_some(), contact.block.is_some()].into_iter().filter(|there| *there).count();
+            if boxes > 1 || !contact.variable.is_empty() || contact.normally_closed || contact.edge != Edge::Level {
+                return Err(procerion_i18n::tr("One place in a branch holds a contact, a timer, a counter or a function block, not more than one.").into());
+            }
+            if contact.timer.as_ref().is_some_and(|timer| !(1..=3_600_000).contains(&timer.preset_ms) || !timer.elapsed.is_empty()) {
+                return Err(procerion_i18n::tr("A timer in a branch has a time of 1..3600000 ms.").into());
+            }
+            if contact.counter.as_ref().is_some_and(|counter| !counter.fits()) {
+                return Err(procerion_i18n::tr("A counter in a branch has a preset of 1..32767 and bindings of at most 128 characters.").into());
+            }
+            if contact.block.as_ref().is_some_and(|block| !block_fits(block)) {
+                return Err(procerion_i18n::tr("A function block box has at most 64 pin values of at most 256 characters.").into());
+            }
+        }
         if contact.parallel.is_empty() {
             if contact.bridges != 0 {
                 return Err(procerion_i18n::tr("Only a contact with parallel branches can go round the contacts after it.").into());
@@ -311,6 +389,73 @@ impl Counter {
             "Q"
         }
     }
+    /// The pin the power goes to.
+    pub fn input(&self) -> &'static str {
+        if self.kind == CounterKind::Ctd { "CD" } else { "CU" }
+    }
+    /// The name of `control`: R, or LD for a CTD.
+    pub fn control_label(&self) -> &'static str {
+        if self.kind == CounterKind::Ctd { "LD" } else { "R" }
+    }
+    /// Whether its preset and bindings are ones a counter can have.
+    pub fn fits(&self) -> bool {
+        (1..=32767).contains(&self.preset)
+            && [&self.control, &self.value, &self.down, &self.load].iter().all(|value| value.len() <= 128)
+            && (self.kind == CounterKind::Ctud || (self.down.is_empty() && self.load.is_empty() && !self.lower_output))
+    }
+    /// The bound pins with their variables, as a box shows them.
+    pub fn lines(&self) -> Vec<(&'static str, &str)> {
+        [("CD", &self.down), (self.control_label(), &self.control), ("LD", &self.load), ("CV", &self.value)]
+            .into_iter()
+            .map(|(pin, value)| (pin, value.trim()))
+            .filter(|(_, value)| !value.is_empty())
+            .collect()
+    }
+    /// One line about it: `CTU PV 10 · R: Reset · CV → Count`.
+    pub fn summary(&self) -> String {
+        let mut text = format!("{} PV {}", self.kind.label(), self.preset);
+        for (pin, value) in self.lines() {
+            text.push_str(&if pin == "CV" { format!(" · CV → {value}") } else { format!(" · {pin}: {value}") });
+        }
+        text
+    }
+    /// The call of `instance` with `condition` as its count input, and its output.
+    fn statements(&self, instance: &str, condition: &str, variables: &std::collections::BTreeMap<String, String>) -> Result<(String, String), String> {
+        let bool_input = |name: &str| -> Result<String, String> {
+            let name = name.trim();
+            if name.is_empty() || name.eq_ignore_ascii_case("FALSE") {
+                Ok("FALSE".into())
+            } else if name.eq_ignore_ascii_case("TRUE") {
+                Ok("TRUE".into())
+            } else {
+                bool_name(variables, name)
+            }
+        };
+        let control = bool_input(&self.control)?;
+        let mut code = if self.kind == CounterKind::Ctud {
+            let down = bool_input(&self.down)?;
+            let load = bool_input(&self.load)?;
+            format!("{instance}(CU := {condition}, CD := {down}, R := {control}, LD := {load}, PV := {});\n", self.preset)
+        } else {
+            format!("{instance}({} := {condition}, {} := {control}, PV := {});\n", self.input(), self.control_label(), self.preset)
+        };
+        if !self.value.trim().is_empty() {
+            let value = binding_name(variables, &self.value, "INT")
+                .ok_or_else(|| procerion_i18n::format("'{}' must reference a declared INT variable", &[&self.value.to_string()]))?;
+            code.push_str(&format!("{value} := {instance}.CV;\n"));
+        }
+        Ok((code, format!("{instance}.{}", self.output())))
+    }
+}
+/// The declared BOOL variable `value` names.
+fn bool_name(variables: &std::collections::BTreeMap<String, String>, value: &str) -> Result<String, String> {
+    binding_name(variables, value, "BOOL").ok_or_else(|| format!("'{value}' must reference a declared BOOL variable"))
+}
+fn block_fits(block: &crate::ladder_blocks::LdBlock) -> bool {
+    block.type_name.len() <= 128
+        && block.instance.len() <= 128
+        && block.inputs.len() + block.outputs.len() <= 64
+        && block.inputs.values().chain(block.outputs.values()).all(|value| value.len() <= 256)
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CompareOp {
@@ -412,7 +557,7 @@ pub struct ParallelCoil {
 /// The most coils in parallel with the first.
 pub const MAX_PARALLEL_COILS: usize = 7;
 /// The newest Ladder schema.
-pub const MAX_SCHEMA: u32 = 14;
+pub const MAX_SCHEMA: u32 = 16;
 impl Rung {
     /// Every coil of the rung as (variable or label, kind), the first coil first.
     pub fn all_coils(&self) -> impl Iterator<Item = (&str, Coil)> {
@@ -465,6 +610,30 @@ impl Rung {
             self.more_blocks.remove(position - 1);
         }
     }
+    /// Whether a timer stands in a branch (schema 15).
+    pub fn times_in_branch(&self) -> bool {
+        self.branches.iter().flat_map(|branch| branch.iter()).any(|contact| contact.timer.is_some())
+    }
+    /// Whether a counter or a function block stands in a branch (schema 16).
+    pub fn counts_or_calls_in_branch(&self) -> bool {
+        self.branches.iter().flat_map(|branch| branch.iter()).any(|contact| contact.counter.is_some() || contact.block.is_some())
+    }
+    /// The function block boxes in the branches, as (branch, place, box).
+    pub fn branch_boxes(&self) -> impl Iterator<Item = (usize, usize, &crate::ladder_blocks::LdBlock)> {
+        self.branches.iter().enumerate().flat_map(|(branch, series)| series.iter().enumerate().filter_map(move |(at, contact)| contact.block.as_deref().map(|block| (branch, at, block))))
+    }
+    /// Every function block box of the network, those in the branches first.
+    pub fn all_boxes(&self) -> impl Iterator<Item = &crate::ladder_blocks::LdBlock> {
+        self.branch_boxes().map(|(_, _, block)| block).chain(self.boxes())
+    }
+    /// Every counter of the network, those in the branches first.
+    pub fn all_counters(&self) -> impl Iterator<Item = &Counter> {
+        self.branches.iter().flat_map(|branch| branch.iter()).filter_map(|contact| contact.counter.as_ref()).chain(self.counter.iter())
+    }
+    /// Every timer of the network, those in the branches first.
+    pub fn all_timers(&self) -> impl Iterator<Item = &Timer> {
+        self.branches.iter().flat_map(|branch| branch.iter()).filter_map(|contact| contact.timer.as_ref()).chain(self.timer.iter())
+    }
     /// Whether a branch has a nested parallel connection (schema 12).
     pub fn nests(&self) -> bool {
         self.branches.iter().flat_map(|branch| branch.iter()).any(|contact| !contact.parallel.is_empty())
@@ -478,7 +647,7 @@ impl Default for Rung {
             label: String::new(),
             coils: Vec::new(),
             enabled: true,
-            branches: vec![vec![Contact { bridges: 0, parallel: Vec::new(),
+            branches: vec![vec![Contact { bridges: 0, timer: None, counter: None, block: None, parallel: Vec::new(),
                 variable: "Enable".into(),
                 normally_closed: false,
                 edge: Default::default(),
@@ -523,6 +692,25 @@ pub fn counter_name(network: usize) -> String {
 }
 pub fn timer_name(network: usize) -> String {
     format!("ProcerionLdState_TimerN{}", network + 1)
+}
+/// The instance of the timer at `contact` in a network's branch.
+pub fn branch_timer_name(network: usize, branch: usize, contact: usize) -> String {
+    format!("{}_C{}_Timer", branch_base(network, branch), contact + 1)
+}
+/// The instance of the counter at `contact` in a network's branch.
+pub fn branch_counter_name(network: usize, branch: usize, contact: usize) -> String {
+    format!("{}_C{}_Counter", branch_base(network, branch), contact + 1)
+}
+/// What the function block box at `contact` in a network's branch calls: its declared instance,
+/// or the network's own (for a function, the variable that keeps its result).
+pub fn branch_block_name(network: usize, branch: usize, contact: usize, block: &crate::ladder_blocks::LdBlock) -> String {
+    box_instance(&format!("{}_C{}", branch_base(network, branch), contact + 1), block)
+}
+fn box_instance(prefix: &str, block: &crate::ladder_blocks::LdBlock) -> String {
+    match block.instance.trim() {
+        "" => format!("{prefix}_Block"),
+        declared => declared.to_owned(),
+    }
 }
 /// The flag that tells whether the jump or return in `network` was taken this scan.
 pub fn jump_name(network: usize) -> String {
@@ -596,7 +784,7 @@ pub fn series_terms(
     contacts: &[Contact],
     start: usize,
     end: usize,
-    symbol: &dyn Fn(&str) -> Result<String, String>,
+    variables: &std::collections::BTreeMap<String, String>,
     samples: &mut String,
 ) -> Result<Vec<String>, String> {
     let mut terms = Vec::new();
@@ -604,7 +792,37 @@ pub fn series_terms(
     while index < end {
         let contact = &contacts[index];
         let prefix = format!("{base}_C{}", index + 1);
-        let variable = symbol(&contact.variable)?;
+        if contact.is_box() {
+            // Called every scan with the power up to here; what follows gets its output.
+            let input = if terms.is_empty() { "TRUE".to_owned() } else { terms.join(" AND ") };
+            let output = if let Some(timer) = &contact.timer {
+                samples.push_str(&format!("{prefix}_Timer(IN := {input}, PT := T#{}ms);\n", timer.preset_ms));
+                format!("{prefix}_Timer.Q")
+            } else if let Some(counter) = &contact.counter {
+                let (code, output) = counter.statements(&format!("{prefix}_Counter"), &input, variables)?;
+                samples.push_str(&code);
+                output
+            } else if let Some(block) = &contact.block {
+                // With ENO the power goes on as it was before the block wrote its outputs.
+                let input = if block.power_out.trim().is_empty() {
+                    samples.push_str(&format!("{prefix}_Power := {input};\n"));
+                    format!("{prefix}_Power")
+                } else {
+                    input
+                };
+                let (code, output) = block
+                    .statements_as(&box_instance(&prefix, block), &input, variables)
+                    .map_err(|error| format!("{} {error}", block.type_name.trim()))?;
+                samples.push_str(&code);
+                output
+            } else {
+                unreachable!()
+            };
+            terms = vec![output];
+            index += 1;
+            continue;
+        }
+        let variable = bool_name(variables, &contact.variable)?;
         let term = if contact.edge != Edge::Level {
             samples.push_str(&format!("{prefix}_Sample := {variable};\n"));
             let condition = match contact.edge {
@@ -626,15 +844,20 @@ pub fn series_terms(
         }
         let last = index + contact.bridges;
         let mut around = vec![term];
-        around.extend(series_terms(base, contacts, index + 1, last + 1, symbol, samples)?);
+        around.extend(series_terms(base, contacts, index + 1, last + 1, variables, samples)?);
         let mut alternatives = vec![around.join(" AND ")];
         for (number, branch) in contact.parallel.iter().enumerate() {
-            alternatives.push(series_terms(&format!("{prefix}_P{}", number + 1), branch, 0, branch.len(), symbol, samples)?.join(" AND "));
+            alternatives.push(series_terms(&format!("{prefix}_P{}", number + 1), branch, 0, branch.len(), variables, samples)?.join(" AND "));
         }
         terms.push(format!("(({}))", alternatives.join(") OR (")));
         index = last + 1;
     }
     Ok(terms)
+}
+/// Whether each branch of the network keeps its power in a variable of its own: with several
+/// branches and a function block in one of them, which writes its outputs when it is called.
+fn latches(rung: &Rung) -> bool {
+    rung.branches.len() > 1 && rung.branch_boxes().next().is_some()
 }
 impl Document {
     pub fn validate(&self) -> Result<(), String> {
@@ -664,17 +887,21 @@ impl Document {
                 if rung.more_blocks.len() + 1 > crate::ladder_blocks::MAX_BOXES {
                     return Err(procerion_i18n::format("A network has at most {} function blocks.", &[&(crate::ladder_blocks::MAX_BOXES).to_string()]));
                 }
-                for block in rung.boxes() {
-                    if block.type_name.len() > 128 || block.instance.len() > 128 || block.inputs.len() + block.outputs.len() > 64 || block.inputs.values().chain(block.outputs.values()).any(|value| value.len() > 256) {
-                        return Err(procerion_i18n::tr("A function block box has at most 64 pin values of at most 256 characters.").into());
-                    }
-                }
-                let declared: Vec<String> = rung.boxes().map(|block| block.instance.trim().to_ascii_uppercase()).filter(|instance| !instance.is_empty()).collect();
-                if declared.iter().collect::<std::collections::BTreeSet<_>>().len() != declared.len() {
-                    return Err(procerion_i18n::tr("Two boxes of a network call the same instance.").into());
+                if !rung.boxes().all(block_fits) {
+                    return Err(procerion_i18n::tr("A function block box has at most 64 pin values of at most 256 characters.").into());
                 }
             } else if !rung.more_blocks.is_empty() {
                 return Err(procerion_i18n::tr("More function blocks follow the network's first one.").into());
+            }
+            let declared: Vec<String> = rung.all_boxes().map(|block| block.instance.trim().to_ascii_uppercase()).filter(|instance| !instance.is_empty()).collect();
+            if declared.iter().collect::<std::collections::BTreeSet<_>>().len() != declared.len() {
+                return Err(procerion_i18n::tr("Two boxes of a network call the same instance.").into());
+            }
+            if rung.counts_or_calls_in_branch() && self.schema_version < 16 {
+                return Err(procerion_i18n::tr("Counters and function blocks in a branch require Ladder schema 16.").into());
+            }
+            if rung.times_in_branch() && self.schema_version < 15 {
+                return Err(procerion_i18n::tr("Timers in a branch require Ladder schema 15.").into());
             }
             if rung.nests() && self.schema_version < 12 {
                 return Err(procerion_i18n::tr("Nested parallel connections require Ladder schema 12.").into());
@@ -696,17 +923,7 @@ impl Document {
                 );
             }
             if rung.counter.as_ref().is_some_and(|counter| {
-                self.schema_version < 4
-                    || !(1..=32767).contains(&counter.preset)
-                    || counter.control.len() > 128
-                    || counter.value.len() > 128
-                    || counter.down.len() > 128
-                    || counter.load.len() > 128
-                    || (counter.kind == CounterKind::Ctud && self.schema_version < 5)
-                    || (counter.kind != CounterKind::Ctud
-                        && (!counter.down.is_empty()
-                            || !counter.load.is_empty()
-                            || counter.lower_output))
+                self.schema_version < 4 || !counter.fits() || (counter.kind == CounterKind::Ctud && self.schema_version < 5)
             }) {
                 return Err(
                     procerion_i18n::tr("Counters require schema 4 (CTUD: 5), preset 1..32767 and valid bindings")
@@ -757,10 +974,7 @@ impl Document {
         self.validate()?;
         crate::check_name(name)?;
         let variables = crate::structures::with_members(crate::declarations::variables(declarations)?);
-        let symbol = |value: &str| -> Result<String, String> {
-            binding_name(&variables, value, "BOOL")
-                .ok_or_else(|| format!("'{value}' must reference a declared BOOL variable"))
-        };
+        let symbol = |value: &str| bool_name(&variables, value);
         if variables
             .keys()
             .any(|name| name.to_ascii_lowercase().starts_with("procerionldstate_"))
@@ -809,6 +1023,26 @@ impl Document {
                 state.push_str(&format!("    {} : {};\n", crate::ladder_blocks::generated_instance(network, position), block.generated_type()));
             }
             for (branch, series) in rung.branches.iter().enumerate() {
+                for (at, contact) in series.iter().enumerate() {
+                    if let Some(timer) = &contact.timer {
+                        state.push_str(&format!("    {} : {};\n", branch_timer_name(network, branch, at), timer.kind.label()));
+                    }
+                    if let Some(counter) = &contact.counter {
+                        state.push_str(&format!("    {} : {};\n", branch_counter_name(network, branch, at), counter.kind.label()));
+                    }
+                    if let Some(block) = &contact.block {
+                        let prefix = format!("{}_C{}", branch_base(network, branch), at + 1);
+                        if block.instance.trim().is_empty() {
+                            state.push_str(&format!("    {prefix}_Block : {};\n", block.generated_type()));
+                        }
+                        if block.power_out.trim().is_empty() {
+                            state.push_str(&format!("    {prefix}_Power : BOOL;\n"));
+                        }
+                    }
+                }
+                if latches(rung) {
+                    state.push_str(&format!("    {}_Power : BOOL;\n", branch_base(network, branch)));
+                }
                 let mut edges = Vec::new();
                 edge_states(&branch_base(network, branch), series, &mut edges);
                 for (prefix, edge) in edges {
@@ -840,13 +1074,16 @@ impl Document {
             let mut branches = Vec::new();
             let mut samples = String::new();
             for (branch_index, branch) in rung.branches.iter().enumerate() {
-                let series = series_terms(&branch_base(index, branch_index), branch, 0, branch.len(), &symbol, &mut samples)
+                let series = series_terms(&branch_base(index, branch_index), branch, 0, branch.len(), &variables, &mut samples)
                     .map_err(|error| procerion_i18n::format("Network {}: {}", &[&(index + 1).to_string(), &error.to_string()]))?;
-                branches.push(if series.is_empty() {
-                    "TRUE".into()
-                } else {
-                    format!("({})", series.join(" AND "))
-                });
+                let mut power = if series.is_empty() { "TRUE".to_owned() } else { format!("({})", series.join(" AND ")) };
+                if latches(rung) {
+                    // A block in a later branch may write what this branch has read.
+                    let name = format!("{}_Power", branch_base(index, branch_index));
+                    samples.push_str(&format!("{name} := {power};\n"));
+                    power = name;
+                }
+                branches.push(power);
             }
             let mut condition = format!("({})", branches.join(" OR "));
             if let Some(comparison) = &rung.comparison {
@@ -866,47 +1103,11 @@ impl Document {
             }
             source.push_str(&samples);
             if let Some(counter) = &rung.counter {
-                let instance = counter_name(index);
-                let bool_input = |name: &str| -> Result<String, String> {
-                    let name = name.trim();
-                    if name.is_empty() || name.eq_ignore_ascii_case("FALSE") {
-                        Ok("FALSE".into())
-                    } else if name.eq_ignore_ascii_case("TRUE") {
-                        Ok("TRUE".into())
-                    } else {
-                        symbol(name).map_err(|error| procerion_i18n::format("Network {}: {}", &[&(index + 1).to_string(), &error.to_string()]))
-                    }
-                };
-                let control = bool_input(&counter.control)?;
-                if counter.kind == CounterKind::Ctud {
-                    let down = bool_input(&counter.down)?;
-                    let load = bool_input(&counter.load)?;
-                    source.push_str(&format!("{instance}(CU := {condition}, CD := {down}, R := {control}, LD := {load}, PV := {});\n", counter.preset));
-                } else {
-                    let (input, reset) = match counter.kind {
-                        CounterKind::Ctu => ("CU", "R"),
-                        CounterKind::Ctd => ("CD", "LD"),
-                        CounterKind::Ctud => unreachable!(),
-                    };
-                    source.push_str(&format!(
-                        "{instance}({input} := {condition}, {reset} := {control}, PV := {});\n",
-                        counter.preset
-                    ));
-                }
-                if !counter.value.trim().is_empty() {
-                    let value = variables
-                        .iter()
-                        .find(|(name, ty)| {
-                            name.eq_ignore_ascii_case(&counter.value)
-                                && ty.eq_ignore_ascii_case("INT")
-                        })
-                        .map(|(name, _)| name)
-                        .ok_or_else(|| {
-                            procerion_i18n::format("Network {}: '{}' must reference a declared INT variable", &[&(index + 1).to_string(), &counter.value.to_string()])
-                        })?;
-                    source.push_str(&format!("{value} := {instance}.CV;\n"));
-                }
-                condition = format!("{instance}.{}", counter.output());
+                let (code, output) = counter
+                    .statements(&counter_name(index), &condition, &variables)
+                    .map_err(|error| procerion_i18n::format("Network {}: {}", &[&(index + 1).to_string(), &error]))?;
+                source.push_str(&code);
+                condition = output;
             }
             if let Some(timer) = &rung.timer {
                 let instance = timer_name(index);
@@ -1002,14 +1203,25 @@ impl Document {
         if self.rungs.iter().any(|rung| !rung.more_blocks.is_empty()) {
             self.schema_version = self.schema_version.max(14);
         }
+        if self.rungs.iter().any(Rung::times_in_branch) {
+            self.schema_version = self.schema_version.max(15);
+        }
+        if self.rungs.iter().any(Rung::counts_or_calls_in_branch) {
+            self.schema_version = self.schema_version.max(16);
+        }
     }
     /// Members of FB instances the networks show online, relative to the program: the output
-    /// of each function block box that drives its coils (Studio 0.999.212).
+    /// of each function block box that drives its coils (Studio 0.999.212), and what
+    /// the boxes in the branches show: a timer's time, a counter's value, a block's output.
     pub fn online_paths(&self) -> Vec<String> {
         self.rungs
             .iter()
             .enumerate()
-            .flat_map(|(index, rung)| rung.boxes().enumerate().filter_map(move |(position, block)| block.power_out_path(index, position)))
+            .flat_map(|(index, rung)| {
+                let boxes = rung.boxes().enumerate().filter_map(move |(position, block)| block.power_out_path(index, position));
+                let in_branches = rung.branches.iter().enumerate().flat_map(move |(branch, series)| series.iter().enumerate().filter_map(move |(at, contact)| contact.online_path(index, branch, at)));
+                boxes.chain(in_branches)
+            })
             .collect()
     }
     pub fn upgrade_schema(&mut self) {

@@ -264,7 +264,7 @@ impl Forces {
             (WriteMode::Release, Ok(())) => {
                 crate::i18n::format("{} force frigitt.", &[&pending.targets.len().to_string()])
             }
-            (_, Ok(())) => crate::i18n::format("{} forcet. Runtime bruker verdien fra neste scan; Watch viser når den er satt.", &[&pending.targets[0].0.path]),
+            (_, Ok(())) => crate::i18n::format("{} forcet. Runtime bruker verdien fra neste scan; Watch viser når den er satt.", &[&crate::spelling::shown(&pending.targets[0].0.path)]),
             (WriteMode::Release, Err(error)) => crate::i18n::format("Frigiving feilet: {}. Variabelen kan fortsatt være forcet.", &[error]),
             (_, Err(error)) => crate::i18n::format("Force feilet: {}. Runtime kan likevel ha brukt verdien; frigi variabelen for å være sikker.", &[error]),
         };
@@ -365,7 +365,7 @@ impl Forces {
                     };
                     ui.label(format!(
                         "{} = {} ({status})",
-                        forced.symbol.path,
+                        crate::spelling::shown(&forced.symbol.path),
                         forced.value.display()
                     ));
                     if ui
@@ -393,7 +393,7 @@ impl Forces {
                 .resizable(false)
                 .anchor(egui::Align2::CENTER_CENTER, [0., 0.])
                 .show(ui.ctx(), |ui| {
-                    ui.label(format!("{} : {}", draft.symbol.path, draft.symbol.kind));
+                    ui.label(format!("{} : {}", crate::spelling::shown(&draft.symbol.path), draft.symbol.kind));
                     ui.label(format!(
                         "{}: {}",
                         crate::i18n::tr("Nåværende verdi"),

@@ -460,7 +460,7 @@ pub fn ld_uses(target: &Target, pou: &str, rung: &crate::ladder::Rung) -> Vec<(A
             ));
         }
     }
-    if let Some(counter) = &rung.counter {
+    for counter in rung.all_counters() {
         if named(&counter.value) {
             found.push((
                 Access::Write,
@@ -476,7 +476,7 @@ pub fn ld_uses(target: &Target, pou: &str, rung: &crate::ladder::Rung) -> Vec<(A
             }
         }
     }
-    for block in rung.boxes() {
+    for block in rung.all_boxes() {
         if named(&block.instance) {
             found.push((
                 Access::Call,

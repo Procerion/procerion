@@ -234,6 +234,9 @@ pub fn header<R>(
     inner
 }
 
+/// Under this height a page without content shows its words and the button, not the picture.
+const LOW_PAGE: f32 = 190.;
+
 /// What an empty page shows: its picture, what is missing, why one would want it, and the
 /// button that adds it. True when the button was pressed.
 pub fn empty(
@@ -244,6 +247,20 @@ pub fn empty(
     action: Option<&str>,
 ) -> bool {
     let mut pressed = false;
+    // A low pane has room for the words only, and they matter most.
+    if ui.available_height() < LOW_PAGE {
+        ui.add_space(6.);
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(title).strong());
+            if let Some(action) = action {
+                pressed = primary(ui, true, action).clicked();
+            }
+        });
+        if !text.is_empty() {
+            ui.add(egui::Label::new(RichText::new(text).color(muted())).wrap());
+        }
+        return pressed;
+    }
     ui.vertical_centered(|ui| {
         ui.add_space((ui.available_height() * 0.16).clamp(12., 110.));
         let (rect, _) = ui.allocate_exact_size(vec2(64., 64.), Sense::hover());

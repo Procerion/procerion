@@ -33,3 +33,4 @@ En stigende flanke på `IN` gir en puls på `Q` som varer nøyaktig `PT`, uanset
 ## Merknader
 
 - Deklarer én instans per tidtaker og kall den hver skanning; en tidtaker som ikke kalles, går ikke.
+- I Ladder kan tidtakeren stå i en gren mellom kontaktene, eller etter grenene foran spolen. Dra den dit fra verktøykassen, eller bruk **+** i grenen.

@@ -83,17 +83,18 @@ fn row(ui: &mut egui::Ui, item: &Item, marked: bool) -> egui::Response {
         egui::FontId::proportional(11.5),
         crate::theme::type_color(),
     );
-    let name = last(item.path);
+    let path = crate::spelling::shown(item.path);
+    let name = last(&path);
     let mut job = egui::text::LayoutJob::default();
     let format = |color| egui::TextFormat { font_id: egui::FontId::proportional(13.), color, ..Default::default() };
-    job.append(&item.path[..item.path.len() - name.len()], 0., format(crate::theme::muted()));
+    job.append(&path[..path.len() - name.len()], 0., format(crate::theme::muted()));
     job.append(name, 0., format(crate::theme::text()));
     let clip = egui::Rect::from_min_max(rect.min + egui::vec2(28., 0.), egui::pos2(kind.left() - 10., rect.bottom()));
     let galley = ui.fonts_mut(|f| f.layout_job(job));
     let cut = galley.size().x > clip.width();
     painter.with_clip_rect(clip.intersect(ui.clip_rect())).galley(egui::pos2(clip.left(), rect.center().y - galley.size().y / 2.), galley, crate::theme::text());
     if cut {
-        return response.on_hover_text(item.path);
+        return response.on_hover_text(path);
     }
     response
 }
@@ -237,6 +238,7 @@ impl Browser {
         egui::Window::new(title)
             .id(egui::Id::unique(("variable-browser", target)))
             .open(&mut open)
+            .collapsible(false)
             .default_size([(size.x - 80.).min(620.), (size.y - 120.).min(560.)])
             .default_pos(egui::pos2((size.x - 620.).max(40.) / 2., (size.y - 600.).max(40.) / 2.))
             .show(ctx, |ui| {

@@ -30,3 +30,4 @@ Die Zähler zählen steigende Flanken. `CTU` zählt aufwärts, `CTD` abwärts, u
 
 - Der Zähler reagiert auf Flanken; ein Signal, das TRUE bleibt, wird einmal gezählt.
 - Manche andere Werkzeuge nennen die Eingänge `RESET` und `LOAD`. IEC 61131-3 und Procerion verwenden `R` und `LD`.
+- Im Kontaktplan kann der Zähler in einem Zweig zwischen den Kontakten stehen oder nach den Zweigen vor der Spule. Ziehen Sie ihn aus der Werkzeugleiste dorthin, oder nutzen Sie **+** im Zweig.

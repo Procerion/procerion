@@ -145,6 +145,7 @@ impl RibbonTab {
                                 C::SymbolConfiguration,
                                 C::Trace,
                                 C::PlcExtension,
+                                C::ProjectTools,
                             ],
                         ),
                         Group::new(Title::Templates, &[C::ImportTemplate], &[]),
@@ -694,6 +695,7 @@ pub enum Command {
     SymbolConfiguration,
     Trace,
     PlcExtension,
+    ProjectTools,
     Watch,
     Scope,
     BlackBox,
@@ -745,7 +747,12 @@ impl Command {
     pub fn is_menu(self) -> bool {
         matches!(
             self,
-            Self::Recent | Self::Reports | Self::Layout | Self::Windows | Self::DeviceTools
+            Self::Recent
+                | Self::Reports
+                | Self::Layout
+                | Self::Windows
+                | Self::DeviceTools
+                | Self::ProjectTools
         ) || matches!(self, Self::Diagram(tool) if tool.is_menu())
     }
 
@@ -808,6 +815,7 @@ impl Command {
             Self::SymbolConfiguration => tr("Symbol Configuration"),
             Self::Trace => tr("New trace…"),
             Self::PlcExtension => tr("Extension on the PLC…"),
+            Self::ProjectTools => tr("Project tools"),
             Self::Watch => tr("Watch"),
             Self::Scope => tr("Skop"),
             Self::BlackBox => tr("Black box"),
@@ -872,6 +880,7 @@ impl Command {
             Self::Preferences => tr("Language, theme, editor, assistant, extensions and folders on this computer"),
             Self::Extensions => tr("Find, install and update extensions: views for the scope, services on the PLC, tools and devices"),
             Self::PlcExtension => tr("A program of an extension that runs on the PLC beside the runtime, such as Home Assistant, set up in the extension's own window (Procerion runtime)"),
+            Self::ProjectTools => tr("Tools from the installed extensions that keep their setup in this project, such as CNC. One you have set up is in the project tree."),
             Self::DeviceView => tr("Rack og adresseoversikt for PLS-en og koblerne"),
             Self::Scope => tr("Every cycle recorded by the runtime on its own clock, with cursors and zoom."),
             Self::Debugger => tr("Stoppunkter, steg og kallstakk i programmet på PLS-en."),
@@ -926,7 +935,7 @@ impl Command {
             Self::Start => Glyph("play"),
             Self::Stop => Scope(S::Stop),
             Self::Connect | Self::RuntimeConnection => Tree(I::Link),
-            Self::Extensions | Self::PlcExtension => Glyph("pop-out"),
+            Self::Extensions | Self::PlcExtension | Self::ProjectTools => Glyph("pop-out"),
             Self::ComparePlc => Glyph("copy"),
             Self::SearchProject | Self::SearchCommands => Glyph("find"),
             Self::NextMatch => Glyph("move-down"),
@@ -1404,13 +1413,15 @@ impl Studio {
             | Command::Reports
             | Command::Layout
             | Command::Windows
-            | Command::DeviceTools => {}
+            | Command::DeviceTools
+            | Command::ProjectTools => {}
         }
     }
 
     fn command_menu(&mut self, command: Command, ui: &mut Ui) {
         match command {
             Command::Recent => self.recent_menu(ui),
+            Command::ProjectTools => self.project_tool_menu(ui),
             Command::Reports => self.project_report_items(ui),
             Command::Layout => self.layout_menu(ui),
             Command::Windows => {

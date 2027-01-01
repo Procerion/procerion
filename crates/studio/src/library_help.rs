@@ -34,6 +34,14 @@ pub(super) fn description(package: &Package, index: usize) -> String {
         text.chars().take(2400).collect()
     }
 }
+/// The first sentence of a block's description, over the line breaks of its source.
+pub(super) fn first_sentence(description: &str) -> String {
+    let text = description.split_whitespace().collect::<Vec<_>>().join(" ");
+    match text.find(". ") {
+        Some(end) => text[..=end].to_owned(),
+        None => text,
+    }
+}
 #[derive(Clone)]
 struct Port {
     name: String,
